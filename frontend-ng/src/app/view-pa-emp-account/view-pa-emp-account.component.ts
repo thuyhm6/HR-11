@@ -500,7 +500,7 @@ export class ViewPaEmpAccountComponent implements OnInit {
       this.i18n.t('pa.empAccount.dateStarted', 'Ngày vào làm'),
       this.i18n.t('pa.empAccount.bank', 'Ngân hàng'),
       this.i18n.t('pa.empAccount.accountNo', 'Tài khoản ngân hàng'),
-      this.i18n.t('pa.empAccount.accountAddress', 'Chi nhánh'),
+      this.i18n.t('pa.empAccount.accountName', 'Chi nhánh'),
       this.i18n.t('pa.empAccount.securityNo', 'Mã số BH'),
       this.i18n.t('pa.empAccount.taxNo', 'Mã số thuế'),
       this.i18n.t('pa.empAccount.createdBy', 'Người tạo'),
@@ -510,7 +510,7 @@ export class ViewPaEmpAccountComponent implements OnInit {
     ];
     const dataRows = list.map((r, i) => [
       i + 1, r.empId, r.localName, r.deptName, r.postGradeName, this.toDmy(r.dateStarted), r.accountTypeName,
-      r.accountNo, r.accountAddress, r.securityNo, r.taxNo, r.createdBy, this.toDmy(r.createDate),
+      r.accountNo, r.accountName, r.securityNo, r.taxNo, r.createdBy, this.toDmy(r.createDate),
       r.updatedBy, this.toDmy(r.updateDate),
     ]);
 

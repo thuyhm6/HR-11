@@ -1,0 +1,12 @@
+table td, table th {
+  white-space: nowrap;
+}
+
+table td {
+  vertical-align: middle;
+}
+
+.vacra-sub {
+  font-size: .78rem;
+  color: #64748b;
+}

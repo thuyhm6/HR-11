@@ -1,235 +1,591 @@
-<div class="row">
-  <div class="col-12">
+<div class="vpi-page">
 
-    <!-- ===== Chọn nhân viên ===== -->
-    <div class="card mb-3">
-      <div class="card-body">
-        <label class="form-label fw-semibold">{{ 'essCommon.empInfo' | translate:'Thông tin nhân viên' }}</label>
-        <div class="input-group">
-          <input nz-input readonly
-                 [ngModel]="selectedEmployee() ? (selectedEmployee()!.empId + ' - ' + selectedEmployee()!.localName) : ''"
-                 [placeholder]="'vpi.msg.selectEmployeeHint' | translate:'Vui lòng chọn nhân viên để xem thông tin cá nhân'">
-          <button nz-button type="button" [title]="'tempEmp.pickEmp' | translate:'Chọn nhân viên'" (click)="openPicker()">
-            <i class="bx bx-search"></i> {{ 'tempEmp.pickEmp' | translate:'Chọn nhân viên' }}
+  <!-- ===== Tìm nhân viên + dòng tóm tắt (bản gốc pageHeader: seach_KEYPER + jianjieTitle) ===== -->
+  <div class="card mb-3">
+    <div class="card-body py-2">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <label class="fw-semibold mb-0" for="vpi-keyword">{{ 'vpi.field.searchKey' | translate:'Mã nhân viên/Họ tên' }}</label>
+        <nz-input-wrapper class="vpi-search">
+          <input nz-input id="vpi-keyword" name="vpiKeyword" [(ngModel)]="keyword" (keydown.enter)="search()"
+                 [placeholder]="'vpi.field.searchKey' | translate:'Mã nhân viên/Họ tên'">
+          <i nzInputSuffix class="bx" [class.bx-search]="!searching()" [class.bx-loader-alt]="searching()"
+             [class.bx-spin]="searching()" role="button" (click)="search()"></i>
+        </nz-input-wrapper>
+        <span class="vpi-summary ms-md-4" *ngIf="summaryTitle()">{{ summaryTitle() }}</span>
+
+        <div class="ms-auto d-flex gap-2">
+          <button nz-button nzType="primary" type="button" (click)="reload()">
+            <i class="bx bx-search me-1"></i>{{ 'common.search' | translate:'Tìm kiếm' }}
+          </button>
+          <button nz-button type="button" (click)="openPersonnelCard()">
+            <i class="bx bx-id-card me-1"></i>{{ 'vpi.btn.personnelCard' | translate:'Thẻ nhân sự' }}
           </button>
         </div>
       </div>
     </div>
+  </div>
 
-    <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
+  <div class="card" *ngIf="!info() && !infoLoading()">
+    <div class="card-body text-center text-muted py-5">
+      <i class="bx bx-user-circle vpi-empty-icon"></i>
+      <div>{{ 'vpi.msg.selectEmployeeHint' | translate:'Vui lòng chọn nhân viên để xem thông tin cá nhân' }}</div>
+    </div>
+  </div>
 
-    <ng-container *ngIf="selectedEmployee() as emp">
+  <nz-spin [nzSpinning]="infoLoading()">
+    <ng-container *ngIf="info() as i">
 
-      <!-- ===== Thông tin nhân viên ===== -->
+      <!-- ===== Thông tin cơ bản ===== -->
       <div class="card mb-3">
-        <div class="card-body p-0">
-          <table class="table table-bordered table-sm align-middle mb-0" style="table-layout:fixed;">
-            <colgroup>
-              <col style="width:15%;"><col style="width:35%;"><col style="width:15%;"><col style="width:35%;">
-            </colgroup>
-            <tbody>
-              <tr>
-                <th class="table-light text-center">{{ 'common.empId' | translate:'Mã nhân viên' }}</th>
-                <td>{{ emp.empId }}</td>
-                <th class="table-light text-center">{{ 'common.empName' | translate:'Họ tên' }}</th>
-                <td>{{ emp.localName }}</td>
-              </tr>
-              <tr>
-                <th class="table-light text-center">{{ 'common.deptName' | translate:'Phòng ban' }}</th>
-                <td>{{ emp.deptName || emp.deptNo }}</td>
-                <th class="table-light text-center">{{ 'epi.field.position' | translate:'Chức vụ' }}</th>
-                <td>{{ emp.position }}</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="card-header bg-light py-2">
+          <strong><i class="bx bx-user me-1"></i>{{ 'epi.section.basicInfo' | translate:'Thông tin cơ bản' }}</strong>
+        </div>
+        <div class="card-body">
+          <div class="d-flex flex-column flex-md-row gap-3">
+            <div class="vpi-photo-wrap">
+              <img class="vpi-photo" [src]="photoUrl()" [alt]="i.localName" (error)="onPhotoError($event)">
+            </div>
+            <div class="flex-grow-1 table-responsive">
+              <table class="table table-bordered table-sm align-middle mb-0 vpi-info-table">
+                <tbody>
+                  <tr>
+                    <th>{{ 'epi.field.fullName' | translate:'Họ tên' }}</th>
+                    <td>{{ i.localName }}<span *ngIf="i.englishName"> ({{ i.englishName }})</span></td>
+                    <th>{{ 'common.empId' | translate:'Mã nhân viên' }}</th>
+                    <td>{{ i.empId }}</td>
+                  </tr>
+                  <tr>
+                    <th>{{ 'common.deptName' | translate:'Phòng ban' }}</th>
+                    <td>{{ i.deptName }}</td>
+                    <th>{{ 'epi.field.position' | translate:'Chức vụ' }}</th>
+                    <td>{{ i.postGradeNoName }}</td>
+                  </tr>
+                  <tr>
+                    <th>{{ 'epi.field.work' | translate:'Công việc' }}</th>
+                    <td>{{ i.mainBusinessName }}<span *ngIf="i.mainBusinessDes"> ({{ i.mainBusinessDes }})</span></td>
+                    <th>{{ 'vpi.field.title' | translate:'Chức danh' }}</th>
+                    <td>{{ i.positionNoName }}</td>
+                  </tr>
+                  <tr>
+                    <th>{{ 'vpi.field.costCenter' | translate:'Mã chi phí' }}</th>
+                    <td>{{ i.costCenterName }}</td>
+                    <th>{{ 'vpi.field.shift' | translate:'Ca làm' }}</th>
+                    <td>{{ i.shiftNoName }}</td>
+                  </tr>
+                  <tr>
+                    <th>{{ 'vpi.field.empType' | translate:'Loại nhân viên' }}</th>
+                    <td>{{ i.empTypeName }}</td>
+                    <th>{{ 'vpi.field.headDept' | translate:'Trưởng phòng' }}</th>
+                    <td>{{ i.headDepartment }}</td>
+                  </tr>
+                  <tr>
+                    <th>{{ 'epi.field.startDate' | translate:'Ngày vào làm' }}</th>
+                    <td>{{ i.dateStarted }}</td>
+                    <th>{{ 'vpi.field.status' | translate:'Trạng thái' }}</th>
+                    <td>{{ i.empOfficeName }}</td>
+                  </tr>
+                  <tr>
+                    <th>{{ 'vpi.field.experience' | translate:'Kinh nghiệm' }}</th>
+                    <td><ng-container *ngIf="i.experience">{{ i.experience }} {{ 'common.month' | translate:'Tháng' }}</ng-container></td>
+                    <th>{{ 'vpi.field.workTime' | translate:'Thời gian làm việc' }}</th>
+                    <td>{{ formatYearMonth(i.workYears, i.workMonths) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- ===== Cá nhân ===== -->
-      <div class="card mb-3" *ngIf="personalInfo() as info">
-        <div class="card-header bg-light py-2">
-          <strong><i class="bx bx-id-card me-1"></i>{{ 'epi.section.personal' | translate:'Cá nhân' }}</strong>
-        </div>
-        <div class="card-body p-0">
-          <table class="table table-bordered table-sm align-middle mb-0">
-            <tbody>
-              <tr>
-                <th class="table-light text-center" style="width:150px;">{{ 'epi.field.dob' | translate:'Ngày sinh' }}</th>
-                <td>{{ formatDisplayDate(info.dob) }}</td>
-                <th class="table-light text-center" style="width:150px;">{{ 'epi.field.gender' | translate:'Giới tính' }}</th>
-                <td>{{ info.sexName }}</td>
-                <th class="table-light text-center" style="width:170px;">{{ 'epi.field.maritalStatus' | translate:'Tình trạng hôn nhân' }}</th>
-                <td>{{ info.maritalStatusName }}</td>
-                <th class="table-light text-center" style="width:100px;">{{ 'epi.field.ethnicity' | translate:'Dân tộc' }}</th>
-                <td>{{ info.nationName }}</td>
-                <th class="table-light text-center" style="width:80px;">{{ 'epi.field.houseTp' | translate:'Hộ khẩu' }}</th>
-                <td>{{ info.houseTp }}</td>
-              </tr>
-              <tr>
-                <th class="table-light text-center">{{ 'epi.field.homePhone' | translate:'ĐT gia đình' }}</th>
-                <td>{{ info.homePhone }}</td>
-                <th class="table-light text-center">{{ 'epi.field.companyPhone' | translate:'ĐT công ty' }}</th>
-                <td>{{ info.companyPhone }}</td>
-                <th class="table-light text-center">{{ 'epi.field.phone' | translate:'Điện thoại' }}</th>
-                <td>{{ info.cellphone }}</td>
-                <th class="table-light text-center">{{ 'epi.field.residence' | translate:'Chỗ ở' }}</th>
-                <td>{{ info.residentialDistinction }}</td>
-                <th class="table-light text-center">{{ 'epi.field.existSingle' | translate:'EagleM' }}</th>
-                <td>{{ info.existSingle === '1' ? ('common.yes' | translate:'Yes') : (info.existSingle === '0' ? ('common.no' | translate:'No') : '') }}</td>
-              </tr>
-              <tr>
-                <th class="table-light text-center">{{ 'epi.field.email' | translate:'Email' }}</th>
-                <td>{{ info.email }}</td>
-                <th class="table-light text-center">{{ 'epi.field.companyEmail' | translate:'Email công ty' }}</th>
-                <td>{{ info.emailSecond }}</td>
-                <th class="table-light text-center">{{ 'epi.field.nationality' | translate:'Quốc tịch' }}</th>
-                <td>{{ info.nationalityName }}</td>
-                <th class="table-light text-center">{{ 'epi.field.idcardNo' | translate:'CMND' }}</th>
-                <td colspan="3">{{ info.idcardNo }}</td>
-              </tr>
-              <tr>
-                <th class="table-light text-center">{{ 'epi.field.idcardDate' | translate:'Ngày cấp' }}</th>
-                <td>{{ formatDisplayDate(info.idcardStartDate) }}</td>
-                <th class="table-light text-center">{{ 'epi.field.issuingAuthority' | translate:'Nơi cấp' }}</th>
-                <td>{{ info.issuingAuthority }}</td>
-                <th class="table-light text-center">{{ 'epi.field.education' | translate:'Trình độ học vấn' }}</th>
-                <td>{{ info.finalDegreeName }}</td>
-                <th class="table-light text-center">{{ 'epi.field.religion' | translate:'Tôn giáo' }}</th>
-                <td colspan="3">{{ info.religion }}</td>
-              </tr>
-              <tr>
-                <th class="table-light text-center">{{ 'epi.field.politicalStatus' | translate:'Tình trạng chính trị' }}</th>
-                <td>{{ info.politicalStatus }}</td>
-                <th class="table-light text-center">{{ 'epi.field.weddingDate' | translate:'Ngày kết hôn' }}</th>
-                <td>{{ formatDisplayDate(info.weddingDate) }}</td>
-                <th class="table-light text-center">{{ 'epi.field.militaryService' | translate:'Tham gia quân đội' }}</th>
-                <td>{{ info.armyOrNot === '1' ? ('common.yes' | translate:'Yes') : ('common.no' | translate:'No') }}</td>
-                <th class="table-light text-center">{{ 'epi.field.disability' | translate:'Khuyết tật' }}</th>
-                <td colspan="3">{{ info.obstacleOrNot === '1' ? ('common.yes' | translate:'Yes') : ('common.no' | translate:'No') }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <!-- ===== Các tab (bản gốc menuThirdList) ===== -->
+      <div class="card">
+        <div class="card-body pt-1">
+          <nz-tabs [nzSelectedIndex]="selectedTabIndex()" (nzSelectedIndexChange)="onTabChange($event)">
 
-      <!-- ===== Loại địa chỉ ===== -->
-      <div class="card mb-3">
-        <div class="card-header bg-light py-2">
-          <strong><i class="bx bx-map me-1"></i>{{ 'epi.section.address' | translate:'Loại địa chỉ' }}</strong>
-        </div>
-        <div class="card-body p-0">
-          <nz-table [nzData]="addressList()" [nzLoading]="loading()" [nzShowPagination]="false" nzSize="small" #vpiAddrTable>
-            <thead>
-              <tr>
-                <th>{{ 'epi.field.addressType' | translate:'Loại địa chỉ' }}</th>
-                <th>{{ 'epi.field.effectiveDate' | translate:'Ngày hiệu lực' }}</th>
-                <th>{{ 'epi.field.address' | translate:'Địa chỉ' }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngIf="!loading() && vpiAddrTable.data.length === 0">
-                <td colspan="3" class="text-center text-muted">{{ 'epi.msg.noData' | translate:'Không có dữ liệu' }}</td>
-              </tr>
-              <tr *ngFor="let row of vpiAddrTable.data">
-                <td>{{ row.addressTypeName || row.addressType }}</td>
-                <td>{{ formatDisplayDate(row.effectiveStartDate) }}</td>
-                <td>{{ row.addressContent }}</td>
-              </tr>
-            </tbody>
-          </nz-table>
-        </div>
-      </div>
+            <!-- ========== Tab: Thông tin cơ bản ========== -->
+            <nz-tab [nzTitle]="'epi.section.basicInfo' | translate:'Thông tin cơ bản'">
+              <ng-template nz-tab>
+                <!-- Thông tin cá nhân -->
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.section.personalInfo' | translate:'Thông tin cá nhân'), icon: 'bx-id-card' }"></ng-container>
+                <div class="table-responsive mb-3">
+                  <table class="table table-bordered table-sm align-middle mb-0 vpi-info-table">
+                    <tbody>
+                      <tr>
+                        <th>{{ 'epi.field.idcardNo' | translate:'CMND' }}</th>
+                        <td>{{ i.idcardNo }}</td>
+                        <th>{{ 'epi.field.idcardDate' | translate:'Ngày cấp' }}</th>
+                        <td>{{ i.idcardStartDate }}</td>
+                        <th>{{ 'epi.field.issuingAuthority' | translate:'Nơi cấp' }}</th>
+                        <td>{{ i.issuingAuthority }}</td>
+                        <th>{{ 'epi.field.cvUpdateStatus' | translate:'CV update status' }}</th>
+                        <td>{{ i.cvUpdateStatusName }}</td>
+                      </tr>
+                      <tr>
+                        <th>{{ 'epi.field.dob' | translate:'Ngày sinh' }}</th>
+                        <td>{{ i.dob }}</td>
+                        <th>{{ 'epi.field.age' | translate:'Độ tuổi' }}</th>
+                        <td>{{ formatAge(i.ageYears, i.ageMonths) }}</td>
+                        <th>{{ 'epi.field.birthPlace' | translate:'Nơi sinh' }}</th>
+                        <td>{{ i.origin }}</td>
+                        <th>{{ 'epi.field.gender' | translate:'Giới tính' }}</th>
+                        <td>{{ i.sexName }}</td>
+                      </tr>
+                      <tr>
+                        <th>{{ 'epi.field.education' | translate:'Trình độ học vấn' }}</th>
+                        <td>{{ i.degreeName }}</td>
+                        <th>{{ 'epi.field.nationality' | translate:'Quốc tịch' }}</th>
+                        <td>{{ i.nationalityName }}</td>
+                        <th>{{ 'epi.field.ethnicity' | translate:'Dân tộc' }}</th>
+                        <td>{{ i.nationName }}</td>
+                        <th>{{ 'epi.field.religion' | translate:'Tôn giáo' }}</th>
+                        <td>{{ i.religion }}</td>
+                      </tr>
+                      <tr>
+                        <th>{{ 'epi.field.phone' | translate:'Điện thoại' }}</th>
+                        <td>{{ i.cellphone }}</td>
+                        <th>{{ 'epi.field.maritalStatus' | translate:'Tình trạng hôn nhân' }}</th>
+                        <td>{{ i.maritalStatusName }}</td>
+                        <th>{{ 'epi.field.weddingDate' | translate:'Ngày kết hôn' }}</th>
+                        <td>{{ i.weddingDate }}</td>
+                        <th>{{ 'epi.field.politicalStatus' | translate:'Tình trạng chính trị' }}</th>
+                        <td>{{ i.politicalOutlookName }}</td>
+                      </tr>
+                      <tr>
+                        <th>{{ 'epi.field.existSingle' | translate:'EagleM' }}</th>
+                        <td>{{ i.existSingleName }}</td>
+                        <th>{{ 'epi.field.homePhone' | translate:'ĐT gia đình' }}</th>
+                        <td>{{ i.homePhone }}</td>
+                        <th>{{ 'epi.field.companyPhone' | translate:'ĐT công ty' }}</th>
+                        <td>{{ i.officePhone }}</td>
+                        <th>{{ 'epi.field.residence' | translate:'Chỗ ở' }}</th>
+                        <td>{{ i.residentialDistinctionName }}</td>
+                      </tr>
+                      <tr>
+                        <th>{{ 'vpi.field.singId' | translate:'EagleM ID' }}</th>
+                        <td>{{ i.singId }}</td>
+                        <th>{{ 'epi.field.houseTp' | translate:'Hộ khẩu' }}</th>
+                        <td>{{ i.regPlace }}</td>
+                        <th>{{ 'epi.field.email' | translate:'Email' }}</th>
+                        <td>{{ i.emailSecond }}</td>
+                        <th>{{ 'epi.field.companyEmail' | translate:'Email công ty' }}</th>
+                        <td>{{ i.email }}</td>
+                      </tr>
+                      <tr>
+                        <th>{{ 'epi.field.militaryService' | translate:'Tham gia quân đội' }}</th>
+                        <td><label nz-checkbox [ngModel]="i.armyOrNot === 'Y'" nzDisabled></label></td>
+                        <th>{{ 'epi.field.disability' | translate:'Khuyết tật' }}</th>
+                        <td><label nz-checkbox [ngModel]="i.obstacleOrNot === 'Y'" nzDisabled></label></td>
+                        <th></th><td></td><th></th><td></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
 
-      <!-- ===== Thông tin gia đình ===== -->
-      <div class="card mb-3">
-        <div class="card-header bg-light py-2">
-          <strong><i class="bx bx-group me-1"></i>{{ 'epi.section.family' | translate:'Thông tin gia đình' }}</strong>
-        </div>
-        <div class="card-body p-0">
-          <nz-table [nzData]="familyList()" [nzLoading]="loading()" [nzShowPagination]="false" nzSize="small" #vpiFamTable>
-            <thead>
-              <tr>
-                <th>{{ 'epi.field.relationship' | translate:'Quan hệ' }}</th>
-                <th>{{ 'epi.field.fullName' | translate:'Họ tên' }}</th>
-                <th>{{ 'epi.field.gender' | translate:'Giới tính' }}</th>
-                <th>{{ 'epi.field.dob' | translate:'Ngày sinh' }}</th>
-                <th>{{ 'epi.field.familyPhone' | translate:'Điện thoại gia đình' }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngIf="!loading() && vpiFamTable.data.length === 0">
-                <td colspan="5" class="text-center text-muted">{{ 'epi.msg.noData' | translate:'Không có dữ liệu' }}</td>
-              </tr>
-              <tr *ngFor="let row of vpiFamTable.data">
-                <td>{{ row.famTypeName || row.famTypeCode }}</td>
-                <td>{{ row.famName }}</td>
-                <td>{{ row.genderName }}</td>
-                <td>{{ formatDisplayDate(row.famBorndate) }}</td>
-                <td>{{ row.famPhone }}</td>
-              </tr>
-            </tbody>
-          </nz-table>
-        </div>
-      </div>
+                <!-- Liên hệ khẩn cấp -->
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('epi.section.emergency' | translate:'Người liên hệ khẩn cấp'), icon: 'bx-phone-call', edit: 'emergency' }"></ng-container>
+                <nz-table #vpiEmerTable class="mb-3" [nzData]="data('basic').emergencies ?? []" [nzLoading]="isTabLoading('basic')"
+                          [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered [nzScroll]="{ x: '900px' }">
+                  <thead>
+                    <tr>
+                      <th>{{ 'epi.field.relationship' | translate:'Quan hệ' }}</th>
+                      <th>{{ 'epi.field.fullName' | translate:'Họ tên' }}</th>
+                      <th>{{ 'epi.field.phone' | translate:'Điện thoại' }}</th>
+                      <th>{{ 'vpi.field.phone2' | translate:'Điện thoại 2' }}</th>
+                      <th>{{ 'epi.field.email' | translate:'Email' }}</th>
+                      <th class="text-center" nzWidth="110px">{{ 'epi.field.primaryContact' | translate:'Liên hệ chính' }}</th>
+                      <th>{{ 'epi.field.address' | translate:'Địa chỉ' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let r of vpiEmerTable.data">
+                      <td>{{ r.emerTypeName }}</td>
+                      <td>{{ r.emerName }}</td>
+                      <td>{{ r.emerPhone }}</td>
+                      <td>{{ r.emerPhoneSecond }}</td>
+                      <td>{{ r.emerEmail }}</td>
+                      <td class="text-center"><label nz-checkbox [ngModel]="r.mainLiaisonOffice === 'Y'" nzDisabled></label></td>
+                      <td>{{ r.emerAddress }}</td>
+                    </tr>
+                  </tbody>
+                </nz-table>
 
-      <!-- ===== Người liên hệ khẩn cấp ===== -->
-      <div class="card mb-3">
-        <div class="card-header bg-light py-2">
-          <strong><i class="bx bx-phone-call me-1"></i>{{ 'epi.section.emergency' | translate:'Người liên hệ khẩn cấp' }}</strong>
-        </div>
-        <div class="card-body p-0">
-          <nz-table [nzData]="emergencyList()" [nzLoading]="loading()" [nzShowPagination]="false" nzSize="small" #vpiEmerTable>
-            <thead>
-              <tr>
-                <th>{{ 'epi.field.fullName' | translate:'Họ tên' }}</th>
-                <th>{{ 'epi.field.relationship' | translate:'Quan hệ' }}</th>
-                <th>{{ 'epi.field.phone' | translate:'Điện thoại' }}</th>
-                <th>{{ 'epi.field.email' | translate:'Email' }}</th>
-                <th>{{ 'epi.field.address' | translate:'Địa chỉ' }}</th>
-                <th class="text-center" style="width:90px;">{{ 'epi.field.primaryContact' | translate:'Liên hệ chính' }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngIf="!loading() && vpiEmerTable.data.length === 0">
-                <td colspan="6" class="text-center text-muted">{{ 'epi.msg.noData' | translate:'Không có dữ liệu' }}</td>
-              </tr>
-              <tr *ngFor="let row of vpiEmerTable.data">
-                <td>{{ row.emerName }}</td>
-                <td>{{ row.emerTypeName }}</td>
-                <td>{{ row.emerPhone }}</td>
-                <td>{{ row.emerEmail }}</td>
-                <td>{{ row.emerAddress }}</td>
-                <td class="text-center"><input type="checkbox" [checked]="row.isEmergencyAddress === '1' || row.isEmergencyAddress === 'Y'" disabled></td>
-              </tr>
-            </tbody>
-          </nz-table>
+                <!-- Loại địa chỉ -->
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('epi.section.address' | translate:'Loại địa chỉ'), icon: 'bx-map', edit: 'address' }"></ng-container>
+                <nz-table #vpiAddrTable class="mb-3" [nzData]="data('basic').addresses ?? []" [nzLoading]="isTabLoading('basic')"
+                          [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered>
+                  <thead>
+                    <tr>
+                      <th nzWidth="30%">{{ 'epi.field.addressType' | translate:'Loại địa chỉ' }}</th>
+                      <th nzWidth="30%">{{ 'epi.field.effectiveDate' | translate:'Ngày hiệu lực' }}</th>
+                      <th>{{ 'epi.field.address' | translate:'Địa chỉ' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let r of vpiAddrTable.data">
+                      <td>{{ r.addressTypeName }}</td>
+                      <td>{{ r.effectiveStartDate }}</td>
+                      <td>{{ r.addressContent }}</td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+
+                <!-- Thông tin gia đình -->
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('epi.section.family' | translate:'Thông tin gia đình'), icon: 'bx-group', edit: 'family' }"></ng-container>
+                <nz-table #vpiFamTable [nzData]="data('basic').families ?? []" [nzLoading]="isTabLoading('basic')"
+                          [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered [nzScroll]="{ x: '1000px' }">
+                  <thead>
+                    <tr>
+                      <th>{{ 'epi.field.relationship' | translate:'Quan hệ' }}</th>
+                      <th>{{ 'epi.field.fullName' | translate:'Họ tên' }}</th>
+                      <th>{{ 'epi.field.dob' | translate:'Ngày sinh' }}</th>
+                      <th>{{ 'epi.field.phone' | translate:'Điện thoại' }}</th>
+                      <th>{{ 'epi.field.email' | translate:'Email' }}</th>
+                      <th>{{ 'vpi.field.famCompany' | translate:'Đơn vị làm việc' }}</th>
+                      <th>{{ 'epi.field.education' | translate:'Trình độ học vấn' }}</th>
+                      <th>{{ 'epi.field.address' | translate:'Địa chỉ' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let r of vpiFamTable.data">
+                      <td>{{ r.famTypeName }}</td>
+                      <td>{{ r.famName }}</td>
+                      <td>{{ r.famBorndate }}</td>
+                      <td>{{ r.famPhone }}</td>
+                      <td>{{ r.famEmail }}</td>
+                      <td>{{ r.famCompanyName }}</td>
+                      <td>{{ r.famEducationName }}</td>
+                      <td>{{ r.famAddress }}</td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+              </ng-template>
+            </nz-tab>
+
+            <!-- ========== Tab: Thông tin công việc ========== -->
+            <nz-tab [nzTitle]="'epi.section.workInfo' | translate:'Thông tin công việc'">
+              <ng-template nz-tab>
+                <!-- Quyết định nhân sự -->
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('epi.section.hrDecision' | translate:'Quyết định nhân sự'), icon: 'bx-file', edit: 'startPoint' }"></ng-container>
+                <nz-table #vpiSpTable class="mb-3" [nzData]="data('work').startPoints ?? []" [nzLoading]="isTabLoading('work')"
+                          [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered [nzScroll]="{ x: '1500px' }">
+                  <thead>
+                    <tr>
+                      <th nzWidth="100px">{{ 'epi.field.period' | translate:'Thời gian' }}</th>
+                      <th>{{ 'epi.field.decision' | translate:'Quyết định' }}</th>
+                      <th>{{ 'epi.field.reason' | translate:'Lý do' }}</th>
+                      <th>{{ 'common.deptName' | translate:'Phòng ban' }}</th>
+                      <th>{{ 'epi.field.position' | translate:'Chức vụ' }}</th>
+                      <th>{{ 'epi.field.work' | translate:'Công việc' }}</th>
+                      <th>{{ 'vpi.field.status' | translate:'Trạng thái' }}</th>
+                      <th>{{ 'vpi.field.empType' | translate:'Loại nhân viên' }}</th>
+                      <th>{{ 'vpi.field.headDept' | translate:'Trưởng phòng' }}</th>
+                      <th>{{ 'vpi.field.title' | translate:'Chức danh' }}</th>
+                      <th>{{ 'vpi.field.costCenter' | translate:'Mã chi phí' }}</th>
+                      <th>{{ 'common.remark' | translate:'Ghi chú' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let r of vpiSpTable.data">
+                      <td>{{ r.startDate }}</td>
+                      <td>{{ r.transCodeName }}</td>
+                      <td>{{ r.transResourceName }}</td>
+                      <td>{{ r.deptName }}</td>
+                      <td>{{ r.postGradeNoName }}</td>
+                      <td>{{ r.mainBusinessName }}</td>
+                      <td>{{ r.empOfficeName }}</td>
+                      <td>{{ r.empTypeName }}</td>
+                      <td>{{ r.headDepartmentName }}</td>
+                      <td>{{ r.positionNoName }}</td>
+                      <td>{{ r.costCenterName }}</td>
+                      <td>{{ r.remark }}</td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+
+                <!-- Quá trình làm việc -->
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.section.workProcess' | translate:'Quá trình làm việc'), icon: 'bx-briefcase', edit: 'experience' }"></ng-container>
+                <nz-table #vpiExpTable [nzData]="data('work').experiences ?? []" [nzLoading]="isTabLoading('work')"
+                          [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered [nzScroll]="{ x: '900px' }">
+                  <thead>
+                    <tr>
+                      <th>{{ 'epi.field.cpnyName' | translate:'Tên công ty' }}</th>
+                      <th>{{ 'epi.field.startDate' | translate:'Ngày vào làm' }}</th>
+                      <th>{{ 'epi.field.endDate' | translate:'Ngày thôi việc' }}</th>
+                      <th>{{ 'common.deptName' | translate:'Phòng ban' }}</th>
+                      <th>{{ 'vpi.field.monthSalary' | translate:'Lương tháng' }}</th>
+                      <th>{{ 'epi.field.resignReason' | translate:'Lý do nghỉ việc' }}</th>
+                      <th>{{ 'common.remark' | translate:'Ghi chú' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let r of vpiExpTable.data">
+                      <td>{{ r.cpnyName }}</td>
+                      <td>{{ r.startDate }}</td>
+                      <td>{{ r.endDate }}</td>
+                      <td>{{ r.deptName }}</td>
+                      <td>{{ r.payYear }}</td>
+                      <td>{{ r.resignReason }}</td>
+                      <td>{{ r.remark }}</td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+              </ng-template>
+            </nz-tab>
+
+            <!-- ========== Tab: Thông tin năng lực ========== -->
+            <nz-tab [nzTitle]="'vpi.tab.ability' | translate:'Thông tin năng lực'">
+              <ng-template nz-tab>
+                <!-- Thông tin giáo dục -->
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.section.education' | translate:'Thông tin giáo dục'), icon: 'bxs-graduation', edit: 'education' }"></ng-container>
+                <nz-table #vpiEduTable class="mb-3" [nzData]="data('ability').educations ?? []" [nzLoading]="isTabLoading('ability')"
+                          [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered>
+                  <thead>
+                    <tr>
+                      <th>{{ 'vpi.field.school' | translate:'Tên trường' }}</th>
+                      <th>{{ 'epi.field.education' | translate:'Trình độ học vấn' }}</th>
+                      <th>{{ 'vpi.field.major' | translate:'Chuyên ngành' }}</th>
+                      <th>{{ 'vpi.field.entryDate' | translate:'Ngày nhập học' }}</th>
+                      <th>{{ 'vpi.field.graduationDate' | translate:'Ngày tốt nghiệp' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let r of vpiEduTable.data">
+                      <td>{{ r.institutionName }}</td>
+                      <td>{{ r.degreeName }}</td>
+                      <td>{{ r.subject }}</td>
+                      <td>{{ r.startDate }}</td>
+                      <td>{{ r.endDate }}</td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+
+                <!-- Thông tin chứng chỉ -->
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.section.qualification' | translate:'Thông tin chứng chỉ'), icon: 'bx-award', edit: 'qualification' }"></ng-container>
+                <nz-table #vpiQualTable class="mb-3" [nzData]="data('ability').qualifications ?? []" [nzLoading]="isTabLoading('ability')"
+                          [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered>
+                  <thead>
+                    <tr>
+                      <th>{{ 'vpi.field.certificate' | translate:'Chứng chỉ' }}</th>
+                      <th>{{ 'vpi.field.certLevel' | translate:'Cấp chứng chỉ' }}</th>
+                      <th>{{ 'epi.field.idcardDate' | translate:'Ngày cấp' }}</th>
+                      <th>{{ 'vpi.field.expireDate' | translate:'Ngày hết hạn' }}</th>
+                      <th>{{ 'vpi.field.certNo' | translate:'Mã chứng chỉ' }}</th>
+                      <th>{{ 'epi.field.issuingAuthority' | translate:'Nơi cấp' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let r of vpiQualTable.data">
+                      <td>{{ r.qualName }}</td>
+                      <td>{{ r.qualLevel }}</td>
+                      <td>{{ r.dateObtained }}</td>
+                      <td>{{ r.validityDate }}</td>
+                      <td>{{ r.qualCardNo }}</td>
+                      <td>{{ r.qualInstitute }}</td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+
+                <!-- Trình độ ngoại ngữ -->
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.section.language' | translate:'Trình độ ngoại ngữ'), icon: 'bx-world' }"></ng-container>
+                <nz-table #vpiLangTable class="mb-3" [nzData]="data('ability').languages ?? []" [nzLoading]="isTabLoading('ability')"
+                          [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered>
+                  <thead>
+                    <tr>
+                      <th>{{ 'vpi.field.language' | translate:'Ngôn ngữ' }}</th>
+                      <th>{{ 'vpi.field.general' | translate:'Tổng hợp' }}</th>
+                      <th>{{ 'vpi.field.speaking' | translate:'Nói' }}</th>
+                      <th>{{ 'vpi.field.reading' | translate:'Đọc' }}</th>
+                      <th>{{ 'vpi.field.writing' | translate:'Viết' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let r of vpiLangTable.data">
+                      <td>{{ r.languageType }}</td>
+                      <td>{{ r.combinedName }}</td>
+                      <td>{{ r.sayName }}</td>
+                      <td>{{ r.readName }}</td>
+                      <td>{{ r.writeName }}</td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+
+                <!-- Thông tin đào tạo (bản gốc không có nút cập nhật) -->
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.section.training' | translate:'Thông tin đào tạo'), icon: 'bx-book-open' }"></ng-container>
+                <nz-table #vpiTrainTable [nzData]="data('ability').trainings ?? []" [nzLoading]="isTabLoading('ability')"
+                          [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered [nzScroll]="{ x: '1000px' }">
+                  <thead>
+                    <tr>
+                      <th>{{ 'vpi.field.trainPlace' | translate:'Địa điểm đào tạo' }}</th>
+                      <th>{{ 'vpi.field.trainType' | translate:'Loại đào tạo' }}</th>
+                      <th>{{ 'vpi.field.trainCourse' | translate:'Chương trình đào tạo' }}</th>
+                      <th>{{ 'vpi.field.trainForm' | translate:'Hình thức đào tạo' }}</th>
+                      <th>{{ 'vpi.field.beginDate' | translate:'Ngày bắt đầu' }}</th>
+                      <th>{{ 'vpi.field.finishDate' | translate:'Ngày kết thúc' }}</th>
+                      <th>{{ 'vpi.field.result' | translate:'Kết quả' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let r of vpiTrainTable.data">
+                      <td>{{ r.trainAddress }}</td>
+                      <td>{{ r.trainDiffName }}</td>
+                      <td>{{ r.courseName }}</td>
+                      <td>{{ r.trainFormName }}</td>
+                      <td>{{ r.impleStartDate }}</td>
+                      <td>{{ r.impleEndDate }}</td>
+                      <td>{{ r.evaResult }}</td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+              </ng-template>
+            </nz-tab>
+
+            <!-- ========== Tab: Khen thưởng / Kỷ luật ========== -->
+            <nz-tab [nzTitle]="'vpi.tab.reward' | translate:'Khen thưởng / Kỷ luật'">
+              <ng-template nz-tab>
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.section.reward' | translate:'Thông tin khen thưởng'), icon: 'bx-trophy', edit: 'reward' }"></ng-container>
+                <nz-table #vpiRewardTable class="mb-3" [nzData]="data('reward').rewards ?? []" [nzLoading]="isTabLoading('reward')"
+                          [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered>
+                  <thead>
+                    <tr>
+                      <th>{{ 'vpi.field.reward' | translate:'Khen thưởng' }}</th>
+                      <th>{{ 'vpi.field.rewardDate' | translate:'Ngày khen thưởng' }}</th>
+                      <th>{{ 'vpi.field.rewardUnit' | translate:'Đơn vị trao thưởng' }}</th>
+                      <th>{{ 'vpi.field.bonus' | translate:'Tiền thưởng' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let r of vpiRewardTable.data">
+                      <td>{{ r.rewardTypeName }}</td>
+                      <td>{{ r.rewardDate }}</td>
+                      <td>{{ r.rewardCnpy }}</td>
+                      <td>{{ r.reward }}</td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.section.punishment' | translate:'Thông tin kỷ luật'), icon: 'bx-error', edit: 'punishment' }"></ng-container>
+                <nz-table #vpiPunishTable [nzData]="data('reward').punishments ?? []" [nzLoading]="isTabLoading('reward')"
+                          [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered [nzScroll]="{ x: '900px' }">
+                  <thead>
+                    <tr>
+                      <th>{{ 'vpi.field.punishDate' | translate:'Ngày kỷ luật' }}</th>
+                      <th>{{ 'vpi.field.punishCode' | translate:'Mã kỷ luật' }}</th>
+                      <th>{{ 'vpi.field.releaseDate' | translate:'Ngày xóa bỏ' }}</th>
+                      <th>{{ 'vpi.field.punishUnit' | translate:'Đơn vị kỷ luật' }}</th>
+                      <th>{{ 'vpi.field.paycutStart' | translate:'Ngày giảm lương' }}</th>
+                      <th>{{ 'vpi.field.paycutEnd' | translate:'Ngày kết thúc giảm lương' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let r of vpiPunishTable.data">
+                      <td>{{ r.punishDate }}</td>
+                      <td>{{ r.punishCodeName }}</td>
+                      <td>{{ r.releaseDate }}</td>
+                      <td>{{ r.punishDepartment }}</td>
+                      <td>{{ r.paycutStartDate }}</td>
+                      <td>{{ r.paycutEndDate }}</td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+              </ng-template>
+            </nz-tab>
+
+            <!-- ========== Tab: Hạng mục đặc biệt ========== -->
+            <nz-tab [nzTitle]="'vpi.tab.special' | translate:'Hạng mục đặc biệt'">
+              <ng-template nz-tab>
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.tab.special' | translate:'Hạng mục đặc biệt'), icon: 'bx-star' }"></ng-container>
+                <nz-table #vpiSpecTable [nzData]="data('special').specialMatters ?? []" [nzLoading]="isTabLoading('special')"
+                          [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered>
+                  <thead>
+                    <tr>
+                      <th>{{ 'vpi.field.createDate' | translate:'Ngày tạo' }}</th>
+                      <th>{{ 'vpi.field.infoCode' | translate:'Mã thông tin' }}</th>
+                      <th>{{ 'vpi.field.subject' | translate:'Tiêu đề' }}</th>
+                      <th>{{ 'vpi.field.changedBy' | translate:'Người thay đổi' }}</th>
+                      <th>{{ 'vpi.field.changedDate' | translate:'Thời gian thay đổi' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let r of vpiSpecTable.data">
+                      <td>{{ r.registrationDate }}</td>
+                      <td>{{ r.inforDisName }}</td>
+                      <td>{{ r.generationTitle }}</td>
+                      <td>{{ r.changedBy }}</td>
+                      <td>{{ r.changedDate }}</td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+              </ng-template>
+            </nz-tab>
+
+            <!-- ========== Tab: Thông tin bằng cấp ========== -->
+            <nz-tab [nzTitle]="'vpi.tab.document' | translate:'Thông tin bằng cấp'">
+              <ng-template nz-tab>
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.tab.document' | translate:'Thông tin bằng cấp'), icon: 'bx-certification' }"></ng-container>
+                <nz-table #vpiDocTable [nzData]="data('document').passports ?? []" [nzLoading]="isTabLoading('document')"
+                          [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered [nzScroll]="{ x: '900px' }">
+                  <thead>
+                    <tr>
+                      <th>{{ 'epi.field.fullName' | translate:'Họ tên' }}</th>
+                      <th>{{ 'epi.field.relationship' | translate:'Quan hệ' }}</th>
+                      <th>{{ 'vpi.field.docName' | translate:'Tên bằng cấp' }}</th>
+                      <th>{{ 'vpi.field.docNo' | translate:'Mã bằng cấp' }}</th>
+                      <th>{{ 'vpi.field.expireDate' | translate:'Ngày hết hạn' }}</th>
+                      <th>{{ 'epi.field.issuingAuthority' | translate:'Nơi cấp' }}</th>
+                      <th>{{ 'common.remark' | translate:'Ghi chú' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let r of vpiDocTable.data">
+                      <td>{{ r.relationName }}</td>
+                      <td>{{ r.relation }}</td>
+                      <td>{{ r.certificateTypeName }}</td>
+                      <td>{{ r.certificateNum }}</td>
+                      <td>{{ r.certificateDate }}</td>
+                      <td>{{ r.officeName }}</td>
+                      <td>{{ r.remark }}</td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+              </ng-template>
+            </nz-tab>
+
+          </nz-tabs>
         </div>
       </div>
 
     </ng-container>
-
-  </div>
+  </nz-spin>
 </div>
 
-<!-- ===== Modal chọn nhân viên ===== -->
+<!-- Tiêu đề 1 khối dữ liệu + nút "Cập nhật" (mở trang quản lý tương ứng - xem EDIT_ROUTES) -->
+<ng-template #vpiSecHeader let-title="title" let-icon="icon" let-edit="edit">
+  <div class="vpi-sec-header">
+    <strong><i class="bx me-1" [ngClass]="icon"></i>{{ title }}</strong>
+    <button *ngIf="edit" nz-button nzSize="small" type="button" (click)="openEdit(edit)">
+      <i class="bx bx-edit me-1"></i>{{ 'common.update' | translate:'Cập nhật' }}
+    </button>
+  </div>
+</ng-template>
+
+<!-- ===== Modal chọn nhân viên (thay popup viewEmpInfoListTanchu bản gốc) ===== -->
 <nz-modal [nzVisible]="pickerVisible()" [nzTitle]="'empSearch.title' | translate:'Tìm kiếm nhân viên'"
-          nzWidth="800px" (nzOnCancel)="closePicker()" [nzFooter]="null">
+          nzWidth="860px" (nzOnCancel)="closePicker()" [nzFooter]="null">
   <ng-container *nzModalContent>
     <form class="row g-2 align-items-end mb-3" (ngSubmit)="pickerSearch()">
       <div class="col-md-8">
-        <label class="form-label">{{ 'empSearch.field.keyword' | translate:'Mã nhân viên / Họ tên' }}</label>
-        <input nz-input [(ngModel)]="pickerKeyword" name="vpiPickerKeyword"
-               [placeholder]="'empSearch.placeholder.keyword' | translate:'Nhập mã hoặc họ tên'"
-               (keydown.enter)="$event.preventDefault(); pickerSearch()">
+        <label class="form-label" for="vpi-picker-keyword">{{ 'vpi.field.searchKey' | translate:'Mã nhân viên/Họ tên' }}</label>
+        <input nz-input id="vpi-picker-keyword" name="vpiPickerKeyword" [(ngModel)]="pickerKeyword"
+               [placeholder]="'vpi.field.searchKey' | translate:'Mã nhân viên/Họ tên'">
       </div>
       <div class="col-md-4">
         <button nz-button nzType="primary" type="submit">
-          <i class="bx bx-search"></i> {{ 'common.search' | translate:'Tìm kiếm' }}
+          <i class="bx bx-search me-1"></i>{{ 'common.search' | translate:'Tìm kiếm' }}
         </button>
       </div>
     </form>
 
-    <nz-table [nzData]="pickerRows()" [nzLoading]="pickerLoading()" [nzPageSize]="10" nzSize="small" #vpiPickerTable>
+    <nz-table #vpiPickerTable [nzData]="pickerRows()" [nzLoading]="pickerLoading()" [nzPageSize]="10" nzSize="small">
       <thead>
         <tr>
           <th class="text-center" nzWidth="60px">{{ 'empSearch.col.no' | translate:'STT' }}</th>
@@ -237,15 +593,17 @@
           <th>{{ 'common.empName' | translate:'Họ tên' }}</th>
           <th>{{ 'common.deptName' | translate:'Phòng ban' }}</th>
           <th>{{ 'epi.field.position' | translate:'Chức vụ' }}</th>
+          <th>{{ 'vpi.field.status' | translate:'Trạng thái' }}</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let row of vpiPickerTable.data; let i = index" class="vpi-row-clickable" (click)="selectPickedEmployee(row)">
-          <td class="text-center">{{ i + 1 }}</td>
+        <tr *ngFor="let row of vpiPickerTable.data; let idx = index" class="vpi-row-clickable" (click)="selectEmployee(row)">
+          <td class="text-center">{{ (vpiPickerTable.nzPageIndex - 1) * vpiPickerTable.nzPageSize + idx + 1 }}</td>
           <td>{{ row.empId }}</td>
           <td>{{ row.localName }}</td>
-          <td>{{ row.deptName || row.deptNo }}</td>
-          <td>{{ row.position }}</td>
+          <td>{{ row.deptName }}</td>
+          <td>{{ row.postGradeName }}</td>
+          <td>{{ row.empOfficeName }}</td>
         </tr>
       </tbody>
     </nz-table>

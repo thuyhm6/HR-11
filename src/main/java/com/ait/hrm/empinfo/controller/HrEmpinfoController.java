@@ -7,7 +7,6 @@ import com.ait.hrm.empinfo.model.HrAddressMatters;
 import com.ait.hrm.empinfo.model.HrEducation;
 import com.ait.hrm.empinfo.model.HrEmergencyAddress;
 import com.ait.hrm.empinfo.model.HrFamily;
-import com.ait.hrm.empinfo.model.HrPersonalInfo;
 import com.ait.hrm.empinfo.model.HrPunishment;
 import com.ait.hrm.empinfo.model.HrReward;
 import com.ait.hrm.empinfo.model.HrSpecialMatter;
@@ -93,30 +92,8 @@ public class HrEmpinfoController {
     @Autowired
     private HrExpInsideService hrExpInsideService;
 
-    // Trang Thymeleaf viewPersonalInfo.html (vốn chỉ là template demo Larkon hardcode, chưa từng bind
-    // dữ liệu thật) đã được thay bằng Angular route /view-personal-info (xem ViewPersonalInfoComponent).
-    // Trang mới cho phép tra cứu 1 nhân viên bất kỳ rồi hiển thị thông tin cá nhân/địa chỉ/gia đình/
-    // khẩn cấp bằng nz-table, gọi lại nguyên API /api/address, /api/family, /api/emergency-address bên
-    // dưới - chỉ thêm API /api/personalInfo để lấy HrPersonalInfo theo personId.
-
-    /**
-     * API lấy thông tin cá nhân (HR_PERSONAL_INFO) theo personId - dùng cho trang tra cứu thông tin cá
-     * nhân nhân viên (Angular /view-personal-info)
-     */
-    @GetMapping("/api/personalInfo")
-    @ResponseBody
-    public ResponseEntity<?> getPersonalInfo(@RequestParam("personId") String personId) {
-        try {
-            HrPersonalInfo info = hrPersonalInfoService.getPersonalInfoByPersonId(personId);
-            if (info == null) {
-                return ResponseEntity.status(404).body("Không tìm thấy thông tin");
-            }
-            return ResponseEntity.ok(info);
-        } catch (Exception e) {
-            log.error("Lỗi lấy thông tin cá nhân personId={}: ", personId, e);
-            return ResponseEntity.status(500).body("Loi he thong. Vui long thu lai.");
-        }
-    }
+    // Trang hrm/empinfo/viewPersonalInfo (JSP dự án HTSV) đã được chuyển sang Angular route
+    // /view-personal-info - API riêng nằm ở HrPersonalInfoViewController (/api/personalInfoView/**).
 
     // Trang Thymeleaf viewTempEmpInfoList.html đã được thay bằng Angular route /view-temp-emp-info-list
     // (GET /export cũ trỏ tới view hrm/empinfo/exportFemaleEmployees không tồn tại trong repo - đã bỏ,

@@ -129,17 +129,30 @@
             REMARK,
             AR_DATE_STR,
             R_TIME,
-            ACTIVITY
+            ACTIVITY,
+            CREATED_BY,
+            CREATED_IP,
+            CREATE_DATE,
+            UPDATED_BY,
+            UPDATED_IP,
+            UPDATE_DATE
         ) VALUES (
             AR_RECORDS_SEQ.NEXTVAL,
             #{cardNo,    jdbcType=VARCHAR},
             #{empId,     jdbcType=VARCHAR},
             #{doorType,  jdbcType=VARCHAR},
-            'H',
+            <!-- Dữ liệu import Excel = nhập tay -> chờ quản lý phê duyệt ('P'), xem màn hình view-ar-card-record-approve -->
+            'P',
             #{remark,    jdbcType=VARCHAR},
             #{arDateStr, jdbcType=VARCHAR},
             TO_DATE(#{rDate, jdbcType=VARCHAR} || ' ' || #{rTime, jdbcType=VARCHAR}, 'YYYY/MM/DD HH24:MI'),
-            1
+            1,
+            #{adminID,   jdbcType=VARCHAR},
+            #{adminIP,   jdbcType=VARCHAR},
+            SYSDATE,
+            #{adminID,   jdbcType=VARCHAR},
+            #{adminIP,   jdbcType=VARCHAR},
+            SYSDATE
         )
     </insert>
 

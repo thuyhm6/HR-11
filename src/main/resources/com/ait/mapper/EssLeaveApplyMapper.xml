@@ -397,6 +397,9 @@
             APPLY_LENGTH,
             AFFIRM_FLAG,
             CONFIRM_FLAG, CPNY_ID, CREATE_DATE, CREATED_BY, CREATED_IP, ACTIVITY
+            <if test="cleverseSync != null and cleverseSync == true">
+                , SEND_EMAIL_FLAG, MISDOCID
+            </if>
         ) VALUES (
             #{applyNo, jdbcType=VARCHAR}, #{personId, jdbcType=VARCHAR}, SYSDATE,
             TO_DATE(#{leaveFromTime, jdbcType=VARCHAR}, 'YYYY-MM-DD HH24:MI'),
@@ -411,6 +414,12 @@
             ),
             '14014306',
             0, #{cpnyId, jdbcType=VARCHAR}, SYSDATE, #{adminID, jdbcType=VARCHAR}, #{adminIP, jdbcType=VARCHAR}, 1
+            <if test="cleverseSync != null and cleverseSync == true">
+                <!-- Đơn xin phép của nhân viên (sst-apply-attendance): sinh khóa tài liệu Cleverse giống
+                     insertOvertimeApply (đơn tăng ca) để CleverseApprovalMapper.selectWaitSendApplyList chọn được
+                     (điều kiện MISDOCID IS NOT NULL AND SEND_EMAIL_FLAG = 0) và gửi sang hộp phê duyệt Cleverse. -->
+                , 0, TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS') || LPAD(MISDOCID.NEXTVAL, 7, 0)
+            </if>
         )
     </insert>
 

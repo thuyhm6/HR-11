@@ -18,4 +18,10 @@ public interface ArCardRecordService {
     Map<String, Object> deleteByRecordNo(Long recordNo);
 
     Map<String, Object> importFromDevice(String fromDate, String toDate);
+
+    /** Danh sách dữ liệu quẹt thẻ nhập tay chờ duyệt (approveStatus rỗng/PENDING) hoặc đã duyệt (APPROVED) */
+    DataTablesResponse<ArCardRecordDto> getApprovePageList(ArCardRecordDto dto);
+
+    /** Phê duyệt dữ liệu quẹt thẻ nhập tay: INSERT_BY 'P' -> 'H' + ghi AR_SHIFT_CHANGE để tính lại công */
+    Map<String, Object> approveRecords(java.util.List<Long> recordNoList);
 }

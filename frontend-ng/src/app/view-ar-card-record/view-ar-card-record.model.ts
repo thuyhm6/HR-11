@@ -20,7 +20,15 @@ export interface ArCardRecordDto {
   shiftNo: string;
   shiftName: string;
   swipeDatetime: string;
+  // Màn hình phê duyệt dữ liệu nhập tay (view-ar-card-record-approve)
+  createdByName?: string;
+  createDate?: string;
+  updatedByName?: string;
+  updateDate?: string;
 }
+
+/** INSERT_BY = 'P': dữ liệu nhập tay (thêm/sửa/import Excel) chưa được quản lý phê duyệt. */
+export const INSERT_BY_PENDING = 'P';
 
 /** Tương ứng với response DataTablesResponse<T> (backend vẫn phân trang server-side, xem service). */
 export interface DataTablesResponse<T> {

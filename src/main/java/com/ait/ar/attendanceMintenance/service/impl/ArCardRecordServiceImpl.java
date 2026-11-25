@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -60,13 +61,15 @@ public class ArCardRecordServiceImpl implements ArCardRecordService {
         }
     }
 
+    /** Bản ghi thêm/sửa tay được lưu INSERT_BY='P' (chờ quản lý phê duyệt) - xem ArCardRecordMapper.xml. */
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> insertRecord(ArCardRecordDto dto) {
         Map<String, Object> result = new HashMap<>();
         try {
             int rows = mapper.insertRecord(dto);
             if (rows > 0) {
+                mapper.insertShiftChange(dto.getPersonId(), dto.getSwipeDatetime(), "页面添加打卡");
                 result.put("success", true);
                 result.put("message", "Thêm bản ghi thành công.");
             } else {
@@ -74,7 +77,8 @@ public class ArCardRecordServiceImpl implements ArCardRecordService {
                 result.put("message", "Không thêm được bản ghi.");
             }
         } catch (Exception e) {
-            log.error("[ArCardRecordService] insertRecord error", e);
+            log.error("[ArCardRecordService] insertRecord error: {}", e.getMessage(), e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             result.put("success", false);
             result.put("message", "Lỗi hệ thống khi thêm bản ghi: " + e.getMessage());
         }
@@ -82,12 +86,13 @@ public class ArCardRecordServiceImpl implements ArCardRecordService {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> updateRecord(ArCardRecordDto dto) {
         Map<String, Object> result = new HashMap<>();
         try {
             int rows = mapper.updateRecord(dto);
             if (rows > 0) {
+                mapper.insertShiftChange(dto.getPersonId(), dto.getSwipeDatetime(), "页面修改打卡");
                 result.put("success", true);
                 result.put("message", "Cập nhật bản ghi thành công.");
             } else {
@@ -95,9 +100,54 @@ public class ArCardRecordServiceImpl implements ArCardRecordService {
                 result.put("message", "Không tìm thấy bản ghi để cập nhật.");
             }
         } catch (Exception e) {
-            log.error("[ArCardRecordService] updateRecord error", e);
+            log.error("[ArCardRecordService] updateRecord error: {}", e.getMessage(), e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             result.put("success", false);
             result.put("message", "Lỗi hệ thống khi cập nhật bản ghi: " + e.getMessage());
+        }
+        return result;
+    }
+
+    @Override
+    public DataTablesResponse<ArCardRecordDto> getApprovePageList(ArCardRecordDto dto) {
+        try {
+            if (dto == null) {
+                dto = new ArCardRecordDto();
+            }
+            // Không áp khoảng ngày mặc định: dữ liệu chờ duyệt của mọi ngày đều phải hiển thị (giống bản gốc)
+            int total = mapper.countApproveList(dto);
+            List<ArCardRecordDto> data = total > 0
+                    ? mapper.selectApproveListPage(dto)
+                    : Collections.emptyList();
+            return new DataTablesResponse<>(dto.getDraw(), total, total, data);
+        } catch (Exception e) {
+            log.error("[ArCardRecordService] getApprovePageList error: {}", e.getMessage(), e);
+            return new DataTablesResponse<>(dto != null ? dto.getDraw() : 1, "Lỗi hệ thống khi tải danh sách dữ liệu chờ phê duyệt.");
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> approveRecords(List<Long> recordNoList) {
+        Map<String, Object> result = new HashMap<>();
+        if (recordNoList == null || recordNoList.isEmpty()) {
+            result.put("success", false);
+            result.put("message", "Vui lòng chọn dữ liệu cần phê duyệt!");
+            return result;
+        }
+        try {
+            // Ghi AR_SHIFT_CHANGE trước (chỉ dòng còn 'P'), sau đó mới chuyển 'P' -> 'H'
+            mapper.insertShiftChangeForApprove(recordNoList);
+            int rows = mapper.approveRecords(recordNoList);
+            log.info("[ArCardRecordService] approveRecords: requested={}, approved={}", recordNoList.size(), rows);
+            result.put("success", true);
+            result.put("approved", rows);
+            result.put("message", "Phê duyệt thành công!");
+        } catch (Exception e) {
+            log.error("[ArCardRecordService] approveRecords error: {}", e.getMessage(), e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            result.put("success", false);
+            result.put("message", "Phê duyệt thất bại: " + e.getMessage());
         }
         return result;
     }

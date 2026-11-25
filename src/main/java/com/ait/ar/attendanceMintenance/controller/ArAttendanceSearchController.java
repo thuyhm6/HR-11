@@ -224,6 +224,39 @@ public class ArAttendanceSearchController {
         return ResponseEntity.ok(arCardRecordService.importFromDevice(fromDate, toDate));
     }
 
+    // ===== Phê duyệt dữ liệu quẹt thẻ nhập tay (bản gốc: viewArCardRecordApprove) - Angular /view-ar-card-record-approve =====
+
+    @GetMapping("/api/cardRecordApprove/list")
+    @ResponseBody
+    public ResponseEntity<DataTablesResponse<ArCardRecordDto>> getCardRecordApproveList(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String deptNos,
+            @RequestParam(required = false) String fromDate,
+            @RequestParam(required = false) String toDate,
+            @RequestParam(required = false) String approveStatus,
+            @RequestParam(defaultValue = "1") int draw,
+            @RequestParam(defaultValue = "0") int start,
+            @RequestParam(defaultValue = "25") int length) {
+        ArCardRecordDto dto = new ArCardRecordDto();
+        dto.setKeyword(keyword);
+        dto.setDeptNos(deptNos);
+        dto.setFromDate(fromDate);
+        dto.setToDate(toDate);
+        dto.setApproveStatus(approveStatus);
+        dto.setDraw(draw);
+        dto.setStart(start);
+        dto.setLength(length);
+        return ResponseEntity.ok(arCardRecordService.getApprovePageList(dto));
+    }
+
+    @PostMapping("/api/cardRecordApprove/approve")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> approveCardRecord(@RequestBody ArCardRecordDto dto, HttpSession session) {
+        if (isEssMode(session)) return essAccessDenied();
+        log.info("[cardRecordApprove] approve recordNos={}", dto != null ? dto.getRecordNoList() : null);
+        return ResponseEntity.ok(arCardRecordService.approveRecords(dto != null ? dto.getRecordNoList() : null));
+    }
+
     @PostMapping("/api/macRecordTemp/uploadExcel")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> uploadMacRecordExcel(@RequestParam("file") MultipartFile file, HttpSession session) {

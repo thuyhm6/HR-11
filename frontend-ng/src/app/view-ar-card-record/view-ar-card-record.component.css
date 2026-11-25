@@ -10,3 +10,4 @@ table td {
 .acr-form-row label { font-size: .82rem; font-weight: 600; color: #334155; }
 .acr-form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .acr-required { color: #dc2626; }
+.acr-pending { color: #dc2626; font-weight: 600; }

@@ -26,6 +26,7 @@ import {
   AuthDeptNode,
   EmployeeOption,
   ImportDeviceResult,
+  INSERT_BY_PENDING,
   ShiftOption,
 } from './view-ar-card-record.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
@@ -47,7 +48,7 @@ const I18N_KEYS = [
   'acr.btn.importFromDevice', 'acr.imp.title', 'acr.imp.btnRun', 'acr.imp.processing',
   'acr.imp.msg.selectDate', 'acr.imp.result.total', 'acr.imp.result.imported', 'acr.imp.result.skipped',
   'acr.imp.result.notFound', 'mep.msg.loadDeptFailed', 'applyAtt.importResult', 'applyAtt.saveError',
-  'applyAtt.sendError',
+  'applyAtt.sendError', 'ar.viewArCardRecordApprove.title.pending', 'ar.viewArCardRecordApprove.title.menu',
 ];
 
 /** INSERT_BY của bản ghi tự động (Máy quẹt thẻ='M', Import Excel='A') - không cho tick chọn/xóa,
@@ -233,6 +234,26 @@ export class ViewArCardRecordComponent implements OnInit {
     return this.selectedRecordNos().has(recordNo);
   }
 
+  /** Dữ liệu nhập tay (thêm/sửa/import Excel) chưa được quản lý phê duyệt - INSERT_BY='P'. */
+  isPending(row: ArCardRecordDto): boolean {
+    return (row.insertBy || '').toUpperCase() === INSERT_BY_PENDING;
+  }
+
+  private dataSourceLabel(row: ArCardRecordDto): string {
+    return this.isPending(row)
+      ? this.i18n.t('ar.viewArCardRecordApprove.title.pending', 'Nhập tay - chưa phê duyệt')
+      : row.dataSourceName;
+  }
+
+  /** Mở màn hình phê duyệt dữ liệu quẹt thẻ nhập tay (bản gốc: viewArCardRecordApprove). */
+  openApprovePage(): void {
+    this.tabs.openTab(
+      '/view-ar-card-record-approve',
+      this.i18n.t('ar.viewArCardRecordApprove.title.menu', 'Chấm công nhập tay chờ phê duyệt'),
+      'route',
+    );
+  }
+
   toggleRow(recordNo: number, checked: boolean): void {
     const next = new Set(this.selectedRecordNos());
     if (checked) next.add(recordNo);
@@ -266,7 +287,7 @@ export class ViewArCardRecordComponent implements OnInit {
     ];
     const dataRows = this.rows().map((r, i) => [
       i + 1, r.empId, r.localName, r.deptName, r.postGradeName, r.shiftName,
-      r.arDateStr, r.swipeTime, r.doorType, r.dataSourceName,
+      r.arDateStr, r.swipeTime, r.doorType, this.dataSourceLabel(r),
     ]);
 
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);

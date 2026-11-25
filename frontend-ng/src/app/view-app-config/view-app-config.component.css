@@ -1,0 +1,23 @@
+.vac-key {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12.5px;
+  word-break: break-all;
+}
+
+.vac-env {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 11.5px;
+}
+
+.vac-value {
+  word-break: break-all;
+  font-size: 12.5px;
+}
+
+.vac-row-pending > td {
+  background: #fffbe6;
+}
+
+.vac-hint code {
+  word-break: break-all;
+}

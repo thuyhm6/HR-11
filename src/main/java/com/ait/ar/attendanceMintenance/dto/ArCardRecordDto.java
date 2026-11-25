@@ -45,6 +45,16 @@ public class ArCardRecordDto {
     // Dùng cho xóa nhiều bản ghi (comma-separated recordNos)
     private String recordNos;
 
+    // ===== Phê duyệt dữ liệu quẹt thẻ nhập tay (INSERT_BY 'P' -> 'H') =====
+    /** Lọc màn hình phê duyệt: PENDING (mặc định, INSERT_BY='P') / APPROVED (INSERT_BY='H') */
+    private String approveStatus;
+    /** Danh sách RECORD_NO cần phê duyệt */
+    private java.util.List<Long> recordNoList;
+    private String createdByName;
+    private String createDate;
+    private String updatedByName;
+    private String updateDate;
+
     // Phân trang
     private int draw;
     private int start;

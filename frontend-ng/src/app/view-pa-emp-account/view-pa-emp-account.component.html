@@ -80,7 +80,7 @@
             <th class="text-center" nzWidth="110px">{{ 'pa.empAccount.dateStarted' | translate:'Ngày vào làm' }}</th>
             <th nzWidth="150px">{{ 'pa.empAccount.bank' | translate:'Ngân hàng' }}</th>
             <th nzWidth="150px">{{ 'pa.empAccount.accountNo' | translate:'Tài khoản ngân hàng' }}</th>
-            <th nzWidth="150px">{{ 'pa.empAccount.accountAddress' | translate:'Chi nhánh' }}</th>
+            <th nzWidth="150px">{{ 'pa.empAccount.accountName' | translate:'Chi nhánh' }}</th>
             <th nzWidth="130px">{{ 'pa.empAccount.securityNo' | translate:'Mã số BH' }}</th>
             <th nzWidth="130px">{{ 'pa.empAccount.taxNo' | translate:'Mã số thuế' }}</th>
             <th class="text-center" nzWidth="130px">{{ 'pa.empAccount.createdBy' | translate:'Người tạo' }}</th>
@@ -107,7 +107,7 @@
             <td class="text-center">{{ toDmy(row.dateStarted) }}</td>
             <td [attr.title]="row.accountTypeName || null">{{ row.accountTypeName }}</td>
             <td [attr.title]="row.accountNo || null">{{ row.accountNo }}</td>
-            <td [attr.title]="row.accountAddress || null">{{ row.accountAddress }}</td>
+            <td [attr.title]="row.accountName || null">{{ row.accountName }}</td>
             <td [attr.title]="row.securityNo || null">{{ row.securityNo }}</td>
             <td [attr.title]="row.taxNo || null">{{ row.taxNo }}</td>
             <td class="text-center">{{ row.createdBy }}</td>
@@ -159,12 +159,12 @@
         <input nz-input [(ngModel)]="form.accountNo" name="vpeaFormAccountNo">
       </div>
       <div class="col-md-6">
-        <label class="form-label fw-semibold">{{ 'pa.empAccount.accountAddress' | translate:'Chi nhánh' }}</label>
-        <input nz-input [(ngModel)]="form.accountAddress" name="vpeaFormAccountAddress">
+        <label class="form-label fw-semibold">{{ 'pa.empAccount.accountName' | translate:'Chi nhánh' }}</label>
+        <input nz-input [(ngModel)]="form.accountName" name="vpeaFormAccountName">
       </div>
       <div class="col-md-6">
-        <label class="form-label fw-semibold">{{ 'pa.empAccount.accountName' | translate:'Tên tài khoản' }}</label>
-        <input nz-input [(ngModel)]="form.accountName" name="vpeaFormAccountName">
+        <label class="form-label fw-semibold">{{ 'pa.empAccount.accountAddress' | translate:'Địa chỉ' }}</label>
+        <input nz-input [(ngModel)]="form.accountAddress" name="vpeaFormAccountAddress">
       </div>
       <div class="col-md-6">
         <label class="form-label fw-semibold">{{ 'pa.empAccount.securityNo' | translate:'Mã số BHXH' }}</label>

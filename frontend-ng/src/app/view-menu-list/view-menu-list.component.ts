@@ -14,6 +14,7 @@ import { NzTreeSelectModule } from 'ng-zorro-antd/tree-select';
 import { NzTreeNodeOptions } from 'ng-zorro-antd/tree';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
+import { Observable, forkJoin, map } from 'rxjs';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { MenuSavePayload, SyMenuDto } from './view-menu-list.model';
@@ -27,7 +28,7 @@ const I18N_KEYS = [
   'common.search', 'common.clearFilter', 'common.addNew', 'common.exportExcel',
   'common.save', 'common.close', 'common.delete', 'common.edit', 'common.confirm', 'common.cancel',
   'common.noData', 'common.totalRows', 'common.loadFail', 'common.saveSuccess', 'common.saveFail',
-  'common.deleteSuccess', 'common.deleteFail',
+  'common.deleteSuccess', 'common.deleteFail', 'common.selectAll',
   'sys.basic.viewMenuList.search.keyword', 'sys.basic.viewMenuList.search.keyword.placeholder',
   'sys.basic.viewMenuList.col.menuCode', 'sys.basic.viewMenuList.col.nameVi', 'sys.basic.viewMenuList.col.nameEn',
   'sys.basic.viewMenuList.col.parentMenu', 'sys.basic.viewMenuList.col.url', 'sys.basic.viewMenuList.col.orderNo',
@@ -99,6 +100,10 @@ export class ViewMenuListComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
 
   searchKeyword = '';
+  /** Điều kiện lọc "Menu cha": hiển thị toàn bộ menu con (mọi cấp) của menu được chọn. */
+  searchParentNo: string | null = null;
+  /** Cây menu cha cho ô lọc - dựng từ toàn bộ menu, không loại trừ nhánh nào. */
+  readonly filterParentNodes = signal<NzTreeNodeOptions[]>([]);
 
   readonly modalVisible = signal(false);
   readonly saving = signal(false);
@@ -132,9 +137,17 @@ export class ViewMenuListComponent implements OnInit {
   search(): void {
     this.loading.set(true);
     this.errorMessage.set(null);
-    this.api.list(this.searchKeyword).subscribe({
-      next: (rows) => {
-        this.rows.set(rows ?? []);
+    // Keyword vẫn lọc ở backend như cũ; cần thêm toàn bộ menu (keyword rỗng) để dựng cây lọc "Menu cha"
+    // và tính nhánh con. Keyword rỗng thì 1 lần gọi dùng được cho cả hai.
+    const keyword = this.searchKeyword;
+    const request$: Observable<[SyMenuDto[], SyMenuDto[]]> = keyword
+      ? forkJoin([this.api.list(keyword), this.api.list('')])
+      : this.api.list('').pipe(map((all): [SyMenuDto[], SyMenuDto[]] => [all, all]));
+    request$.subscribe({
+      next: ([rows, all]) => {
+        this.allMenus = all ?? [];
+        this.filterParentNodes.set(this.buildParentMenuTree(this.allMenus, null));
+        this.rows.set(this.filterByParent(rows ?? []));
         this.loading.set(false);
       },
       error: () => {
@@ -147,7 +160,30 @@ export class ViewMenuListComponent implements OnInit {
 
   clearSearch(): void {
     this.searchKeyword = '';
+    this.searchParentNo = null;
     this.search();
+  }
+
+  /** Giữ lại các menu thuộc nhánh con (mọi cấp) của menu cha đang chọn; chưa chọn thì trả nguyên danh sách. */
+  private filterByParent(rows: SyMenuDto[]): SyMenuDto[] {
+    const parentNo = this.searchParentNo;
+    if (!parentNo) return rows;
+    const childrenOf = new Map<string, string[]>();
+    this.allMenus.forEach((m) => {
+      if (!m.menuParentNo) return;
+      const arr = childrenOf.get(m.menuParentNo) ?? [];
+      arr.push(m.menuNo);
+      childrenOf.set(m.menuParentNo, arr);
+    });
+    const descendants = new Set<string>();
+    const stack = [...(childrenOf.get(parentNo) ?? [])];
+    while (stack.length) {
+      const no = stack.pop()!;
+      if (descendants.has(no)) continue;
+      descendants.add(no);
+      stack.push(...(childrenOf.get(no) ?? []));
+    }
+    return rows.filter((r) => descendants.has(r.menuNo));
   }
 
   // ==================== Modal Thêm mới / Cập nhật ====================

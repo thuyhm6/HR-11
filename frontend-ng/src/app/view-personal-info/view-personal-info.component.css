@@ -1,6 +1,56 @@
+.vpi-search {
+  width: 260px;
+  max-width: 100%;
+}
+
+.vpi-search .bx {
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.vpi-summary {
+  font-weight: 600;
+  color: var(--bs-primary, #1677ff);
+}
+
+.vpi-empty-icon {
+  font-size: 56px;
+  opacity: 0.4;
+}
+
+.vpi-photo-wrap {
+  flex: 0 0 auto;
+  text-align: center;
+}
+
+.vpi-photo {
+  width: 170px;
+  height: 226px;
+  object-fit: cover;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 4px;
+}
+
+.vpi-info-table th {
+  background-color: var(--bs-tertiary-bg, #f8f9fa);
+  font-weight: 600;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.vpi-info-table td {
+  min-width: 120px;
+}
+
+.vpi-sec-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+}
+
 .vpi-row-clickable {
   cursor: pointer;
-}
-.vpi-row-clickable:hover {
-  background: #fafafa;
 }

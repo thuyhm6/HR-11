@@ -27,6 +27,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -44,11 +45,16 @@ import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Port từ Hanwha_HAE: MailSendApprovalManager.sendAffirmInfoEmailApproval / sendApproval,
@@ -64,6 +70,8 @@ public class CleverseApprovalServiceImpl implements CleverseApprovalService {
     private static final String LEAVE_APPLY_TYPE_NO = "21";
     private static final String OT_OVER_APPLY_TYPE_NO = "310";
     private static final String TEMPLATE_PATH = "cleverse/approvalInfo.htm";
+    private static final DateTimeFormatter SQL_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter ISO_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     /** Tránh 2 request lưu đơn đồng thời cùng lấy 1 đơn SEND_EMAIL_FLAG = 0 và gửi trùng sang Cleverse. */
     private final ReentrantLock sendLock = new ReentrantLock();
@@ -71,9 +79,13 @@ public class CleverseApprovalServiceImpl implements CleverseApprovalService {
     @Autowired
     private CleverseApprovalMapper mapper;
 
-    /** 1: gửi, 0: không gửi (APPROVAL_SEND_FLAG bản gốc) */
-    @Value("${cleverse.approval.send-flag:1}")
-    private String sendFlag;
+    @Autowired
+    private Environment environment;
+
+    /** 1: gửi, 0: không gửi (APPROVAL_SEND_FLAG bản gốc). Đọc mỗi lần dùng để đổi trên màn hình Cấu hình hệ thống (SY_APP_CONFIG) là có hiệu lực ngay */
+    private String sendFlag() {
+        return environment.getProperty("cleverse.approval.send-flag", "1");
+    }
 
     @Value("${cleverse.approval.endpoint}")
     private String approvalEndpoint;
@@ -109,8 +121,9 @@ public class CleverseApprovalServiceImpl implements CleverseApprovalService {
     private String syncAdminIp;
 
     /** 1: gửi mail báo bảo vệ qua Cleverse MailService, 0: không gửi nhưng vẫn đánh dấu ATTENDACE_FLAG (MAIL_SEND_FLAG bản gốc) */
-    @Value("${cleverse.mail.send-flag:0}")
-    private String mailSendFlag;
+    private String mailSendFlag() {
+        return environment.getProperty("cleverse.mail.send-flag", "0");
+    }
 
     @Value("${cleverse.mail.endpoint:https://epdev.cleverse.hanwha.com/soap/mail/axis/services/MailService}")
     private String mailEndpoint;
@@ -146,8 +159,8 @@ public class CleverseApprovalServiceImpl implements CleverseApprovalService {
     @Override
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public int sendAffirmInfoEmailApproval() {
-        if (!"1".equals(sendFlag)) {
-            log.debug("[Cleverse] sendAffirmInfoEmailApproval skipped (send-flag={})", sendFlag);
+        if (!"1".equals(sendFlag())) {
+            log.debug("[Cleverse] sendAffirmInfoEmailApproval skipped (send-flag={})", sendFlag());
             return 0;
         }
         sendLock.lock();
@@ -200,8 +213,8 @@ public class CleverseApprovalServiceImpl implements CleverseApprovalService {
     @Override
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public int synchronizationApprovalStatus() {
-        if (!"1".equals(sendFlag)) {
-            log.debug("[Cleverse-Sync] skipped (send-flag={})", sendFlag);
+        if (!"1".equals(sendFlag())) {
+            log.debug("[Cleverse-Sync] skipped (send-flag={})", sendFlag());
             return 0;
         }
         try {
@@ -357,8 +370,8 @@ public class CleverseApprovalServiceImpl implements CleverseApprovalService {
     }
 
     private void sendMail(String title, String content, String address) {
-        if (!"1".equals(mailSendFlag)) {
-            log.info("[Cleverse-Mail] skipped (mail send-flag={}), to={}, title={}", mailSendFlag, address, title);
+        if (!"1".equals(mailSendFlag())) {
+            log.info("[Cleverse-Mail] skipped (mail send-flag={}), to={}, title={}", mailSendFlag(), address, title);
             return;
         }
         try {
@@ -661,9 +674,36 @@ public class CleverseApprovalServiceImpl implements CleverseApprovalService {
                 .append(td(apply.getRemark()))
                 .append("</tr>");
 
-        return getTemplate()
+        String html = getTemplate()
                 .replace("[APPLY_PERSON_INFO]", personInfo.toString())
                 .replace("[APPAL_ATT_INFO]", attInfo.toString());
+
+        // 4 ô ẩn trong approvalInfo.htm để phía Cleverse đọc theo class (không hiển thị cho người duyệt)
+        html = fillHiddenCell(html, "applyType", apply.getApplyTypeCode());
+        html = fillHiddenCell(html, "startTime", toIsoDateTime(apply.getFromTime()));
+        html = fillHiddenCell(html, "endTime", toIsoDateTime(apply.getToTime()));
+        html = fillHiddenCell(html, "employeeNo", apply.getEmpId());
+        return html;
+    }
+
+    /** Thay nội dung của &lt;td class="cssClass" ...&gt;...&lt;/td&gt; trong template bằng value (đã escape HTML). */
+    private String fillHiddenCell(String html, String cssClass, String value) {
+        Pattern pattern = Pattern.compile("(<td\\s+class=\"" + Pattern.quote(cssClass) + "\"[^>]*>)[^<]*(</td>)");
+        return pattern.matcher(html)
+                .replaceAll("$1" + Matcher.quoteReplacement(HtmlUtils.htmlEscape(safe(value))) + "$2");
+    }
+
+    /** "DD/MM/YYYY HH24:MI" (định dạng SQL selectWaitSendApplyList) -> "YYYY-MM-DD HH24:MI"; sai định dạng thì giữ nguyên. */
+    private static String toIsoDateTime(String value) {
+        if (isBlank(value)) {
+            return "";
+        }
+        try {
+            return LocalDateTime.parse(value.trim(), SQL_DATE_TIME_FORMAT).format(ISO_DATE_TIME_FORMAT);
+        } catch (DateTimeParseException e) {
+            log.warn("[Cleverse] Cannot convert date time '{}' to yyyy-MM-dd HH:mm", value);
+            return value;
+        }
     }
 
     private String td(String value) {

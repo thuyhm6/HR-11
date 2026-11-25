@@ -57,6 +57,9 @@
               <i class="bx bx-upload"></i> {{ 'common.importExcel' | translate:'Import Excel' }}
             </button>
             <input #excelFileInput type="file" hidden accept=".xlsx,.xls" (change)="onExcelFileSelected($event)">
+            <button nz-button type="button" (click)="openApprovePage()">
+              <i class="bx bx-check-double"></i> {{ 'ar.viewArCardRecordApprove.title.menu' | translate:'Chấm công nhập tay chờ phê duyệt' }}
+            </button>
           </ng-container>
         </div>
       </form>
@@ -106,7 +109,12 @@
             <td class="text-center">{{ row.arDateStr }}</td>
             <td class="text-center">{{ row.swipeTime }}</td>
             <td class="text-center">{{ row.doorType }}</td>
-            <td class="text-center">{{ row.dataSourceName }}</td>
+            <td class="text-center">
+              <span *ngIf="isPending(row); else acrSourceTpl" class="acr-pending">
+                {{ 'ar.viewArCardRecordApprove.title.pending' | translate:'Nhập tay - chưa phê duyệt' }}
+              </span>
+              <ng-template #acrSourceTpl>{{ row.dataSourceName }}</ng-template>
+            </td>
             <td class="text-center" *ngIf="hrmMode">
               <button nz-button nzType="text" nzSize="small" (click)="openEditModal(row)" [title]="'common.action' | translate:'Sửa'">
                 <i class="bx bx-edit text-warning"></i>

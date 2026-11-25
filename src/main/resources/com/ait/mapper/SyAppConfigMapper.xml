@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- Cấu hình hệ thống SY_APP_CONFIG (màn hình /view-app-config). Bảng dùng chung, không theo CPNY_ID. -->
+<mapper namespace="com.ait.sy.appConfig.mapper.SyAppConfigMapper">
+
+    <resultMap id="SyAppConfigResultMap" type="com.ait.sy.appConfig.dto.SyAppConfigDto">
+        <id column="CONFIG_KEY" property="configKey" jdbcType="VARCHAR"/>
+        <result column="CONFIG_VALUE" property="configValue" jdbcType="VARCHAR"/>
+        <result column="CONFIG_GROUP" property="configGroup" jdbcType="VARCHAR"/>
+        <result column="VALUE_TYPE" property="valueType" jdbcType="VARCHAR"/>
+        <result column="ENV_NAME" property="envName" jdbcType="VARCHAR"/>
+        <result column="DESCRIPTION" property="description" jdbcType="VARCHAR"/>
+        <result column="USE_YN" property="useYn" jdbcType="VARCHAR"/>
+        <result column="SORT_NO" property="sortNo" jdbcType="NUMERIC"/>
+        <result column="CREATE_DATE" property="createDate" jdbcType="TIMESTAMP"/>
+        <result column="CREATED_BY" property="createdBy" jdbcType="VARCHAR"/>
+        <result column="UPDATE_DATE" property="updateDate" jdbcType="TIMESTAMP"/>
+        <result column="UPDATED_BY" property="updatedBy" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="columns">
+        CONFIG_KEY, CONFIG_VALUE, CONFIG_GROUP, VALUE_TYPE, ENV_NAME, DESCRIPTION, USE_YN, SORT_NO,
+        CREATE_DATE, CREATED_BY, UPDATE_DATE, UPDATED_BY
+    </sql>
+
+    <select id="selectList" resultMap="SyAppConfigResultMap">
+        SELECT <include refid="columns"/>
+        FROM SY_APP_CONFIG
+        WHERE 1 = 1
+        <if test="configGroup != null and configGroup != ''">
+            AND CONFIG_GROUP = #{configGroup, jdbcType=VARCHAR}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (
+                UPPER(CONFIG_KEY) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                OR UPPER(ENV_NAME) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                OR CONVERTTOUNSIGN(UPPER(DESCRIPTION)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
+            )
+        </if>
+        ORDER BY CONFIG_GROUP, SORT_NO, CONFIG_KEY
+    </select>
+
+    <select id="selectByKey" resultMap="SyAppConfigResultMap">
+        SELECT <include refid="columns"/>
+        FROM SY_APP_CONFIG
+        WHERE CONFIG_KEY = #{configKey, jdbcType=VARCHAR}
+    </select>
+
+    <select id="selectActiveValues" resultMap="SyAppConfigResultMap">
+        SELECT <include refid="columns"/>
+        FROM SY_APP_CONFIG
+        WHERE USE_YN = 'Y' AND CONFIG_VALUE IS NOT NULL
+    </select>
+
+    <insert id="insert">
+        INSERT INTO SY_APP_CONFIG (
+            CONFIG_KEY, CONFIG_VALUE, CONFIG_GROUP, VALUE_TYPE, ENV_NAME, DESCRIPTION, USE_YN, SORT_NO,
+            CREATE_DATE, CREATED_BY, CREATE_IP, UPDATE_DATE, UPDATED_BY, UPDATE_IP
+        ) VALUES (
+            #{configKey, jdbcType=VARCHAR}, #{configValue, jdbcType=VARCHAR}, #{configGroup, jdbcType=VARCHAR},
+            #{valueType, jdbcType=VARCHAR}, #{envName, jdbcType=VARCHAR}, #{description, jdbcType=VARCHAR},
+            #{useYn, jdbcType=VARCHAR}, #{sortNo, jdbcType=NUMERIC},
+            SYSDATE, #{adminID, jdbcType=VARCHAR}, #{adminIP, jdbcType=VARCHAR},
+            SYSDATE, #{adminID, jdbcType=VARCHAR}, #{adminIP, jdbcType=VARCHAR}
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE SY_APP_CONFIG SET
+            CONFIG_VALUE = #{configValue, jdbcType=VARCHAR},
+            CONFIG_GROUP = #{configGroup, jdbcType=VARCHAR},
+            VALUE_TYPE = #{valueType, jdbcType=VARCHAR},
+            ENV_NAME = #{envName, jdbcType=VARCHAR},
+            DESCRIPTION = #{description, jdbcType=VARCHAR},
+            USE_YN = #{useYn, jdbcType=VARCHAR},
+            SORT_NO = #{sortNo, jdbcType=NUMERIC},
+            UPDATE_DATE = SYSDATE,
+            UPDATED_BY = #{adminID, jdbcType=VARCHAR},
+            UPDATE_IP = #{adminIP, jdbcType=VARCHAR}
+        WHERE CONFIG_KEY = #{configKey, jdbcType=VARCHAR}
+    </update>
+
+    <delete id="deleteByKey">
+        DELETE FROM SY_APP_CONFIG
+        WHERE CONFIG_KEY = #{configKey, jdbcType=VARCHAR}
+    </delete>
+
+</mapper>

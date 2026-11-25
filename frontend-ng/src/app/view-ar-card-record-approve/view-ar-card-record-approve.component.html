@@ -1,0 +1,119 @@
+<div class="row">
+  <div class="col-12">
+    <nz-card class="mb-3 sticky-filter-card">
+      <form class="row g-3 align-items-end" (ngSubmit)="search()">
+        <div class="col-md-3">
+          <label class="form-label">{{ 'common.search.empIdOrName' | translate:'Mã nhân viên / Họ tên' }}</label>
+          <input nz-input [(ngModel)]="keyword" name="keyword"
+                 [placeholder]="'common.placeholder.enterEmpId' | translate:'Nhập mã hoặc họ tên'">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ 'common.deptName' | translate:'Phòng ban' }}</label>
+          <nz-tree-select class="w-100" [nzNodes]="deptNodes()" [(ngModel)]="deptNos" name="deptNos"
+                          nzCheckable nzShowSearch nzAllowClear
+                          [nzPlaceHolder]="'common.select' | translate:'Chọn phòng ban'"></nz-tree-select>
+          <div *ngIf="deptTreeErrorMessage()" class="text-danger small mt-1">{{ deptTreeErrorMessage() }}</div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'common.fromDate' | translate:'Từ ngày' }}</label>
+          <nz-date-picker class="w-100" [(ngModel)]="fromDate" name="fromDate" nzFormat="dd/MM/yyyy"></nz-date-picker>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'common.toDate' | translate:'Đến ngày' }}</label>
+          <nz-date-picker class="w-100" [(ngModel)]="toDate" name="toDate" nzFormat="dd/MM/yyyy"></nz-date-picker>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'ar.viewArCardRecordApprove.title.status' | translate:'Trạng thái' }}</label>
+          <nz-select class="w-100" [(ngModel)]="approveStatus" name="approveStatus">
+            <nz-option nzValue="PENDING"
+                       [nzLabel]="'ar.viewArCardRecordApprove.title.pending' | translate:'Nhập tay - chưa phê duyệt'"></nz-option>
+            <nz-option nzValue="APPROVED"
+                       [nzLabel]="'ar.viewArCardRecordApprove.title.approved' | translate:'Đã phê duyệt'"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-12 d-flex align-items-end gap-2 flex-wrap justify-content-end">
+          <button nz-button nzType="primary" type="submit">
+            <i class="bx bx-search"></i> {{ 'common.search' | translate:'Tra cứu' }}
+          </button>
+          <button nz-button type="button" (click)="clearSearch()">
+            <i class="bx bx-x"></i> {{ 'common.clearFilter' | translate:'Xóa lọc' }}
+          </button>
+          <button *ngIf="loadedStatus() === 'PENDING'" nz-button nzType="primary" type="button"
+                  [nzLoading]="approving()" (click)="approveSelected()">
+            <i class="bx bx-check-double"></i> {{ 'ar.viewArCardRecordApprove.button.approve' | translate:'Phê duyệt' }}
+          </button>
+        </div>
+      </form>
+    </nz-card>
+
+    <nz-card>
+      <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
+
+      <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+                [nzTotal]="recordsTotal()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
+                [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzShowTotal]="vacraTotalTpl"
+                (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
+                [nzScroll]="{ x: '1700px', y: 'calc(100vh - 380px)' }"
+                class="table-nowrap">
+        <thead>
+          <tr>
+            <th class="text-center" nzWidth="60px">{{ 'common.stt' | translate:'STT' }}</th>
+            <th class="text-center" nzWidth="50px">
+              <label *ngIf="loadedStatus() === 'PENDING'" nz-checkbox [ngModel]="allPendingChecked"
+                     (ngModelChange)="toggleAll($event)"></label>
+            </th>
+            <th class="text-center" nzWidth="100px">{{ 'common.empId' | translate:'Mã nhân viên' }}</th>
+            <th nzWidth="150px">{{ 'common.empName' | translate:'Họ tên' }}</th>
+            <th nzWidth="170px">{{ 'common.deptName' | translate:'Phòng ban' }}</th>
+            <th nzWidth="110px">{{ 'common.position' | translate:'Chức vụ' }}</th>
+            <th class="text-center" nzWidth="90px">{{ 'attSearch.shiftType' | translate:'Ca' }}</th>
+            <th class="text-center" nzWidth="100px">{{ 'attSearch.workDate' | translate:'Ngày công' }}</th>
+            <th class="text-center" nzWidth="140px">{{ 'acr.col.swipeTime' | translate:'Thời gian quẹt thẻ' }}</th>
+            <th class="text-center" nzWidth="70px">{{ 'acr.col.doorType' | translate:'Loại' }}</th>
+            <th nzWidth="160px">{{ 'acr.col.remark' | translate:'Ghi chú' }}</th>
+            <th class="text-center" nzWidth="170px">{{ 'ar.viewArCardRecordApprove.title.status' | translate:'Trạng thái' }}</th>
+            <th nzWidth="170px">{{ 'ar.viewArCardRecordApprove.title.createdBy' | translate:'Người nhập / Ngày nhập' }}</th>
+            <th nzWidth="170px">{{ 'ar.viewArCardRecordApprove.title.updatedBy' | translate:'Người cập nhật / Phê duyệt' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows(); let i = index">
+            <td class="text-center">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+            <td class="text-center">
+              <label *ngIf="isPending(row)" nz-checkbox [ngModel]="isRowSelected(row.recordNo)"
+                     (ngModelChange)="toggleRow(row.recordNo, $event)"></label>
+            </td>
+            <td class="text-center">{{ row.empId }}</td>
+            <td [attr.title]="row.localName || null">{{ row.localName }}</td>
+            <td [attr.title]="row.deptName || null">{{ row.deptName }}</td>
+            <td [attr.title]="row.postGradeName || null">{{ row.postGradeName }}</td>
+            <td class="text-center">{{ row.shiftName }}</td>
+            <td class="text-center">{{ row.arDateStr }}</td>
+            <td class="text-center">{{ row.swipeTime }}</td>
+            <td class="text-center">{{ row.doorType }}</td>
+            <td [attr.title]="row.remark || null">{{ row.remark }}</td>
+            <td class="text-center">
+              <nz-tag *ngIf="isPending(row); else vacraApprovedTpl" nzColor="red">
+                {{ 'ar.viewArCardRecordApprove.title.pending' | translate:'Nhập tay - chưa phê duyệt' }}
+              </nz-tag>
+              <ng-template #vacraApprovedTpl>
+                <nz-tag nzColor="green">{{ 'ar.viewArCardRecordApprove.title.approved' | translate:'Đã phê duyệt' }}</nz-tag>
+              </ng-template>
+            </td>
+            <td>
+              <div>{{ row.createdByName }}</div>
+              <div class="vacra-sub" *ngIf="row.createDate">{{ row.createDate }}</div>
+            </td>
+            <td>
+              <div>{{ row.updatedByName }}</div>
+              <div class="vacra-sub" *ngIf="row.updateDate">{{ row.updateDate }}</div>
+            </td>
+          </tr>
+        </tbody>
+        <ng-template #vacraTotalTpl let-total>
+          {{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}
+        </ng-template>
+      </nz-table>
+    </nz-card>
+  </div>
+</div>

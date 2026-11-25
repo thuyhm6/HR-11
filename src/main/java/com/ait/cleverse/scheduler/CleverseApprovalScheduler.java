@@ -4,7 +4,7 @@ import com.ait.cleverse.service.CleverseApprovalService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -28,9 +28,13 @@ public class CleverseApprovalScheduler {
     @Autowired
     private CleverseApprovalService cleverseApprovalService;
 
-    /** 1: chạy đồng bộ, 0: không chạy */
-    @Value("${cleverse.approval.sync-flag:1}")
-    private String syncFlag;
+    @Autowired
+    private Environment environment;
+
+    /** 1: chạy đồng bộ, 0: không chạy. Đọc mỗi lần chạy để đổi trên màn hình Cấu hình hệ thống (SY_APP_CONFIG) là có hiệu lực ngay */
+    private String syncFlag() {
+        return environment.getProperty("cleverse.approval.sync-flag", "1");
+    }
 
     /**
      * Gửi lại các đơn còn SEND_EMAIL_FLAG = 0 (vd. lúc lưu đơn mất kết nối Cleverse do DNS/VPN).
@@ -38,7 +42,7 @@ public class CleverseApprovalScheduler {
      */
     //@Scheduled(cron = "${cleverse.approval.resend-cron:0 0/30 * * * *}")
     public void resendPendingApply() {
-        if (!"1".equals(syncFlag)) {
+        if (!"1".equals(syncFlag())) {
             return;
         }
         if (!resending.compareAndSet(false, true)) {
@@ -58,7 +62,7 @@ public class CleverseApprovalScheduler {
 
     //@Scheduled(cron = "${cleverse.approval.sync-cron:30 0/10 * * * *}")
     public void synchronizationApprovalStatus() {
-        if (!"1".equals(syncFlag)) {
+        if (!"1".equals(syncFlag())) {
             return;
         }
         if (!running.compareAndSet(false, true)) {

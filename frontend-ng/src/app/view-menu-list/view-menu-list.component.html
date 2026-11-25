@@ -2,12 +2,20 @@
   <div class="col-12">
     <nz-card class="mb-3 sticky-filter-card">
       <form class="row g-3" (ngSubmit)="search()">
-        <div class="col-md-6">
+        <div class="col-md-4">
           <label class="form-label">{{ 'sys.basic.viewMenuList.search.keyword' | translate:'Từ khóa (Mã, Tên, URL)' }}</label>
           <input nz-input [(ngModel)]="searchKeyword" name="vmlSearchKeyword"
                  [placeholder]="'sys.basic.viewMenuList.search.keyword.placeholder' | translate:'Nhập mã, tên hoặc URL menu'">
         </div>
-        <div class="col-md-6 d-flex align-items-end gap-2 flex-wrap">
+        <div class="col-md-3">
+          <label class="form-label">{{ 'sys.basic.viewMenuList.col.parentMenu' | translate:'Menu Cha' }}</label>
+          <nz-tree-select class="w-100" id="vml-search-parent" [nzNodes]="filterParentNodes()"
+                          [(ngModel)]="searchParentNo" name="vmlSearchParentNo"
+                          (ngModelChange)="search()"
+                          nzShowSearch nzAllowClear [nzDropdownStyle]="{ 'max-height': '350px' }"
+                          [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'"></nz-tree-select>
+        </div>
+        <div class="col-md-5 d-flex align-items-end gap-2 flex-wrap">
           <button nz-button nzType="primary" type="submit">
             <i class="bx bx-search"></i> {{ 'common.search' | translate:'Tìm kiếm' }}
           </button>

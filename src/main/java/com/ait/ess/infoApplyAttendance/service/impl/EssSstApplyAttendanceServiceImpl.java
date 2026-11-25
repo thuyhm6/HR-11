@@ -106,6 +106,9 @@ public class EssSstApplyAttendanceServiceImpl implements EssSstApplyAttendanceSe
             }
 
             params.put("applyNo", "");
+            // Sinh MISDOCID + SEND_EMAIL_FLAG = 0 khi insert để controller đồng bộ đơn sang Cleverse
+            // (sendAffirmInfoEmailApproval) - giống đơn tăng ca sst-ot-apply-info.
+            params.put("cleverseSync", Boolean.TRUE);
             leaveApplyService.saveLeaveApply(params);
             String applyNo = safe(params.get("applyNo"));
 

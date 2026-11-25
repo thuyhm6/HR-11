@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    Trang Tổng hợp thông tin nhân viên (Angular /view-personal-info) - chuyển từ hrm.empinfo.getPersonalInfoByPidNew /
+    gethrEmergencyAddressList / gethrAddressMattersLists / gethrFamilyList / getStartPointList / getExperiencePointList /
+    viewEducationMatter / viewBidMatter / viewForeignLanguage / viewTrain / viewRecognition / viewPunishment /
+    viewSpecialMatter / viewPassportPerson (sqlEmpInfo.xml dự án HTSV). Chỉ đọc.
+    Khác bản gốc: số năm/tháng làm việc và tuổi trả về dạng số (frontend tự ghép chữ "Năm/Tháng/Tuổi" theo i18n thay vì
+    hardcode tiếng Việt trong SQL); trình độ học vấn = bằng cấp của dòng HR_EDUCATION có END_DATE mới nhất (bản gốc
+    dùng ROWNUM trước ORDER BY nên kết quả không xác định).
+-->
+<mapper namespace="com.ait.hrm.empinfo.mapper.HrPersonalInfoViewMapper">
+
+    <!-- ═══════════════════ ResultMaps ═══════════════════ -->
+
+    <resultMap id="InfoResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$Info">
+        <result column="PERSON_ID"                    property="personId"                   jdbcType="VARCHAR"/>
+        <result column="EMPID"                        property="empId"                      jdbcType="VARCHAR"/>
+        <result column="LOCAL_NAME"                   property="localName"                  jdbcType="VARCHAR"/>
+        <result column="ENGLISH_NAME"                 property="englishName"                jdbcType="VARCHAR"/>
+        <result column="DEPT_NAME"                    property="deptName"                   jdbcType="VARCHAR"/>
+        <result column="POST_GRADE_NO_NAME"           property="postGradeNoName"            jdbcType="VARCHAR"/>
+        <result column="MAIN_BUSINESS_NAME"           property="mainBusinessName"           jdbcType="VARCHAR"/>
+        <result column="MAIN_BUSINESS_DES"            property="mainBusinessDes"            jdbcType="VARCHAR"/>
+        <result column="POSITION_NO_NAME"             property="positionNoName"             jdbcType="VARCHAR"/>
+        <result column="COST_CENTER_NAME"             property="costCenterName"             jdbcType="VARCHAR"/>
+        <result column="SHIFT_NO_NAME"                property="shiftNoName"                jdbcType="VARCHAR"/>
+        <result column="EMP_TYPE_NAME"                property="empTypeName"                jdbcType="VARCHAR"/>
+        <result column="HEAD_DEPARTMENT"              property="headDepartment"             jdbcType="VARCHAR"/>
+        <result column="DATE_STARTED"                 property="dateStarted"                jdbcType="VARCHAR"/>
+        <result column="EMP_OFFICE_NAME"              property="empOfficeName"              jdbcType="VARCHAR"/>
+        <result column="EXPERIENCE"                   property="experience"                 jdbcType="VARCHAR"/>
+        <result column="WORK_YEARS"                   property="workYears"                  jdbcType="NUMERIC"/>
+        <result column="WORK_MONTHS"                  property="workMonths"                 jdbcType="NUMERIC"/>
+        <result column="PHOTO_PATH"                   property="photoPath"                  jdbcType="VARCHAR"/>
+        <result column="IDCARD_NO"                    property="idcardNo"                   jdbcType="VARCHAR"/>
+        <result column="IDCARD_START_DATE"            property="idcardStartDate"            jdbcType="VARCHAR"/>
+        <result column="ISSUING_AUTHORITY"            property="issuingAuthority"           jdbcType="VARCHAR"/>
+        <result column="CV_UPDATE_STATUS_NAME"        property="cvUpdateStatusName"         jdbcType="VARCHAR"/>
+        <result column="DOB"                          property="dob"                        jdbcType="VARCHAR"/>
+        <result column="AGE_YEARS"                    property="ageYears"                   jdbcType="NUMERIC"/>
+        <result column="AGE_MONTHS"                   property="ageMonths"                  jdbcType="NUMERIC"/>
+        <result column="ORIGIN"                       property="origin"                     jdbcType="VARCHAR"/>
+        <result column="SEXCODE_NAME"                 property="sexName"                    jdbcType="VARCHAR"/>
+        <result column="DEGREE_NAME"                  property="degreeName"                 jdbcType="VARCHAR"/>
+        <result column="NATIONALITY_NAME"             property="nationalityName"            jdbcType="VARCHAR"/>
+        <result column="NATION_NAME"                  property="nationName"                 jdbcType="VARCHAR"/>
+        <result column="RELIGION"                     property="religion"                   jdbcType="VARCHAR"/>
+        <result column="CELLPHONE"                    property="cellphone"                  jdbcType="VARCHAR"/>
+        <result column="MARITAL_STATUS_NAME"          property="maritalStatusName"          jdbcType="VARCHAR"/>
+        <result column="WEDDING_DATE"                 property="weddingDate"                jdbcType="VARCHAR"/>
+        <result column="POLITICAL_OUTLOOK_NAME"       property="politicalOutlookName"       jdbcType="VARCHAR"/>
+        <result column="EXIST_SINGLE_NAME"            property="existSingleName"            jdbcType="VARCHAR"/>
+        <result column="HOME_PHONE"                   property="homePhone"                  jdbcType="VARCHAR"/>
+        <result column="OFFICE_PHONE"                 property="officePhone"                jdbcType="VARCHAR"/>
+        <result column="RESIDENTIAL_DISTINCTION_NAME" property="residentialDistinctionName" jdbcType="VARCHAR"/>
+        <result column="SING_ID"                      property="singId"                     jdbcType="VARCHAR"/>
+        <result column="REG_PLACE"                    property="regPlace"                   jdbcType="VARCHAR"/>
+        <result column="EMAIL_SECOND"                 property="emailSecond"                jdbcType="VARCHAR"/>
+        <result column="EMAIL"                        property="email"                      jdbcType="VARCHAR"/>
+        <result column="ARMY_OR_NOT"                  property="armyOrNot"                  jdbcType="VARCHAR"/>
+        <result column="OBSTACLE_OR_NOT"              property="obstacleOrNot"              jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="EmergencyResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$Emergency">
+        <id     column="EMERGENCY_NO"        property="emergencyNo"       jdbcType="NUMERIC"/>
+        <result column="EMER_TYPE_NAME"      property="emerTypeName"      jdbcType="VARCHAR"/>
+        <result column="EMER_NAME"           property="emerName"          jdbcType="VARCHAR"/>
+        <result column="EMER_PHONE"          property="emerPhone"         jdbcType="VARCHAR"/>
+        <result column="EMER_PHONE_SECOND"   property="emerPhoneSecond"   jdbcType="VARCHAR"/>
+        <result column="EMER_EMAIL"          property="emerEmail"         jdbcType="VARCHAR"/>
+        <result column="MAIN_LIAISON_OFFICE" property="mainLiaisonOffice" jdbcType="VARCHAR"/>
+        <result column="EMER_ADDRESS"        property="emerAddress"       jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="AddressResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$Address">
+        <id     column="ADDRESS_NO"           property="addressNo"          jdbcType="NUMERIC"/>
+        <result column="ADDRESS_TYPE_NAME"    property="addressTypeName"    jdbcType="VARCHAR"/>
+        <result column="EFFECTIVE_START_DATE" property="effectiveStartDate" jdbcType="VARCHAR"/>
+        <result column="ADDRESS_CONTENT"      property="addressContent"     jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="FamilyResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$Family">
+        <id     column="FAMILY_NO"          property="familyNo"         jdbcType="NUMERIC"/>
+        <result column="FAM_TYPE_NAME"      property="famTypeName"      jdbcType="VARCHAR"/>
+        <result column="FAM_NAME"           property="famName"          jdbcType="VARCHAR"/>
+        <result column="FAM_BORNDATE"       property="famBorndate"      jdbcType="VARCHAR"/>
+        <result column="FAM_PHONE"          property="famPhone"         jdbcType="VARCHAR"/>
+        <result column="FAM_EMAIL"          property="famEmail"         jdbcType="VARCHAR"/>
+        <result column="FAM_COMPANY_NAME"   property="famCompanyName"   jdbcType="VARCHAR"/>
+        <result column="FAM_EDUCATION_NAME" property="famEducationName" jdbcType="VARCHAR"/>
+        <result column="FAM_ADDRESS"        property="famAddress"       jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="StartPointResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$StartPoint">
+        <id     column="SEQ"                  property="seq"                jdbcType="NUMERIC"/>
+        <result column="START_DATE"           property="startDate"          jdbcType="VARCHAR"/>
+        <result column="TRANS_CODE_NAME"      property="transCodeName"      jdbcType="VARCHAR"/>
+        <result column="TRANS_RESOURCE_NAME"  property="transResourceName"  jdbcType="VARCHAR"/>
+        <result column="DEPT_NAME"            property="deptName"           jdbcType="VARCHAR"/>
+        <result column="POST_GRADE_NO_NAME"   property="postGradeNoName"    jdbcType="VARCHAR"/>
+        <result column="MAIN_BUSINESS_NAME"   property="mainBusinessName"   jdbcType="VARCHAR"/>
+        <result column="EMP_OFFICE_NAME"      property="empOfficeName"      jdbcType="VARCHAR"/>
+        <result column="EMP_TYPE_NAME"        property="empTypeName"        jdbcType="VARCHAR"/>
+        <result column="HEAD_DEPARTMENT_NAME" property="headDepartmentName" jdbcType="VARCHAR"/>
+        <result column="POSITION_NO_NAME"     property="positionNoName"     jdbcType="VARCHAR"/>
+        <result column="COST_CENTER_NAME"     property="costCenterName"     jdbcType="VARCHAR"/>
+        <result column="REMARK"               property="remark"             jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="ExperienceResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$Experience">
+        <id     column="WORK_EXPER_NO" property="workExperNo"  jdbcType="NUMERIC"/>
+        <result column="CPNY_NAME"     property="cpnyName"     jdbcType="VARCHAR"/>
+        <result column="START_DATE"    property="startDate"    jdbcType="VARCHAR"/>
+        <result column="END_DATE"      property="endDate"      jdbcType="VARCHAR"/>
+        <result column="DEPT_NAME"     property="deptName"     jdbcType="VARCHAR"/>
+        <result column="PAY_YEAR"      property="payYear"      jdbcType="VARCHAR"/>
+        <result column="RESIGN_REASON" property="resignReason" jdbcType="VARCHAR"/>
+        <result column="REMARK"        property="remark"       jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="EducationResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$Education">
+        <id     column="EDUC_NO"          property="educNo"          jdbcType="NUMERIC"/>
+        <result column="INSTITUTION_NAME" property="institutionName" jdbcType="VARCHAR"/>
+        <result column="DEGREE_NAME"      property="degreeName"      jdbcType="VARCHAR"/>
+        <result column="SUBJECT"          property="subject"         jdbcType="VARCHAR"/>
+        <result column="START_DATE"       property="startDate"       jdbcType="VARCHAR"/>
+        <result column="END_DATE"         property="endDate"         jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="QualificationResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$Qualification">
+        <id     column="QUAL_NO"        property="qualNo"        jdbcType="NUMERIC"/>
+        <result column="QUAL_NAME"      property="qualName"      jdbcType="VARCHAR"/>
+        <result column="QUAL_LEVEL"     property="qualLevel"     jdbcType="VARCHAR"/>
+        <result column="DATE_OBTAINED"  property="dateObtained"  jdbcType="VARCHAR"/>
+        <result column="VALIDITY_DATE"  property="validityDate"  jdbcType="VARCHAR"/>
+        <result column="QUAL_CARD_NO"   property="qualCardNo"    jdbcType="VARCHAR"/>
+        <result column="QUAL_INSTITUTE" property="qualInstitute" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="LanguageResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$Language">
+        <id     column="LANGUAGE_NO"   property="languageNo"   jdbcType="NUMERIC"/>
+        <result column="LANGUAGE_TYPE" property="languageType" jdbcType="VARCHAR"/>
+        <result column="COMBINED_NAME" property="combinedName" jdbcType="VARCHAR"/>
+        <result column="SAY_NAME"      property="sayName"      jdbcType="VARCHAR"/>
+        <result column="READ_NAME"     property="readName"     jdbcType="VARCHAR"/>
+        <result column="WRITE_NAME"    property="writeName"    jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="TrainingResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$Training">
+        <result column="TRAIN_ADDRESS"    property="trainAddress"   jdbcType="VARCHAR"/>
+        <result column="TRAIN_DIFF_NAME"  property="trainDiffName"  jdbcType="VARCHAR"/>
+        <result column="COURSE_NAME"      property="courseName"     jdbcType="VARCHAR"/>
+        <result column="TRAIN_FORM_NAME"  property="trainFormName"  jdbcType="VARCHAR"/>
+        <result column="IMPLE_START_DATE" property="impleStartDate" jdbcType="VARCHAR"/>
+        <result column="IMPLE_END_DATE"   property="impleEndDate"   jdbcType="VARCHAR"/>
+        <result column="EVA_RESULT"       property="evaResult"      jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="RewardResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$Reward">
+        <id     column="REWARD_NO"        property="rewardNo"       jdbcType="NUMERIC"/>
+        <result column="REWARD_TYPE_NAME" property="rewardTypeName" jdbcType="VARCHAR"/>
+        <result column="REWARD_DATE"      property="rewardDate"     jdbcType="VARCHAR"/>
+        <result column="REWARD_CNPY"      property="rewardCnpy"     jdbcType="VARCHAR"/>
+        <result column="REWARD"           property="reward"         jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="PunishmentResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$Punishment">
+        <id     column="PUNISH_NO"         property="punishNo"         jdbcType="NUMERIC"/>
+        <result column="PUNISH_DATE"       property="punishDate"       jdbcType="VARCHAR"/>
+        <result column="PUNISH_CODE_NAME"  property="punishCodeName"   jdbcType="VARCHAR"/>
+        <result column="RELEASE_DATE"      property="releaseDate"      jdbcType="VARCHAR"/>
+        <result column="PUNISH_DEPARTMENT" property="punishDepartment" jdbcType="VARCHAR"/>
+        <result column="PAYCUT_START_DATE" property="paycutStartDate"  jdbcType="VARCHAR"/>
+        <result column="PAYCUT_END_DATE"   property="paycutEndDate"    jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="SpecialMatterResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$SpecialMatter">
+        <id     column="SPECIAL_NO"        property="specialNo"        jdbcType="VARCHAR"/>
+        <result column="REGISTRATION_DATE" property="registrationDate" jdbcType="VARCHAR"/>
+        <result column="INFOR_DIS_NAME"    property="inforDisName"     jdbcType="VARCHAR"/>
+        <result column="GENERATION_TITLE"  property="generationTitle"  jdbcType="VARCHAR"/>
+        <result column="CHANGED_BY"        property="changedBy"        jdbcType="VARCHAR"/>
+        <result column="CHANGED_DATE"      property="changedDate"      jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="PassportResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoViewDto$Passport">
+        <id     column="PASSPER_NO"            property="passperNo"           jdbcType="NUMERIC"/>
+        <result column="RELATION_NAME"         property="relationName"        jdbcType="VARCHAR"/>
+        <result column="RELATION"              property="relation"            jdbcType="VARCHAR"/>
+        <result column="CERTIFICATE_TYPE_NAME" property="certificateTypeName" jdbcType="VARCHAR"/>
+        <result column="CERTIFICATE_NUM"       property="certificateNum"      jdbcType="VARCHAR"/>
+        <result column="CERTIFICATE_DATE"      property="certificateDate"     jdbcType="VARCHAR"/>
+        <result column="OFFICE_NAME"           property="officeName"          jdbcType="VARCHAR"/>
+        <result column="REMARK"                property="remark"              jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- ═══════════════════ Thông tin cơ bản + cá nhân (getPersonalInfoByPidNew) ═══════════════════ -->
+
+    <select id="selectInfo" resultMap="InfoResultMap">
+        SELECT H.PERSON_ID,
+               H.EMPID,
+               H.LOCAL_NAME,
+               H.ENGLISH_NAME,
+               GET_DEPT_NAME(H.DEPTNO, #{lang, jdbcType=VARCHAR})                          AS DEPT_NAME,
+               GET_GLOBAL_NAME(H.POST_GRADE_NO, #{lang, jdbcType=VARCHAR})                 AS POST_GRADE_NO_NAME,
+               GET_GLOBAL_NAME(H.MAIN_BUSINESS, #{lang, jdbcType=VARCHAR})                 AS MAIN_BUSINESS_NAME,
+               (SELECT SC.DESCRIPTION FROM SY_CODE SC WHERE SC.CODE_NO = H.MAIN_BUSINESS)  AS MAIN_BUSINESS_DES,
+               GET_GLOBAL_NAME(H.POSITION_NO, #{lang, jdbcType=VARCHAR})                   AS POSITION_NO_NAME,
+               GET_COST_CENTER_NAME(H.CPNY_ID, H.COST_CENTER, #{lang, jdbcType=VARCHAR})   AS COST_CENTER_NAME,
+               GET_GLOBAL_NAME(H.SHIFT_NO, #{lang, jdbcType=VARCHAR})                      AS SHIFT_NO_NAME,
+               GET_GLOBAL_NAME(H.EMP_TYPE_CODE, #{lang, jdbcType=VARCHAR})                 AS EMP_TYPE_NAME,
+               GET_DEPT_MANAGER_INFO(H.DEPTNO)                                             AS HEAD_DEPARTMENT,
+               TO_CHAR(H.DATE_STARTED, 'DD/MM/YYYY')                                       AS DATE_STARTED,
+               GET_GLOBAL_NAME(H.EMP_OFFICE, #{lang, jdbcType=VARCHAR})                    AS EMP_OFFICE_NAME,
+               H.EXPERIENCE,
+               TRUNC(MONTHS_BETWEEN(NVL(H.DATE_LEFT, SYSDATE), H.DATE_STARTED) / 12)       AS WORK_YEARS,
+               TRUNC(MOD(MONTHS_BETWEEN(NVL(H.DATE_LEFT, SYSDATE), H.DATE_STARTED), 12))   AS WORK_MONTHS,
+               P.PHOTO_PATH,
+               P.IDCARD_NO,
+               P.IDCARD_START_DATE,
+               P.ISSUING_AUTHORITY,
+               GET_GLOBAL_NAME(P.CV_UPDATE_STATUS, #{lang, jdbcType=VARCHAR})              AS CV_UPDATE_STATUS_NAME,
+               TO_CHAR(P.DOB, 'DD/MM/YYYY')                                                AS DOB,
+               TRUNC(MONTHS_BETWEEN(SYSDATE, P.DOB) / 12)                                  AS AGE_YEARS,
+               TRUNC(MOD(MONTHS_BETWEEN(SYSDATE, P.DOB), 12))                              AS AGE_MONTHS,
+               P.ORIGIN,
+               GET_GLOBAL_NAME(P.SEXCODE, #{lang, jdbcType=VARCHAR})                       AS SEXCODE_NAME,
+               GET_GLOBAL_NAME((SELECT MAX(HE.DEGREE_CODE) KEEP (DENSE_RANK LAST ORDER BY HE.END_DATE NULLS FIRST)
+                                  FROM HR_EDUCATION HE
+                                 WHERE HE.PERSON_ID = H.PERSON_ID
+                                   AND HE.ACTIVITY = '1'), #{lang, jdbcType=VARCHAR})      AS DEGREE_NAME,
+               GET_GLOBAL_NAME(P.NATIONALITY_CODE, #{lang, jdbcType=VARCHAR})              AS NATIONALITY_NAME,
+               GET_GLOBAL_NAME(P.NATION_CODE, #{lang, jdbcType=VARCHAR})                   AS NATION_NAME,
+               P.RELIGION,
+               P.CELLPHONE,
+               GET_GLOBAL_NAME(P.MARITAL_STATUS_CODE, #{lang, jdbcType=VARCHAR})           AS MARITAL_STATUS_NAME,
+               TO_CHAR(P.WEDDING_DATE, 'DD/MM/YYYY')                                       AS WEDDING_DATE,
+               GET_GLOBAL_NAME(P.POLITICAL_OUTLOOK, #{lang, jdbcType=VARCHAR})             AS POLITICAL_OUTLOOK_NAME,
+               GET_GLOBAL_NAME(P.EXIST_SINGLE, #{lang, jdbcType=VARCHAR})                  AS EXIST_SINGLE_NAME,
+               P.HOME_PHONE,
+               P.OFFICE_PHONE,
+               GET_GLOBAL_NAME(P.RESIDENTIAL_DISTINCTION, #{lang, jdbcType=VARCHAR})       AS RESIDENTIAL_DISTINCTION_NAME,
+               P.SING_ID,
+               P.REG_PLACE,
+               P.EMAIL_SECOND,
+               P.EMAIL,
+               P.ARMY_OR_NOT,
+               P.OBSTACLE_OR_NOT
+          FROM HR_EMPLOYEE H, HR_PERSONAL_INFO P
+         WHERE H.PERSON_ID = P.PERSON_ID(+)
+           AND H.PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND H.ACTIVITY = '1'
+    </select>
+
+    <!-- ═══════════════════ Tab Thông tin cơ bản ═══════════════════ -->
+
+    <select id="selectEmergencyList" resultMap="EmergencyResultMap">
+        SELECT A.EMERGENCY_NO,
+               GET_GLOBAL_NAME(A.EMER_TYPE_CODE, #{lang, jdbcType=VARCHAR}) AS EMER_TYPE_NAME,
+               A.EMER_NAME,
+               A.EMER_PHONE,
+               A.EMER_PHONE_SECOND,
+               A.EMER_EMAIL,
+               A.MAIN_LIAISON_OFFICE,
+               A.EMER_ADDRESS
+          FROM HR_EMERGENCY_ADDRESS A, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = A.PERSON_ID
+           AND A.PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND A.ACTIVITY = '1'
+         ORDER BY A.EMERGENCY_NO
+    </select>
+
+    <select id="selectAddressList" resultMap="AddressResultMap">
+        SELECT M.ADDRESS_NO,
+               GET_GLOBAL_NAME(M.ADDRESS_TYPE, #{lang, jdbcType=VARCHAR}) AS ADDRESS_TYPE_NAME,
+               TO_CHAR(M.EFFECTIVE_START_DATE, 'DD/MM/YYYY')              AS EFFECTIVE_START_DATE,
+               M.ADDRESS_CONTENT
+          FROM HR_ADDRESS_MATTERS M, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = M.PERSON_ID
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND M.ACTIVITY = '1'
+           AND M.PERSON_ID = #{personId, jdbcType=VARCHAR}
+         ORDER BY M.CREATE_DATE DESC
+    </select>
+
+    <select id="selectFamilyList" resultMap="FamilyResultMap">
+        SELECT F.FAMILY_NO,
+               GET_GLOBAL_NAME(F.FAM_TYPE_CODE, #{lang, jdbcType=VARCHAR}) AS FAM_TYPE_NAME,
+               F.FAM_NAME,
+               TO_CHAR(F.FAM_BORNDATE, 'DD/MM/YYYY')                       AS FAM_BORNDATE,
+               F.FAM_PHONE,
+               F.FAM_EMAIL,
+               F.FAM_COMPANY_NAME,
+               GET_GLOBAL_NAME(F.FAM_EDUCATION, #{lang, jdbcType=VARCHAR}) AS FAM_EDUCATION_NAME,
+               F.FAM_ADDRESS
+          FROM HR_FAMILY F, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = F.PERSON_ID
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND F.ACTIVITY = '1'
+           AND F.PERSON_ID = #{personId, jdbcType=VARCHAR}
+         ORDER BY F.ORDERNO, F.FAMILY_NO
+    </select>
+
+    <!-- ═══════════════════ Tab Thông tin công việc ═══════════════════ -->
+
+    <select id="selectStartPointList" resultMap="StartPointResultMap">
+        SELECT HEI.SEQ,
+               HEI.START_DATE,
+               GET_GLOBAL_NAME(HEI.TRANS_CODE, #{lang, jdbcType=VARCHAR})     AS TRANS_CODE_NAME,
+               GET_GLOBAL_NAME(HEI.TRANS_RESOURCE, #{lang, jdbcType=VARCHAR}) AS TRANS_RESOURCE_NAME,
+               GET_DEPT_NAME(HEI.DEPTNO, #{lang, jdbcType=VARCHAR})           AS DEPT_NAME,
+               GET_GLOBAL_NAME(HEI.POST_GRADE_NO, #{lang, jdbcType=VARCHAR})  AS POST_GRADE_NO_NAME,
+               GET_GLOBAL_NAME(HEI.MAIN_BUSINESS, #{lang, jdbcType=VARCHAR})  AS MAIN_BUSINESS_NAME,
+               GET_GLOBAL_NAME(HEI.EMP_OFFICE, #{lang, jdbcType=VARCHAR})     AS EMP_OFFICE_NAME,
+               GET_GLOBAL_NAME(HEI.EMP_TYPE_CODE, #{lang, jdbcType=VARCHAR})  AS EMP_TYPE_NAME,
+               GET_DEPT_MANAGER_INFO(HEI.DEPTNO)                              AS HEAD_DEPARTMENT_NAME,
+               GET_GLOBAL_NAME(HEI.POSITION_NO, #{lang, jdbcType=VARCHAR})    AS POSITION_NO_NAME,
+               GET_DEPT_NAME(HEI.COST_CENTER, #{lang, jdbcType=VARCHAR})      AS COST_CENTER_NAME,
+               HEI.REMARK
+          FROM HR_EXPERIENCE_INSIDE HEI, HR_EMPLOYEE H
+         WHERE HEI.PERSON_ID = H.PERSON_ID
+           AND HEI.PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND HEI.ACTIVITY IN ('1', '0')
+         ORDER BY TO_DATE(HEI.START_DATE, 'DD.MM.YYYY') DESC, HEI.CREATE_DATE DESC
+    </select>
+
+    <select id="selectExperienceList" resultMap="ExperienceResultMap">
+        SELECT HWE.WORK_EXPER_NO,
+               HWE.CPNY_NAME,
+               HWE.START_DATE,
+               HWE.END_DATE,
+               HWE.DEPT_NAME,
+               HWE.PAY_YEAR,
+               HWE.RESIGN_REASON,
+               HWE.REMARK
+          FROM HR_WORK_EXPERIENCE HWE, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = HWE.PERSON_ID
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND HWE.ACTIVITY = '1'
+           AND HWE.PERSON_ID = #{personId, jdbcType=VARCHAR}
+         ORDER BY HWE.ORDERNO, HWE.WORK_EXPER_NO
+    </select>
+
+    <!-- ═══════════════════ Tab Thông tin năng lực ═══════════════════ -->
+
+    <select id="selectEducationList" resultMap="EducationResultMap">
+        SELECT HE.EDUC_NO,
+               HE.INSTITUTION_NAME,
+               GET_GLOBAL_NAME(HE.DEGREE_CODE, #{lang, jdbcType=VARCHAR}) AS DEGREE_NAME,
+               HE.SUBJECT,
+               HE.START_DATE,
+               HE.END_DATE
+          FROM HR_EDUCATION HE, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = HE.PERSON_ID
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND HE.ACTIVITY = '1'
+           AND HE.PERSON_ID = #{personId, jdbcType=VARCHAR}
+         ORDER BY HE.END_DATE
+    </select>
+
+    <select id="selectQualificationList" resultMap="QualificationResultMap">
+        SELECT Q.QUAL_NO,
+               Q.QUAL_NAME,
+               Q.QUAL_LEVEL,
+               TO_CHAR(Q.DATE_OBTAINED, 'DD/MM/YYYY') AS DATE_OBTAINED,
+               TO_CHAR(Q.VALIDITY_DATE, 'DD/MM/YYYY') AS VALIDITY_DATE,
+               Q.QUAL_CARD_NO,
+               Q.QUAL_INSTITUTE
+          FROM HR_QUALIFICATION Q, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = Q.PERSON_ID
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND Q.ACTIVITY = '1'
+           AND Q.PERSON_ID = #{personId, jdbcType=VARCHAR}
+         ORDER BY Q.DATE_OBTAINED DESC
+    </select>
+
+    <select id="selectLanguageList" resultMap="LanguageResultMap">
+        SELECT HLL.LANGUAGE_NO,
+               HLL.LANGUAGE_TYPE,
+               GET_GLOBAL_NAME(HLL.COMBINED, #{lang, jdbcType=VARCHAR}) AS COMBINED_NAME,
+               GET_GLOBAL_NAME(HLL.SAY, #{lang, jdbcType=VARCHAR})      AS SAY_NAME,
+               GET_GLOBAL_NAME(HLL.READ, #{lang, jdbcType=VARCHAR})     AS READ_NAME,
+               GET_GLOBAL_NAME(HLL.WRITE, #{lang, jdbcType=VARCHAR})    AS WRITE_NAME
+          FROM HR_LANGUAGE_LEVEL HLL, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = HLL.PERSON_ID
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND HLL.ACTIVITY = '1'
+           AND HLL.PERSON_ID = #{personId, jdbcType=VARCHAR}
+         ORDER BY HLL.LANGUAGE_NO
+    </select>
+
+    <select id="selectTrainingList" resultMap="TrainingResultMap">
+        SELECT B.TRAIN_ADDRESS,
+               GET_GLOBAL_NAME(S.TRAIN_DIFF_CODE, #{lang, jdbcType=VARCHAR}) AS TRAIN_DIFF_NAME,
+               C.COURSE_NAME_CODE                                            AS COURSE_NAME,
+               GET_GLOBAL_NAME(P.TRAIN_FORM_CODE, #{lang, jdbcType=VARCHAR}) AS TRAIN_FORM_NAME,
+               TO_CHAR(B.IMPLE_START_DATE, 'DD/MM/YYYY')                     AS IMPLE_START_DATE,
+               TO_CHAR(B.IMPLE_END_DATE, 'DD/MM/YYYY')                       AS IMPLE_END_DATE,
+               F.EVA_RESULT
+          FROM EDU_FREE_EMPLOYEE F, EDU_BASIC_INFORMATION B, EDU_PLAN_MANAGER P, EDU_COURSE_MANAGER C, EDU_SYSTEM_MANAGER S
+         WHERE F.EMPID = (SELECT H.EMPID FROM HR_EMPLOYEE H WHERE H.PERSON_ID = #{personId, jdbcType=VARCHAR})
+           AND F.ACTIVITY = 1
+           AND F.BASIC_NO = B.BASIC_NO
+           AND B.PLAN_NO = P.PLAN_NO(+)
+           AND P.COURSE_NO = C.COURSE_NO
+           AND C.SYSMANA_NO = S.SYSMANA_NO
+         ORDER BY B.IMPLE_START_DATE DESC, B.IMPLE_END_DATE DESC
+    </select>
+
+    <!-- ═══════════════════ Tab Khen thưởng / kỷ luật ═══════════════════ -->
+
+    <select id="selectRewardList" resultMap="RewardResultMap">
+        SELECT R.REWARD_NO,
+               GET_GLOBAL_NAME(R.REWARD_TYPE, #{lang, jdbcType=VARCHAR}) AS REWARD_TYPE_NAME,
+               TO_CHAR(R.REWARD_DATE, 'DD/MM/YYYY')                      AS REWARD_DATE,
+               R.REWARD_CNPY,
+               R.REWARD
+          FROM HR_REWARD R, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = R.PERSON_ID
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND R.ACTIVITY = '1'
+           AND R.PERSON_ID = #{personId, jdbcType=VARCHAR}
+         ORDER BY R.REWARD_DATE DESC
+    </select>
+
+    <select id="selectPunishmentList" resultMap="PunishmentResultMap">
+        SELECT P.PUNISH_NO,
+               TO_CHAR(P.PUNISH_DATE, 'DD/MM/YYYY')                     AS PUNISH_DATE,
+               GET_GLOBAL_NAME(P.PUNISH_CODE, #{lang, jdbcType=VARCHAR}) AS PUNISH_CODE_NAME,
+               TO_CHAR(P.RELEASE_DATE, 'DD/MM/YYYY')                    AS RELEASE_DATE,
+               P.PUNISH_DEPARTMENT,
+               TO_CHAR(P.PAYCUT_START_DATE, 'DD/MM/YYYY')               AS PAYCUT_START_DATE,
+               TO_CHAR(P.PAYCUT_END_DATE, 'DD/MM/YYYY')                 AS PAYCUT_END_DATE
+          FROM HR_PUNISHMENT P, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = P.PERSON_ID
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND P.ACTIVITY = '1'
+           AND P.PERSON_ID = #{personId, jdbcType=VARCHAR}
+         ORDER BY P.PUNISH_DATE DESC
+    </select>
+
+    <!-- ═══════════════════ Tab Hạng mục đặc biệt ═══════════════════ -->
+
+    <select id="selectSpecialMatterList" resultMap="SpecialMatterResultMap">
+        SELECT S.SPECIAL_NO,
+               TO_CHAR(S.REGISTRATION_DATE, 'DD/MM/YYYY')                   AS REGISTRATION_DATE,
+               GET_GLOBAL_NAME(S.INFOR_DIS_CODE, #{lang, jdbcType=VARCHAR}) AS INFOR_DIS_NAME,
+               S.GENERATION_TITLE,
+               CASE WHEN S.UPDATED_BY IS NOT NULL
+                    THEN (SELECT E.LOCAL_NAME FROM HR_EMPLOYEE E WHERE E.PERSON_ID = S.UPDATED_BY) || '  ' || S.UPDATED_IP
+                    ELSE (SELECT E.LOCAL_NAME FROM HR_EMPLOYEE E WHERE E.PERSON_ID = S.CREATED_BY) || '  ' || S.CREATED_IP
+               END                                                          AS CHANGED_BY,
+               CASE WHEN S.UPDATED_BY IS NOT NULL
+                    THEN TO_CHAR(S.UPDATE_DATE, 'DD/MM/YYYY HH24:MI:SS')
+                    ELSE TO_CHAR(S.CREATE_DATE, 'DD/MM/YYYY HH24:MI:SS')
+               END                                                          AS CHANGED_DATE
+          FROM HR_SPECIAL_MATTER S, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = S.PERSON_ID
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND S.ACTIVITY = '1'
+           AND S.PERSON_ID = #{personId, jdbcType=VARCHAR}
+         ORDER BY S.REGISTRATION_DATE DESC
+    </select>
+
+    <!-- ═══════════════════ Tab Thông tin bằng cấp / giấy tờ ═══════════════════ -->
+
+    <select id="selectPassportList" resultMap="PassportResultMap">
+        SELECT PP.PASSPER_NO,
+               PP.RELATION_NAME,
+               GET_GLOBAL_NAME(PP.RELATION, #{lang, jdbcType=VARCHAR})              AS RELATION,
+               GET_GLOBAL_NAME(PP.CERTIFICATE_TYPE_CODE, #{lang, jdbcType=VARCHAR}) AS CERTIFICATE_TYPE_NAME,
+               PP.CERTIFICATE_NUM,
+               TO_CHAR(PP.CERTIFICATE_DATE, 'DD/MM/YYYY')                          AS CERTIFICATE_DATE,
+               GET_GLOBAL_NAME(PP.OFFICE_CODE, #{lang, jdbcType=VARCHAR})           AS OFFICE_NAME,
+               PP.REMARK
+          FROM HR_PASSPORT_PERSON PP, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = PP.PERSON_ID
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND PP.ACTIVITY = '1'
+           AND PP.PERSON_ID = #{personId, jdbcType=VARCHAR}
+         ORDER BY PP.PASSPER_NO
+    </select>
+
+</mapper>
