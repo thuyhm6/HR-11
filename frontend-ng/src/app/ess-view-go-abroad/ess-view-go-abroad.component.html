@@ -1,0 +1,102 @@
+<div class="evga-page">
+  <!-- Thanh tìm kiếm: chọn đợt Quyết định -->
+  <div class="evga-search-bar">
+    <label class="evga-label" for="evga-seq">
+      {{ 'ess.viewMonthDetailConfirmList.QUEDINGYAO.a' | translate:'Quyết định' }}
+    </label>
+    <nz-select id="evga-seq" class="evga-select" [(ngModel)]="selectedSeq" [nzDisabled]="registers().length === 0">
+      @for (r of registers(); track r.seq) {
+        <nz-option [nzValue]="r.seq" [nzLabel]="r.registerDate"></nz-option>
+      }
+    </nz-select>
+    <button nz-button nzType="primary" (click)="search()" [disabled]="!selectedSeq" [nzLoading]="loading()">
+      <i class="bx bx-search"></i>&nbsp;{{ 'common.search' | translate:'Tìm kiếm' }}
+    </button>
+    <button nz-button (click)="print()" [disabled]="!detail()">
+      <i class="bx bx-printer"></i>&nbsp;{{ 'common.print' | translate:'In' }}
+    </button>
+  </div>
+
+  <nz-spin [nzSpinning]="loading()">
+    @if (detail(); as d) {
+      <div class="evga-paper">
+        <div class="evga-doc" #printArea>
+          <table>
+            <tr style="height: 80px">
+              <td class="evga-head-logo" style="width: 30%"><img src="/assets/images/HVV-logo.png" alt="HVV"></td>
+              <td class="evga-head-addr" style="width: 70%">
+                <p>{{ 'ess.goAbroad.doc.address1' | translate:'Lot O-2, Que Vo Industrial Zone extended area, Nam Son ward,' }}</p>
+                <p>{{ 'ess.goAbroad.doc.address2' | translate:'Bac Ninh city, Bac Ninh province, Vietnam' }}</p>
+              </td>
+            </tr>
+          </table>
+          <hr class="evga-dashed">
+          <p class="evga-date">
+            {{ 'ess.goAbroad.doc.date' | translate:'Date' }}: {{ effectiveMonthEn }} 1<sup>st</sup>, {{ effectiveYear() }}
+          </p>
+
+          <div class="evga-title">
+            <h1>{{ 'ess.goAbroad.doc.titleVi' | translate:'THÔNG BÁO TĂNG LƯƠNG' }}</h1>
+            <h1>{{ 'ess.goAbroad.doc.titleEn' | translate:'SALARY REVIEW ANNOUNCEMENT' }}</h1>
+          </div>
+
+          <p>- {{ 'ess.goAbroad.doc.basis1En' | translate:'Based on the the policy of Hanwha Vision Vietnam Co., Ltd./' }}</p>
+          <p class="evga-i">&nbsp;&nbsp;{{ 'ess.goAbroad.doc.basis1Vi' | translate:'Căn cứ theo chính sách của Công ty TNHH Hanwha Vision Vietnam.' }}</p>
+          <p>- {{ 'ess.goAbroad.doc.basis2En' | translate:'Based on the performance and ability of the concerned-employee./' }}</p>
+          <p class="evga-i">&nbsp;&nbsp;{{ 'ess.goAbroad.doc.basis2Vi' | translate:'Xét trên năng lực và việc thực hiện công việc của anh/chị trong năm vừa qua.' }}</p>
+
+          <p class="evga-announce">{{ 'ess.goAbroad.doc.announce' | translate:'CÔNG TY THÔNG BÁO - COMPANY ANNOUNCE' }}</p>
+
+          <p>
+            <span class="evga-b">{{ 'ess.goAbroad.doc.article1' | translate:'Article 1:' }}</span>
+            {{ 'ess.goAbroad.doc.article1En' | translate:'The Company inform your new will be as follows:/' }}
+            <span class="evga-i">{{ 'ess.goAbroad.doc.article1Vi' | translate:'Công ty thông báo mức lương mới của anh/ chị như sau:' }}</span>
+          </p>
+
+          <table class="evga-mt">
+            <tr>
+              <td style="width: 30%">{{ 'ess.goAbroad.doc.fullName' | translate:'Full Name (Họ và tên)' }}</td>
+              <td style="width: 70%"><span class="evga-colon">:</span>{{ d.localName }}</td>
+            </tr>
+            <tr>
+              <td>{{ 'ess.goAbroad.doc.empId' | translate:'Employee code (Mã NV)' }}</td>
+              <td><span class="evga-colon">:</span>{{ d.empId }}</td>
+            </tr>
+            <tr>
+              <td>{{ 'ess.goAbroad.doc.position' | translate:'Position (Vị trí)' }}</td>
+              <td><span class="evga-colon">:</span>{{ d.postGradeName }}</td>
+            </tr>
+            <tr>
+              <td>{{ 'ess.goAbroad.doc.dept' | translate:'Department (Phòng)' }}</td>
+              <td><span class="evga-colon">:</span>{{ d.deptName }}</td>
+            </tr>
+          </table>
+
+          <p class="evga-b evga-mt">{{ 'ess.goAbroad.doc.newSalaryEn' | translate:'New monthly salary (unit: VNĐ):' }}</p>
+          <p class="evga-i">{{ 'ess.goAbroad.doc.newSalaryVi' | translate:'Mức lương mới (đơn vị tính: VNĐ):' }}</p>
+
+          <table>
+            <tr>
+              <td style="width: 40%">&#9679; {{ 'ess.goAbroad.doc.basicSalary' | translate:'Basic salary (Lương cơ bản)' }}</td>
+              <td style="width: 60%"><span class="evga-colon">:</span>{{ d.basicSalary }} VND</td>
+            </tr>
+            <tr>
+              <td>&#9679; {{ 'ess.goAbroad.doc.positionAllowance' | translate:'Position Allowance (Phụ cấp vị trí)' }}</td>
+              <td><span class="evga-colon">:</span>{{ d.positionSalary }} VND</td>
+            </tr>
+          </table>
+
+          <p class="evga-b evga-mt">{{ 'ess.goAbroad.doc.article2' | translate:'Article 2: Effective date/ Ngày hiệu lực' }}</p>
+          <p>{{ 'ess.goAbroad.doc.appliedEn' | translate:'The above new salary will be applied from' }} {{ effectiveMonthEn }} 1<sup>st</sup>, {{ effectiveYear() }}</p>
+          <p class="evga-i">{{ 'ess.goAbroad.doc.appliedVi' | translate:'Mức lương mới trên được áp dụng kể từ ngày' }} {{ effectiveDateVi() }}</p>
+          <p>{{ 'ess.goAbroad.doc.contractEn' | translate:'The company will sign a contract appendix on new salary level with each employee' }}</p>
+          <p class="evga-i">{{ 'ess.goAbroad.doc.contractVi' | translate:'Công ty sẽ thực hiện ký kết phụ lục hợp đồng về mức lương mới với từng nhân viên' }}</p>
+        </div>
+      </div>
+    } @else if (loaded()) {
+      <nz-empty class="evga-empty" [nzNotFoundContent]="'common.noData' | translate:'Không có dữ liệu'"></nz-empty>
+    } @else {
+      <div class="evga-placeholder"></div>
+    }
+  </nz-spin>
+</div>

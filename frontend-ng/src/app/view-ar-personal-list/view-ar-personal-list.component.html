@@ -4,135 +4,136 @@
     <nz-card class="mb-3 sticky-filter-card">
       <form class="row g-3 align-items-end" (ngSubmit)="search()">
         <div class="col-md-3">
-          <label class="form-label">{{ 'essDept.dept' | translate:'Phòng ban' }}</label>
+          <label class="form-label">{{ 'hr.viewPersonalInfo.title.DEPTNAME' | translate:'Phòng ban' }}</label>
           <nz-tree-select class="w-100" [nzNodes]="deptNodes()" [(ngModel)]="deptNos" name="deptNos"
-                           nzCheckable nzShowSearch nzAllowClear
-                           [nzPlaceHolder]="'vdp.search.dept.placeholder' | translate:'Chọn phòng ban'"
-                           nzDropdownClassName="vapl-dept-tree-dropdown"></nz-tree-select>
+                          nzCheckable nzShowSearch nzAllowClear
+                          [nzPlaceHolder]="'common.all' | translate:'Tất cả'"></nz-tree-select>
           <div *ngIf="deptTreeErrorMessage()" class="text-danger small mt-1">{{ deptTreeErrorMessage() }}</div>
         </div>
         <div class="col-md-3">
-          <label class="form-label">{{ 'essDept.keyword' | translate:'Mã nhân viên / Họ tên' }}</label>
-          <input nz-input [(ngModel)]="keyword" name="keyword"
-                 [placeholder]="'vdp.search.empKeyword.placeholder' | translate:'Nhập mã hoặc họ tên'">
+          <label class="form-label">{{ 'hr.viewContractByInsert.title.EMPIDANDLOCALNAME' | translate:'Mã nhân viên/Họ tên' }}</label>
+          <input nz-input [(ngModel)]="keyword" name="keyword">
         </div>
         <div class="col-md-2">
-          <label class="form-label">{{ 'vapl.label.empType' | translate:'Loại nhân viên' }}</label>
+          <label class="form-label">{{ 'ess.infoApply.employee_type' | translate:'Loại nhân viên' }}</label>
           <nz-select class="w-100" [(ngModel)]="empTypeCode" name="empTypeCode" nzAllowClear
-                     [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+                     [nzPlaceHolder]="'common.all' | translate:'Tất cả'">
             <nz-option *ngFor="let c of empTypeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
           </nz-select>
         </div>
         <div class="col-md-2">
-          <label class="form-label">{{ 'vapl.label.startDate' | translate:'Ngày bắt đầu' }}</label>
-          <nz-date-picker class="w-100" [(ngModel)]="startDate" name="startDate" nzFormat="yyyy/MM/dd"
-                           [nzAllowClear]="false"></nz-date-picker>
+          <label class="form-label">{{ 'public.title.startDate' | translate:'Ngày bắt đầu' }}</label>
+          <nz-date-picker class="w-100" [(ngModel)]="startDate" name="startDate" nzFormat="dd/MM/yyyy"></nz-date-picker>
         </div>
         <div class="col-md-2">
-          <label class="form-label">{{ 'vapl.label.endDate' | translate:'Ngày kết thúc' }}</label>
-          <nz-date-picker class="w-100" [(ngModel)]="endDate" name="endDate" nzFormat="yyyy/MM/dd"
-                           [nzAllowClear]="false"></nz-date-picker>
+          <label class="form-label">{{ 'public.title.endDate' | translate:'Ngày kết thúc' }}</label>
+          <nz-date-picker class="w-100" [(ngModel)]="endDate" name="endDate" nzFormat="dd/MM/yyyy"></nz-date-picker>
         </div>
-        <div class="col-12 d-flex align-items-end gap-2 flex-wrap">
-          <button nz-button nzType="primary" type="submit">
-            <i class="bx bx-search"></i> {{ 'essDept.search' | translate:'Tra cứu' }}
+        <div class="col-12 d-flex gap-2 flex-wrap">
+          <button nz-button nzType="primary" type="submit" [nzLoading]="loading()">
+            <i class="bx bx-search"></i> {{ 'public.title.search' | translate:'Tra cứu' }}
           </button>
-          <button nz-button nzType="default" type="button" class="btn-export" (click)="exportExcel()">
-            <i class="bx bx-export"></i> {{ 'essDept.exportExcel' | translate:'Xuất Excel' }}
+          <button nz-button nzType="default" type="button" (click)="exportExcel()">
+            <i class="bx bx-export"></i> {{ 'ess.infoApply.export_to_Excel' | translate:'Xuất Excel' }}
           </button>
         </div>
       </form>
     </nz-card>
 
-    <!-- Bảng: mỗi hàng = 1 nhân viên, cột chấm công dynamic từ AR_ITEM -->
     <nz-card>
       <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
 
-      <div class="table-scroll-wrapper">
-        <nz-table [nzData]="rows()" [nzLoading]="loading()" [nzPageSize]="25" nzShowSizeChanger
-                  [nzPageSizeOptions]="pageSizeOptions" [nzShowTotal]="vaplTotalTpl"
-                  class="vapl-table" #vaplTable>
-          <thead>
-            <tr>
-              <th class="vapl-sticky vapl-sticky-0 text-center">{{ 'common.stt' | translate:'STT' }}</th>
-              <th class="vapl-sticky vapl-sticky-1 text-center">{{ 'common.empId' | translate:'Mã nhân viên' }}</th>
-              <th class="vapl-sticky vapl-sticky-2">{{ 'common.empName' | translate:'Họ tên' }}</th>
-              <th class="vapl-sticky vapl-sticky-3">{{ 'common.deptName' | translate:'Phòng ban' }}</th>
-              <th class="vapl-nowrap">{{ 'vapl.msg.position' | translate:'Chức vụ' }}</th>
-              <th class="vapl-num">{{ 'vapl.msg.normalWork' | translate:'Tổng giờ công' }}</th>
-              <th class="vapl-num">{{ 'vapl.msg.lateEarlyGoTotal' | translate:'Tổng (muộn/sớm/ra ngoài)' }}</th>
-              <th class="vapl-num" *ngFor="let it of items()">{{ it.itemName }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngIf="!loading() && vaplTable.data.length === 0">
-              <td [attr.colspan]="7 + items().length" class="text-center text-muted">
-                {{ 'vapl.msg.noData' | translate:'Không có dữ liệu' }}
-              </td>
-            </tr>
-            <tr *ngFor="let row of vaplTable.data; let i = index">
-              <td class="vapl-sticky vapl-sticky-0 text-center">{{ i + 1 }}</td>
-              <td class="vapl-sticky vapl-sticky-1 text-center" [attr.title]="row['EMPID'] || null">{{ row['EMPID'] }}</td>
-              <td class="vapl-sticky vapl-sticky-2" [attr.title]="row['LOCAL_NAME'] || null">{{ row['LOCAL_NAME'] }}</td>
-              <td class="vapl-sticky vapl-sticky-3" [attr.title]="row['DEPT_NAME'] || null">{{ row['DEPT_NAME'] }}</td>
-              <td class="vapl-nowrap" [attr.title]="row['POSITION_NAME'] || null">{{ row['POSITION_NAME'] }}</td>
-              <td class="vapl-num text-center fw-bold">{{ fmtQty(row['NORMAL_WORK']) }}</td>
-              <td class="vapl-num text-center fw-bold">{{ fmtQty(row['LATE_EARLY_GO_TOTAL']) }}</td>
-              <td class="vapl-num text-center" *ngFor="let it of items()">
-                <a *ngIf="qty(row, it.itemId) > 0; else vaplZeroTpl" href="javascript:void(0)"
-                   class="fw-bold" (click)="openDetail(row, it)">{{ fmtQty(row[it.itemId]) }}</a>
-                <ng-template #vaplZeroTpl><span class="text-muted">0</span></ng-template>
-              </td>
-            </tr>
-          </tbody>
-          <ng-template #vaplTotalTpl let-total>
-            {{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}
-          </ng-template>
-        </nz-table>
+      <div class="d-flex justify-content-end mb-2">
+        <input nz-input class="vapl-quick-filter" [ngModel]="quickFilter()" (ngModelChange)="onQuickFilterChange($event)"
+               [placeholder]="'ess.message.rapid_screening' | translate:'Lọc nhanh'">
       </div>
+
+      <nz-table #vaplTable [nzData]="filteredRows()" [nzLoading]="loading()" [nzPageSize]="50"
+                [nzShowSizeChanger]="true" [nzPageSizeOptions]="pageSizeOptions" [nzShowTotal]="vaplTotalTpl"
+                [nzNoResult]="'ess.message.NOT_FOUND_DATA' | translate:'Không tìm thấy dữ liệu!'"
+                [nzScroll]="{ x: '3100px', y: 'calc(100vh - 400px)' }">
+        <thead>
+          <tr>
+            <th class="text-center" nzWidth="60px" nzLeft>NO</th>
+            <th class="text-center" nzWidth="100px" nzLeft>{{ 'ess.infoApply.EMPID' | translate:'Mã nhân viên' }}</th>
+            <th class="text-center" nzWidth="170px" nzLeft>{{ 'public.title.empName' | translate:'Họ tên' }}</th>
+            <th class="text-center" nzWidth="200px">{{ 'ess.infoApply.DEPT_NAME' | translate:'Phòng ban' }}</th>
+            <th class="text-center" nzWidth="130px">{{ 'ess.infoApply.Rank' | translate:'Chức vụ' }}</th>
+            <th class="text-center" nzWidth="90px">{{ 'ess.viewpersonalpainfo.heji' | translate:'Tổng' }}</th>
+            <th class="text-center" nzWidth="150px">{{ 'ess.viewpersonalpainfo.heji' | translate:'Tổng' }} (late, early, go out)</th>
+            <th *ngFor="let col of itemColumns" class="text-center" nzWidth="110px">
+              {{ col.labelKey | translate:col.fallback }}{{ col.suffix }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of vaplTable.data; let i = index; trackBy: trackByRow">
+            <td class="text-center" nzLeft>{{ (vaplTable.nzPageIndex - 1) * vaplTable.nzPageSize + i + 1 }}</td>
+            <td class="text-center" nzLeft>{{ row.empId }}</td>
+            <td class="text-center" nzLeft>{{ row.localName }}</td>
+            <td class="text-center vapl-wrap">{{ row.deptName }}</td>
+            <td class="text-center">{{ row.postGradeName }}</td>
+            <td class="text-center">{{ row.heji ?? 0 | number:'1.0-3' }}</td>
+            <td class="text-center">{{ row.hejiLateEarlyGoOut ?? 0 | number:'1.0-3' }}</td>
+            <td *ngFor="let col of itemColumns" class="text-center">
+              <a href="javascript:void(0)" class="vapl-link" (click)="openDetail(row, col)">
+                {{ itemValue(row, col) | number:'1.0-3' }}
+              </a>
+            </td>
+          </tr>
+        </tbody>
+        <ng-template #vaplTotalTpl let-total>
+          {{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}
+        </ng-template>
+      </nz-table>
     </nz-card>
   </div>
 </div>
 
-<!-- Modal chi tiết chấm công -->
-<nz-modal [nzVisible]="detailVisible()"
-          [nzTitle]="detailTitle() || ('apsl.modal.title' | translate:'Chi tiết chấm công')"
-          nzWidth="900px" [nzBodyStyle]="{ 'max-height': '70vh', 'overflow-y': 'auto' }"
-          (nzOnCancel)="closeDetail()" [nzFooter]="null">
+<!-- Chi tiết chấm công 1 nhân viên theo 1 loại (viewArPersonalSingleList bản gốc) -->
+<nz-modal [nzVisible]="detailVisible()" [nzTitle]="detailTitle()" nzWidth="1000px"
+          [nzBodyStyle]="{ 'max-height': '70vh', 'overflow-y': 'auto' }"
+          (nzOnCancel)="closeDetail()" [nzFooter]="vaplDetailFooterTpl">
   <ng-container *nzModalContent>
-    <nz-alert *ngIf="detailErrorMessage()" nzType="error" [nzMessage]="detailErrorMessage() ?? ''" class="mb-2"></nz-alert>
-    <nz-table [nzData]="detailRows()" [nzLoading]="detailLoading()" [nzShowPagination]="false" nzSize="small">
+    <nz-alert *ngIf="detailErrorMessage()" nzType="error" [nzMessage]="detailErrorMessage() ?? ''" class="mb-3"></nz-alert>
+    <nz-table #vaplDetailTable [nzData]="detailRows()" [nzLoading]="detailLoading()" [nzShowPagination]="false"
+              [nzPageSize]="100000" nzSize="small" [nzScroll]="{ x: '1100px' }"
+              [nzNoResult]="'ess.message.NOT_FOUND_DATA' | translate:'Không tìm thấy dữ liệu!'">
       <thead>
         <tr>
-          <th class="text-center" style="width:50px">{{ 'common.stt' | translate:'STT' }}</th>
-          <th class="text-center" style="width:110px">{{ 'common.empId' | translate:'Mã nhân viên' }}</th>
-          <th style="min-width:140px">{{ 'common.empName' | translate:'Họ tên' }}</th>
-          <th style="min-width:120px">{{ 'apsl.detail.col.shift' | translate:'Ca' }}</th>
-          <th class="text-center" style="width:110px">{{ 'apsl.detail.col.date' | translate:'Ngày' }}</th>
-          <th style="min-width:150px">{{ 'apsl.detail.col.leaveType' | translate:'Loại nghỉ phụ lục' }}</th>
-          <th class="text-center" style="width:120px">{{ 'apsl.detail.col.startTime' | translate:'Thời gian bắt đầu' }}</th>
-          <th class="text-center" style="width:120px">{{ 'apsl.detail.col.endTime' | translate:'Thời gian kết thúc' }}</th>
-          <th class="text-center" style="width:90px">{{ 'apsl.detail.col.duration' | translate:'Thời lượng' }}</th>
+          <th class="text-center" nzWidth="50px">NO</th>
+          <th class="text-center">{{ 'public.title.empId' | translate:'Mã nhân viên' }}</th>
+          <th class="text-center">{{ 'hr.viewPersonalInfo.title.LOCAL_NAME' | translate:'Họ tên' }}</th>
+          <th class="text-center">{{ 'ess.message.work_shift' | translate:'Ca' }}</th>
+          <th class="text-center">{{ 'ess.infoApply.working_hours' | translate:'Thời gian làm việc' }}</th>
+          <th class="text-center">{{ 'ess.infoApply.date' | translate:'Ngày' }}</th>
+          <th class="text-center">{{ 'ess.infoApply.attendance_type' | translate:'Loại nghỉ phép' }}</th>
+          <th class="text-center">{{ 'ess.infoApply.in_door_time' | translate:'Thời gian vào' }}</th>
+          <th class="text-center">{{ 'ess.infoApply.out_door_time' | translate:'Thời gian ra' }}</th>
+          <th class="text-center">{{ 'ess.infoApply.title.startTime' | translate:'Thời gian bắt đầu' }}</th>
+          <th class="text-center">{{ 'ess.infoApply.end_time' | translate:'Thời gian kết thúc' }}</th>
+          <th class="text-center">{{ 'ess.infoApply.duration' | translate:'Thời lượng' }}</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngIf="!detailLoading() && detailRows().length === 0">
-          <td colspan="9" class="text-center text-muted">
-            {{ 'apsl.detail.hint' | translate:'Chọn vào từng con số để xem chi tiết.' }}
-          </td>
-        </tr>
-        <tr *ngFor="let d of detailRows(); let i = index">
+        <tr *ngFor="let d of vaplDetailTable.data; let i = index">
           <td class="text-center">{{ i + 1 }}</td>
           <td class="text-center">{{ d.empId }}</td>
-          <td>{{ d.localName }}</td>
-          <td class="text-center">{{ d.shiftName || d.shiftNo }}</td>
-          <td class="text-center">{{ formatDetailDate(d.arDateStr) }}</td>
-          <td>{{ d.itemName }}</td>
-          <td class="text-center">{{ d.fromTimeStr }}</td>
-          <td class="text-center">{{ d.toTimeStr }}</td>
-          <td class="text-center">{{ fmtQty(d.quantity) }}</td>
+          <td class="text-center">{{ d.localName }}</td>
+          <td class="text-center">{{ d.shiftName }}</td>
+          <td class="text-center">{{ d.shiftStartTime }} - {{ d.shiftEndTime }}</td>
+          <td class="text-center">{{ d.arDateStr }}</td>
+          <td class="text-center">{{ d.itemName }}</td>
+          <td class="text-center">{{ d.inDoorTime }}</td>
+          <td class="text-center">{{ d.outDoorTime }}</td>
+          <td class="text-center">{{ d.fromTime }}</td>
+          <td class="text-center">{{ d.toTime }}</td>
+          <td class="text-center">{{ d.applyLength }}</td>
         </tr>
       </tbody>
     </nz-table>
   </ng-container>
 </nz-modal>
+<ng-template #vaplDetailFooterTpl>
+  <button nz-button type="button" (click)="closeDetail()">{{ 'common.close' | translate:'Đóng' }}</button>
+</ng-template>

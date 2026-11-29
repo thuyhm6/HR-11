@@ -1,50 +1,51 @@
-/** Tương ứng với EssAttendanceExForBatchDto.java (danh sách chấm công bất thường đã xin phép, dùng để
- *  quản lý cấp trên kiểm tra/xem chi tiết phê duyệt - KHÔNG có thao tác xin phép hàng loạt như
- *  AttendanceExBatchInfoComponent). */
+/** Tương ứng với EssCheckAttendanceExDto.java - đơn xác nhận chấm công bất thường (ESS_CARD_APPLY_TB)
+ *  của nhân viên cấp dưới (viewCheckAttencetanceExForBatchList dự án Hanwha_HTSV). */
 export interface CheckAttendanceExRow {
-  arDateStr: string;
-  dateStr: string;
-  applyNo: string | null;
+  applyNo: string;
+  seq: string | null;
   personId: string;
-  fromDateTime: string;
-  toDateTime: string;
-  workHour: string;
-  itemNo: string;
-  itemNoName: string;
-  createDate: string;
-  createdName: string;
-  updateDate: string;
-  updatedName: string;
   empId: string;
   localName: string;
   deptNo: string;
   deptName: string;
-  postGradeName: string;
-  postFamily: string;
-  postFamilyName: string;
-  createdBy: string;
-  updatedBy: string;
-  lockYn: string;
-  shiftNo: string;
-  shiftName: string;
-  remark: string;
+  applyReason: string | null;
+  hrComment: string | null;
+  /** dd/MM/yyyy */
+  arDateStr: string;
+  shiftName: string | null;
+  applyTime: string | null;
+  affirmFlag: string;
+  affirmFlagName: string | null;
+  confirmFlag: string | null;
+  inTime: string | null;
+  outTime: string | null;
+  fromTime: string | null;
+  toTime: string | null;
+  workHour: string | null;
+  itemNo: string;
+  itemName: string | null;
+  shiftStartTime: string | null;
+  shiftEndTime: string | null;
+  inDoorTime: string | null;
+  outDoorTime: string | null;
 }
 
 export interface CheckAttendanceExSearchParams {
   keyword: string;
   deptNos: string;
+  /** dd/MM/yyyy */
   fromDate: string;
+  /** dd/MM/yyyy */
   toDate: string;
-  postFamily: string;
-  shiftNo: string;
-  itemNo: string;
+  affirmFlag: string;
 }
 
-/** Tương ứng với response GET /ar/attendanceSettings/api/shift (chỉ khai field cần dùng). */
-export interface ShiftOption {
-  shiftNo: string;
-  nameVi: string;
-  shiftName?: string;
+/** Response POST /api/checkAttendanceEx/cancel */
+export interface CancelResult {
+  success?: boolean;
+  count?: number;
+  message?: string;
+  error?: string;
 }
 
 /** Tương ứng với response GET /sys/api/getCode/list?parentCodeNo=... */

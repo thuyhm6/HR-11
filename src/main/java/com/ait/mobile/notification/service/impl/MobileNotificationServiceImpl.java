@@ -33,6 +33,9 @@ public class MobileNotificationServiceImpl implements MobileNotificationService 
     @Value("${mobile.notification.lookback-days:30}")
     private int lookbackDays;
 
+    @Value("${mobile.notification.scan-enabled:true}")
+    private boolean scanEnabled;
+
     @Autowired
     private MobileNotificationMapper mapper;
 
@@ -79,6 +82,9 @@ public class MobileNotificationServiceImpl implements MobileNotificationService 
 
     @Override
     public void scanAsync() {
+        if (!scanEnabled) {
+            return; // Đang tạm dừng quét tự động (mobile.notification.scan-enabled=false)
+        }
         executor.execute(this::scan);
     }
 

@@ -1,0 +1,341 @@
+<nz-card [nzBodyStyle]="{ padding: '10px' }">
+  <!-- ════ Điều kiện tìm kiếm ════ -->
+  <form class="row g-2 mb-2 align-items-end" (ngSubmit)="search()">
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="rphSearchKeyword">{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }}</label>
+      <input nz-input id="rphSearchKeyword" name="rphSearchKeyword" nzSize="small" [(ngModel)]="searchKeyword">
+    </div>
+    <div class="col-md-3" *ngIf="!isHae">
+      <label class="form-label small mb-1">{{ 'hrm.addRecPage.postDivision.k' | translate:'Vị trí công việc' }}</label>
+      <nz-select class="w-100" id="rphSearchPostType" name="rphSearchPostType" nzSize="small" nzShowSearch nzAllowClear
+                 [(ngModel)]="searchPostType" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of codes().postType" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</label>
+      <nz-select class="w-100" id="rphSearchFinalEdu" name="rphSearchFinalEdu" nzSize="small" nzShowSearch nzAllowClear
+                 [(ngModel)]="searchFinalEdu" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of codes().finalEdu" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-3" *ngIf="isHae">
+      <label class="form-label small mb-1">{{ 'hrm.empinfo.Foreign_language_ability' | translate:'Trình độ ngoại ngữ' }}</label>
+      <nz-select class="w-100" id="rphSearchLanguage" name="rphSearchLanguage" nzSize="small" nzShowSearch nzAllowClear
+                 [(ngModel)]="searchLanguage" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of codes().languageAbility" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+
+    <!-- ════ Toolbar (giống thứ tự nút JSP gốc) ════ -->
+    <div class="col-12 d-flex flex-wrap gap-1">
+      <button nz-button nzType="primary" nzSize="small" type="submit" id="rphBtnSearch" [nzLoading]="loading()">
+        <i class="bx bx-search"></i> {{ 'common.search' | translate:'Tìm kiếm' }}
+      </button>
+      <button nz-button nzSize="small" type="button" id="rphBtnAdd" (click)="openAdd()">
+        <i class="bx bx-plus"></i> {{ 'button.add' | translate:'Thêm mới' }}
+      </button>
+      <button nz-button nzSize="small" nzDanger type="button" id="rphBtnDelete" [disabled]="!form.recEmployeeNo"
+              (click)="confirmDelete()">
+        <i class="bx bx-trash"></i> {{ 'button.delete' | translate:'Xóa' }}
+      </button>
+      <button nz-button nzSize="small" type="button" id="rphBtnSave" [nzLoading]="saving()" (click)="save()">
+        <i class="bx bx-save"></i> {{ 'common.save' | translate:'Lưu' }}
+      </button>
+      <button nz-button nzSize="small" type="button" id="rphBtnTemplate" (click)="downloadTemplate()">
+        <i class="bx bx-download"></i> {{ 'common.downloadTemplate' | translate:'Tải File Mẫu' }}
+      </button>
+      <button nz-button nzSize="small" type="button" id="rphBtnImport" [nzLoading]="importing()" (click)="pickImport()">
+        <i class="bx bx-import"></i> {{ 'common.importExcel' | translate:'Import Excel' }}
+      </button>
+      <button nz-button nzSize="small" type="button" id="rphBtnCvBatch" [nzLoading]="uploading()" (click)="pickCvBatch()">
+        <i class="bx bx-upload"></i> {{ 'hrm.empinfo.uploadCV' | translate:'Upload CV' }}
+      </button>
+      <input #rphImportInput id="rphImportInput" type="file" class="d-none" accept=".xlsx,.xls" (change)="onImportSelected($event)">
+      <input #rphCvBatchInput id="rphCvBatchInput" type="file" class="d-none" multiple (change)="onCvBatchSelected($event)">
+      <input #rphCvInput id="rphCvInput" type="file" class="d-none" (change)="onCvSelected($event)">
+    </div>
+  </form>
+
+  <div class="row g-2">
+    <!-- ════ Danh sách hồ sơ (bên trái) ════ -->
+    <div class="col-lg-5 col-xl-4">
+      <div class="small text-muted mb-1">{{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ rows().length }}</div>
+      <nz-table #rphTable id="rphTable" [nzData]="rows()" [nzLoading]="loading()" nzSize="small" class="table-nowrap"
+                [(nzPageIndex)]="pageIndex" [(nzPageSize)]="pageSize" nzShowSizeChanger [nzPageSizeOptions]="pageSizeOptions"
+                [nzNoResult]="'common.noData' | translate:'Không có dữ liệu'"
+                [nzScroll]="{ x: isHae ? '760px' : '380px', y: 'calc(100vh - 370px)' }">
+        <thead>
+          <tr>
+            <th class="text-center" nzWidth="50px">No.</th>
+            <th nzWidth="160px">{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }}</th>
+            <th nzWidth="130px">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</th>
+            <ng-container *ngIf="isHae">
+              <th class="text-center" nzWidth="100px">{{ 'hrm.addRecPage.interviewPeriod.k' | translate:'Đợt tuyển dụng' }}</th>
+              <th class="text-center" nzWidth="80px">{{ 'hrm.addRecPage.workExperience.k' | translate:'Kinh nghiệm' }}</th>
+              <th nzWidth="140px">{{ 'hr.viewWorkInfo.title.CPNY_NAME' | translate:'Đơn vị làm việc' }}</th>
+              <th class="text-center" nzWidth="100px">{{ 'sys.basic.title.createDate' | translate:'Thời gian tạo' }}</th>
+            </ng-container>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rphTable.data; let i = index" class="rph-row"
+              [class.rph-row-active]="row.recEmployeeNo === form.recEmployeeNo" (click)="select(row)">
+            <td class="text-center">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+            <td>
+              {{ row.empName }}
+              <i *ngIf="!row.fileName" class="bx bx-error-circle text-warning ms-1"
+                 [title]="'hrm.empinfo.haveNotCV' | translate:'Have not CV, check again please!'"></i>
+            </td>
+            <td>{{ row.finalEduName }}</td>
+            <ng-container *ngIf="isHae">
+              <td class="text-center">{{ row.interviewPeriod }}</td>
+              <td class="text-center">{{ row.workExperience }}</td>
+              <td>{{ row.oldCompany }}</td>
+              <td class="text-center">{{ row.createDate }}</td>
+            </ng-container>
+          </tr>
+        </tbody>
+      </nz-table>
+    </div>
+
+    <!-- ════ Form chi tiết (bên phải) ════ -->
+    <div class="col-lg-7 col-xl-8">
+      <div class="rph-form-title mb-2">
+        <i class="bx" [class.bx-edit]="form.recEmployeeNo" [class.bx-user-plus]="!form.recEmployeeNo"></i>
+        {{ (form.recEmployeeNo ? 'hrm.recruit.recPageHub.editTitle' : 'hrm.recruit.recPageHub.addTitle')
+           | translate:(form.recEmployeeNo ? 'Sửa hồ sơ ứng viên' : 'Thêm hồ sơ ứng viên') }}
+      </div>
+
+      <!-- ── Mẫu HTSV ── -->
+      <div class="row g-2" *ngIf="!isHae">
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphEmpName">{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }} <span class="text-danger">*</span></label>
+          <input nz-input id="rphEmpName" name="rphEmpName" nzSize="small" maxlength="200" [(ngModel)]="form.empName">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hr.viewCondSql.title.ZHENGJIANLEIXING' | translate:'Loại giấy tờ' }}</label>
+          <nz-select class="w-100" id="rphCertType" name="rphCertType" nzSize="small" nzShowSearch nzAllowClear
+                     [(ngModel)]="form.certTypeCode" [nzPlaceHolder]="'common.placeholder.select' | translate:'-- Chọn --'">
+            <nz-option *ngFor="let o of codes().certType" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphCertNumber">{{ 'hrm.addRecPage.IdCardNo.k' | translate:'Mã giấy tờ tùy thân' }}</label>
+          <input nz-input id="rphCertNumber" name="rphCertNumber" nzSize="small" maxlength="50" [(ngModel)]="form.certNumber">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphTelphone">{{ 'empsubject.officePhone' | translate:'Điện thoại' }}</label>
+          <input nz-input id="rphTelphone" name="rphTelphone" nzSize="small" maxlength="50" [(ngModel)]="form.empTelphone">
+        </div>
+        <div class="col-md-8">
+          <label class="form-label small mb-1" for="rphAddress">{{ 'hrm.empinfo.FAM_ADDRESS' | translate:'Địa chỉ' }}</label>
+          <input nz-input id="rphAddress" name="rphAddress" nzSize="small" maxlength="500" [(ngModel)]="form.empAddress">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'empsubject.sexName' | translate:'Giới tính' }}</label>
+          <nz-select class="w-100" id="rphSex" name="rphSex" nzSize="small" nzAllowClear [(ngModel)]="form.sexCode"
+                     [nzPlaceHolder]="'common.placeholder.select' | translate:'-- Chọn --'">
+            <nz-option *ngFor="let o of codes().sex" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hr.viewCondSql.title.GUOJI' | translate:'Quốc tịch' }}</label>
+          <nz-select class="w-100" id="rphNationality" name="rphNationality" nzSize="small" nzShowSearch nzAllowClear
+                     [(ngModel)]="form.nationalityCode" [nzPlaceHolder]="'common.placeholder.select' | translate:'-- Chọn --'">
+            <nz-option *ngFor="let o of codes().nationality" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'main.home.message.chushengriqi' | translate:'Ngày sinh' }}</label>
+          <nz-date-picker class="w-100" id="rphBirthday" name="rphBirthday" nzSize="small" nzFormat="dd/MM/yyyy"
+                          [(ngModel)]="form.birthdayDate"></nz-date-picker>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hrm.empinfo.MARITAL_STATUS_NAME' | translate:'Tình trạng hôn nhân' }}</label>
+          <nz-select class="w-100" id="rphMarital" name="rphMarital" nzSize="small" nzAllowClear [(ngModel)]="form.maritalStatusCode"
+                     [nzPlaceHolder]="'common.placeholder.select' | translate:'-- Chọn --'">
+            <nz-option *ngFor="let o of codes().maritalStatus" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphSchool">{{ 'hr.viewPersonalInfo.title.FINAL_SCHOOL' | translate:'Trường tốt nghiệp' }}</label>
+          <input nz-input id="rphSchool" name="rphSchool" nzSize="small" maxlength="200" [(ngModel)]="form.finalSchool">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</label>
+          <nz-select class="w-100" id="rphFinalEdu" name="rphFinalEdu" nzSize="small" nzAllowClear [(ngModel)]="form.finalEduCode"
+                     [nzPlaceHolder]="'common.placeholder.select' | translate:'-- Chọn --'">
+            <nz-option *ngFor="let o of codes().finalEdu" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphSubject">{{ 'hr.viewPersonalInfo.title.SUBJECTNAME' | translate:'Chuyên ngành' }}</label>
+          <input nz-input id="rphSubject" name="rphSubject" nzSize="small" maxlength="200" [(ngModel)]="form.subject">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hr.viewPersonalInfo.title.END_DATE' | translate:'Ngày tốt nghiệp' }}</label>
+          <nz-date-picker class="w-100" id="rphGradDate" name="rphGradDate" nzSize="small" nzFormat="dd/MM/yyyy"
+                          [(ngModel)]="form.gradDate"></nz-date-picker>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphEmail">{{ 'ess.personalinfo.title.email' | translate:'Email' }}</label>
+          <input nz-input id="rphEmail" name="rphEmail" type="email" nzSize="small" maxlength="200" [(ngModel)]="form.empEmail">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hrm.addRecPage.postDivision.k' | translate:'Vị trí công việc' }}</label>
+          <nz-select class="w-100" id="rphPostType" name="rphPostType" nzSize="small" nzShowSearch nzAllowClear
+                     [(ngModel)]="form.postTypeCode" [nzPlaceHolder]="'common.placeholder.select' | translate:'-- Chọn --'">
+            <nz-option *ngFor="let o of codes().postType" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphWorkExp">{{ 'hrm.addRecPage.workExperience.k' | translate:'Kinh nghiệm' }} ({{ 'rp.report.title.year' | translate:'Năm' }})</label>
+          <input nz-input id="rphWorkExp" name="rphWorkExp" nzSize="small" maxlength="5" [(ngModel)]="form.workExperience">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphDeptName">{{ 'hrm.empinfo.ORG_NAME_LOCAL' | translate:'Phòng ban' }}</label>
+          <input nz-input id="rphDeptName" name="rphDeptName" nzSize="small" maxlength="200" [(ngModel)]="form.deptName">
+        </div>
+      </div>
+
+      <!-- ── Mẫu HAE ── -->
+      <div class="row g-2" *ngIf="isHae">
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphHaeEmpName">{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }} <span class="text-danger">*</span></label>
+          <input nz-input id="rphHaeEmpName" name="rphHaeEmpName" nzSize="small" maxlength="200" [(ngModel)]="form.empName">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphHaeCertNumber">{{ 'hrm.viewpassportFamily.SHENFENZHENGHAOMA.b' | translate:'CMND' }}</label>
+          <input nz-input id="rphHaeCertNumber" name="rphHaeCertNumber" nzSize="small" maxlength="50" [(ngModel)]="form.certNumber">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hr.viewDisabled.title.DISABLED_AFFIRM_DATE' | translate:'Ngày cấp' }}</label>
+          <nz-date-picker class="w-100" id="rphHaeIdcardDate" name="rphHaeIdcardDate" nzSize="small" nzFormat="dd/MM/yyyy"
+                          [(ngModel)]="form.idcardDate"></nz-date-picker>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphHaeIdcardAddress">{{ 'hr.viewCredential.title.CREDENTIAL_SOURCE' | translate:'Nơi cấp' }}</label>
+          <input nz-input id="rphHaeIdcardAddress" name="rphHaeIdcardAddress" nzSize="small" maxlength="200" [(ngModel)]="form.idcardAddress">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'main.home.message.chushengriqi' | translate:'Ngày sinh' }}</label>
+          <nz-date-picker class="w-100" id="rphHaeBirthday" name="rphHaeBirthday" nzSize="small" nzFormat="dd/MM/yyyy"
+                          [(ngModel)]="form.birthdayDate"></nz-date-picker>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphHaeAddress">{{ 'hrm.empinfo.ORIGIN.Z' | translate:'Nơi sinh' }}</label>
+          <input nz-input id="rphHaeAddress" name="rphHaeAddress" nzSize="small" maxlength="500" [(ngModel)]="form.empAddress">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'empsubject.sexName' | translate:'Giới tính' }}</label>
+          <nz-select class="w-100" id="rphHaeSex" name="rphHaeSex" nzSize="small" nzAllowClear [(ngModel)]="form.sexCode"
+                     [nzPlaceHolder]="'common.placeholder.select' | translate:'-- Chọn --'">
+            <nz-option *ngFor="let o of codes().sex" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hr.viewCondSql.title.GUOJI' | translate:'Quốc tịch' }}</label>
+          <nz-select class="w-100" id="rphHaeNationality" name="rphHaeNationality" nzSize="small" nzShowSearch nzAllowClear
+                     [(ngModel)]="form.nationalityCode" [nzPlaceHolder]="'common.placeholder.select' | translate:'-- Chọn --'">
+            <nz-option *ngFor="let o of codes().nationality" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hrm.empinfo.MARITAL_STATUS_NAME' | translate:'Tình trạng hôn nhân' }}</label>
+          <nz-select class="w-100" id="rphHaeMarital" name="rphHaeMarital" nzSize="small" nzAllowClear [(ngModel)]="form.maritalStatusCode"
+                     [nzPlaceHolder]="'common.placeholder.select' | translate:'-- Chọn --'">
+            <nz-option *ngFor="let o of codes().maritalStatus" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphHaeSchool">{{ 'hr.viewPersonalInfo.title.FINAL_SCHOOL' | translate:'Trường tốt nghiệp' }}</label>
+          <input nz-input id="rphHaeSchool" name="rphHaeSchool" nzSize="small" maxlength="200" [(ngModel)]="form.finalSchool">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</label>
+          <nz-select class="w-100" id="rphHaeFinalEdu" name="rphHaeFinalEdu" nzSize="small" nzAllowClear [(ngModel)]="form.finalEduCode"
+                     [nzPlaceHolder]="'common.placeholder.select' | translate:'-- Chọn --'">
+            <nz-option *ngFor="let o of codes().finalEdu" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphHaeSubject">{{ 'hr.viewPersonalInfo.title.SUBJECTNAME' | translate:'Chuyên ngành' }}</label>
+          <input nz-input id="rphHaeSubject" name="rphHaeSubject" nzSize="small" maxlength="200" [(ngModel)]="form.subject">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hr.viewPersonalInfo.title.END_DATE' | translate:'Ngày tốt nghiệp' }}</label>
+          <nz-date-picker class="w-100" id="rphHaeGradDate" name="rphHaeGradDate" nzSize="small" nzFormat="dd/MM/yyyy"
+                          [(ngModel)]="form.gradDate"></nz-date-picker>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hrm.recruitManage.BIYECHENGJI.Z' | translate:'Xếp loại TN' }}</label>
+          <nz-select class="w-100" id="rphHaeGradAch" name="rphHaeGradAch" nzSize="small" nzAllowClear
+                     [(ngModel)]="form.graduationAchievement" [nzPlaceHolder]="'common.placeholder.select' | translate:'-- Chọn --'">
+            <nz-option *ngFor="let o of codes().graduationAchievement" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphHaeAvgScore">{{ 'hrm.recruitManage.PINGJUNFENSHU.Z' | translate:'Điểm TB' }}</label>
+          <input nz-input id="rphHaeAvgScore" name="rphHaeAvgScore" nzSize="small" maxlength="10" [(ngModel)]="form.averageScore">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hrm.empinfo.Foreign_language_ability' | translate:'Trình độ ngoại ngữ' }}</label>
+          <nz-select class="w-100" id="rphHaeLanguage" name="rphHaeLanguage" nzSize="small" nzAllowClear
+                     [(ngModel)]="form.languageAbility" [nzPlaceHolder]="'common.placeholder.select' | translate:'-- Chọn --'">
+            <nz-option *ngFor="let o of codes().languageAbility" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphHaeWorkExp">{{ 'hrm.addRecPage.workExperience.k' | translate:'Kinh nghiệm' }} ({{ 'rp.report.title.year' | translate:'Năm' }})</label>
+          <input nz-input id="rphHaeWorkExp" name="rphHaeWorkExp" nzSize="small" maxlength="5" [(ngModel)]="form.workExperience">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphHaeOldCompany">{{ 'hr.viewWorkInfo.title.CPNY_NAME' | translate:'Đơn vị làm việc' }}</label>
+          <input nz-input id="rphHaeOldCompany" name="rphHaeOldCompany" nzSize="small" maxlength="200" [(ngModel)]="form.oldCompany">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="rphHaeTelphone">{{ 'empsubject.officePhone' | translate:'Điện thoại' }}</label>
+          <input nz-input id="rphHaeTelphone" name="rphHaeTelphone" nzSize="small" maxlength="50" [(ngModel)]="form.empTelphone">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">{{ 'hrm.addRecPage.interviewPeriod.k' | translate:'Đợt tuyển dụng' }}</label>
+          <nz-date-picker class="w-100" id="rphHaePeriod" name="rphHaePeriod" nzSize="small" nzFormat="dd/MM/yyyy"
+                          [(ngModel)]="form.periodDate"></nz-date-picker>
+        </div>
+      </div>
+
+      <!-- ── File CV đính kèm ── -->
+      <div class="rph-file-box mt-3">
+        <div class="d-flex align-items-center gap-1 mb-1">
+          <span class="fw-semibold small me-2">
+            {{ 'pa.ins.alert.message.exportdata.fileAdd' | translate:'File' }}
+            <span *ngIf="isHtsv" class="text-danger">*</span>
+          </span>
+          <button nz-button nzSize="small" type="button" id="rphBtnAttach" [nzLoading]="uploading()" (click)="pickCv()">
+            <i class="bx bx-paperclip"></i> {{ 'hrm.recruitManage.ATTACHED_FILE' | translate:'Chèn file' }}
+          </button>
+          <button nz-button nzSize="small" nzDanger type="button" id="rphBtnRemoveCv" [disabled]="!form.fileName"
+                  (click)="removeCv()">
+            <i class="bx bx-x"></i> {{ 'button.delete' | translate:'Xóa' }}
+          </button>
+        </div>
+        <div class="small">
+          <ng-container *ngIf="form.fileName; else rphNoFile">
+            <a *ngIf="canDownloadCv(); else rphNewFile" id="rphCvLink" class="rph-cv-link" (click)="downloadCv()">
+              <i class="bx bx-download"></i> {{ form.fileName }}
+            </a>
+            <ng-template #rphNewFile><i class="bx bx-file"></i> {{ form.fileName }}</ng-template>
+          </ng-container>
+          <ng-template #rphNoFile><span class="text-muted">-</span></ng-template>
+        </div>
+      </div>
+
+      <!-- ── Người/ngày thay đổi ── -->
+      <div class="row g-2 mt-2 small text-muted" *ngIf="form.recEmployeeNo">
+        <div class="col-md-6">{{ 'hrm.empinfo.UPDATED_BY' | translate:'Người thay đổi' }}: {{ changer }}</div>
+        <div class="col-md-6">{{ 'hrm.empinfo.UPDATE_DATE' | translate:'Thời gian thay đổi' }}: {{ changeDate }}</div>
+      </div>
+    </div>
+  </div>
+</nz-card>

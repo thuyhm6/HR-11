@@ -6,6 +6,7 @@ import com.ait.ar.attendanceMintenance.service.EssLeaveApplyService;
 import com.ait.cleverse.service.CleverseApprovalService;
 import com.ait.ess.infoApplyAttendance.dto.EssAttendanceExForBatchDto;
 import com.ait.ess.infoApplyAttendance.dto.EssAttendancePersonalInfoDto;
+import com.ait.ess.infoApplyAttendance.dto.EssCheckAttendanceExDto;
 import com.ait.ess.infoApplyAttendance.dto.EssCoordApplyAttendanceDto;
 import com.ait.ess.infoApplyAttendance.service.EssAttendanceExForBatchService;
 import com.ait.ess.infoApplyAttendance.service.EssAttendancePersonalInfoService;
@@ -99,23 +100,36 @@ public class EssInfoApplyAttendanceController {
 
     @GetMapping("/api/checkAttendanceEx/list")
     @ResponseBody
-    public ResponseEntity<List<EssAttendanceExForBatchDto>> getCheckAttendanceExForBatchList(
+    public ResponseEntity<List<EssCheckAttendanceExDto>> getCheckAttendanceExList(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String deptNos,
             @RequestParam(required = false) String fromDate,
             @RequestParam(required = false) String toDate,
-            @RequestParam(required = false) String postFamily,
-            @RequestParam(required = false) String shiftNo,
-            @RequestParam(required = false) String itemNo) {
-        EssAttendanceExForBatchDto params = new EssAttendanceExForBatchDto();
-        params.setKeyword(keyword);
+            @RequestParam(required = false) String affirmFlag) {
+        EssCheckAttendanceExDto params = new EssCheckAttendanceExDto();
+        params.setKeyword(keyword == null ? null : keyword.trim());
         params.setDeptNos(deptNos);
         params.setFromDate(fromDate);
         params.setToDate(toDate);
-        params.setPostFamily(postFamily);
-        params.setShiftNo(shiftNo);
-        params.setItemNo(itemNo);
-        return ResponseEntity.ok(service.getCheckAttendanceExForBatchList(params));
+        params.setAffirmFlag(affirmFlag);
+        return ResponseEntity.ok(service.getCheckAttendanceExList(params));
+    }
+
+    /** Hủy hàng loạt đơn xác nhận chấm công bất thường (/ess/infoApplyLeave/delAttencetanceEx bản gốc). */
+    @PostMapping("/api/checkAttendanceEx/cancel")
+    @ResponseBody
+    public ResponseEntity<?> cancelCheckAttendanceEx(@RequestBody List<String> applyNos) {
+        try {
+            int count = service.cancelCheckAttendanceEx(applyNos);
+            return ResponseEntity.ok(Map.of("success", true, "count", count,
+                    "message", I18nUtil.getMessage("essCommon.cancelSuccess")));
+        } catch (Exception e) {
+            log.error("cancelCheckAttendanceEx error: {}", e.getMessage(), e);
+            String msg = e.getMessage() == null || e.getMessage().isBlank()
+                    ? I18nUtil.getMessage("essCommon.cancelFail")
+                    : e.getMessage();
+            return ResponseEntity.badRequest().body(Map.of("error", msg));
+        }
     }
 
     @GetMapping("/api/checkAttendanceEx/detail")

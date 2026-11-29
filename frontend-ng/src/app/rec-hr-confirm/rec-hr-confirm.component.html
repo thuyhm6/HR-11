@@ -1,0 +1,111 @@
+<nz-card [nzBodyStyle]="{ padding: '10px' }">
+  <!-- ════ Điều kiện tìm kiếm ════ -->
+  <form class="row g-2 mb-2 align-items-end" (ngSubmit)="search()">
+    <div class="col-md-2">
+      <label class="form-label small mb-1" for="rhcSearchKeyword">{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }}</label>
+      <input nz-input id="rhcSearchKeyword" name="rhcSearchKeyword" nzSize="small" [(ngModel)]="searchKeyword">
+    </div>
+    <div class="col-md-2" *ngIf="!isHae">
+      <label class="form-label small mb-1">{{ 'hrm.addRecPage.postDivision.k' | translate:'Vị trí công việc' }}</label>
+      <nz-select class="w-100" id="rhcSearchPostType" name="rhcSearchPostType" nzSize="small" nzShowSearch nzAllowClear
+                 [(ngModel)]="searchPostType" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of postTypeOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</label>
+      <nz-select class="w-100" id="rhcSearchFinalEdu" name="rhcSearchFinalEdu" nzSize="small" nzShowSearch nzAllowClear
+                 [(ngModel)]="searchFinalEdu" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of finalEduOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1">{{ 'hrm.recHrConfirm.interviewResult' | translate:'Kết quả phỏng vấn' }}</label>
+      <nz-select class="w-100" id="rhcSearchInterStatus" name="rhcSearchInterStatus" nzSize="small" nzAllowClear
+                 [(ngModel)]="searchInterStatus" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option [nzValue]="FLAG.PENDING" [nzLabel]="'ess.affirmApply.title.remark.jinxingzhong' | translate:'Đang tiến hành'"></nz-option>
+        <nz-option [nzValue]="FLAG.PASS" [nzLabel]="'ess.affirmApply.title.remark.tongguo' | translate:'Duyệt'"></nz-option>
+        <nz-option [nzValue]="FLAG.REJECT" [nzLabel]="'ess.affirmApply.title.remark.foujue' | translate:'Từ chối'"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1">{{ 'ess.viewApply.title.humanAffirm' | translate:'Nhân sự xác nhận' }}</label>
+      <nz-select class="w-100" id="rhcSearchFinalConfirm" name="rhcSearchFinalConfirm" nzSize="small"
+                 [(ngModel)]="searchFinalConfirm">
+        <nz-option [nzValue]="FLAG.PENDING" [nzLabel]="'ess.affirmApply.title.remark.jinxingzhong' | translate:'Đang tiến hành'"></nz-option>
+        <nz-option [nzValue]="FLAG.PASS" [nzLabel]="'ess.affirmApply.title.remark.tongguo' | translate:'Duyệt'"></nz-option>
+        <nz-option [nzValue]="FLAG.REJECT" [nzLabel]="'ess.affirmApply.title.remark.foujue' | translate:'Từ chối'"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-2 d-flex flex-wrap gap-1">
+      <button nz-button nzType="primary" nzSize="small" type="submit" id="rhcBtnSearch" [nzLoading]="loading()">
+        <i class="bx bx-search"></i> {{ 'common.search' | translate:'Tìm kiếm' }}
+      </button>
+      <button nz-button nzSize="small" type="button" id="rhcBtnPass" [nzLoading]="saving()" (click)="confirm(FLAG.PASS)">
+        <i class="bx bx-check"></i> {{ 'ess.affirmApply.title.remark.tongguo' | translate:'Duyệt' }}
+      </button>
+      <button nz-button nzSize="small" nzDanger type="button" id="rhcBtnReject" [nzLoading]="saving()"
+              (click)="confirm(FLAG.REJECT)">
+        <i class="bx bx-x"></i> {{ 'ess.affirmApply.title.remark.foujue' | translate:'Từ chối' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="small text-muted mb-1">{{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ rows().length }}</div>
+
+  <nz-table #rhcTable id="rhcTable" [nzData]="rows()" [nzLoading]="loading()" nzSize="small" class="table-nowrap"
+            [(nzPageIndex)]="pageIndex" [(nzPageSize)]="pageSize" nzShowSizeChanger [nzPageSizeOptions]="pageSizeOptions"
+            [nzNoResult]="'common.noData' | translate:'Không có dữ liệu'"
+            [nzScroll]="{ x: '1400px', y: 'calc(100vh - 330px)' }">
+    <thead>
+      <tr>
+        <th class="text-center" nzWidth="50px" nzLeft>No.</th>
+        <th nzWidth="40px" nzLeft [nzChecked]="allChecked" [nzIndeterminate]="someChecked"
+            (nzCheckedChange)="toggleAll($event)"></th>
+        <th nzWidth="160px" nzLeft>{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }}</th>
+        <th nzWidth="130px">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</th>
+        <th *ngIf="isHae" nzWidth="160px">{{ 'hr.viewPersonalInfo.title.FINAL_SCHOOL' | translate:'Trường tốt nghiệp' }}</th>
+        <th *ngIf="!isHae" nzWidth="150px">{{ 'hrm.addRecPage.postDivision.k' | translate:'Vị trí công việc' }}</th>
+        <th class="text-center" nzWidth="80px">{{ 'empsubject.sexName' | translate:'Giới tính' }}</th>
+        <th class="text-center" nzWidth="70px">{{ 'hrm.empinfo.AGE' | translate:'Độ tuổi' }}</th>
+        <th nzWidth="100px">{{ 'hr.viewCondSql.title.GUOJI' | translate:'Quốc tịch' }}</th>
+        <th *ngIf="!isHae" nzWidth="120px">{{ 'empsubject.officePhone' | translate:'Điện thoại' }}</th>
+        <th *ngIf="isHae" class="text-center" nzWidth="90px">{{ 'hr.viewCompetence.title.MARK' | translate:'Điểm số' }}</th>
+        <th class="text-center" nzWidth="130px">{{ 'hrm.recHrConfirm.interviewResult' | translate:'Kết quả phỏng vấn' }}</th>
+        <th>{{ 'hr.viewBadArchives.title.REMARK' | translate:'Ghi chú' }}</th>
+        <th class="text-center" nzWidth="130px" nzRight>{{ 'hr.hrm.empinfo.miashiqingkuang' | translate:'Tình hình phỏng vấn' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of rhcTable.data; let i = index">
+        <td class="text-center" nzLeft>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+        <td nzLeft [nzChecked]="isChecked(row)" [nzDisabled]="!isPending(row)" (nzCheckedChange)="toggle(row, $event)"></td>
+        <td nzLeft><a class="rhc-link" (click)="openDetail(row)">{{ row.empName }}</a></td>
+        <td>{{ row.finalEdu }}</td>
+        <td *ngIf="isHae">{{ row.finalSchool }}</td>
+        <td *ngIf="!isHae">{{ row.postType }}</td>
+        <td class="text-center">{{ row.sex }}</td>
+        <td class="text-center">{{ row.age }}</td>
+        <td>{{ row.nationality }}</td>
+        <td *ngIf="!isHae">{{ row.empTelphone }}</td>
+        <td *ngIf="isHae" class="text-center">{{ row.score }}</td>
+        <td class="text-center">
+          <nz-tag [nzColor]="flagLabel(row.interviewStatus).color">
+            {{ flagLabel(row.interviewStatus).key | translate:flagLabel(row.interviewStatus).fallback }}
+          </nz-tag>
+        </td>
+        <td>
+          <input *ngIf="isPending(row); else rhcRemarkText" nz-input [id]="'rhcRemark_' + row.recInterviewNo" nzSize="small"
+                 maxlength="200" [(ngModel)]="row.finalRemark" (ngModelChange)="toggle(row, true)">
+          <ng-template #rhcRemarkText>{{ row.finalRemark }}</ng-template>
+        </td>
+        <td class="text-center" nzRight>
+          <a class="rhc-link" (click)="openAffirm(row)">{{ 'pa.ins.alert.message.title.clickForDetail' | translate:'Xem' }}</a>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</nz-card>
+
+<app-rec-candidate-detail [(visible)]="detailVisible" [recEmployeeNo]="detailNo" [cpnyId]="cpnyId()"></app-rec-candidate-detail>
+<app-rec-affirm-list [(visible)]="affirmVisible" [recInterviewNo]="affirmInterviewNo" [cpnyId]="cpnyId()"></app-rec-affirm-list>

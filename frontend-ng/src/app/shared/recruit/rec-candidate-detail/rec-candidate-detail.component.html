@@ -1,0 +1,71 @@
+<nz-modal [nzVisible]="visible()" nzWidth="960px" (nzOnCancel)="close()"
+          [nzTitle]="(data()?.empName || '') + ' - ' + ('hrm.recruit.candidateInfo' | translate:'Thông tin ứng viên')">
+  <ng-container *nzModalContent>
+    <nz-spin [nzSpinning]="loading()">
+      <div class="rcd-body" *ngIf="data() as d">
+        <!-- ════ Mẫu HTSV (singleRecPageHubInfo.jsp) ════ -->
+        <nz-descriptions *ngIf="isHtsv" nzBordered nzSize="small" [nzColumn]="{ xxl: 3, xl: 3, lg: 3, md: 2, sm: 1, xs: 1 }">
+          <nz-descriptions-item [nzTitle]="'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên'">{{ d.empName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewCondSql.title.ZHENGJIANLEIXING' | translate:'Loại giấy tờ'">{{ d.certTypeName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.addRecPage.IdCardNo.k' | translate:'Mã giấy tờ tùy thân'">{{ d.certNumber }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'empsubject.officePhone' | translate:'Điện thoại'">{{ d.empTelphone }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.empinfo.FAM_ADDRESS' | translate:'Địa chỉ'" [nzSpan]="2">{{ d.empAddress }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'empsubject.sexName' | translate:'Giới tính'">{{ d.sexName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewCondSql.title.GUOJI' | translate:'Quốc tịch'">{{ d.nationalityName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'main.home.message.chushengriqi' | translate:'Ngày sinh'">{{ d.empBirthday }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.empinfo.MARITAL_STATUS_NAME' | translate:'Tình trạng hôn nhân'">{{ d.maritalStatusName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewPersonalInfo.title.FINAL_SCHOOL' | translate:'Trường tốt nghiệp'">{{ d.finalSchool }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn'">{{ d.finalEduName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewPersonalInfo.title.SUBJECTNAME' | translate:'Chuyên ngành'">{{ d.subject }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewPersonalInfo.title.END_DATE' | translate:'Ngày tốt nghiệp'">{{ d.finalGradDate }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'ess.personalinfo.title.email' | translate:'Email'">{{ d.empEmail }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.addRecPage.postDivision.k' | translate:'Vị trí công việc'">{{ d.postTypeName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.addRecPage.workExperience.k' | translate:'Kinh nghiệm'">
+            <ng-container *ngIf="d.workExperience">{{ d.workExperience }} {{ 'rp.report.title.year' | translate:'Năm' }}</ng-container>
+          </nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.empinfo.ORG_NAME_LOCAL' | translate:'Phòng ban'">{{ d.deptName }}</nz-descriptions-item>
+        </nz-descriptions>
+
+        <!-- ════ Mẫu HAE (addSingleRecPageHub.jsp) ════ -->
+        <nz-descriptions *ngIf="!isHtsv" nzBordered nzSize="small" [nzColumn]="{ xxl: 3, xl: 3, lg: 3, md: 2, sm: 1, xs: 1 }">
+          <nz-descriptions-item [nzTitle]="'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên'">{{ d.empName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.viewpassportFamily.SHENFENZHENGHAOMA.b' | translate:'CMND'">{{ d.certNumber }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewDisabled.title.DISABLED_AFFIRM_DATE' | translate:'Ngày cấp'">{{ d.idcardStartDate }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewCredential.title.CREDENTIAL_SOURCE' | translate:'Nơi cấp'">{{ d.idcardAddress }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'main.home.message.chushengriqi' | translate:'Ngày sinh'">{{ d.empBirthday }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.empinfo.ORIGIN.Z' | translate:'Nơi sinh'">{{ d.empAddress }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'empsubject.sexName' | translate:'Giới tính'">{{ d.sexName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewCondSql.title.GUOJI' | translate:'Quốc tịch'">{{ d.nationalityName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.empinfo.MARITAL_STATUS_NAME' | translate:'Tình trạng hôn nhân'">{{ d.maritalStatusName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewPersonalInfo.title.FINAL_SCHOOL' | translate:'Trường tốt nghiệp'">{{ d.finalSchool }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn'">{{ d.finalEduName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewPersonalInfo.title.SUBJECTNAME' | translate:'Chuyên ngành'">{{ d.subject }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewPersonalInfo.title.END_DATE' | translate:'Ngày tốt nghiệp'">{{ d.finalGradDate }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.recruitManage.BIYECHENGJI.Z' | translate:'Xếp loại TN'">{{ d.graduationAchievementName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.recruitManage.PINGJUNFENSHU.Z' | translate:'Điểm TB'">{{ d.averageScore }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.empinfo.Foreign_language_ability' | translate:'Trình độ ngoại ngữ'">{{ d.languageAbilityName }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.addRecPage.workExperience.k' | translate:'Kinh nghiệm'">
+            <ng-container *ngIf="d.workExperience">{{ d.workExperience }} {{ 'rp.report.title.year' | translate:'Năm' }}</ng-container>
+          </nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hr.viewWorkInfo.title.CPNY_NAME' | translate:'Đơn vị làm việc'">{{ d.oldCompany }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'empsubject.officePhone' | translate:'Điện thoại'">{{ d.empTelphone }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.addRecPage.interviewPeriod.k' | translate:'Đợt tuyển dụng'" [nzSpan]="2">{{ d.interviewPeriod }}</nz-descriptions-item>
+        </nz-descriptions>
+
+        <nz-descriptions class="mt-2" nzBordered nzSize="small" [nzColumn]="{ xxl: 3, xl: 3, lg: 3, md: 2, sm: 1, xs: 1 }">
+          <nz-descriptions-item [nzTitle]="'pa.ins.alert.message.exportdata.fileAdd' | translate:'File'">
+            <a *ngIf="d.fileName; else rcdNoFile" id="rcdCvLink" class="rcd-cv-link" (click)="downloadCv()">
+              <i class="bx bx-download"></i> {{ d.fileName }}
+            </a>
+            <ng-template #rcdNoFile>-</ng-template>
+          </nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.empinfo.UPDATED_BY' | translate:'Người thay đổi'">{{ changer }}</nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'hrm.empinfo.UPDATE_DATE' | translate:'Thời gian thay đổi'">{{ changeDate }}</nz-descriptions-item>
+        </nz-descriptions>
+      </div>
+    </nz-spin>
+  </ng-container>
+  <div *nzModalFooter>
+    <button nz-button id="rcdBtnClose" (click)="close()">{{ 'common.close' | translate:'Đóng' }}</button>
+  </div>
+</nz-modal>

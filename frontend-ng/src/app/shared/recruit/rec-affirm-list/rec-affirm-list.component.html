@@ -1,0 +1,39 @@
+<nz-modal [nzVisible]="visible()" nzWidth="900px" (nzOnCancel)="close()"
+          [nzTitle]="'hr.hrm.empinfo.miashiqingkuang' | translate:'Tình hình phỏng vấn'">
+  <ng-container *nzModalContent>
+    <nz-table #ralTable id="ralTable" [nzData]="rows()" [nzLoading]="loading()" nzSize="small" [nzShowPagination]="false"
+              [nzNoResult]="'common.noData' | translate:'Không có dữ liệu'" [nzScroll]="{ x: '760px', y: '50vh' }">
+      <thead>
+        <tr>
+          <th class="text-center" nzWidth="60px">{{ 'common.stt' | translate:'STT' }}</th>
+          <th class="text-center" nzWidth="60px">{{ 'hrm.recruit.level' | translate:'Cấp' }}</th>
+          <th class="text-center" nzWidth="110px">{{ 'alert.pa.pasalarycanshu.shehao' | translate:'Mã nhân viên' }}</th>
+          <th nzWidth="150px">{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }}</th>
+          <th nzWidth="170px">{{ 'public.title.deptName' | translate:'Phòng ban' }}</th>
+          <th nzWidth="110px">{{ 'ess.trans.title.postGradeName' | translate:'Chức vụ' }}</th>
+          <th class="text-center" nzWidth="110px">{{ 'is.joininstance.title.statement' | translate:'Trạng thái' }}</th>
+          <th *ngIf="isHae" class="text-center" nzWidth="80px">{{ 'hr.viewCompetence.title.MARK' | translate:'Điểm số' }}</th>
+          <th>{{ 'hr.hrm.empinfo.Interview.opinion' | translate:'Ý kiến' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of ralTable.data; let i = index">
+          <td class="text-center">{{ i + 1 }}</td>
+          <td class="text-center">{{ r.affirmLevel }}</td>
+          <td class="text-center">{{ r.empId }}</td>
+          <td>{{ r.localName }}</td>
+          <td>{{ r.deptName }}</td>
+          <td>{{ r.postGradeName }}</td>
+          <td class="text-center">
+            <nz-tag *ngIf="flagLabel(r.affirmFlag) as f" [nzColor]="f.color">{{ f.key | translate:f.fallback }}</nz-tag>
+          </td>
+          <td *ngIf="isHae" class="text-center">{{ r.score }}</td>
+          <td>{{ r.affirmRemark }}</td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </ng-container>
+  <div *nzModalFooter>
+    <button nz-button id="ralBtnClose" (click)="close()">{{ 'common.close' | translate:'Đóng' }}</button>
+  </div>
+</nz-modal>

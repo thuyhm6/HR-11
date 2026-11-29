@@ -119,16 +119,16 @@ Tương tự Tạo mới cho tôi giao diện /disc/autoExcel/viewRetrieveSqlMas
 
 Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. Tạo mới cho tôi giao diện hrm/empinfo/viewPersonalInfo  với dạng Angular + NG-ZORRO  (Frontend). chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này.
 
-Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. Tạo mới cho tôi giao diện /pa/workManagement/monthPersonCountInfoList, /pa/paView/viewPaMonthChain, /pa/workManagement/viewVerificationList, /pa/workManagement/detailPersonCountInfo, /pa/workManagement/detailPersonCountInfoLeft, /pa/workManagement/detailItemCountInfo, /pa/workManagement/detailItemDifCountInfo và /pa/workManagement/viewResultConfirmList  với dạng Angular + NG-ZORRO  (Frontend). chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này.
+Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. Tạo mới cho tôi giao diện /hrm/recruit/addRecPageHub, /hrm/recruit/resumeSelection, /hrm/recruit/resumeSearch, /hrm/recruit/interviewSchedule, /hrm/recruit/interviewScheduleConfirm, /hrm/recruit/interviewProcess và /hrm/recruit/interviewProcess  với dạng Angular + NG-ZORRO  (Frontend). chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này.
 
 
-Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. Chỉnh sửa lại cho tôi chức năng ở giao diện /ar/attendanceMintenance/viewArCardRecord . Áp dụng chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV để tương thích với dự án mới này. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này
+Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. Chỉnh sửa lại cho tôi chức năng ở giao diện /ess/infoApplyLeave/viewCheckAttencetanceExForBatchList . Áp dụng chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV để tương thích với dự án mới này. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này
 
-tương tự hãy thực hiện tiếp với những giao diện /ess/infoApplyAttendance/viewApplyAttenanceBatchInfoList, /ess/infoApplyAttendance/viewAttendanceExForBatchInfoList, /ess/infoApplyAttendance/viewSSTApplyAttendance, /ess/infoApply/viewShowCwaAbnormalApply, /ar/attendanceMintenance/viewApplyAttenanceManagentInfoList_new và /ar/attendanceMintenance/viewArOvertimeManagent_fast. Áp dụng chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV để tương thích với dự án mới này. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này
+tương tự hãy thực hiện tiếp với những giao diện /ess/viewDept/viewArPersonalList. Áp dụng chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV để tương thích với dự án mới này. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này
 
 
 
-Tương tự Tạo mới cho tôi giao diện /edu/trainfile/trainCalendar, /report/ar/viewTrainReport và /edu/traineducation/trainArchives với dạng Angular + NG-ZORRO  (Frontend). chức năng giống như các giao diện tương ứng ở dự án D:\Java\WorkSpace\Hanwha_HTSV. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này.
+Tương tự Tạo mới cho tôi giao diện /ess/empinfo/essViewGoAbroads với dạng Angular + NG-ZORRO  (Frontend). chức năng giống như các giao diện tương ứng ở dự án D:\Java\WorkSpace\Hanwha_HTSV. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này.
 
 
 viết tiếp cho tôi chức năng đồng bộ giống như SynchronizationApprovalStatus của SendEmailTask.java trong dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này.

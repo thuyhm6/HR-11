@@ -9,6 +9,8 @@ import com.ait.ess.empinfo.dto.HrPersonalInfoApplyDto;
 import com.ait.ess.empinfo.service.EssPersonalInfoService;
 import com.ait.ess.viewDept.dto.ArPersonalListDetailDto;
 import com.ait.ess.viewDept.dto.ArPersonalListDto;
+import com.ait.ess.viewDept.dto.ArPersonalSingleDto;
+import com.ait.ess.viewDept.dto.ArPersonalStatDto;
 import com.ait.ess.viewDept.dto.ArPersonalSelfDetailDto;
 import com.ait.ess.viewDept.dto.ArPersonalSelfDto;
 import com.ait.ess.viewDept.dto.EssEntryInfoListDto;
@@ -328,7 +330,41 @@ public class EssViewDeptController {
         return ResponseEntity.ok(otApplyPersonalListService.getDetailList(params));
     }
 
-    // Trang Thymeleaf viewArPersonalList.html đã được thay bằng Angular route /view-ar-personal-list
+    // Trang /ess/viewDept/viewArPersonalList đã được thay bằng Angular route /view-ar-personal-list.
+    // 2 API stat/single bên dưới bám theo viewArPersonalList + viewArPersonalSingleList dự án Hanwha_HTSV;
+    // các API items/summary/detail giữ nguyên vì ar-count-info-list vẫn dùng.
+
+    @GetMapping("/api/arPersonalList/stat")
+    @ResponseBody
+    public ResponseEntity<List<ArPersonalStatDto>> getArPersonalStatList(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String deptNos,
+            @RequestParam(required = false) String empTypeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        ArPersonalStatDto params = new ArPersonalStatDto();
+        params.setKeyword(keyword == null ? null : keyword.trim());
+        params.setDeptNos(deptNos);
+        params.setEmpTypeCode(empTypeCode);
+        params.setStartDate(startDate);
+        params.setEndDate(endDate);
+        return ResponseEntity.ok(arPersonalListService.getStatList(params));
+    }
+
+    @GetMapping("/api/arPersonalList/single")
+    @ResponseBody
+    public ResponseEntity<List<ArPersonalSingleDto>> getArPersonalSingleList(
+            @RequestParam String personId,
+            @RequestParam String itemNo,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        ArPersonalSingleDto params = new ArPersonalSingleDto();
+        params.setPersonId(personId);
+        params.setItemNo(itemNo);
+        params.setStartDate(startDate);
+        params.setEndDate(endDate);
+        return ResponseEntity.ok(arPersonalListService.getSingleList(params));
+    }
 
     @GetMapping("/api/arPersonalList/items")
     @ResponseBody

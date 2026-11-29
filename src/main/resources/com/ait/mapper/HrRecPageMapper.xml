@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    Chuyển từ iBatis của dự án Hanwha_HTSV:
+      sqlAddRecPageHub.xml (hrm.recPage.*), sqlResumeSelection.xml (hrm.resumeSelection.*),
+      sqlResumeSearch.xml (hrm.getResumeInfoList).
+    Bảng REC_EMPLOYEE không có CPNY_ID (giữ nguyên như hệ thống cũ).
+    Các cột ngày EMP_BIRTHDAY / FINAL_GRAD_DATE / IDCARD_START_DATE / INTERVIEW_PERIOD là VARCHAR 'YYYY/MM/DD';
+    frontend gửi/nhận dạng DD/MM/YYYY.
+    #{cpnyId}, #{adminID}, #{adminIP}, #{lang} do LanguageParameterInterceptor tự inject.
+-->
+<mapper namespace="com.ait.hrm.recruit.mapper.HrRecPageMapper">
+
+    <!-- ═══════════════════ ResultMap ═══════════════════ -->
+
+    <resultMap id="RecEmployeeResultMap" type="com.ait.hrm.recruit.dto.HrRecEmployeeDto">
+        <id     column="REC_EMPLOYEE_NO"             property="recEmployeeNo"             jdbcType="VARCHAR"/>
+        <result column="EMP_NAME"                    property="empName"                   jdbcType="VARCHAR"/>
+        <result column="DEPT_NAME"                   property="deptName"                  jdbcType="VARCHAR"/>
+        <result column="CERT_TYPE_CODE"              property="certTypeCode"              jdbcType="VARCHAR"/>
+        <result column="CERT_TYPE_NAME"              property="certTypeName"              jdbcType="VARCHAR"/>
+        <result column="CERT_NUMBER"                 property="certNumber"                jdbcType="VARCHAR"/>
+        <result column="EMP_TELPHONE"                property="empTelphone"               jdbcType="VARCHAR"/>
+        <result column="EMP_ADDRESS"                 property="empAddress"                jdbcType="VARCHAR"/>
+        <result column="SEX_CODE"                    property="sexCode"                   jdbcType="VARCHAR"/>
+        <result column="SEX_NAME"                    property="sexName"                   jdbcType="VARCHAR"/>
+        <result column="NATIONALITY_CODE"            property="nationalityCode"           jdbcType="VARCHAR"/>
+        <result column="NATIONALITY_NAME"            property="nationalityName"           jdbcType="VARCHAR"/>
+        <result column="MARITAL_STATUS_CODE"         property="maritalStatusCode"         jdbcType="VARCHAR"/>
+        <result column="MARITAL_STATUS_NAME"         property="maritalStatusName"         jdbcType="VARCHAR"/>
+        <result column="EMP_BIRTHDAY"                property="empBirthday"               jdbcType="VARCHAR"/>
+        <result column="AGE"                         property="age"                       jdbcType="VARCHAR"/>
+        <result column="FINAL_SCHOOL"                property="finalSchool"               jdbcType="VARCHAR"/>
+        <result column="FINAL_EDU_CODE"              property="finalEduCode"              jdbcType="VARCHAR"/>
+        <result column="FINAL_EDU_NAME"              property="finalEduName"              jdbcType="VARCHAR"/>
+        <result column="SUBJECT"                     property="subject"                   jdbcType="VARCHAR"/>
+        <result column="FINAL_GRAD_DATE"             property="finalGradDate"             jdbcType="VARCHAR"/>
+        <result column="EMP_EMAIL"                   property="empEmail"                  jdbcType="VARCHAR"/>
+        <result column="POST_TYPE_CODE"              property="postTypeCode"              jdbcType="VARCHAR"/>
+        <result column="POST_TYPE_NAME"              property="postTypeName"              jdbcType="VARCHAR"/>
+        <result column="WORK_EXPERIENCE"             property="workExperience"            jdbcType="VARCHAR"/>
+        <result column="OLD_COMPANY"                 property="oldCompany"                jdbcType="VARCHAR"/>
+        <result column="INTERVIEW_PERIOD"            property="interviewPeriod"           jdbcType="VARCHAR"/>
+        <result column="IDCARD_START_DATE"           property="idcardStartDate"           jdbcType="VARCHAR"/>
+        <result column="IDCARD_ADDRESS"              property="idcardAddress"             jdbcType="VARCHAR"/>
+        <result column="GRADUATION_ACHIEVEMENT"      property="graduationAchievement"     jdbcType="VARCHAR"/>
+        <result column="GRADUATION_ACHIEVEMENT_NAME" property="graduationAchievementName" jdbcType="VARCHAR"/>
+        <result column="AVERAGE_SCORE"               property="averageScore"              jdbcType="VARCHAR"/>
+        <result column="LANGUAGE_ABILITY"            property="languageAbility"           jdbcType="VARCHAR"/>
+        <result column="LANGUAGE_ABILITY_NAME"       property="languageAbilityName"       jdbcType="VARCHAR"/>
+        <result column="FILE_PATH"                   property="filePath"                  jdbcType="VARCHAR"/>
+        <result column="FILE_NAME"                   property="fileName"                  jdbcType="VARCHAR"/>
+        <result column="REC_TYPE"                    property="recType"                   jdbcType="VARCHAR"/>
+        <result column="REC_INTERVIEW_NO"            property="recInterviewNo"            jdbcType="VARCHAR"/>
+        <result column="FINAL_CONFIRM"               property="finalConfirm"              jdbcType="VARCHAR"/>
+        <result column="INTERVIEW_TIME"              property="interviewTime"             jdbcType="VARCHAR"/>
+        <result column="INTERVIEW_ADDRESS"           property="interviewAddress"          jdbcType="VARCHAR"/>
+        <result column="CONFIRM"                     property="confirm"                   jdbcType="VARCHAR"/>
+        <result column="CREATE_DATE"                 property="createDate"                jdbcType="VARCHAR"/>
+        <result column="CREATED_BY"                  property="createdBy"                 jdbcType="VARCHAR"/>
+        <result column="CREATED_NAME"                property="createdName"               jdbcType="VARCHAR"/>
+        <result column="UPDATE_DATE"                 property="updateDate"                jdbcType="VARCHAR"/>
+        <result column="UPDATED_BY"                  property="updatedBy"                 jdbcType="VARCHAR"/>
+        <result column="UPDATED_NAME"                property="updatedName"               jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- ═══════════════════ SQL dùng chung ═══════════════════ -->
+
+    <!-- Toàn bộ cột hồ sơ ứng viên (alias RE = REC_EMPLOYEE) -->
+    <sql id="recEmployeeColumns">
+        RE.REC_EMPLOYEE_NO,
+        RE.EMP_NAME,
+        RE.DEPT_NAME,
+        RE.CERT_TYPE_CODE,
+        GET_GLOBAL_NAME(RE.CERT_TYPE_CODE, #{lang, jdbcType=VARCHAR}) CERT_TYPE_NAME,
+        RE.CERT_NUMBER,
+        RE.EMP_TELPHONE,
+        RE.EMP_ADDRESS,
+        RE.SEX_CODE,
+        GET_GLOBAL_NAME(RE.SEX_CODE, #{lang, jdbcType=VARCHAR}) SEX_NAME,
+        RE.NATIONALITY_CODE,
+        GET_GLOBAL_NAME(RE.NATIONALITY_CODE, #{lang, jdbcType=VARCHAR}) NATIONALITY_NAME,
+        RE.MARITAL_STATUS_CODE,
+        GET_GLOBAL_NAME(RE.MARITAL_STATUS_CODE, #{lang, jdbcType=VARCHAR}) MARITAL_STATUS_NAME,
+        TO_CHAR(TO_DATE(RE.EMP_BIRTHDAY, 'YYYY/MM/DD'), 'DD/MM/YYYY') EMP_BIRTHDAY,
+        TO_CHAR(FLOOR(MONTHS_BETWEEN(SYSDATE, TO_DATE(RE.EMP_BIRTHDAY, 'YYYY/MM/DD')) / 12)) AGE,
+        RE.FINAL_SCHOOL,
+        RE.FINAL_EDU_CODE,
+        GET_GLOBAL_NAME(RE.FINAL_EDU_CODE, #{lang, jdbcType=VARCHAR}) FINAL_EDU_NAME,
+        RE.SUBJECT,
+        TO_CHAR(TO_DATE(RE.FINAL_GRAD_DATE, 'YYYY/MM/DD'), 'DD/MM/YYYY') FINAL_GRAD_DATE,
+        RE.EMP_EMAIL,
+        RE.POST_TYPE_CODE,
+        GET_GLOBAL_NAME(RE.POST_TYPE_CODE, #{lang, jdbcType=VARCHAR}) POST_TYPE_NAME,
+        RE.WORK_EXPERIENCE,
+        RE.OLD_COMPANY,
+        TO_CHAR(TO_DATE(RE.INTERVIEW_PERIOD, 'YYYY/MM/DD'), 'DD/MM/YYYY') INTERVIEW_PERIOD,
+        TO_CHAR(TO_DATE(RE.IDCARD_START_DATE, 'YYYY/MM/DD'), 'DD/MM/YYYY') IDCARD_START_DATE,
+        RE.IDCARD_ADDRESS,
+        RE.GRADUATION_ACHIEVEMENT,
+        GET_GLOBAL_NAME(RE.GRADUATION_ACHIEVEMENT, #{lang, jdbcType=VARCHAR}) GRADUATION_ACHIEVEMENT_NAME,
+        RE.AVERAGE_SCORE,
+        RE.LANGUAGE_ABILITY,
+        GET_GLOBAL_NAME(RE.LANGUAGE_ABILITY, #{lang, jdbcType=VARCHAR}) LANGUAGE_ABILITY_NAME,
+        RE.FILE_PATH,
+        RE.FILE_NAME,
+        TO_CHAR(RE.REC_TYPE) REC_TYPE,
+        TO_CHAR(RE.INTERVIEW_TIME, 'DD/MM/YYYY HH24:MI') INTERVIEW_TIME,
+        RE.INTERVIEW_ADDRESS,
+        TO_CHAR(NVL(RE.CONFIRM, 0)) CONFIRM,
+        TO_CHAR(RE.CREATE_DATE, 'DD/MM/YYYY') CREATE_DATE,
+        RE.CREATED_BY,
+        GET_LOCAL_NAME_BY_PERSONID(RE.CREATED_BY, #{cpnyId, jdbcType=VARCHAR}) CREATED_NAME,
+        TO_CHAR(RE.UPDATE_DATE, 'DD/MM/YYYY') UPDATE_DATE,
+        RE.UPDATED_BY,
+        GET_LOCAL_NAME_BY_PERSONID(RE.UPDATED_BY, #{cpnyId, jdbcType=VARCHAR}) UPDATED_NAME
+    </sql>
+
+    <!-- Tìm theo họ tên (không dấu) -->
+    <sql id="whereKeyword">
+        <if test="keyword != null and keyword != ''">
+           AND CONVERTTOUNSIGN(UPPER(RE.EMP_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
+        </if>
+    </sql>
+
+    <!-- Số năm kinh nghiệm (=, >=) - chỉ so sánh với giá trị dạng số để tránh lỗi ORA-01722 với dữ liệu cũ -->
+    <sql id="whereWorkExperience">
+        <if test="workExperience != null and workExperience != ''">
+            <choose>
+                <when test="eqOrMore == '1'.toString()">
+           AND TO_NUMBER(REGEXP_SUBSTR(TRIM(RE.WORK_EXPERIENCE), '^[0-9]+(\.[0-9]+)?$')) &gt;= TO_NUMBER(#{workExperience, jdbcType=VARCHAR})
+                </when>
+                <otherwise>
+           AND TO_NUMBER(REGEXP_SUBSTR(TRIM(RE.WORK_EXPERIENCE), '^[0-9]+(\.[0-9]+)?$')) = TO_NUMBER(#{workExperience, jdbcType=VARCHAR})
+                </otherwise>
+            </choose>
+        </if>
+    </sql>
+
+    <!-- ═══════════════════ addRecPageHub ═══════════════════ -->
+
+    <select id="selectRecPageList" parameterType="com.ait.hrm.recruit.dto.HrRecSearchDto" resultMap="RecEmployeeResultMap">
+        SELECT <include refid="recEmployeeColumns"/>
+          FROM REC_EMPLOYEE RE
+         WHERE RE.ACTIVITY = 1
+           AND RE.EMP_NAME IS NOT NULL
+        <include refid="whereKeyword"/>
+        <if test="postTypeCode != null and postTypeCode != ''">
+           AND RE.POST_TYPE_CODE = #{postTypeCode, jdbcType=VARCHAR}
+        </if>
+        <if test="finalEduCode != null and finalEduCode != ''">
+           AND RE.FINAL_EDU_CODE = #{finalEduCode, jdbcType=VARCHAR}
+        </if>
+        <if test="languageAbility != null and languageAbility != ''">
+           AND RE.LANGUAGE_ABILITY = #{languageAbility, jdbcType=VARCHAR}
+        </if>
+         ORDER BY RE.CREATE_DATE DESC, RE.REC_EMPLOYEE_NO DESC
+    </select>
+
+    <select id="selectRecPageDetail" resultMap="RecEmployeeResultMap">
+        SELECT <include refid="recEmployeeColumns"/>
+          FROM REC_EMPLOYEE RE
+         WHERE RE.ACTIVITY = 1
+           AND RE.REC_EMPLOYEE_NO = #{recEmployeeNo, jdbcType=VARCHAR}
+    </select>
+
+    <!-- Lấy số hồ sơ mới trước khi insert (LanguageParameterInterceptor đổi DTO thành Map nên selectKey không gán ngược vào DTO được) -->
+    <select id="selectNextRecEmployeeNo" resultType="string">
+        SELECT TO_CHAR(REC_EMPLOYEE_NO_SEQ.NEXTVAL) FROM DUAL
+    </select>
+
+    <!-- Thêm mới: gộp cột của cả 2 mẫu HTSV (insertRecPage) và HAE (insertRecPageHAE) -->
+    <insert id="insertRecPage" parameterType="com.ait.hrm.recruit.dto.HrRecEmployeeDto">
+        INSERT INTO REC_EMPLOYEE (
+            REC_EMPLOYEE_NO, EMP_NAME, DEPT_NAME, CERT_TYPE_CODE, CERT_NUMBER, EMP_TELPHONE, EMP_ADDRESS,
+            SEX_CODE, NATIONALITY_CODE, MARITAL_STATUS_CODE, EMP_BIRTHDAY, FINAL_SCHOOL, FINAL_EDU_CODE,
+            SUBJECT, FINAL_GRAD_DATE, EMP_EMAIL, POST_TYPE_CODE, WORK_EXPERIENCE, OLD_COMPANY,
+            INTERVIEW_PERIOD, IDCARD_START_DATE, IDCARD_ADDRESS, GRADUATION_ACHIEVEMENT, AVERAGE_SCORE,
+            LANGUAGE_ABILITY, FILE_PATH, FILE_NAME, REC_TYPE, ACTIVITY, CREATE_DATE, CREATED_BY
+        ) VALUES (
+            #{recEmployeeNo, jdbcType=VARCHAR},
+            #{empName, jdbcType=VARCHAR},
+            #{deptName, jdbcType=VARCHAR},
+            #{certTypeCode, jdbcType=VARCHAR},
+            #{certNumber, jdbcType=VARCHAR},
+            #{empTelphone, jdbcType=VARCHAR},
+            #{empAddress, jdbcType=VARCHAR},
+            #{sexCode, jdbcType=VARCHAR},
+            #{nationalityCode, jdbcType=VARCHAR},
+            #{maritalStatusCode, jdbcType=VARCHAR},
+            TO_CHAR(TO_DATE(#{empBirthday, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD'),
+            #{finalSchool, jdbcType=VARCHAR},
+            #{finalEduCode, jdbcType=VARCHAR},
+            #{subject, jdbcType=VARCHAR},
+            TO_CHAR(TO_DATE(#{finalGradDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD'),
+            #{empEmail, jdbcType=VARCHAR},
+            #{postTypeCode, jdbcType=VARCHAR},
+            #{workExperience, jdbcType=VARCHAR},
+            #{oldCompany, jdbcType=VARCHAR},
+            TO_CHAR(TO_DATE(#{interviewPeriod, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD'),
+            TO_CHAR(TO_DATE(#{idcardStartDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD'),
+            #{idcardAddress, jdbcType=VARCHAR},
+            #{graduationAchievement, jdbcType=VARCHAR},
+            #{averageScore, jdbcType=VARCHAR},
+            #{languageAbility, jdbcType=VARCHAR},
+            #{filePath, jdbcType=VARCHAR},
+            #{fileName, jdbcType=VARCHAR},
+            0,
+            1,
+            SYSDATE,
+            #{adminID, jdbcType=VARCHAR}
+        )
+    </insert>
+
+    <!-- Sửa theo mẫu HTSV (editRecPage) -->
+    <update id="updateRecPageHtsv" parameterType="com.ait.hrm.recruit.dto.HrRecEmployeeDto">
+        UPDATE REC_EMPLOYEE
+           SET EMP_NAME            = #{empName, jdbcType=VARCHAR},
+               DEPT_NAME           = #{deptName, jdbcType=VARCHAR},
+               CERT_TYPE_CODE      = #{certTypeCode, jdbcType=VARCHAR},
+               CERT_NUMBER         = #{certNumber, jdbcType=VARCHAR},
+               EMP_TELPHONE        = #{empTelphone, jdbcType=VARCHAR},
+               EMP_ADDRESS         = #{empAddress, jdbcType=VARCHAR},
+               SEX_CODE            = #{sexCode, jdbcType=VARCHAR},
+               NATIONALITY_CODE    = #{nationalityCode, jdbcType=VARCHAR},
+               MARITAL_STATUS_CODE = #{maritalStatusCode, jdbcType=VARCHAR},
+               EMP_BIRTHDAY        = TO_CHAR(TO_DATE(#{empBirthday, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD'),
+               FINAL_SCHOOL        = #{finalSchool, jdbcType=VARCHAR},
+               FINAL_EDU_CODE      = #{finalEduCode, jdbcType=VARCHAR},
+               SUBJECT             = #{subject, jdbcType=VARCHAR},
+               FINAL_GRAD_DATE     = TO_CHAR(TO_DATE(#{finalGradDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD'),
+               EMP_EMAIL           = #{empEmail, jdbcType=VARCHAR},
+               POST_TYPE_CODE      = #{postTypeCode, jdbcType=VARCHAR},
+               WORK_EXPERIENCE     = #{workExperience, jdbcType=VARCHAR},
+               FILE_PATH           = #{filePath, jdbcType=VARCHAR},
+               FILE_NAME           = #{fileName, jdbcType=VARCHAR},
+               UPDATE_DATE         = SYSDATE,
+               UPDATED_BY          = #{adminID, jdbcType=VARCHAR}
+         WHERE REC_EMPLOYEE_NO = #{recEmployeeNo, jdbcType=VARCHAR}
+           AND ACTIVITY = 1
+    </update>
+
+    <!-- Sửa theo mẫu HAE (editRecPageHAE) -->
+    <update id="updateRecPageHae" parameterType="com.ait.hrm.recruit.dto.HrRecEmployeeDto">
+        UPDATE REC_EMPLOYEE
+           SET EMP_NAME               = #{empName, jdbcType=VARCHAR},
+               CERT_NUMBER            = #{certNumber, jdbcType=VARCHAR},
+               IDCARD_START_DATE      = TO_CHAR(TO_DATE(#{idcardStartDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD'),
+               IDCARD_ADDRESS         = #{idcardAddress, jdbcType=VARCHAR},
+               EMP_BIRTHDAY           = TO_CHAR(TO_DATE(#{empBirthday, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD'),
+               EMP_ADDRESS            = #{empAddress, jdbcType=VARCHAR},
+               EMP_TELPHONE           = #{empTelphone, jdbcType=VARCHAR},
+               SEX_CODE               = #{sexCode, jdbcType=VARCHAR},
+               NATIONALITY_CODE       = #{nationalityCode, jdbcType=VARCHAR},
+               MARITAL_STATUS_CODE    = #{maritalStatusCode, jdbcType=VARCHAR},
+               FINAL_SCHOOL           = #{finalSchool, jdbcType=VARCHAR},
+               FINAL_EDU_CODE         = #{finalEduCode, jdbcType=VARCHAR},
+               SUBJECT                = #{subject, jdbcType=VARCHAR},
+               FINAL_GRAD_DATE        = TO_CHAR(TO_DATE(#{finalGradDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD'),
+               GRADUATION_ACHIEVEMENT = #{graduationAchievement, jdbcType=VARCHAR},
+               AVERAGE_SCORE          = #{averageScore, jdbcType=VARCHAR},
+               LANGUAGE_ABILITY       = #{languageAbility, jdbcType=VARCHAR},
+               WORK_EXPERIENCE        = #{workExperience, jdbcType=VARCHAR},
+               OLD_COMPANY            = #{oldCompany, jdbcType=VARCHAR},
+               INTERVIEW_PERIOD       = TO_CHAR(TO_DATE(#{interviewPeriod, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD'),
+               FILE_PATH              = #{filePath, jdbcType=VARCHAR},
+               FILE_NAME              = #{fileName, jdbcType=VARCHAR},
+               UPDATE_DATE            = SYSDATE,
+               UPDATED_BY             = #{adminID, jdbcType=VARCHAR}
+         WHERE REC_EMPLOYEE_NO = #{recEmployeeNo, jdbcType=VARCHAR}
+           AND ACTIVITY = 1
+    </update>
+
+    <!-- Xóa mềm (deleteRecPageInfo) -->
+    <update id="deleteRecPage">
+        UPDATE REC_EMPLOYEE
+           SET ACTIVITY    = 0,
+               UPDATE_DATE = SYSDATE,
+               UPDATED_BY  = #{adminID, jdbcType=VARCHAR}
+         WHERE REC_EMPLOYEE_NO = #{recEmployeeNo, jdbcType=VARCHAR}
+           AND ACTIVITY = 1
+    </update>
+
+    <!-- Upload CV hàng loạt (addCVRecPage): tên file = số giấy tờ -->
+    <update id="updateCvByCertNumber">
+        UPDATE REC_EMPLOYEE
+           SET FILE_PATH   = #{filePath, jdbcType=VARCHAR},
+               FILE_NAME   = #{fileName, jdbcType=VARCHAR},
+               UPDATE_DATE = SYSDATE,
+               UPDATED_BY  = #{adminID, jdbcType=VARCHAR}
+         WHERE CERT_NUMBER = #{certNumber, jdbcType=VARCHAR}
+           AND ACTIVITY = 1
+    </update>
+
+    <!-- ═══════════════════ resumeSelection ═══════════════════ -->
+
+    <select id="selectResumeSelectionList" parameterType="com.ait.hrm.recruit.dto.HrRecSearchDto" resultMap="RecEmployeeResultMap">
+        SELECT <include refid="recEmployeeColumns"/>,
+               TO_CHAR(RI.REC_INTERVIEW_NO) REC_INTERVIEW_NO,
+               TO_CHAR(RI.FINAL_CONFIRM) FINAL_CONFIRM
+          FROM REC_EMPLOYEE RE, REC_INTERVIEW RI
+         WHERE RE.REC_EMPLOYEE_NO = RI.REC_EMPLOYEE_NO(+)
+           AND RE.ACTIVITY = 1
+           AND RE.EMP_NAME IS NOT NULL
+        <include refid="whereKeyword"/>
+        <if test="postTypeCode != null and postTypeCode != ''">
+           AND RE.POST_TYPE_CODE = #{postTypeCode, jdbcType=VARCHAR}
+        </if>
+        <if test="finalEduCode != null and finalEduCode != ''">
+           AND RE.FINAL_EDU_CODE = #{finalEduCode, jdbcType=VARCHAR}
+        </if>
+        <if test="certNumber != null and certNumber != ''">
+           AND RE.CERT_NUMBER LIKE '%' || #{certNumber, jdbcType=VARCHAR} || '%'
+        </if>
+        <if test="empTelphone != null and empTelphone != ''">
+           AND RE.EMP_TELPHONE LIKE '%' || #{empTelphone, jdbcType=VARCHAR} || '%'
+        </if>
+        <if test="recType != null and recType != ''">
+           AND RE.REC_TYPE = #{recType, jdbcType=VARCHAR}
+        </if>
+        <if test="avgScoreFrom != null and avgScoreFrom != '' and avgScoreTo != null and avgScoreTo != ''">
+           AND TO_NUMBER(REGEXP_SUBSTR(TRIM(RE.AVERAGE_SCORE), '^[0-9]+(\.[0-9]+)?$'))
+               BETWEEN TO_NUMBER(#{avgScoreFrom, jdbcType=VARCHAR}) AND TO_NUMBER(#{avgScoreTo, jdbcType=VARCHAR})
+        </if>
+        <if test="graduationAchievement != null and graduationAchievement != ''">
+           AND RE.GRADUATION_ACHIEVEMENT = #{graduationAchievement, jdbcType=VARCHAR}
+        </if>
+        <if test="languageAbility != null and languageAbility != ''">
+           AND RE.LANGUAGE_ABILITY = #{languageAbility, jdbcType=VARCHAR}
+        </if>
+        <include refid="whereWorkExperience"/>
+        <!-- Đã phỏng vấn hay chưa: 14894 = Không (chưa có kết quả), 14893 = Có -->
+        <if test="interviewedYn == '14894'">
+           AND RI.FINAL_CONFIRM IS NULL
+        </if>
+        <if test="interviewedYn == '14893'">
+           AND RI.FINAL_CONFIRM IS NOT NULL
+        </if>
+        <if test="finalConfirm != null and finalConfirm != ''">
+           AND RI.FINAL_CONFIRM = #{finalConfirm, jdbcType=VARCHAR}
+        </if>
+         ORDER BY RI.REC_INTERVIEW_NO, RE.CREATE_DATE DESC
+    </select>
+
+    <update id="updateRecType">
+        UPDATE REC_EMPLOYEE
+           SET REC_TYPE    = #{recType, jdbcType=VARCHAR},
+               UPDATE_DATE = SYSDATE,
+               UPDATED_BY  = #{adminID, jdbcType=VARCHAR}
+         WHERE REC_EMPLOYEE_NO = #{recEmployeeNo, jdbcType=VARCHAR}
+           AND ACTIVITY = 1
+    </update>
+
+    <!-- ═══════════════════ resumeSearch ═══════════════════ -->
+
+    <select id="selectResumeSearchList" parameterType="com.ait.hrm.recruit.dto.HrRecSearchDto" resultMap="RecEmployeeResultMap">
+        SELECT <include refid="recEmployeeColumns"/>,
+               TO_CHAR(RI.REC_INTERVIEW_NO) REC_INTERVIEW_NO,
+               TO_CHAR(RI.FINAL_CONFIRM) FINAL_CONFIRM
+          FROM REC_EMPLOYEE RE, REC_INTERVIEW RI
+         WHERE RE.REC_EMPLOYEE_NO = RI.REC_EMPLOYEE_NO(+)
+           AND RE.ACTIVITY = 1
+           AND RE.EMP_NAME IS NOT NULL
+        <include refid="whereKeyword"/>
+        <if test="postTypeCode != null and postTypeCode != ''">
+           AND RE.POST_TYPE_CODE = #{postTypeCode, jdbcType=VARCHAR}
+        </if>
+        <if test="finalEduCode != null and finalEduCode != ''">
+           AND RE.FINAL_EDU_CODE = #{finalEduCode, jdbcType=VARCHAR}
+        </if>
+        <if test="recType != null and recType != ''">
+           AND RE.REC_TYPE = #{recType, jdbcType=VARCHAR}
+        </if>
+        <include refid="whereWorkExperience"/>
+        <if test="finalConfirm != null and finalConfirm != ''">
+           AND RI.FINAL_CONFIRM = #{finalConfirm, jdbcType=VARCHAR}
+        </if>
+        <if test="oldCompany != null and oldCompany != ''">
+           AND CONVERTTOUNSIGN(UPPER(RE.OLD_COMPANY)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{oldCompany, jdbcType=VARCHAR})) || '%'
+        </if>
+        <if test="empTelphone != null and empTelphone != ''">
+           AND RE.EMP_TELPHONE LIKE '%' || #{empTelphone, jdbcType=VARCHAR} || '%'
+        </if>
+        <if test="interviewPeriod != null and interviewPeriod != ''">
+           AND TO_DATE(RE.INTERVIEW_PERIOD, 'YYYY/MM/DD') &gt;= TO_DATE(#{interviewPeriod, jdbcType=VARCHAR}, 'DD/MM/YYYY')
+        </if>
+         ORDER BY RI.REC_INTERVIEW_NO DESC NULLS LAST, RE.CREATE_DATE DESC
+    </select>
+
+</mapper>

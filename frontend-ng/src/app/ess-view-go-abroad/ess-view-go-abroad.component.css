@@ -1,0 +1,133 @@
+.evga-page {
+  padding: 12px 16px;
+}
+
+.evga-search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+}
+
+.evga-label {
+  font-weight: 500;
+  margin-right: 4px;
+}
+
+.evga-select {
+  width: 220px;
+}
+
+.evga-paper {
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  padding: 32px 24px;
+}
+
+.evga-placeholder {
+  min-height: 200px;
+}
+
+.evga-empty {
+  padding: 48px 0;
+  background: #fff;
+  border-radius: 6px;
+}
+
+/* ===== Văn bản thông báo (giữ bố cục như bản JSP gốc) ===== */
+.evga-doc {
+  max-width: 800px;
+  margin: 0 auto;
+  color: #000;
+  font-family: "Times New Roman", Times, serif;
+}
+
+.evga-doc table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.evga-doc p,
+.evga-doc td {
+  font-size: 14px;
+  line-height: 2;
+  margin: 0;
+  text-align: left;
+}
+
+.evga-head-logo img {
+  width: 100%;
+}
+
+.evga-doc .evga-head-addr,
+.evga-doc .evga-head-addr p {
+  text-align: center;
+  font-weight: bold;
+}
+
+.evga-dashed {
+  border: 0;
+  border-top: 2px dashed #000;
+  margin: 20px 0;
+  opacity: 1;
+}
+
+.evga-doc .evga-date {
+  text-align: right;
+  font-weight: bold;
+}
+
+.evga-title {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.evga-title h1 {
+  font-size: 2rem;
+  font-weight: bold;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.evga-doc .evga-announce {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-top: 20px;
+}
+
+.evga-i {
+  font-style: italic;
+}
+
+.evga-b {
+  font-weight: bold;
+}
+
+.evga-doc .evga-mt {
+  margin-top: 15px;
+}
+
+.evga-colon {
+  margin-right: 15px;
+}
+
+@media (max-width: 576px) {
+  .evga-paper {
+    padding: 16px 12px;
+  }
+
+  .evga-title h1 {
+    font-size: 1.4rem;
+  }
+
+  .evga-doc .evga-announce {
+    font-size: 1.15rem;
+  }
+}

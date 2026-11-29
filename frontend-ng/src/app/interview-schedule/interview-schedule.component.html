@@ -1,0 +1,147 @@
+<nz-card [nzBodyStyle]="{ padding: '10px' }">
+  <!-- ════ Điều kiện tìm kiếm ════ -->
+  <form class="row g-2 mb-2 align-items-end" (ngSubmit)="search()">
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="iscSearchKeyword">{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }}</label>
+      <input nz-input id="iscSearchKeyword" name="iscSearchKeyword" nzSize="small" [(ngModel)]="searchKeyword">
+    </div>
+    <div class="col-md-3" *ngIf="!isHae">
+      <label class="form-label small mb-1">{{ 'hrm.addRecPage.postDivision.k' | translate:'Vị trí công việc' }}</label>
+      <nz-select class="w-100" id="iscSearchPostType" name="iscSearchPostType" nzSize="small" nzShowSearch nzAllowClear
+                 [(ngModel)]="searchPostType" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of postTypeOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</label>
+      <nz-select class="w-100" id="iscSearchFinalEdu" name="iscSearchFinalEdu" nzSize="small" nzShowSearch nzAllowClear
+                 [(ngModel)]="searchFinalEdu" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of finalEduOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-3 d-flex flex-wrap gap-1">
+      <button nz-button nzType="primary" nzSize="small" type="submit" id="iscBtnSearch" [nzLoading]="loading()">
+        <i class="bx bx-search"></i> {{ 'common.search' | translate:'Tìm kiếm' }}
+      </button>
+      <button nz-button nzSize="small" type="button" id="iscBtnSave" [nzLoading]="saving()" (click)="save()">
+        <i class="bx bx-save"></i> {{ 'hrm.interviewSchedule.saveInterviewer.k' | translate:'Lưu' }}
+      </button>
+    </div>
+  </form>
+
+  <!-- ════ Áp dụng thời gian / địa điểm hàng loạt ════ -->
+  <div class="row g-2 mb-2 align-items-end isc-bulk">
+    <div class="col-md-3">
+      <label class="form-label small mb-1">{{ 'hr.hrm.empinfo.mianshishijian' | translate:'Thời gian' }}</label>
+      <nz-date-picker class="w-100" id="iscAllTime" name="iscAllTime" nzSize="small" nzFormat="dd/MM/yyyy HH:mm"
+                      [nzShowTime]="{ nzFormat: 'HH:mm' }" [(ngModel)]="allTime"></nz-date-picker>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small mb-1" for="iscAllAddress">{{ 'hr.hrm.empinfo.mianshididian' | translate:'Địa điểm' }}</label>
+      <input nz-input id="iscAllAddress" name="iscAllAddress" nzSize="small" maxlength="200" [(ngModel)]="allAddress">
+    </div>
+    <div class="col-md-5 d-flex flex-wrap align-items-center gap-1">
+      <button nz-button nzSize="small" type="button" id="iscBtnClear" (click)="clearAll()">
+        <i class="bx bx-eraser"></i> {{ 'edu.planManager.QINGCHU.a' | translate:'Xóa' }}
+      </button>
+      <button nz-button nzSize="small" type="button" id="iscBtnApplyAll" (click)="applyAll()">
+        <i class="bx bx-list-check"></i> {{ 'ess.message.all_reaction' | translate:'Thực hiện tất cả' }}
+      </button>
+      <span class="small text-muted">{{ 'hrm.recruit.schedule.applyAllHint' | translate:'Áp dụng cho các ứng viên đã chọn, mỗi người cách nhau 20 phút.' }}</span>
+    </div>
+  </div>
+
+  <div class="small text-muted mb-1">{{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ rows().length }}</div>
+
+  <nz-table #iscTable id="iscTable" [nzData]="rows()" [nzLoading]="loading()" nzSize="small" class="table-nowrap"
+            [(nzPageIndex)]="pageIndex" [(nzPageSize)]="pageSize" nzShowSizeChanger [nzPageSizeOptions]="pageSizeOptions"
+            [nzNoResult]="'common.noData' | translate:'Không có dữ liệu'"
+            [nzScroll]="{ x: '1450px', y: '40vh' }">
+    <thead>
+      <tr>
+        <th class="text-center" nzWidth="50px" nzLeft>No.</th>
+        <th nzWidth="40px" nzLeft [nzChecked]="allChecked" [nzIndeterminate]="someChecked"
+            (nzCheckedChange)="toggleAll($event)"></th>
+        <th nzWidth="160px" nzLeft>{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }}</th>
+        <th nzWidth="130px">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</th>
+        <th *ngIf="isHae" nzWidth="180px">{{ 'hr.viewPersonalInfo.title.FINAL_SCHOOL' | translate:'Trường tốt nghiệp' }}</th>
+        <th *ngIf="!isHae" nzWidth="150px">{{ 'hrm.addRecPage.postDivision.k' | translate:'Vị trí công việc' }}</th>
+        <th class="text-center" nzWidth="80px">{{ 'empsubject.sexName' | translate:'Giới tính' }}</th>
+        <th class="text-center" nzWidth="70px">{{ 'hrm.empinfo.AGE' | translate:'Độ tuổi' }}</th>
+        <th nzWidth="100px">{{ 'hr.viewCondSql.title.GUOJI' | translate:'Quốc tịch' }}</th>
+        <ng-container *ngIf="!isHae">
+          <th nzWidth="120px">{{ 'empsubject.officePhone' | translate:'Điện thoại' }}</th>
+          <th nzWidth="200px">{{ 'hr.viewRelation.title.FAM_ADDRESS' | translate:'Địa chỉ' }}</th>
+        </ng-container>
+        <th nzWidth="190px">{{ 'hr.hrm.empinfo.mianshishijian' | translate:'Thời gian' }}</th>
+        <th>{{ 'hr.hrm.empinfo.mianshididian' | translate:'Địa điểm' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of iscTable.data; let i = index">
+        <td class="text-center" nzLeft>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+        <td nzLeft [nzChecked]="isChecked(row)" (nzCheckedChange)="toggle(row, $event)"></td>
+        <td nzLeft><a class="isc-link" (click)="openDetail(row)">{{ row.empName }}</a></td>
+        <td>{{ row.finalEduName }}</td>
+        <td *ngIf="isHae">{{ row.finalSchool }}</td>
+        <td *ngIf="!isHae">{{ row.postTypeName }}</td>
+        <td class="text-center">{{ row.sexName }}</td>
+        <td class="text-center">{{ row.age }}</td>
+        <td>{{ row.nationalityName }}</td>
+        <ng-container *ngIf="!isHae">
+          <td>{{ row.empTelphone }}</td>
+          <td>{{ row.empAddress }}</td>
+        </ng-container>
+        <td>
+          <nz-date-picker class="w-100" [id]="'iscTime_' + row.recEmployeeNo" nzSize="small" nzFormat="dd/MM/yyyy HH:mm"
+                          [nzShowTime]="{ nzFormat: 'HH:mm' }" [(ngModel)]="row.timeDate"
+                          (ngModelChange)="onRowEdited(row)"></nz-date-picker>
+        </td>
+        <td>
+          <input nz-input [id]="'iscAddress_' + row.recEmployeeNo" nzSize="small" maxlength="200"
+                 [(ngModel)]="row.interviewAddress" (ngModelChange)="onRowEdited(row)">
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+
+  <!-- ════ Người phỏng vấn (tối đa 5 cấp) ════ -->
+  <div class="isc-interviewer mt-2">
+    <div class="fw-semibold small mb-1">
+      <span class="text-danger">*</span> {{ 'hrm.recruit.schedule.selectInterviewer' | translate:'Chọn người phỏng vấn' }}
+    </div>
+    <nz-table #iscAffTable id="iscInterviewerTable" [nzData]="levels" nzSize="small" [nzShowPagination]="false"
+              nzBordered [nzScroll]="{ x: '900px' }">
+      <thead>
+        <tr>
+          <th class="text-center" nzWidth="60px">{{ 'hrm.recruit.level' | translate:'Cấp' }}</th>
+          <th nzWidth="280px">{{ 'edu.planManager.GONGHAO.a' | translate:'Mã nhân viên' }} / {{ 'hr.empinfo.name' | translate:'Họ tên' }}</th>
+          <th nzWidth="160px">{{ 'hr.empinfo.name' | translate:'Họ tên' }}</th>
+          <th nzWidth="200px">{{ 'public.title.deptName' | translate:'Phòng ban' }}</th>
+          <th nzWidth="120px">{{ 'ess.trans.title.postGradeName' | translate:'Chức vụ' }}</th>
+          <th>{{ 'empsubject.officePhone' | translate:'Điện thoại' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let idx of iscAffTable.data">
+          <td class="text-center">{{ idx + 1 }}</td>
+          <td>
+            <nz-select class="w-100" [id]="'iscInterviewer_' + idx" nzSize="small" nzShowSearch nzServerSearch nzAllowClear
+                       [nzLoading]="interviewerSearching()[idx]"
+                       [nzPlaceHolder]="'org.title.INPUT_KEY_SELECT' | translate:'Nhập từ khóa để tìm'"
+                       [ngModel]="selectedInterviewerIds[idx]" (ngModelChange)="onInterviewerChange(idx, $event)"
+                       (nzOnSearch)="onInterviewerSearch(idx, $event)">
+              <nz-option *ngFor="let p of interviewerOptions()[idx]" [nzValue]="p.personId" [nzLabel]="interviewerLabel(p)"></nz-option>
+            </nz-select>
+          </td>
+          <td>{{ selectedInterviewers[idx]?.localName }}</td>
+          <td>{{ selectedInterviewers[idx]?.deptName }}</td>
+          <td>{{ selectedInterviewers[idx]?.postGradeName }}</td>
+          <td>{{ selectedInterviewers[idx]?.officePhone }}</td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </div>
+</nz-card>
+
+<app-rec-candidate-detail [(visible)]="detailVisible" [recEmployeeNo]="detailNo" [cpnyId]="cpnyId()"></app-rec-candidate-detail>

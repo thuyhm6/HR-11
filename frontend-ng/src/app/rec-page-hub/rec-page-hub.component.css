@@ -1,0 +1,23 @@
+.rph-row {
+  cursor: pointer;
+}
+
+.rph-row-active td {
+  background: #e6f4ff !important;
+}
+
+.rph-form-title {
+  font-weight: 600;
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 4px;
+}
+
+.rph-file-box {
+  border: 1px dashed #d9d9d9;
+  border-radius: 4px;
+  padding: 8px;
+}
+
+.rph-cv-link {
+  cursor: pointer;
+}

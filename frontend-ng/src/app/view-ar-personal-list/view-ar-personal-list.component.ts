@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -11,45 +11,83 @@ import { NzTreeSelectModule } from 'ng-zorro-antd/tree-select';
 import { NzTreeNodeOptions } from 'ng-zorro-antd/tree';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import {
-  ArPersonalListDetailRow,
-  ArPersonalListItem,
-  ArPersonalListSummaryRow,
+  ArPersonalSingleRow,
+  ArPersonalStatItemKey,
+  ArPersonalStatRow,
   AuthDeptNode,
   CodeItem,
 } from './view-ar-personal-list.model';
 import { ViewArPersonalListService } from './view-ar-personal-list.service';
-import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
-/** Nhóm AR_ITEM cần loại trừ khi build cột động (nhóm nghỉ phép) - giữ nguyên giá trị bản Thymeleaf gốc. */
-const ITEM_GROUP = '!1433';
+/** Số dòng/trang giống DataTables bản gốc (lengthMenu 50/100/200/500). */
+const VAPL_PAGE_SIZE_OPTIONS = [50, 100, 200, 500];
 
-/** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
+/** Mã cha loại nhân viên (ait:SelectSyCodeByCpnyID parentNo="13864" bản gốc). */
+const EMP_TYPE_PARENT_CODE = '13864';
+
+/** Toàn bộ key đã có trong 5 file messages*.properties (dùng lại key của JSP bản gốc). */
 const I18N_KEYS = [
-  'essDept.dept', 'vdp.search.dept.placeholder', 'essDept.keyword', 'vdp.search.empKeyword.placeholder',
-  'vapl.label.empType', 'common.selectAll', 'vapl.label.startDate', 'vapl.label.endDate',
-  'essDept.search', 'essDept.exportExcel',
-  'common.stt', 'common.empId', 'common.empName', 'common.deptName', 'common.totalRows', 'common.loadFail',
-  'vapl.msg.position', 'vapl.msg.normalWork', 'vapl.msg.lateEarlyGoTotal',
-  'vapl.msg.noData', 'vapl.msg.loadFailed', 'vapl.msg.noDataExport',
-  'apsl.modal.title', 'apsl.detail.col.shift', 'apsl.detail.col.date', 'apsl.detail.col.leaveType',
-  'apsl.detail.col.startTime', 'apsl.detail.col.endTime', 'apsl.detail.col.duration', 'apsl.detail.hint',
-  'apsl.msg.noDataDetail', 'apsl.msg.loadDetailFailed', 'mep.msg.loadDeptFailed',
+  'hr.viewPersonalInfo.title.DEPTNAME', 'hr.viewContractByInsert.title.EMPIDANDLOCALNAME', 'ess.infoApply.employee_type',
+  'public.title.startDate', 'public.title.endDate', 'public.title.search', 'ess.infoApply.export_to_Excel',
+  'ess.infoApply.EMPID', 'public.title.empName', 'ess.infoApply.DEPT_NAME', 'ess.infoApply.Rank',
+  'ess.viewpersonalpainfo.heji', 'ar.viewArNavigationPage.NIANJIA.b', 'ess.viewpersonalpainfo.shijia',
+  'ess.viewArPersonalList.YIBANBINGJIA.b', 'ess.viewArPersonalList.HAIZIBINGJIA.b',
+  'ess.viewArPersonalList.CHANGQIBINGJIA.b', 'ess.viewArPersonalList.GERENHUNJIA.b',
+  'ess.viewArPersonalList.HAIZIHUNJIA.b', 'ar.menu.title.gongshangjia', 'ess.viewArPersonalList.YOUXINSANGJIA.b',
+  'ar.menu.title.chanjia', 'ar.menu.title.peichanjia', 'ar.menu.title.purujia',
+  'ar.arForDeptCountInfoList.CHANQIANJIANCHAJIA.b', 'ar.menu.title.chuchai', 'ar.monthwork.title.kuanggong',
+  'ess.title.LOUKA', 'ar.menu.title.keepHelth', 'ess.viewMonthDetailList.COVID19.b', 'ar.menu.title.chumen',
+  'ar.monthwork.title.Lateness', 'ess.infoApply.leave_early',
+  'public.title.empId', 'hr.viewPersonalInfo.title.LOCAL_NAME', 'ess.message.work_shift', 'ess.infoApply.working_hours',
+  'ess.infoApply.date', 'ess.infoApply.attendance_type', 'ess.infoApply.in_door_time', 'ess.infoApply.out_door_time',
+  'ess.infoApply.title.startTime', 'ess.infoApply.end_time', 'ess.infoApply.duration',
+  'ess.message.rapid_screening', 'ess.message.NOT_FOUND_DATA', 'common.all', 'common.loadFail', 'common.totalRows',
+  'common.close', 'mep.msg.loadDeptFailed',
+];
+
+/** Cột số lượng theo loại chấm công - đúng thứ tự cột và ITEM_NO khi click (changeURL) của JSP bản gốc. */
+interface VaplItemColumn {
+  key: ArPersonalStatItemKey;
+  itemNo: string;
+  labelKey: string;
+  fallback: string;
+  suffix?: string;
+}
+
+const ITEM_COLUMNS: VaplItemColumn[] = [
+  { key: 'nianjia', itemNo: '141456', labelKey: 'ar.viewArNavigationPage.NIANJIA.b', fallback: 'Nghỉ phép năm' },
+  { key: 'shijia', itemNo: '141454', labelKey: 'ess.viewpersonalpainfo.shijia', fallback: 'Nghỉ việc riêng' },
+  { key: 'yibanbingjia', itemNo: '141464', labelKey: 'ess.viewArPersonalList.YIBANBINGJIA.b', fallback: 'Nghỉ ốm thường' },
+  { key: 'haizibingjia', itemNo: '90000286', labelKey: 'ess.viewArPersonalList.HAIZIBINGJIA.b', fallback: 'Con ốm' },
+  { key: 'changqibingjia', itemNo: '90000287', labelKey: 'ess.viewArPersonalList.CHANGQIBINGJIA.b', fallback: 'Nghỉ ốm dài ngày' },
+  { key: 'gerenhunjia', itemNo: '90000289', labelKey: 'ess.viewArPersonalList.GERENHUNJIA.b', fallback: 'Bản thân kết hôn' },
+  { key: 'haizihunjia', itemNo: '90000290', labelKey: 'ess.viewArPersonalList.HAIZIHUNJIA.b', fallback: 'Con kết hôn' },
+  { key: 'gongshangjia', itemNo: '90000288', labelKey: 'ar.menu.title.gongshangjia', fallback: 'Nghỉ do TNLĐ' },
+  { key: 'youxinsangjia', itemNo: '90000291', labelKey: 'ess.viewArPersonalList.YOUXINSANGJIA.b', fallback: 'Nghỉ hiếu có lương' },
+  { key: 'chanjia', itemNo: '141461', labelKey: 'ar.menu.title.chanjia', fallback: 'Nghỉ thai sản' },
+  { key: 'peichanjia', itemNo: '90000292', labelKey: 'ar.menu.title.peichanjia', fallback: 'Nghỉ thai sản cho nam' },
+  { key: 'burujia', itemNo: '90000293', labelKey: 'ar.menu.title.purujia', fallback: 'Nghỉ cho con bú' },
+  { key: 'chanqianjianchajia', itemNo: '141460', labelKey: 'ar.arForDeptCountInfoList.CHANQIANJIANCHAJIA.b', fallback: 'Nghỉ khám thai định kỳ' },
+  { key: 'chuchai', itemNo: '90000294', labelKey: 'ar.menu.title.chuchai', fallback: 'Công tác' },
+  { key: 'kuanggong', itemNo: '141443', labelKey: 'ar.monthwork.title.kuanggong', fallback: 'Nghỉ không phép' },
+  { key: 'forgetCards', itemNo: '14015448', labelKey: 'ess.title.LOUKA', fallback: 'Quên quẹt thẻ' },
+  { key: 'houbingjia', itemNo: '14013784', labelKey: 'ar.menu.title.keepHelth', fallback: 'Nghỉ dưỡng sức' },
+  { key: 'tempLeave', itemNo: '14013790', labelKey: 'ess.viewMonthDetailList.COVID19.b', fallback: 'Nghỉ ngừng việc' },
+  { key: 'temp50Leave', itemNo: '90000504', labelKey: 'ess.viewMonthDetailList.COVID19.b', fallback: 'Nghỉ ngừng việc', suffix: ' 50%' },
+  { key: 'chumen', itemNo: '141468', labelKey: 'ar.menu.title.chumen', fallback: 'Xin ra ngoài' },
+  { key: 'chidao', itemNo: '141441', labelKey: 'ar.monthwork.title.Lateness', fallback: 'Đến muộn' },
+  { key: 'zaotui', itemNo: '141442', labelKey: 'ess.infoApply.leave_early', fallback: 'Về sớm' },
 ];
 
 /**
- * Bản Angular của ess/viewDept/viewArPersonalList.html (Thymeleaf + bảng tự viết tay), gọi lại nguyên
- * các API JSON đã có sẵn ở backend (xem ViewArPersonalListService) - không đổi backend. Dùng nz-table
- * (phân trang client-side, giống hệt hành vi bản gốc: BE trả toàn bộ danh sách theo bộ lọc) thay cho
- * bảng tự render; nz-tree-select thay widget cây phòng ban tự viết (DeptTree.js), giống
- * manage-emp-position-info; nz-modal thay modal Bootstrap cho chi tiết chấm công. Cột STT/Mã NV/Họ
- * tên/Phòng ban giữ sticky bằng CSS position:sticky thủ công (xem .component.css) vì số cột động
- * (theo AR_ITEM) không xác định trước, không hợp với cách khai nzWidth cố định của nzScroll. Xuất
- * excel client-side bằng thư viện xlsx (SheetJS) để tạo đúng file .xlsx nhị phân, thay cho trick
- * HTML-table .xls của bản gốc.
+ * Bản Angular của /ess/viewDept/viewArPersonalList (JSP + DataTables) dự án Hanwha_HTSV: thống kê chấm công
+ * (AR_DETAIL_HTSV) theo từng nhân viên thuộc phạm vi quản lý, click số lượng để xem chi tiết từng ngày
+ * (viewArPersonalSingleList). Xuất Excel phía client (.xlsx) thay cho autoExcel SQL_SEQMEAN=146 của bản gốc.
  */
 @Component({
   selector: 'app-view-ar-personal-list',
@@ -72,25 +110,26 @@ const I18N_KEYS = [
   styleUrl: './view-ar-personal-list.component.css',
 })
 export class ViewArPersonalListComponent implements OnInit {
-  readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
+  readonly pageSizeOptions = VAPL_PAGE_SIZE_OPTIONS;
+  readonly itemColumns = ITEM_COLUMNS;
 
-  readonly items = signal<ArPersonalListItem[]>([]);
-  readonly rows = signal<ArPersonalListSummaryRow[]>([]);
+  readonly rows = signal<ArPersonalStatRow[]>([]);
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly deptTreeErrorMessage = signal<string | null>(null);
-
   readonly deptNodes = signal<NzTreeNodeOptions[]>([]);
   readonly empTypeOptions = signal<CodeItem[]>([]);
 
-  readonly detailVisible = signal(false);
-  readonly detailTitle = signal('');
-  readonly detailRows = signal<ArPersonalListDetailRow[]>([]);
-  readonly detailLoading = signal(false);
-  readonly detailErrorMessage = signal<string | null>(null);
-
-  /** id -> danh sách id con trực tiếp - dùng để mở rộng lựa chọn cây phòng ban khi tra cứu (xem search()). */
-  private deptChildrenMap = new Map<string, string[]>();
+  /** Lọc nhanh phía client (ô "Lọc nhanh" của DataTables bản gốc). */
+  readonly quickFilter = signal('');
+  readonly filteredRows = computed(() => {
+    const kw = this.quickFilter().trim().toLowerCase();
+    const list = this.rows();
+    if (!kw) return list;
+    return list.filter((r) =>
+      [r.empId, r.localName, r.deptName, r.postGradeName].some((v) => (v ?? '').toLowerCase().includes(kw)),
+    );
+  });
 
   keyword = '';
   deptNos: string[] = [];
@@ -98,149 +137,134 @@ export class ViewArPersonalListComponent implements OnInit {
   startDate: Date | null = null;
   endDate: Date | null = null;
 
+  /** Khoảng ngày của lần tra cứu gần nhất - dùng khi mở chi tiết (bản gốc đọc lại ô ngày trên form). */
+  private searchedStart = '';
+  private searchedEnd = '';
+
+  readonly detailVisible = signal(false);
+  readonly detailTitle = signal('');
+  readonly detailLoading = signal(false);
+  readonly detailErrorMessage = signal<string | null>(null);
+  readonly detailRows = signal<ArPersonalSingleRow[]>([]);
+
+  private deptChildrenMap = new Map<string, string[]>();
+
   constructor(
     private readonly api: ViewArPersonalListService,
     private readonly i18n: I18nService,
+    private readonly message: NzMessageService,
   ) {}
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
+    this.initDefaultDateRange();
     this.loadDeptTree();
-    this.loadEmpTypeOptions();
-    this.setDefaultDateRange();
-    this.loadItemsThenSearch();
+    this.api.getCodeList(EMP_TYPE_PARENT_CODE).subscribe({
+      next: (list) => this.empTypeOptions.set(list ?? []),
+      error: () => this.empTypeOptions.set([]),
+    });
+    this.search();
+  }
+
+  /** Bản gốc: mặc định từ ngày 1 tháng hiện tại đến hôm nay. */
+  private initDefaultDateRange(): void {
+    const now = new Date();
+    this.startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    this.endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   }
 
   search(): void {
     this.loading.set(true);
     this.errorMessage.set(null);
+    this.searchedStart = this.formatDmy(this.startDate);
+    this.searchedEnd = this.formatDmy(this.endDate);
     this.api
-      .getSummary({
-        keyword: this.keyword,
+      .getStatList({
+        keyword: this.keyword.trim(),
         deptNos: this.expandDeptSelection(this.deptNos).join(','),
         empTypeCode: this.empTypeCode ?? '',
-        startDate: this.formatYmd(this.startDate),
-        endDate: this.formatYmd(this.endDate),
-        itemGroup: ITEM_GROUP,
+        startDate: this.searchedStart,
+        endDate: this.searchedEnd,
       })
       .subscribe({
-        next: (rows) => {
-          this.rows.set(rows ?? []);
+        next: (list) => {
+          this.rows.set(list ?? []);
           this.loading.set(false);
         },
         error: () => {
-          this.errorMessage.set(this.i18n.t('vapl.msg.loadFailed', 'Lỗi tải dữ liệu chấm công.'));
+          this.errorMessage.set(this.i18n.t('common.loadFail', 'Tải dữ liệu thất bại!'));
           this.rows.set([]);
           this.loading.set(false);
         },
       });
   }
 
-  /** Số lượng cột động - trả về 0 nếu không lớn hơn 0, dùng để quyết định hiện link chi tiết hay không. */
-  qty(row: ArPersonalListSummaryRow, itemId: string): number {
-    return parseFloat(String(row[itemId])) || 0;
+  onQuickFilterChange(value: string): void {
+    this.quickFilter.set(value ?? '');
   }
 
-  /** Định dạng số lượng: bỏ số 0 vô nghĩa, giữ tối đa 2 chữ số thập phân - giống bản Thymeleaf gốc. */
-  fmtQty(v: unknown): string {
-    const n = parseFloat(String(v));
-    if (isNaN(n) || n === 0) return '0';
-    return n % 1 === 0 ? String(n) : n.toFixed(2).replace(/\.?0+$/, '');
+  trackByRow = (_: number, row: ArPersonalStatRow): string => row.personId;
+
+  itemValue(row: ArPersonalStatRow, col: VaplItemColumn): number {
+    return Number(row[col.key] ?? 0);
   }
 
-  /** arDateStr trả về từ backend theo định dạng YYYY/MM/DD (so sánh trực tiếp với AR_DATE_STR) -
-   *  chuyển sang DD/MM/YYYY để hiển thị theo quy định định dạng ngày của dự án. */
-  formatDetailDate(s: string | null | undefined): string {
-    if (!s) return '';
-    const p = s.split('/');
-    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : s;
+  columnLabel(col: VaplItemColumn): string {
+    return this.i18n.t(col.labelKey, col.fallback) + (col.suffix ?? '');
   }
 
-  openDetail(row: ArPersonalListSummaryRow, item: ArPersonalListItem): void {
-    const personId = String(row['PERSON_ID'] ?? '');
-    this.detailTitle.set(item.itemName);
-    this.detailRows.set([]);
-    this.detailErrorMessage.set(null);
+  // ==================== Chi tiết (changeURL -> viewArPersonalSingleList bản gốc) ====================
+
+  openDetail(row: ArPersonalStatRow, col: VaplItemColumn): void {
+    this.detailTitle.set(this.columnLabel(col));
     this.detailVisible.set(true);
-    if (!personId) return;
     this.detailLoading.set(true);
-    this.api
-      .getDetail(personId, item.itemId, this.formatYmd(this.startDate), this.formatYmd(this.endDate))
-      .subscribe({
-        next: (rows) => {
-          this.detailRows.set(rows ?? []);
-          this.detailLoading.set(false);
-        },
-        error: () => {
-          this.detailErrorMessage.set(this.i18n.t('apsl.msg.loadDetailFailed', 'Tải dữ liệu thất bại.'));
-          this.detailLoading.set(false);
-        },
-      });
+    this.detailErrorMessage.set(null);
+    this.detailRows.set([]);
+    this.api.getSingleList(row.personId, col.itemNo, this.searchedStart, this.searchedEnd).subscribe({
+      next: (list) => {
+        this.detailRows.set(list ?? []);
+        this.detailLoading.set(false);
+      },
+      error: () => {
+        this.detailErrorMessage.set(this.i18n.t('common.loadFail', 'Tải dữ liệu thất bại!'));
+        this.detailLoading.set(false);
+      },
+    });
   }
 
   closeDetail(): void {
     this.detailVisible.set(false);
   }
 
-  /** Xuất excel client-side (bản gốc dùng trick HTML-table .xls, không phải .xlsx thật) - dùng thư
-   *  viện xlsx (SheetJS) để tạo đúng file .xlsx nhị phân, giống manage-emp-position-info. */
+  // ==================== Xuất Excel (.xlsx phía client) ====================
+
   exportExcel(): void {
-    const items = this.items();
+    const t = (key: string, fallback: string) => this.i18n.t(key, fallback);
+    const data = this.filteredRows();
+    if (!data.length) {
+      this.message.warning(t('ess.message.NOT_FOUND_DATA', 'Không tìm thấy dữ liệu!'));
+      return;
+    }
+    const heji = t('ess.viewpersonalpainfo.heji', 'Tổng');
     const headers = [
-      this.i18n.t('common.stt', 'STT'),
-      this.i18n.t('common.empId', 'Mã nhân viên'),
-      this.i18n.t('common.empName', 'Họ tên'),
-      this.i18n.t('common.deptName', 'Phòng ban'),
-      this.i18n.t('vapl.msg.position', 'Chức vụ'),
-      this.i18n.t('vapl.msg.normalWork', 'Tổng giờ công'),
-      this.i18n.t('vapl.msg.lateEarlyGoTotal', 'Tổng (muộn/sớm/ra ngoài)'),
-      ...items.map((it) => it.itemName),
+      'NO', t('ess.infoApply.EMPID', 'Mã nhân viên'), t('public.title.empName', 'Họ tên'),
+      t('ess.infoApply.DEPT_NAME', 'Phòng ban'), t('ess.infoApply.Rank', 'Chức vụ'),
+      heji, `${heji} (late, early, go out)`,
+      ...this.itemColumns.map((c) => this.columnLabel(c)),
     ];
-    const dataRows = this.rows().map((r, i) => [
-      i + 1,
-      r['EMPID'],
-      r['LOCAL_NAME'],
-      r['DEPT_NAME'],
-      r['POSITION_NAME'],
-      this.fmtQty(r['NORMAL_WORK']),
-      this.fmtQty(r['LATE_EARLY_GO_TOTAL']),
-      ...items.map((it) => this.fmtQty(r[it.itemId])),
+    const body = data.map((r, i) => [
+      i + 1, r.empId, r.localName, r.deptName ?? '', r.postGradeName ?? '',
+      Number(r.heji ?? 0), Number(r.hejiLateEarlyGoOut ?? 0),
+      ...this.itemColumns.map((c) => this.itemValue(r, c)),
     ]);
-
-    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'ChamCong');
-    XLSX.writeFile(workbook, 'tinh_hinh_cham_cong_nhan_vien.xlsx');
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...body]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'ArPersonalList');
+    XLSX.writeFile(wb, `ArPersonalList_${formatDate(new Date(), 'yyyyMMdd_HHmmss', 'en-US')}.xlsx`);
   }
 
-  private loadItemsThenSearch(): void {
-    this.api.getItems(ITEM_GROUP).subscribe({
-      next: (list) => {
-        this.items.set(list ?? []);
-        this.search();
-      },
-      error: () => {
-        this.items.set([]);
-        this.search();
-      },
-    });
-  }
-
-  /** Mặc định: ngày 25 tháng trước đến ngày 24 tháng này - giống bản Thymeleaf gốc (vaplDefaultDateRange). */
-  private setDefaultDateRange(): void {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = now.getMonth(); // 0-based
-    const prevY = m === 0 ? y - 1 : y;
-    const prevM = m === 0 ? 11 : m - 1; // tháng trước, 0-based
-
-    this.startDate = new Date(prevY, prevM, 25);
-    this.endDate = new Date(y, m, 24);
-  }
-
-  private formatYmd(d: Date | null): string {
-    return d ? formatDate(d, 'yyyy/MM/dd', 'vi') : '';
-  }
+  // ==================== Cây phòng ban ====================
 
   private loadDeptTree(): void {
     this.api.getAuthorizedDepartments().subscribe({
@@ -277,9 +301,8 @@ export class ViewArPersonalListComponent implements OnInit {
     return roots;
   }
 
-  /** nz-tree-select chỉ trả về key của node được tick trực tiếp - KHÔNG tự cascade xuống phòng ban con
-   *  như widget DeptTree.js gốc, nên phải tự mở rộng xuống các phòng ban con trước khi gửi lên backend
-   *  (giống hệt lý do trong manage-emp-position-info.component.ts). */
+  /** nz-tree-select chỉ trả key node được tick - tự mở rộng xuống phòng ban con
+   *  (bản gốc lọc START WITH DEPT_NO CONNECT BY PRIOR ...). */
   private expandDeptSelection(selected: string[]): string[] {
     const result = new Set<string>();
     const stack = [...selected];
@@ -293,7 +316,7 @@ export class ViewArPersonalListComponent implements OnInit {
     return Array.from(result);
   }
 
-  private loadEmpTypeOptions(): void {
-    this.api.getCodeList('13864').subscribe((list) => this.empTypeOptions.set(list ?? []));
+  private formatDmy(d: Date | null): string {
+    return d ? formatDate(d, 'dd/MM/yyyy', 'en-US') : '';
   }
 }

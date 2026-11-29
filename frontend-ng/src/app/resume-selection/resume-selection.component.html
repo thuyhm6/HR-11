@@ -1,0 +1,162 @@
+<nz-card [nzBodyStyle]="{ padding: '10px' }">
+  <!-- ════ Điều kiện tìm kiếm ════ -->
+  <form class="row g-2 mb-2 align-items-end" (ngSubmit)="search()">
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="rslSearchKeyword">{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }}</label>
+      <input nz-input id="rslSearchKeyword" name="rslSearchKeyword" nzSize="small" [(ngModel)]="searchKeyword">
+    </div>
+    <div class="col-md-3" *ngIf="!isHae">
+      <label class="form-label small mb-1">{{ 'hrm.addRecPage.postDivision.k' | translate:'Vị trí công việc' }}</label>
+      <nz-select class="w-100" id="rslSearchPostType" name="rslSearchPostType" nzSize="small" nzShowSearch nzAllowClear
+                 [(ngModel)]="searchPostType" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of postTypeOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</label>
+      <nz-select class="w-100" id="rslSearchFinalEdu" name="rslSearchFinalEdu" nzSize="small" nzShowSearch nzAllowClear
+                 [(ngModel)]="searchFinalEdu" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of finalEduOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+    <ng-container *ngIf="isHae">
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="rslSearchCertNumber">{{ 'hrm.viewpassportFamily.SHENFENZHENGHAOMA.b' | translate:'CMND' }}</label>
+        <input nz-input id="rslSearchCertNumber" name="rslSearchCertNumber" nzSize="small" [(ngModel)]="searchCertNumber">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="rslSearchTelphone">{{ 'empsubject.officePhone' | translate:'Điện thoại' }}</label>
+        <input nz-input id="rslSearchTelphone" name="rslSearchTelphone" nzSize="small" [(ngModel)]="searchTelphone">
+      </div>
+    </ng-container>
+    <div class="col-md-3">
+      <label class="form-label small mb-1">{{ 'hrm.addRecPage.workExperience.k' | translate:'Kinh nghiệm' }}</label>
+      <div class="d-flex align-items-center gap-1">
+        <nz-select class="rsl-eq" id="rslSearchEqOrMore" name="rslSearchEqOrMore" nzSize="small" [(ngModel)]="searchEqOrMore">
+          <nz-option nzValue="0" [nzLabel]="'sys.affirm.title.euqal' | translate:'Bằng'"></nz-option>
+          <nz-option nzValue="1" [nzLabel]="'sys.affirm.title.moreThanEqualTo' | translate:'Lớn hơn hoặc bằng'"></nz-option>
+        </nz-select>
+        <input nz-input class="rsl-num" id="rslSearchWorkExp" name="rslSearchWorkExp" nzSize="small" maxlength="5"
+               [(ngModel)]="searchWorkExperience">
+        <span class="small">{{ 'rp.report.title.year' | translate:'Năm' }}</span>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1">{{ 'hr.hrm.empinfo.mianshiyufou' | translate:'Phỏng vấn' }}</label>
+      <nz-select class="w-100" id="rslSearchInterviewed" name="rslSearchInterviewed" nzSize="small" nzAllowClear
+                 [(ngModel)]="searchInterviewedYn" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of interviewedOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1">{{ 'hr.hrm.empinfo.jianlitype' | translate:'Trạng thái' }}</label>
+      <nz-select class="w-100" id="rslSearchRecType" name="rslSearchRecType" nzSize="small" [(ngModel)]="searchRecType">
+        <nz-option [nzValue]="REC_TYPE.NEW" [nzLabel]="'hr.hrm.empinfo.resume.new' | translate:'Hồ sơ mới'"></nz-option>
+        <nz-option [nzValue]="REC_TYPE.BACKUP" [nzLabel]="'hr.hrm.empinfo.beiyong' | translate:'Lưu trữ'"></nz-option>
+      </nz-select>
+    </div>
+    <ng-container *ngIf="isHae">
+      <div class="col-md-3">
+        <label class="form-label small mb-1">{{ 'hrm.recruitManage.PINGJUNFENSHU.Z' | translate:'Điểm TB' }}</label>
+        <div class="d-flex align-items-center gap-1">
+          <input nz-input id="rslSearchAvgFrom" name="rslSearchAvgFrom" nzSize="small" maxlength="10" [(ngModel)]="searchAvgFrom">
+          <span>~</span>
+          <input nz-input id="rslSearchAvgTo" name="rslSearchAvgTo" nzSize="small" maxlength="10" [(ngModel)]="searchAvgTo">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1">{{ 'hrm.empinfo.Foreign_language_ability' | translate:'Trình độ ngoại ngữ' }}</label>
+        <nz-select class="w-100" id="rslSearchLanguage" name="rslSearchLanguage" nzSize="small" nzAllowClear
+                   [(ngModel)]="searchLanguage" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+          <nz-option *ngFor="let o of languageOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+        </nz-select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1">{{ 'hrm.recruitManage.BIYECHENGJI.Z' | translate:'Xếp loại TN' }}</label>
+        <nz-select class="w-100" id="rslSearchGradAch" name="rslSearchGradAch" nzSize="small" nzAllowClear
+                   [(ngModel)]="searchGradAch" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+          <nz-option *ngFor="let o of gradAchOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+        </nz-select>
+      </div>
+    </ng-container>
+
+    <div class="col-12 d-flex flex-wrap gap-1">
+      <button nz-button nzType="primary" nzSize="small" type="submit" id="rslBtnSearch" [nzLoading]="loading()">
+        <i class="bx bx-search"></i> {{ 'common.search' | translate:'Tìm kiếm' }}
+      </button>
+      <button nz-button nzSize="small" type="button" id="rslBtnArrange" [nzLoading]="saving()"
+              (click)="updateType(REC_TYPE.ARRANGE)">
+        <i class="bx bx-calendar-check"></i> {{ 'hr.hrm.empinfo.anpaimianshi' | translate:'Sắp xếp phỏng vấn' }}
+      </button>
+      <button nz-button nzSize="small" type="button" id="rslBtnBackup" [nzLoading]="saving()"
+              (click)="updateType(REC_TYPE.BACKUP)">
+        <i class="bx bx-archive"></i> {{ 'hr.hrm.empinfo.beiyong' | translate:'Lưu trữ' }}
+      </button>
+      <button nz-button nzSize="small" type="button" id="rslBtnExport" [disabled]="rows().length === 0"
+              (click)="exportExcel()">
+        <i class="bx bx-export"></i> {{ 'common.exportExcel' | translate:'Xuất Excel' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="small text-muted mb-1">{{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ rows().length }}</div>
+
+  <nz-table #rslTable id="rslTable" [nzData]="rows()" [nzLoading]="loading()" nzSize="small" class="table-nowrap"
+            [(nzPageIndex)]="pageIndex" [(nzPageSize)]="pageSize" nzShowSizeChanger [nzPageSizeOptions]="pageSizeOptions"
+            [nzNoResult]="'common.noData' | translate:'Không có dữ liệu'"
+            [nzScroll]="{ x: '1900px', y: 'calc(100vh - 380px)' }">
+    <thead>
+      <tr>
+        <th class="text-center" nzWidth="50px" nzLeft>No.</th>
+        <th nzWidth="40px" nzLeft [nzChecked]="allChecked" [nzIndeterminate]="someChecked"
+            (nzCheckedChange)="toggleAll($event)"></th>
+        <th nzWidth="160px" nzLeft>{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }}</th>
+        <ng-container *ngIf="isHae">
+          <th nzWidth="130px">{{ 'hrm.viewpassportFamily.SHENFENZHENGHAOMA.b' | translate:'CMND' }}</th>
+          <th nzWidth="180px">{{ 'hr.viewPersonalInfo.title.FINAL_SCHOOL' | translate:'Trường tốt nghiệp' }}</th>
+        </ng-container>
+        <th nzWidth="130px">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</th>
+        <th nzWidth="150px">{{ 'hr.viewPersonalInfo.title.SUBJECTNAME' | translate:'Chuyên ngành' }}</th>
+        <th class="text-center" nzWidth="100px">{{ 'hrm.addRecPage.workExperience.k' | translate:'Kinh nghiệm' }}</th>
+        <th *ngIf="!isHae" nzWidth="150px">{{ 'hrm.addRecPage.postDivision.k' | translate:'Vị trí công việc' }}</th>
+        <th class="text-center" nzWidth="80px">{{ 'empsubject.sexName' | translate:'Giới tính' }}</th>
+        <th class="text-center" nzWidth="100px">{{ 'main.home.message.chushengriqi' | translate:'Ngày sinh' }}</th>
+        <th class="text-center" nzWidth="70px">{{ 'hrm.empinfo.AGE' | translate:'Độ tuổi' }}</th>
+        <th nzWidth="120px">{{ 'hrm.empinfo.MARITAL_STATUS_NAME' | translate:'Tình trạng hôn nhân' }}</th>
+        <th nzWidth="100px">{{ 'hr.viewCondSql.title.GUOJI' | translate:'Quốc tịch' }}</th>
+        <th nzWidth="130px">{{ 'hrm.viewpassportFamily.SHENFENZHENGHAOMA.b' | translate:'CMND' }}</th>
+        <th nzWidth="120px">{{ 'empsubject.officePhone' | translate:'Điện thoại' }}</th>
+        <th nzWidth="220px">{{ 'hr.viewRelation.title.FAM_ADDRESS' | translate:'Địa chỉ' }}</th>
+        <th>{{ 'ess.personalinfo.title.email' | translate:'Email' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of rslTable.data; let i = index">
+        <td class="text-center" nzLeft>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+        <td nzLeft [nzChecked]="isChecked(row)" (nzCheckedChange)="toggle(row, $event)"></td>
+        <td nzLeft><a class="rsl-name" (click)="openDetail(row)">{{ row.empName }}</a></td>
+        <ng-container *ngIf="isHae">
+          <td>{{ row.certNumber }}</td>
+          <td>{{ row.finalSchool }}</td>
+        </ng-container>
+        <td>{{ row.finalEduName }}</td>
+        <td>{{ row.subject }}</td>
+        <td class="text-center">
+          <ng-container *ngIf="row.workExperience">{{ row.workExperience }} {{ 'rp.report.title.year' | translate:'Năm' }}</ng-container>
+        </td>
+        <td *ngIf="!isHae">{{ row.postTypeName }}</td>
+        <td class="text-center">{{ row.sexName }}</td>
+        <td class="text-center">{{ row.empBirthday }}</td>
+        <td class="text-center">{{ row.age }}</td>
+        <td>{{ row.maritalStatusName }}</td>
+        <td>{{ row.nationalityName }}</td>
+        <td>{{ row.certNumber }}</td>
+        <td>{{ row.empTelphone }}</td>
+        <td>{{ row.empAddress }}</td>
+        <td>{{ row.empEmail }}</td>
+      </tr>
+    </tbody>
+  </nz-table>
+</nz-card>
+
+<app-rec-candidate-detail [(visible)]="detailVisible" [recEmployeeNo]="detailNo" [cpnyId]="cpnyId()"></app-rec-candidate-detail>

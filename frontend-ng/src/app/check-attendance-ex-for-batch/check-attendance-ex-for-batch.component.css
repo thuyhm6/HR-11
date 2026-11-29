@@ -1,7 +1,19 @@
 table td, table th {
   white-space: nowrap;
+  vertical-align: middle;
 }
 
-table td {
-  vertical-align: middle;
+/* Cột text dài (phòng ban, lý do, trạng thái, ý kiến nhân sự) cho phép xuống dòng như bản gốc. */
+table td.caefb-wrap {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.caefb-link {
+  color: #1677ff;
+  cursor: pointer;
+}
+
+.caefb-quick-filter {
+  max-width: 260px;
 }

@@ -1,0 +1,95 @@
+<nz-card [nzBodyStyle]="{ padding: '10px' }">
+  <!-- ════ Điều kiện tìm kiếm ════ -->
+  <form class="row g-2 mb-2 align-items-end" (ngSubmit)="search()">
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="iscfSearchKeyword">{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }}</label>
+      <input nz-input id="iscfSearchKeyword" name="iscfSearchKeyword" nzSize="small" [(ngModel)]="searchKeyword">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1">{{ 'hrm.addRecPage.postDivision.k' | translate:'Vị trí công việc' }}</label>
+      <nz-select class="w-100" id="iscfSearchPostType" name="iscfSearchPostType" nzSize="small" nzShowSearch nzAllowClear
+                 [(ngModel)]="searchPostType" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of postTypeOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</label>
+      <nz-select class="w-100" id="iscfSearchFinalEdu" name="iscfSearchFinalEdu" nzSize="small" nzShowSearch nzAllowClear
+                 [(ngModel)]="searchFinalEdu" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of finalEduOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1">{{ 'hr.main.page.interviewscheduleConfirm' | translate:'Kế hoạch phỏng vấn' }}</label>
+      <nz-select class="w-100" id="iscfSearchConfirm" name="iscfSearchConfirm" nzSize="small" [(ngModel)]="searchConfirm">
+        <nz-option [nzValue]="CONFIRM.NO" [nzLabel]="'ess.title.WEIQUEREN' | translate:'Chưa xác nhận'"></nz-option>
+        <nz-option [nzValue]="CONFIRM.YES" [nzLabel]="'ess.title.YIQUEREN' | translate:'Đã xác nhận'"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-3 d-flex flex-wrap gap-1">
+      <button nz-button nzType="primary" nzSize="small" type="submit" id="iscfBtnSearch" [nzLoading]="loading()">
+        <i class="bx bx-search"></i> {{ 'common.search' | translate:'Tìm kiếm' }}
+      </button>
+      <button nz-button nzSize="small" type="button" id="iscfBtnConfirm" [nzLoading]="saving()" (click)="confirm()">
+        <i class="bx bx-check-double"></i> {{ 'sys.affirm.title.confirm' | translate:'Xác nhận' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="small text-muted mb-1">{{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ rows().length }}</div>
+
+  <nz-table #iscfTable id="iscfTable" [nzData]="rows()" [nzLoading]="loading()" nzSize="small" class="table-nowrap"
+            [(nzPageIndex)]="pageIndex" [(nzPageSize)]="pageSize" nzShowSizeChanger [nzPageSizeOptions]="pageSizeOptions"
+            [nzNoResult]="'common.noData' | translate:'Không có dữ liệu'"
+            [nzScroll]="{ x: '1600px', y: 'calc(100vh - 330px)' }">
+    <thead>
+      <tr>
+        <th class="text-center" nzWidth="50px" nzLeft>No.</th>
+        <th nzWidth="40px" nzLeft [nzChecked]="allChecked" [nzIndeterminate]="someChecked"
+            (nzCheckedChange)="toggleAll($event)"></th>
+        <th nzWidth="160px" nzLeft>{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }}</th>
+        <th nzWidth="130px">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</th>
+        <th nzWidth="150px">{{ 'hrm.addRecPage.postDivision.k' | translate:'Vị trí công việc' }}</th>
+        <th class="text-center" nzWidth="80px">{{ 'empsubject.sexName' | translate:'Giới tính' }}</th>
+        <th class="text-center" nzWidth="70px">{{ 'hrm.empinfo.AGE' | translate:'Độ tuổi' }}</th>
+        <th nzWidth="100px">{{ 'hr.viewCondSql.title.GUOJI' | translate:'Quốc tịch' }}</th>
+        <th nzWidth="120px">{{ 'empsubject.officePhone' | translate:'Điện thoại' }}</th>
+        <th nzWidth="200px">{{ 'hr.viewRelation.title.FAM_ADDRESS' | translate:'Địa chỉ' }}</th>
+        <th nzWidth="190px">{{ 'hr.hrm.empinfo.mianshishijian' | translate:'Thời gian' }}</th>
+        <th nzWidth="200px">{{ 'hr.hrm.empinfo.mianshididian' | translate:'Địa điểm' }}</th>
+        <th class="text-center" nzWidth="120px" nzRight>{{ 'hrm.interviewSchedule.interviewer.k' | translate:'Người phỏng vấn' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of iscfTable.data; let i = index">
+        <td class="text-center" nzLeft>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+        <td nzLeft [nzChecked]="isChecked(row)" (nzCheckedChange)="toggle(row, $event)"></td>
+        <td nzLeft><a class="iscf-link" (click)="openDetail(row)">{{ row.empName }}</a></td>
+        <td>{{ row.finalEduName }}</td>
+        <td>{{ row.postTypeName }}</td>
+        <td class="text-center">{{ row.sexName }}</td>
+        <td class="text-center">{{ row.age }}</td>
+        <td>{{ row.nationalityName }}</td>
+        <td>{{ row.empTelphone }}</td>
+        <td>{{ row.empAddress }}</td>
+        <td>
+          <nz-date-picker *ngIf="isEditable(row); else iscfTimeText" class="w-100" [id]="'iscfTime_' + row.recEmployeeNo"
+                          nzSize="small" nzFormat="dd/MM/yyyy HH:mm" [nzShowTime]="{ nzFormat: 'HH:mm' }"
+                          [(ngModel)]="row.timeDate" (ngModelChange)="toggle(row, true)"></nz-date-picker>
+          <ng-template #iscfTimeText>{{ row.interviewTime }}</ng-template>
+        </td>
+        <td>
+          <input *ngIf="isEditable(row); else iscfAddressText" nz-input [id]="'iscfAddress_' + row.recEmployeeNo"
+                 nzSize="small" maxlength="200" [(ngModel)]="row.interviewAddress" (ngModelChange)="toggle(row, true)">
+          <ng-template #iscfAddressText>{{ row.interviewAddress }}</ng-template>
+        </td>
+        <td class="text-center" nzRight>
+          <a class="iscf-link" (click)="openAffirm(row)">{{ 'pa.ins.alert.message.title.clickForDetail' | translate:'Xem' }}</a>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</nz-card>
+
+<app-rec-candidate-detail [(visible)]="detailVisible" [recEmployeeNo]="detailNo" [cpnyId]="cpnyId()"></app-rec-candidate-detail>
+<app-rec-affirm-list [(visible)]="affirmVisible" [recEmployeeNo]="affirmEmployeeNo" [cpnyId]="cpnyId()"></app-rec-affirm-list>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<!--
+    Thông báo tăng lương (ESS) - trang Angular /ess-view-go-abroad.
+    Chuyển từ sqlEmpInfo.xml (ESS) của Hanwha_HTSV: viewRegisterInfoListESS + getGoAbroadList.
+    #{cpnyId}, #{adminID} (PERSON_ID người đăng nhập), #{lang} do LanguageParameterInterceptor tự inject.
+-->
+<mapper namespace="com.ait.ess.empinfo.mapper.EssGoAbroadMapper">
+
+    <resultMap id="RegisterResultMap" type="com.ait.ess.empinfo.dto.EssGoAbroadRegisterDto">
+        <id     column="SEQ"                property="seq"              jdbcType="VARCHAR" />
+        <result column="REGISTER_TYPE"      property="registerType"     jdbcType="VARCHAR" />
+        <result column="REGISTER_TYPE_NAME" property="registerTypeName" jdbcType="VARCHAR" />
+        <result column="REGISTER_DATE"      property="registerDate"     jdbcType="VARCHAR" />
+    </resultMap>
+
+    <resultMap id="GoAbroadResultMap" type="com.ait.ess.empinfo.dto.EssGoAbroadDto">
+        <id     column="SEQ"                property="seq"             jdbcType="VARCHAR" />
+        <result column="REGISTER_SEQ"       property="registerSeq"     jdbcType="VARCHAR" />
+        <result column="EMPID"              property="empId"           jdbcType="VARCHAR" />
+        <result column="PERSON_ID"          property="personId"        jdbcType="VARCHAR" />
+        <result column="LOCAL_NAME"         property="localName"       jdbcType="VARCHAR" />
+        <result column="BASIC_SALARY"       property="basicSalary"     jdbcType="VARCHAR" />
+        <result column="POSITION_SALARY"    property="positionSalary"  jdbcType="VARCHAR" />
+        <result column="TRANSPORT_SALARY"   property="transportSalary" jdbcType="VARCHAR" />
+        <result column="DEPTNAME"           property="deptName"        jdbcType="VARCHAR" />
+        <result column="POST_FAMILY_NAME"   property="postFamilyName"  jdbcType="VARCHAR" />
+        <result column="POST_GRADE_NAME"    property="postGradeName"   jdbcType="VARCHAR" />
+        <result column="POSITION_NAME"      property="positionName"    jdbcType="VARCHAR" />
+        <result column="EMP_TYPE_CODE_NAME" property="empTypeCodeName" jdbcType="VARCHAR" />
+        <result column="REMARKS"            property="remarks"         jdbcType="VARCHAR" />
+    </resultMap>
+
+    <!-- Đợt quyết định tăng lương (REGISTER_TYPE = '80000058') mà nhân viên có dữ liệu trong HR_EMPLOYEE_Y -->
+    <select id="selectRegisterList" resultMap="RegisterResultMap">
+        SELECT R.SEQ,
+               R.REGISTER_TYPE,
+               GET_GLOBAL_NAME(R.REGISTER_TYPE, #{lang, jdbcType=VARCHAR}) AS REGISTER_TYPE_NAME,
+               R.REGISTER_DATE
+          FROM HR_RECRUIT_REGISTER_INFO R
+         WHERE R.ACTIVITY &lt;&gt; 2
+           AND R.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND R.REGISTER_TYPE = '80000058'
+           AND R.SEQ IN (SELECT A.REGISTER_SEQ
+                           FROM HR_EMPLOYEE_Y A
+                          WHERE GET_PERSON_ID(A.EMPID) = #{adminID, jdbcType=VARCHAR}
+                            AND A.ACTIVITY &lt;&gt; '2')
+         ORDER BY TO_NUMBER(R.SEQ) DESC
+    </select>
+
+    <!-- Mức lương mới của nhân viên đang đăng nhập theo đợt quyết định -->
+    <select id="selectGoAbroadDetail" resultMap="GoAbroadResultMap">
+        SELECT A.SEQ,
+               A.REGISTER_SEQ,
+               H.EMPID,
+               H.PERSON_ID,
+               H.LOCAL_NAME,
+               TO_CHAR(TO_NUMBER(REPLACE(A.BASIC_SALARY, ',', '')), 'FM999,999,999,999')     AS BASIC_SALARY,
+               TO_CHAR(TO_NUMBER(REPLACE(A.POSITION_SALARY, ',', '')), 'FM999,999,999,999')  AS POSITION_SALARY,
+               TO_CHAR(TO_NUMBER(REPLACE(A.TRANSPORT_SALARY, ',', '')), 'FM999,999,999,999') AS TRANSPORT_SALARY,
+               GET_DEPT_NAME(H.DEPTNO, #{lang, jdbcType=VARCHAR})           AS DEPTNAME,
+               GET_GLOBAL_NAME(H.POST_FAMILY, #{lang, jdbcType=VARCHAR})    AS POST_FAMILY_NAME,
+               GET_GLOBAL_NAME(H.POST_GRADE_NO, #{lang, jdbcType=VARCHAR})  AS POST_GRADE_NAME,
+               GET_GLOBAL_NAME(H.POSITION_NO, #{lang, jdbcType=VARCHAR})    AS POSITION_NAME,
+               GET_GLOBAL_NAME(H.EMP_TYPE_CODE, #{lang, jdbcType=VARCHAR})  AS EMP_TYPE_CODE_NAME,
+               A.REMARKS
+          FROM HR_EMPLOYEE_Y A, HR_EMPLOYEE H
+         WHERE H.EMPID = A.EMPID
+           AND A.ACTIVITY &lt;&gt; 2
+           AND A.REGISTER_SEQ = #{seq, jdbcType=VARCHAR}
+           AND H.PERSON_ID = #{adminID, jdbcType=VARCHAR}
+           AND ROWNUM = 1
+    </select>
+
+</mapper>

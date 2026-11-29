@@ -143,4 +143,240 @@
         ORDER BY D.AR_DATE_STR
     </select>
 
+    <!-- ======================================================================================
+         /view-ar-personal-list - bản chuyển đổi của /ess/viewDept/viewArPersonalList (Hanwha_HTSV,
+         sqlDeptPer.xml "viewArPersonalList" + "viewArPersonalSingleList").
+         ====================================================================================== -->
+
+    <!-- Tổng số lượng 1 loại chấm công, quy đổi MINUTE -> giờ (cột nghỉ phép) -->
+    <sql id="statQtyHour">
+        NVL(SUM(CASE WHEN AR.ITEM_NO = '${item}' THEN
+            (CASE WHEN AR.UNIT = 'HOUR' THEN AR.QUANTITY WHEN AR.UNIT = 'MINUTE' THEN AR.QUANTITY / 60 ELSE AR.QUANTITY END)
+        END), 0)
+    </sql>
+
+    <!-- Tổng số lượng 1 loại chấm công quy đổi ra giờ: DAY x 8, MINUTE / 60 (đi muộn/về sớm/ra ngoài/quên quẹt thẻ) -->
+    <sql id="statQtyRound">
+        NVL(SUM(CASE WHEN AR.ITEM_NO = '${item}' THEN
+            ROUND((CASE WHEN AR.UNIT = 'DAY' THEN AR.QUANTITY * 8 WHEN AR.UNIT = 'MINUTE' THEN AR.QUANTITY / 60 ELSE AR.QUANTITY END), 3)
+        END), 0)
+    </sql>
+
+    <!-- Số ngày nghỉ ngừng việc (SHUTDOWN_LEAVE_DAYS) trong khoảng ngày tìm kiếm -->
+    <sql id="statShutdownLeave">
+        NVL(AR_GET_ATTEND_VALUE(
+            TO_CHAR(TO_DATE(NVL(#{startDate, jdbcType=VARCHAR}, '01/01/0001'), 'DD/MM/YYYY'), 'YYYY/MM/DD'),
+            TO_CHAR(TO_DATE(NVL(#{endDate, jdbcType=VARCHAR}, '01/01/9999'), 'DD/MM/YYYY'), 'YYYY/MM/DD'),
+            HE.PERSON_ID, #{cpnyId, jdbcType=VARCHAR}, 'SHUTDOWN_LEAVE_DAYS'), 0)
+    </sql>
+
+    <!-- Phạm vi quản lý: phòng ban mình làm trưởng (kể cả phòng ban con) hoặc được phân công giám sát chấm công -->
+    <sql id="statManageScope">
+        EXISTS (
+            SELECT B1.DEPTID
+            FROM HR_DEPARTMENT B1
+            WHERE B1.DEPTNO = HE.DEPTNO
+            START WITH B1.DEPTNO IN (
+                SELECT HRD.DEPTID FROM HR_DEPARTMENT HRD
+                WHERE HRD.MANAGER_EMP_ID = #{adminID, jdbcType=VARCHAR}
+            )
+            CONNECT BY PRIOR B1.DEPTNO = B1.PARENT_DEPT_NO
+            UNION
+            SELECT AR_SUPERVISOR_INFO.DEPTNO
+            FROM AR_SUPERVISOR_INFO
+            WHERE AR_SUPERVISOR_INFO.DEPTNO = HE.DEPTNO
+              AND AR_SUPERVISOR_INFO.PERSON_ID = #{adminID, jdbcType=VARCHAR}
+        )
+    </sql>
+
+    <resultMap id="ArPersonalStatResultMap" type="com.ait.ess.viewDept.dto.ArPersonalStatDto">
+        <id     column="PERSON_ID"                 property="personId"           jdbcType="VARCHAR" />
+        <result column="EMPID"                     property="empId"              jdbcType="VARCHAR" />
+        <result column="LOCAL_NAME"                property="localName"          jdbcType="VARCHAR" />
+        <result column="DEPTNO"                    property="deptNo"             jdbcType="VARCHAR" />
+        <result column="DEPT_NAME"                 property="deptName"           jdbcType="VARCHAR" />
+        <result column="POST_GRADE_NAME"           property="postGradeName"      jdbcType="VARCHAR" />
+        <result column="SHIFT_NAME"                property="shiftName"          jdbcType="VARCHAR" />
+        <result column="HEJI"                      property="heji"               jdbcType="NUMERIC" />
+        <result column="HEJI_CHIDAO_ZAOTUI_CHUMEN" property="hejiLateEarlyGoOut" jdbcType="NUMERIC" />
+        <result column="NIANJIA"                   property="nianjia"            jdbcType="NUMERIC" />
+        <result column="SHIJIA"                    property="shijia"             jdbcType="NUMERIC" />
+        <result column="YIBANBINGJIA"              property="yibanbingjia"       jdbcType="NUMERIC" />
+        <result column="HAIZIBINGJIA"              property="haizibingjia"       jdbcType="NUMERIC" />
+        <result column="CHANGQIBINGJIA"            property="changqibingjia"     jdbcType="NUMERIC" />
+        <result column="GERENHUNJIA"               property="gerenhunjia"        jdbcType="NUMERIC" />
+        <result column="HAIZIHUNJIA"               property="haizihunjia"        jdbcType="NUMERIC" />
+        <result column="GONGSHANGJIA"              property="gongshangjia"       jdbcType="NUMERIC" />
+        <result column="YOUXINSANGJIA"             property="youxinsangjia"      jdbcType="NUMERIC" />
+        <result column="CHANJIA"                   property="chanjia"            jdbcType="NUMERIC" />
+        <result column="PEICHANJIA"                property="peichanjia"         jdbcType="NUMERIC" />
+        <result column="BURUJIA"                   property="burujia"            jdbcType="NUMERIC" />
+        <result column="CHANQIANJIANCHAJIA"        property="chanqianjianchajia" jdbcType="NUMERIC" />
+        <result column="CHUCHAI"                   property="chuchai"            jdbcType="NUMERIC" />
+        <result column="KUANGGONG"                 property="kuanggong"          jdbcType="NUMERIC" />
+        <result column="FORGETCARDS"               property="forgetCards"        jdbcType="NUMERIC" />
+        <result column="HOUBINGJIA"                property="houbingjia"         jdbcType="NUMERIC" />
+        <result column="TEMP_LEAVE"                property="tempLeave"          jdbcType="NUMERIC" />
+        <result column="TEMP_50_LEAVE"             property="temp50Leave"        jdbcType="NUMERIC" />
+        <result column="CHUMEN"                    property="chumen"             jdbcType="NUMERIC" />
+        <result column="CHIDAO"                    property="chidao"             jdbcType="NUMERIC" />
+        <result column="ZAOTUI"                    property="zaotui"             jdbcType="NUMERIC" />
+    </resultMap>
+
+    <!-- Thống kê chấm công theo nhân viên (viewArPersonalList bản gốc) -->
+    <select id="selectStatList" parameterType="com.ait.ess.viewDept.dto.ArPersonalStatDto"
+            resultMap="ArPersonalStatResultMap">
+        SELECT HE.PERSON_ID,
+               HE.EMPID,
+               HE.LOCAL_NAME,
+               HE.DEPTNO,
+               GET_DEPT_NAME(HE.DEPTNO, #{lang, jdbcType=VARCHAR}) AS DEPT_NAME,
+               GET_GLOBAL_NAME(HE.POST_GRADE_NO, #{lang, jdbcType=VARCHAR}) AS POST_GRADE_NAME,
+               GET_GLOBAL_NAME(HE.SHIFT_NO, #{lang, jdbcType=VARCHAR}) AS SHIFT_NAME,
+               (  <include refid="statQtyHour"><property name="item" value="141443"/></include>
+                + <include refid="statQtyHour"><property name="item" value="141454"/></include>
+                + <include refid="statQtyHour"><property name="item" value="141456"/></include>
+                + <include refid="statQtyHour"><property name="item" value="141464"/></include>
+                + <include refid="statQtyHour"><property name="item" value="90000286"/></include>
+                + <include refid="statQtyHour"><property name="item" value="90000287"/></include>
+                + <include refid="statQtyHour"><property name="item" value="90000288"/></include>
+                + <include refid="statQtyHour"><property name="item" value="90000289"/></include>
+                + <include refid="statQtyHour"><property name="item" value="90000290"/></include>
+                + <include refid="statQtyHour"><property name="item" value="90000291"/></include>
+                + <include refid="statQtyHour"><property name="item" value="141461"/></include>
+                + <include refid="statQtyHour"><property name="item" value="90000292"/></include>
+                + <include refid="statQtyHour"><property name="item" value="90000293"/></include>
+                + <include refid="statQtyHour"><property name="item" value="90000294"/></include>
+                + <include refid="statQtyHour"><property name="item" value="141460"/></include>
+                + <include refid="statShutdownLeave"/>
+                + <include refid="statQtyHour"><property name="item" value="90000504"/></include>
+                + <include refid="statQtyRound"><property name="item" value="14015448"/></include>
+               ) AS HEJI,
+               (  <include refid="statQtyRound"><property name="item" value="141441"/></include>
+                + <include refid="statQtyRound"><property name="item" value="141442"/></include>
+                + <include refid="statQtyRound"><property name="item" value="141468"/></include>
+               ) AS HEJI_CHIDAO_ZAOTUI_CHUMEN,
+               <include refid="statQtyRound"><property name="item" value="141441"/></include>   AS CHIDAO,
+               <include refid="statQtyRound"><property name="item" value="141442"/></include>   AS ZAOTUI,
+               <include refid="statQtyRound"><property name="item" value="141468"/></include>   AS CHUMEN,
+               <include refid="statQtyRound"><property name="item" value="14015448"/></include> AS FORGETCARDS,
+               <include refid="statQtyHour"><property name="item" value="141443"/></include>    AS KUANGGONG,
+               <include refid="statQtyHour"><property name="item" value="141456"/></include>    AS NIANJIA,
+               <include refid="statShutdownLeave"/>                                               AS TEMP_LEAVE,
+               <include refid="statQtyHour"><property name="item" value="90000504"/></include>  AS TEMP_50_LEAVE,
+               <include refid="statQtyHour"><property name="item" value="141454"/></include>    AS SHIJIA,
+               <include refid="statQtyHour"><property name="item" value="141464"/></include>    AS YIBANBINGJIA,
+               <include refid="statQtyHour"><property name="item" value="90000286"/></include>  AS HAIZIBINGJIA,
+               <include refid="statQtyHour"><property name="item" value="90000287"/></include>  AS CHANGQIBINGJIA,
+               <include refid="statQtyHour"><property name="item" value="90000288"/></include>  AS GONGSHANGJIA,
+               <include refid="statQtyHour"><property name="item" value="90000289"/></include>  AS GERENHUNJIA,
+               <include refid="statQtyHour"><property name="item" value="90000290"/></include>  AS HAIZIHUNJIA,
+               <include refid="statQtyHour"><property name="item" value="90000291"/></include>  AS YOUXINSANGJIA,
+               <include refid="statQtyHour"><property name="item" value="141461"/></include>    AS CHANJIA,
+               <include refid="statQtyHour"><property name="item" value="90000292"/></include>  AS PEICHANJIA,
+               <include refid="statQtyHour"><property name="item" value="90000293"/></include>  AS BURUJIA,
+               <include refid="statQtyHour"><property name="item" value="90000294"/></include>  AS CHUCHAI,
+               <include refid="statQtyHour"><property name="item" value="14013784"/></include>  AS HOUBINGJIA,
+               <include refid="statQtyHour"><property name="item" value="141460"/></include>    AS CHANQIANJIANCHAJIA
+        FROM AR_DETAIL_HTSV AR, HR_EMPLOYEE HE
+        WHERE AR.PERSON_ID = HE.PERSON_ID
+          AND HE.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+          AND HE.EMPID NOT LIKE '11111%'
+          AND AR.DATE_TYPE = '1440'
+          AND (HE.DATE_LEFT IS NULL
+               OR TO_CHAR(HE.DATE_LEFT, 'YYYY/MM/DD') &gt;= TO_CHAR(TO_DATE(NVL(#{endDate, jdbcType=VARCHAR}, '01/01/9999'), 'DD/MM/YYYY'), 'YYYY/MM/DD'))
+          AND AR.ITEM_NO NOT IN ('90000295','90000296','90000297','90000298','90000299','90000300','90000301')
+        <if test="startDate != null and startDate != ''">
+          AND AR.AR_DATE_STR &gt;= TO_CHAR(TO_DATE(#{startDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD')
+        </if>
+        <if test="endDate != null and endDate != ''">
+          AND AR.AR_DATE_STR &lt;= TO_CHAR(TO_DATE(#{endDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD')
+        </if>
+        <if test="deptNos != null and deptNos != ''">
+          AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || HE.DEPTNO || ',') &gt; 0
+        </if>
+          AND <include refid="statManageScope"/>
+          /* Giám sát chấm công (AR_SUPERVISOR) chỉ xem phòng ban được phân công hoặc chính mình (authority=ArUser bản gốc) */
+          AND (
+              NOT EXISTS (SELECT 1 FROM AR_SUPERVISOR S WHERE S.PERSON_ID = #{adminID, jdbcType=VARCHAR})
+              OR EXISTS (
+                  SELECT 1 FROM AR_SUPERVISOR_INFO
+                  WHERE AR_SUPERVISOR_INFO.DEPTNO = HE.DEPTNO
+                    AND AR_SUPERVISOR_INFO.PERSON_ID = #{adminID, jdbcType=VARCHAR}
+              )
+              OR HE.PERSON_ID = #{adminID, jdbcType=VARCHAR}
+          )
+        <if test="empTypeCode != null and empTypeCode != ''">
+          AND HE.EMP_TYPE_CODE = #{empTypeCode, jdbcType=VARCHAR}
+        </if>
+        <if test="keyword != null and keyword != ''">
+          AND (
+              HE.EMPID LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
+              OR CONVERTTOUNSIGN(UPPER(HE.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
+              OR HE.ENGLISH_NAME LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
+          )
+        </if>
+        GROUP BY HE.LOCAL_NAME, HE.EMPID, HE.PERSON_ID, HE.SHIFT_NO, HE.POST_GRADE_NO, HE.DEPTNO
+        ORDER BY HE.EMPID ASC
+    </select>
+
+    <resultMap id="ArPersonalSingleResultMap" type="com.ait.ess.viewDept.dto.ArPersonalSingleDto">
+        <result column="PERSON_ID"        property="personId"       jdbcType="VARCHAR" />
+        <result column="EMPID"            property="empId"          jdbcType="VARCHAR" />
+        <result column="LOCAL_NAME"       property="localName"      jdbcType="VARCHAR" />
+        <result column="ITEM_NO"          property="itemNo"         jdbcType="VARCHAR" />
+        <result column="SHIFT_NAME"       property="shiftName"      jdbcType="VARCHAR" />
+        <result column="SHIFT_START_TIME" property="shiftStartTime" jdbcType="VARCHAR" />
+        <result column="SHIFT_END_TIME"   property="shiftEndTime"   jdbcType="VARCHAR" />
+        <result column="AR_DATE_STR"      property="arDateStr"      jdbcType="VARCHAR" />
+        <result column="ITEM_NAME"        property="itemName"       jdbcType="VARCHAR" />
+        <result column="INDOOR_TIME"      property="inDoorTime"     jdbcType="VARCHAR" />
+        <result column="OUTDOOR_TIME"     property="outDoorTime"    jdbcType="VARCHAR" />
+        <result column="FROM_TIME"        property="fromTime"       jdbcType="VARCHAR" />
+        <result column="TO_TIME"          property="toTime"         jdbcType="VARCHAR" />
+        <result column="APPLY_LENGTH"     property="applyLength"    jdbcType="VARCHAR" />
+        <result column="REMARK"           property="remark"         jdbcType="VARCHAR" />
+    </resultMap>
+
+    <!-- Chi tiết chấm công của 1 nhân viên theo 1 loại (viewArPersonalSingleList bản gốc) -->
+    <select id="selectSingleList" parameterType="com.ait.ess.viewDept.dto.ArPersonalSingleDto"
+            resultMap="ArPersonalSingleResultMap">
+        SELECT A.PERSON_ID,
+               HE.EMPID,
+               HE.LOCAL_NAME,
+               TO_CHAR(A.ITEM_NO) AS ITEM_NO,
+               GET_GLOBAL_NAME(A.SHIFT_NO, #{lang, jdbcType=VARCHAR}) AS SHIFT_NAME,
+               TO_CHAR(TO_DATE(GET_AR_SHIFT_START_TIME(A.PERSON_ID, A.AR_DATE_STR, #{cpnyId, jdbcType=VARCHAR}), 'YYYY-MM-DD HH24:MI'), 'HH24:MI') AS SHIFT_START_TIME,
+               TO_CHAR(TO_DATE(GET_AR_SHIFT_END_TIME(A.PERSON_ID, A.AR_DATE_STR, #{cpnyId, jdbcType=VARCHAR}), 'YYYY-MM-DD HH24:MI'), 'HH24:MI') AS SHIFT_END_TIME,
+               TO_CHAR(TO_DATE(A.AR_DATE_STR, 'YYYY/MM/DD'), 'DD/MM/YYYY') AS AR_DATE_STR,
+               GET_GLOBAL_NAME(A.ITEM_NO, #{lang, jdbcType=VARCHAR}) AS ITEM_NAME,
+               GET_AR_TIME_BY_CPNYID(A.PERSON_ID, A.AR_DATE_STR, 'IN', #{cpnyId, jdbcType=VARCHAR}) AS INDOOR_TIME,
+               GET_AR_TIME_BY_CPNYID(A.PERSON_ID, A.AR_DATE_STR, 'OUT', #{cpnyId, jdbcType=VARCHAR}) AS OUTDOOR_TIME,
+               TO_CHAR(A.FROM_TIME, 'HH24:MI') AS FROM_TIME,
+               TO_CHAR(A.TO_TIME, 'HH24:MI') AS TO_TIME,
+               CASE
+                   WHEN A.UNIT = 'HOUR' THEN
+                       (CASE WHEN NVL(A.QUANTITY, 0) &lt; AR_GET_DAY_HOURS(A.PERSON_ID, TO_CHAR(A.FROM_TIME, 'YYYY/MM/DD'))
+                             THEN NVL(A.QUANTITY, 0) || ' Hour'
+                             ELSE TRUNC(A.QUANTITY / AR_GET_DAY_HOURS(A.PERSON_ID, TO_CHAR(A.FROM_TIME, 'YYYY/MM/DD')), 0) || 'Day'
+                        END)
+                   WHEN A.UNIT = 'DAY' THEN NVL(A.QUANTITY, 0) || ' Day'
+                   ELSE TRUNC(A.QUANTITY / 60) || ' Hour ' || MOD(A.QUANTITY, 60) || ' Min'
+               END AS APPLY_LENGTH,
+               A.REMARK
+        FROM AR_DETAIL_HTSV A
+        INNER JOIN HR_EMPLOYEE HE ON A.PERSON_ID = HE.PERSON_ID
+        WHERE A.PERSON_ID NOT LIKE '111111%'
+          AND A.PERSON_ID = #{personId, jdbcType=VARCHAR}
+          AND A.ITEM_NO = #{itemNo, jdbcType=VARCHAR}
+          AND (<include refid="statManageScope"/> OR HE.PERSON_ID = #{adminID, jdbcType=VARCHAR})
+        <if test="startDate != null and startDate != ''">
+          AND A.AR_DATE_STR &gt;= TO_CHAR(TO_DATE(#{startDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD')
+        </if>
+        <if test="endDate != null and endDate != ''">
+          AND A.AR_DATE_STR &lt;= TO_CHAR(TO_DATE(#{endDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD')
+        </if>
+        ORDER BY A.AR_DATE_STR
+    </select>
+
 </mapper>

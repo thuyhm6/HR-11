@@ -1,37 +1,73 @@
-/** Tương ứng với ArPersonalListDto.java (chỉ phần dùng cho items API - header cột động). */
-export interface ArPersonalListItem {
-  itemId: string;
-  itemName: string;
-}
-
-/** Tương ứng với response GET .../summary - List<Map<String,Object>> phẳng, key là tên cột Oracle
- *  uppercase. Cột cố định: PERSON_ID, EMPID, LOCAL_NAME, DEPT_NAME, POSITION_NAME, EMP_TYPE_CODE,
- *  NORMAL_WORK, LATE_EARLY_GO_TOTAL. Cột động: key = ArPersonalListItem.itemId. */
-export type ArPersonalListSummaryRow = Record<string, string | number | null>;
-
-/** Tương ứng với ArPersonalListDetailDto.java (chỉ phần dữ liệu trả về của detail API). */
-export interface ArPersonalListDetailRow {
-  pkNo: string;
+/** Tương ứng ArPersonalStatDto.java - 1 dòng thống kê chấm công của 1 nhân viên
+ *  (viewArPersonalList dự án Hanwha_HTSV). */
+export interface ArPersonalStatRow {
   personId: string;
   empId: string;
   localName: string;
-  shiftNo: string;
-  shiftName: string;
-  arDateStr: string;
-  itemNo: string;
-  itemName: string;
-  fromTimeStr: string;
-  toTimeStr: string;
-  quantity: string;
+  deptNo: string;
+  deptName: string | null;
+  postGradeName: string | null;
+  shiftName: string | null;
+  heji: number | null;
+  hejiLateEarlyGoOut: number | null;
+  nianjia: number | null;
+  shijia: number | null;
+  yibanbingjia: number | null;
+  haizibingjia: number | null;
+  changqibingjia: number | null;
+  gerenhunjia: number | null;
+  haizihunjia: number | null;
+  gongshangjia: number | null;
+  youxinsangjia: number | null;
+  chanjia: number | null;
+  peichanjia: number | null;
+  burujia: number | null;
+  chanqianjianchajia: number | null;
+  chuchai: number | null;
+  kuanggong: number | null;
+  forgetCards: number | null;
+  houbingjia: number | null;
+  tempLeave: number | null;
+  temp50Leave: number | null;
+  chumen: number | null;
+  chidao: number | null;
+  zaotui: number | null;
 }
 
-export interface ArPersonalListSearchParams {
+/** Các cột số lượng có thể click để xem chi tiết. */
+export type ArPersonalStatItemKey = Exclude<
+  keyof ArPersonalStatRow,
+  'personId' | 'empId' | 'localName' | 'deptNo' | 'deptName' | 'postGradeName' | 'shiftName' | 'heji' | 'hejiLateEarlyGoOut'
+>;
+
+export interface ArPersonalStatSearchParams {
   keyword: string;
   deptNos: string;
   empTypeCode: string;
+  /** dd/MM/yyyy */
   startDate: string;
+  /** dd/MM/yyyy */
   endDate: string;
-  itemGroup: string;
+}
+
+/** Tương ứng ArPersonalSingleDto.java - chi tiết chấm công (viewArPersonalSingleList bản gốc). */
+export interface ArPersonalSingleRow {
+  personId: string;
+  empId: string;
+  localName: string;
+  itemNo: string;
+  shiftName: string | null;
+  shiftStartTime: string | null;
+  shiftEndTime: string | null;
+  /** dd/MM/yyyy */
+  arDateStr: string;
+  itemName: string | null;
+  inDoorTime: string | null;
+  outDoorTime: string | null;
+  fromTime: string | null;
+  toTime: string | null;
+  applyLength: string | null;
+  remark: string | null;
 }
 
 /** Tương ứng với response GET /sys/api/getCode/list?parentCodeNo=... */

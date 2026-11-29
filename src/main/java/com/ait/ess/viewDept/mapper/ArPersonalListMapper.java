@@ -2,6 +2,8 @@ package com.ait.ess.viewDept.mapper;
 
 import com.ait.ess.viewDept.dto.ArPersonalListDetailDto;
 import com.ait.ess.viewDept.dto.ArPersonalListDto;
+import com.ait.ess.viewDept.dto.ArPersonalSingleDto;
+import com.ait.ess.viewDept.dto.ArPersonalStatDto;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -23,4 +25,10 @@ public interface ArPersonalListMapper {
 
     /** Chi tiết từng bản ghi chấm công của 1 nhân viên + 1 loại trong AR_DETAIL_HTSV. */
     List<ArPersonalListDetailDto> selectDetailList(ArPersonalListDetailDto params);
+
+    /** Thống kê chấm công theo nhân viên trong phạm vi quản lý (viewArPersonalList bản gốc). */
+    List<ArPersonalStatDto> selectStatList(ArPersonalStatDto params);
+
+    /** Chi tiết chấm công 1 nhân viên theo 1 loại (viewArPersonalSingleList bản gốc). */
+    List<ArPersonalSingleDto> selectSingleList(ArPersonalSingleDto params);
 }

@@ -5,6 +5,7 @@ import com.ait.ar.attendanceMintenance.mapper.ArAttendanceSearchMapper;
 import com.ait.ess.empinfo.dto.EssPersonalInfoDto;
 import com.ait.ess.empinfo.mapper.EssPersonalInfoMapper;
 import com.ait.ess.infoApplyAttendance.dto.EssAttendanceExForBatchDto;
+import com.ait.ess.infoApplyAttendance.dto.EssCheckAttendanceExDto;
 import com.ait.ess.infoApplyAttendance.mapper.EssAttendanceExForBatchMapper;
 import com.ait.ess.infoApplyAttendance.service.EssAttendanceExForBatchService;
 import com.ait.sy.syAffirm.dto.SyAffirmEmailDto;
@@ -69,23 +70,66 @@ public class EssAttendanceExForBatchServiceImpl implements EssAttendanceExForBat
     }
 
     @Override
-    public List<EssAttendanceExForBatchDto> getCheckAttendanceExForBatchList(EssAttendanceExForBatchDto params) {
-        EssAttendanceExForBatchDto safeParams = params == null ? new EssAttendanceExForBatchDto() : params;
-
-        String fromDate = safeString(safeParams.getFromDate());
-        String toDate = safeString(safeParams.getToDate());
-        if (fromDate.isEmpty() || toDate.isEmpty()) {
-            LocalDate today = LocalDate.now();
-            LocalDate firstDayOfMonth = today.with(TemporalAdjusters.firstDayOfMonth());
-            LocalDate lastDayOfMonth = today.with(TemporalAdjusters.lastDayOfMonth());
-            if (fromDate.isEmpty()) {
-                safeParams.setFromDate(firstDayOfMonth.format(DD_MM_YYYY_FORMAT));
+    public List<EssCheckAttendanceExDto> getCheckAttendanceExList(EssCheckAttendanceExDto params) {
+        EssCheckAttendanceExDto safeParams = params == null ? new EssCheckAttendanceExDto() : params;
+        try {
+            // Bản gốc: lần đầu vào trang (không truyền ngày) mặc định tra cứu từ ngày 1 đến cuối tháng hiện tại.
+            if (safeString(safeParams.getFromDate()).isEmpty() && safeString(safeParams.getToDate()).isEmpty()) {
+                LocalDate today = LocalDate.now();
+                safeParams.setFromDate(today.with(TemporalAdjusters.firstDayOfMonth()).format(DD_MM_YYYY_FORMAT));
+                safeParams.setToDate(today.with(TemporalAdjusters.lastDayOfMonth()).format(DD_MM_YYYY_FORMAT));
             }
-            if (toDate.isEmpty()) {
-                safeParams.setToDate(lastDayOfMonth.format(DD_MM_YYYY_FORMAT));
-            }
+            List<EssCheckAttendanceExDto> list = mapper.selectCheckAttendanceExList(safeParams);
+            return list == null ? Collections.emptyList() : list;
+        } catch (Exception e) {
+            log.error("getCheckAttendanceExList error: {}", e.getMessage(), e);
+            throw e;
         }
-        return mapper.selectCheckAttendanceExForBatchList(safeParams);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int cancelCheckAttendanceEx(List<String> applyNos) {
+        List<String> requested = applyNos == null ? Collections.emptyList()
+                : applyNos.stream().map(this::safeString).filter(s -> !s.isEmpty()).distinct().toList();
+        if (requested.isEmpty()) {
+            throw new IllegalArgumentException(
+                    I18nUtil.getMessage("alert.message.ess.affirmApply.chooseApplyRecordFirstForBatch"));
+        }
+        try {
+            // Chỉ hủy các đơn đủ điều kiện (đang chờ/đang duyệt/đã duyệt và thuộc phạm vi quản lý).
+            List<String> cancelable = mapper.selectCancelableCardApplyNos(requested);
+            if (cancelable == null || cancelable.isEmpty()) {
+                throw new IllegalStateException(I18nUtil.getMessage("essCommon.cancelFail"));
+            }
+            for (String applyNo : cancelable) {
+                // Thứ tự giống InfoApplyLeaveDaoImpl.delAttencetanceEx bản gốc.
+                Map<String, Object> procParams = new HashMap<>();
+                procParams.put("applyNo", applyNo);
+                procParams.put("message", "");
+                mapper.callDeleteAttendanceExConfirm(procParams);
+                String procMsg = procParams.get("message") == null ? "" : procParams.get("message").toString().trim();
+                if (isProcedureErrorMessage(procMsg)) {
+                    throw new IllegalStateException(procMsg);
+                }
+                mapper.cancelCardApply(applyNo);
+                affirmorMapper.delete(applyNo);
+                mapper.updateArDetailForCardCancel(applyNo);
+            }
+            log.info("cancelCheckAttendanceEx: requested={}, cancelled={}", requested.size(), cancelable.size());
+            return cancelable.size();
+        } catch (Exception e) {
+            log.error("cancelCheckAttendanceEx error applyNos={}: {}", requested, e.getMessage(), e);
+            throw e;
+        }
+    }
+
+    private boolean isProcedureErrorMessage(String message) {
+        if (message == null || message.isBlank()) {
+            return false;
+        }
+        String normalized = message.toLowerCase(java.util.Locale.ROOT);
+        return normalized.contains("ora-") || normalized.contains("error");
     }
 
     @Override

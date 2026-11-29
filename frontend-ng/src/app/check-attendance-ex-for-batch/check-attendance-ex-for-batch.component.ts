@@ -1,74 +1,53 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, ViewChild, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzTreeSelectModule } from 'ng-zorro-antd/tree-select';
 import { NzTreeNodeOptions } from 'ng-zorro-antd/tree';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
-import { NzModalModule } from 'ng-zorro-antd/modal';
+import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { CheckAttendanceExForBatchService } from './check-attendance-ex-for-batch.service';
-import {
-  AuthDeptNode,
-  CheckAttendanceExRow,
-  CodeItem,
-  ShiftOption,
-} from './check-attendance-ex-for-batch.model';
+import { AuthDeptNode, CheckAttendanceExRow, CodeItem } from './check-attendance-ex-for-batch.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { AttendanceExApplyDetailComponent } from '../shared/attendance-ex-apply-detail/attendance-ex-apply-detail.component';
 import { AttendanceExApplyDetail } from '../shared/attendance-ex-apply-detail/attendance-ex-apply-detail.model';
 
-/** Toàn bộ key bên dưới đã có sẵn trong message.properties (namespace "ck" dùng riêng cho trang này,
- *  "common"/"mep" dùng chung với các trang khác) - không cần thêm key mới. */
+/** Toàn bộ key đã có sẵn trong 5 file messages*.properties (dùng lại key của JSP bản gốc). */
 const I18N_KEYS = [
-  'ck.label.keyword', 'ck.placeholder.keyword', 'ck.label.deptNo', 'ck.placeholder.deptNo',
-  'ck.label.fromDate', 'ck.label.toDate', 'ck.label.postFamily', 'ck.label.shiftNo', 'ck.label.itemNo',
-  'ck.select.allOption', 'ck.select.choose',
-  'ck.itemNo.unauthorized', 'ck.itemNo.leaveEarly', 'ck.itemNo.lateComing', 'ck.itemNo.forgotSwipe',
-  'ck.btn.search', 'ck.btn.clearFilter', 'ck.btn.exportExcel',
-  'ck.col.no', 'ck.col.empId', 'ck.col.localName', 'ck.col.deptName', 'ck.col.postGradeName',
-  'ck.col.postFamilyName', 'ck.col.shiftName', 'ck.col.itemNoName', 'ck.col.arDate', 'ck.col.fromDateTime',
-  'ck.col.toDateTime', 'ck.col.remark', 'ck.col.createdName', 'ck.col.createDate',
-  'ess.infoApply.check_error_attendance', 'ck.msg.noApplyNo', 'ck.msg.loadDetailFailed',
+  'ess.infoApply.NAME_EMPID', 'hr.viewPersonalInfo.title.DEPTNAME', 'public.title.startDate', 'public.title.endDate',
+  'ess.infoApply.approval_status', 'hrm.empinfo.SEARCH', 'ess.affirmApply.title.quxiaoshenqing',
+  'ess.message.rapid_screening', 'ess.message.NOT_FOUND_DATA', 'common.all',
+  'ess.infoApply.EMPID', 'ess.infoApply.NAME', 'ess.infoApply.DEPT', 'ess.infoApply.attendance_date',
+  'ess.infoApply.yichangleixing', 'ess.infoApply.card_clock_time', 'ess.infoApply.time_quantum',
+  'ess.message.work_shift', 'ess.infoApply.working_hours', 'ess.infoApply.Reason', 'evs.affirm.personnel_record.e',
+  'ess.infoApply.in_door_card', 'ess.infoApply.out_door_card', 'ess.title.RENSHITONGGUO', 'ess.title.RENSHIFOUJUE',
+  'alert.message.ess.affirmApply.chooseApplyRecordFirstForBatch',
+  'ar.viewApplyAttenanceManagentInfoList.QUEDINGPILIANGQUXIAOMA.b',
+  'ar.viewApplyAttenanceManagentInfoList.MINGXICHAKAN.b',
+  'essCommon.cancelSuccess', 'essCommon.cancelFail',
   'common.loadFail', 'common.totalRows', 'common.print', 'common.close', 'mep.msg.loadDeptFailed',
 ];
 
-/** Mã cha nhóm nhân viên (POST_FAMILY) dùng cho bộ lọc "Nhóm nhân viên" - đúng data-parent-code="14015812" bản gốc. */
-const POST_FAMILY_PARENT_CODE = '14015812';
+/** Mã cha trạng thái phê duyệt (ait:SelectSyCodeCombinByCpnyID combinParentNo="14014304" bản gốc). */
+const AFFIRM_FLAG_PARENT_CODE = '14014304';
 
-/** 4 loại bất thường hiển thị ở trang này - hardcode y hệt option cứng trong bản gốc (cũng đúng danh
- *  sách ITEM_NO IN (...) mà EssAttendanceExForBatchMapper.xml lọc sẵn ở phía backend). */
-const ITEM_NO_OPTIONS: { value: string; labelKey: string; fallback: string }[] = [
-  { value: '141443', labelKey: 'ck.itemNo.unauthorized', fallback: 'Nghỉ không phép' },
-  { value: '141442', labelKey: 'ck.itemNo.leaveEarly', fallback: 'Về sớm' },
-  { value: '141441', labelKey: 'ck.itemNo.lateComing', fallback: 'Đến muộn' },
-  { value: '14015448', labelKey: 'ck.itemNo.forgotSwipe', fallback: 'Quên quẹt thẻ' },
-];
+/** Trạng thái được phép hủy đơn - đúng điều kiện hiển thị checkbox ở bản gốc. */
+const CANCELABLE_AFFIRM_FLAGS = new Set(['14014306', '14014307', '14014308']);
 
 /**
- * Bản Angular của ess/infoApplyAttendance/viewCheckAttencetanceExForBatchList.html (Thymeleaf +
- * DataTables + jQuery) - Danh sách chấm công bất thường (đi muộn/về sớm/quên quẹt thẻ/nghỉ không phép)
- * ĐÃ xin phép của nhân viên cấp dưới, cho quản lý tra cứu/kiểm tra và xem chi tiết trình tự phê duyệt.
- * Trang này chỉ đọc dữ liệu (không có thao tác tick chọn/xin phép hàng loạt như
- * AttendanceExBatchInfoComponent - đúng bản gốc chỉ có 1 hành động duy nhất là click tên nhân viên để
- * mở modal chi tiết qua atexOpenApplyDetail()). Gọi lại nguyên các API JSON đã có sẵn ở
- * EssInfoApplyAttendanceController (xem CheckAttendanceExForBatchService) - không đổi backend.
- * Kiến trúc bám theo AttendanceExBatchInfoComponent (nz-table + nz-tree-select + expandDeptSelection
- * cho phần lọc/bảng); modal chi tiết click-row dùng chung AttendanceExApplyDetailComponent (bản Angular của
- * /ess/infoApply/viewAttendanceEx dự án Hanwha_HTSV).
- *
- * Khác biệt cố ý so với bản gốc: bản gốc truyền thêm 1 tham số "ctx" (không dùng ở trang này - luôn
- * undefined) cho atexOpenApplyDetail() để hiển thị nút Duyệt/Từ chối khi mở từ email phê duyệt; vì
- * trang danh sách này không bao giờ truyền ctx nên 2 nút đó thực chất không bao giờ hiển thị - modal
- * ở đây chỉ giữ lại phần xem chi tiết (đúng hành vi thực tế của bản gốc, không phải cắt bớt tính năng).
+ * Bản Angular của /ess/infoApplyLeave/viewCheckAttencetanceExForBatchList (JSP + DataTables) dự án Hanwha_HTSV:
+ * quản lý/giám sát tra cứu các đơn xác nhận chấm công bất thường của nhân viên cấp dưới, xem chi tiết phê duyệt
+ * (click cột "Phân loại") và hủy hàng loạt các đơn đang chờ duyệt/đang duyệt/đã duyệt.
  */
 @Component({
   selector: 'app-check-attendance-ex-for-batch',
@@ -81,6 +60,7 @@ const ITEM_NO_OPTIONS: { value: string; labelKey: string; fallback: string }[] =
     NzInputModule,
     NzSelectModule,
     NzButtonModule,
+    NzCheckboxModule,
     NzDatePickerModule,
     NzTreeSelectModule,
     NzAlertModule,
@@ -92,71 +72,93 @@ const ITEM_NO_OPTIONS: { value: string; labelKey: string; fallback: string }[] =
   styleUrl: './check-attendance-ex-for-batch.component.css',
 })
 export class CheckAttendanceExForBatchComponent implements OnInit {
-  readonly itemNoOptions = ITEM_NO_OPTIONS;
   readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
 
   readonly rows = signal<CheckAttendanceExRow[]>([]);
   readonly loading = signal(false);
+  readonly cancelling = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly deptTreeErrorMessage = signal<string | null>(null);
 
   readonly deptNodes = signal<NzTreeNodeOptions[]>([]);
-  readonly postFamilyOptions = signal<CodeItem[]>([]);
-  readonly shiftOptions = signal<ShiftOption[]>([]);
+  readonly affirmFlagOptions = signal<CodeItem[]>([]);
+
+  /** Lọc nhanh phía client (tương đương ô "Lọc nhanh" của DataTables bản gốc). */
+  readonly quickFilter = signal('');
+  readonly filteredRows = computed(() => {
+    const kw = this.quickFilter().trim().toLowerCase();
+    const list = this.rows();
+    if (!kw) return list;
+    return list.filter((r) =>
+      [r.empId, r.localName, r.deptName, r.arDateStr, r.itemName, r.shiftName, r.applyReason, r.affirmFlagName, r.hrComment]
+        .some((v) => (v ?? '').toString().toLowerCase().includes(kw)),
+    );
+  });
+
+  readonly checkedIds = signal<Set<string>>(new Set());
+  readonly cancelableRows = computed(() => this.filteredRows().filter((r) => this.isCancelable(r)));
+  readonly allChecked = computed(() => {
+    const list = this.cancelableRows();
+    return list.length > 0 && list.every((r) => this.checkedIds().has(r.applyNo));
+  });
+  readonly indeterminate = computed(() => {
+    const list = this.cancelableRows();
+    const n = list.filter((r) => this.checkedIds().has(r.applyNo)).length;
+    return n > 0 && n < list.length;
+  });
 
   keyword = '';
   deptNos: string[] = [];
   fromDate: Date | null = null;
   toDate: Date | null = null;
-  postFamily: string | null = null;
-  shiftNo: string | null = null;
-  itemNo: string | null = null;
+  affirmFlag: string | null = null;
 
   readonly detailVisible = signal(false);
   readonly detailLoading = signal(false);
   readonly detailErrorMessage = signal<string | null>(null);
   readonly detailData = signal<AttendanceExApplyDetail | null>(null);
 
-  @ViewChild(AttendanceExApplyDetailComponent) private aedDetail?: AttendanceExApplyDetailComponent;
+  @ViewChild(AttendanceExApplyDetailComponent) private caefbDetail?: AttendanceExApplyDetailComponent;
 
-  /** id -> danh sách id con trực tiếp - dùng để mở rộng lựa chọn cây phòng ban khi tra cứu (xem search()). */
+  /** id -> danh sách id con trực tiếp - dùng để mở rộng lựa chọn cây phòng ban khi tra cứu. */
   private deptChildrenMap = new Map<string, string[]>();
 
   constructor(
     private readonly api: CheckAttendanceExForBatchService,
     private readonly i18n: I18nService,
     private readonly message: NzMessageService,
+    private readonly modal: NzModalService,
   ) {}
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
     this.initDefaultDateRange();
     this.loadDeptTree();
-    this.api.getCodeList(POST_FAMILY_PARENT_CODE).subscribe((list) => this.postFamilyOptions.set(list ?? []));
-    this.api.getShiftOptions().subscribe((list) => this.shiftOptions.set(list ?? []));
+    this.api.getCodeList(AFFIRM_FLAG_PARENT_CODE).subscribe({
+      next: (list) => this.affirmFlagOptions.set(list ?? []),
+      error: () => this.affirmFlagOptions.set([]),
+    });
     this.search();
   }
 
-  /** Mặc định Từ ngày = ngày 25 tháng trước, Đến ngày = ngày 24 tháng này (chu kỳ chấm công) - đúng
-   *  ckInitDefaultDateRange() bản gốc. */
+  /** Bản gốc: lần đầu vào trang mặc định từ ngày 1 đến ngày cuối tháng hiện tại. */
   private initDefaultDateRange(): void {
     const now = new Date();
-    this.fromDate = new Date(now.getFullYear(), now.getMonth() - 1, 25);
-    this.toDate = new Date(now.getFullYear(), now.getMonth(), 24);
+    this.fromDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    this.toDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   }
 
   search(): void {
     this.loading.set(true);
     this.errorMessage.set(null);
+    this.checkedIds.set(new Set());
     this.api
       .getList({
         keyword: this.keyword.trim(),
         deptNos: this.expandDeptSelection(this.deptNos).join(','),
-        fromDate: this.formatYmdSlash(this.fromDate),
-        toDate: this.formatYmdSlash(this.toDate),
-        postFamily: this.postFamily ?? '',
-        shiftNo: this.shiftNo ?? '',
-        itemNo: this.itemNo ?? '',
+        fromDate: this.formatDmy(this.fromDate),
+        toDate: this.formatDmy(this.toDate),
+        affirmFlag: this.affirmFlag ?? '',
       })
       .subscribe({
         next: (list) => {
@@ -171,31 +173,75 @@ export class CheckAttendanceExForBatchComponent implements OnInit {
       });
   }
 
-  clearSearch(): void {
-    this.keyword = '';
-    this.deptNos = [];
-    this.postFamily = null;
-    this.shiftNo = null;
-    this.itemNo = null;
-    this.initDefaultDateRange();
-    this.search();
+  trackByRow = (_: number, row: CheckAttendanceExRow): string => row.applyNo;
+
+  // ==================== Chọn dòng & hủy đơn hàng loạt ====================
+
+  isCancelable(row: CheckAttendanceExRow): boolean {
+    return CANCELABLE_AFFIRM_FLAGS.has(String(row.affirmFlag ?? ''));
   }
 
-  trackByRow = (_: number, row: CheckAttendanceExRow): string => this.rowKey(row);
-
-  private rowKey(row: CheckAttendanceExRow): string {
-    if (row.applyNo) return String(row.applyNo);
-    return [row.personId, row.arDateStr, row.empId, row.itemNo, row.shiftNo].join('|');
+  isChecked(row: CheckAttendanceExRow): boolean {
+    return this.checkedIds().has(row.applyNo);
   }
 
-  // ==================== Modal chi tiết phê duyệt (click tên nhân viên) ====================
+  onItemChecked(row: CheckAttendanceExRow, checked: boolean): void {
+    const next = new Set(this.checkedIds());
+    if (checked) next.add(row.applyNo);
+    else next.delete(row.applyNo);
+    this.checkedIds.set(next);
+  }
 
-  openDetail(row: CheckAttendanceExRow): void {
+  onAllChecked(checked: boolean): void {
+    const next = new Set(this.checkedIds());
+    this.cancelableRows().forEach((r) => (checked ? next.add(r.applyNo) : next.delete(r.applyNo)));
+    this.checkedIds.set(next);
+  }
+
+  onQuickFilterChange(value: string): void {
+    this.quickFilter.set(value ?? '');
+  }
+
+  cancelSelected(): void {
     const t = (key: string, fallback: string) => this.i18n.t(key, fallback);
-    if (!row.applyNo) {
-      this.message.warning(t('ck.msg.noApplyNo', 'Không tìm thấy số đơn để xem chi tiết'));
+    const selected = this.rows().filter((r) => this.isCancelable(r) && this.checkedIds().has(r.applyNo));
+    if (!selected.length) {
+      this.message.error(
+        t('alert.message.ess.affirmApply.chooseApplyRecordFirstForBatch', 'Vui lòng chọn đơn cần thao tác!'),
+      );
       return;
     }
+    this.modal.confirm({
+      nzTitle: t('ess.affirmApply.title.quxiaoshenqing', 'Hủy bỏ'),
+      nzContent: t('ar.viewApplyAttenanceManagentInfoList.QUEDINGPILIANGQUXIAOMA.b', 'Đồng ý hủy bỏ không?'),
+      nzOnOk: () => this.runCancel(selected.map((r) => r.applyNo)),
+    });
+  }
+
+  private runCancel(applyNos: string[]): void {
+    const t = (key: string, fallback: string) => this.i18n.t(key, fallback);
+    this.cancelling.set(true);
+    this.api.cancel(applyNos).subscribe({
+      next: (res) => {
+        this.cancelling.set(false);
+        if (res?.success) {
+          this.message.success(res.message || t('essCommon.cancelSuccess', 'Hủy bỏ thành công.'));
+          this.search();
+        } else {
+          this.message.error(res?.error || t('essCommon.cancelFail', 'Hủy bỏ thất bại.'));
+        }
+      },
+      error: (err: HttpErrorResponse) => {
+        this.cancelling.set(false);
+        this.message.error(err?.error?.error || t('essCommon.cancelFail', 'Hủy bỏ thất bại.'));
+      },
+    });
+  }
+
+  // ==================== Modal chi tiết (click cột "Phân loại" - changeURL_ess3466 bản gốc) ====================
+
+  openDetail(row: CheckAttendanceExRow): void {
+    if (!row.applyNo) return;
     this.detailVisible.set(true);
     this.detailLoading.set(true);
     this.detailErrorMessage.set(null);
@@ -207,7 +253,7 @@ export class CheckAttendanceExForBatchComponent implements OnInit {
         this.detailLoading.set(false);
       },
       error: () => {
-        this.detailErrorMessage.set(t('ck.msg.loadDetailFailed', 'Tải dữ liệu thất bại'));
+        this.detailErrorMessage.set(this.i18n.t('common.loadFail', 'Tải dữ liệu thất bại!'));
         this.detailLoading.set(false);
       },
     });
@@ -218,30 +264,7 @@ export class CheckAttendanceExForBatchComponent implements OnInit {
   }
 
   printDetail(): void {
-    this.aedDetail?.print();
-  }
-
-  // ==================== Xuất excel (client-side, không có endpoint export riêng ở backend) ====================
-
-  exportExcel(): void {
-    const t = (key: string, fallback: string) => this.i18n.t(key, fallback);
-    const headers = [
-      t('ck.col.no', 'No.'), t('ck.col.empId', 'Mã nhân viên'), t('ck.col.localName', 'Họ tên'),
-      t('ck.col.deptName', 'Phòng ban'), t('ck.col.postGradeName', 'Chức vụ'),
-      t('ck.col.postFamilyName', 'Nhóm nhân viên'), t('ck.col.shiftName', 'Ca làm việc'),
-      t('ck.col.itemNoName', 'Loại nghỉ phép'), t('ck.col.arDate', 'Ngày công'),
-      t('ck.col.fromDateTime', 'Từ thời gian'), t('ck.col.toDateTime', 'Đến thời gian'),
-      t('ck.col.remark', 'Lý do'), t('ck.col.createdName', 'Người tạo'), t('ck.col.createDate', 'Ngày tạo'),
-    ];
-    const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, r.postGradeName, r.postFamilyName, r.shiftName,
-      r.itemNoName, r.arDateStr, r.fromDateTime, r.toDateTime, r.remark || '', r.createdName || '', r.createDate,
-    ]);
-
-    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'DanhSach');
-    XLSX.writeFile(workbook, 'check_attendance_ex_for_batch_export.xlsx');
+    this.caefbDetail?.print();
   }
 
   // ==================== Cây phòng ban ====================
@@ -281,9 +304,8 @@ export class CheckAttendanceExForBatchComponent implements OnInit {
     return roots;
   }
 
-  /** nz-tree-select chỉ trả về key của node được tick trực tiếp - KHÔNG tự cascade xuống phòng ban con
-   *  như widget DeptTree.js gốc. Backend lọc theo INSTR(...) đúng từng mã, nên phải tự mở rộng xuống
-   *  các phòng ban con trước khi gửi deptNos lên (xem giải thích đầy đủ ở ManageEmpPositionInfoComponent). */
+  /** nz-tree-select chỉ trả key của node được tick trực tiếp - tự mở rộng xuống phòng ban con
+   *  (bản gốc lọc START WITH ... CONNECT BY theo phòng ban đã chọn). */
   private expandDeptSelection(selected: string[]): string[] {
     const result = new Set<string>();
     const stack = [...selected];
@@ -297,11 +319,8 @@ export class CheckAttendanceExForBatchComponent implements OnInit {
     return Array.from(result);
   }
 
-  // ==================== Helpers ngày giờ ====================
-
-  /** Gửi lên BE giữ nguyên dạng có dấu "/" (yyyy/MM/dd) đúng như bản gốc - BẮT BUỘC vì
-   *  EssAttendanceExForBatchMapper.xml so sánh AR_DATE_STR bằng chuỗi thô (không qua TO_DATE). */
-  private formatYmdSlash(d: Date | null): string {
-    return d ? formatDate(d, 'yyyy/MM/dd', 'vi') : '';
+  /** Gửi lên BE dạng dd/MM/yyyy (mapper chuyển TO_DATE(...,'DD/MM/YYYY') như bản gốc). */
+  private formatDmy(d: Date | null): string {
+    return d ? formatDate(d, 'dd/MM/yyyy', 'en-US') : '';
   }
 }

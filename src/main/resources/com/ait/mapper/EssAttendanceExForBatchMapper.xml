@@ -35,6 +35,36 @@
         <result column="REMARK" property="remark" />
     </resultMap>
 
+    <!-- Kết quả danh sách đơn xác nhận chấm công bất thường của cấp dưới (/check-attendance-ex-for-batch) -->
+    <resultMap id="CheckAttendanceExResultMap" type="com.ait.ess.infoApplyAttendance.dto.EssCheckAttendanceExDto">
+        <id column="APPLY_NO" property="applyNo" />
+        <result column="SEQ" property="seq" />
+        <result column="PERSON_ID" property="personId" />
+        <result column="EMPID" property="empId" />
+        <result column="LOCAL_NAME" property="localName" />
+        <result column="DEPTNO" property="deptNo" />
+        <result column="DEPTNAME" property="deptName" />
+        <result column="APPLY_REASON" property="applyReason" />
+        <result column="HR_COMMENT" property="hrComment" />
+        <result column="AR_DATE_STR" property="arDateStr" />
+        <result column="AR_SHIFTNO_NAME" property="shiftName" />
+        <result column="APPLY_TIME" property="applyTime" />
+        <result column="AFFIRM_FLAG" property="affirmFlag" />
+        <result column="AFFIRM_FLAG_NAME" property="affirmFlagName" />
+        <result column="CONFIRM_FLAG" property="confirmFlag" />
+        <result column="IN_TIME" property="inTime" />
+        <result column="OUT_TIME" property="outTime" />
+        <result column="FROM_TIME" property="fromTime" />
+        <result column="TO_TIME" property="toTime" />
+        <result column="WORK_HOUR" property="workHour" />
+        <result column="ITEM_NO" property="itemNo" />
+        <result column="ITEM_NAME" property="itemName" />
+        <result column="SHIFT_START_TIME" property="shiftStartTime" />
+        <result column="SHIFT_END_TIME" property="shiftEndTime" />
+        <result column="INDOOR_TIME" property="inDoorTime" />
+        <result column="OUTDOOR_TIME" property="outDoorTime" />
+    </resultMap>
+
     <resultMap id="CardApplyDetailResultMap" type="com.ait.ar.attendanceMintenance.dto.EssLeaveApplyDto">
         <id property="applyNo" column="APPLY_NO" />
         <result property="personId" column="PERSON_ID" />
@@ -205,41 +235,44 @@
         ORDER BY EC.AR_DATE_STR DESC
     </select>
 
-    <select id="selectCheckAttendanceExForBatchList"
-            parameterType="com.ait.ess.infoApplyAttendance.dto.EssAttendanceExForBatchDto"
-            resultMap="DtoResultMap">
+    <!-- Danh sách đơn xác nhận chấm công bất thường của nhân viên thuộc phòng ban mình quản lý / giám sát -
+         bám theo "viewCheckAttencetanceExForBatchList" (sqlInfoApplyLeave.xml) dự án Hanwha_HTSV. -->
+    <select id="selectCheckAttendanceExList"
+            parameterType="com.ait.ess.infoApplyAttendance.dto.EssCheckAttendanceExDto"
+            resultMap="CheckAttendanceExResultMap">
         SELECT
-            EC.APPLY_NO,
-            EC.AR_DATE_STR AS AR_DATE_STR,
-            EC.AR_DATE_STR AS DATE_STR,
-            EC.PERSON_ID,
-            TO_CHAR(EC.FROM_TIME, 'YYYY/MM/DD HH24:MI') AS FROM_DATE,
-            TO_CHAR(EC.TO_TIME, 'YYYY/MM/DD HH24:MI') AS TO_DATE,
-            TO_CHAR(EC.WORK_HOUR) AS WORK_HOUR,
-            EC.ITEM_NO,
-            GET_GLOBAL_NAME(EC.ITEM_NO, #{lang, jdbcType=VARCHAR}) AS ITEM_NO_NAME,
-            TO_CHAR(EC.CREATE_DATE, 'YYYY/MM/DD') AS CREATE_DATE,
-            GET_LOCAL_NAME_BY_PERSONID(EC.CREATED_BY, #{cpnyId, jdbcType=VARCHAR}) AS CREATED_NAME,
-            TO_CHAR(EC.UPDATE_DATE, 'YYYY/MM/DD') AS UPDATE_DATE,
-            GET_LOCAL_NAME_BY_PERSONID(EC.UPDATED_BY, #{cpnyId, jdbcType=VARCHAR}) AS UPDATED_NAME,
             HR.EMPID,
             HR.LOCAL_NAME,
             HR.DEPTNO,
-            GET_DEPT_NAME(HR.DEPTNO, #{lang, jdbcType=VARCHAR}) AS DEPT_NAME,
-            GET_GLOBAL_NAME(HR.POST_GRADE_NO, #{lang, jdbcType=VARCHAR}) AS POST_GRADE_NAME,
-            HR.POST_FAMILY,
-            GET_GLOBAL_NAME(HR.POST_FAMILY, #{lang, jdbcType=VARCHAR}) AS POST_FAMILY_NAME,
-            GET_AR_SHIFTNO(EC.PERSON_ID, EC.AR_DATE_STR, #{cpnyId, jdbcType=VARCHAR}) AS SHIFT_NO,
-            GET_GLOBAL_NAME(GET_AR_SHIFTNO(EC.PERSON_ID, EC.AR_DATE_STR, #{cpnyId, jdbcType=VARCHAR}), #{lang, jdbcType=VARCHAR}) AS SHIFT_NAME,
-            EC.APPLY_REASON AS REMARK,
-            GET_UPDATED_INFO(EC.CREATED_BY) AS CREATED_BY,
-            GET_UPDATED_INFO(EC.UPDATED_BY) AS UPDATED_BY,
-            EC.CONFIRM_FLAG AS LOCK_YN
+            GET_DEPT_NAME(HR.DEPTNO, #{lang, jdbcType=VARCHAR}) AS DEPTNAME,
+            TO_CHAR(EC.SEQ) AS SEQ,
+            TO_CHAR(EC.APPLY_NO) AS APPLY_NO,
+            EC.PERSON_ID,
+            EC.APPLY_REASON,
+            EC.HR_COMMENT,
+            TO_CHAR(TO_DATE(EC.AR_DATE_STR, 'YYYY/MM/DD'), 'DD/MM/YYYY') AS AR_DATE_STR,
+            EC.AR_DATE_STR AS ORDER_DATE,
+            GET_GLOBAL_NAME(GET_AR_SHIFTNO(EC.PERSON_ID, EC.AR_DATE_STR, #{cpnyId, jdbcType=VARCHAR}), #{lang, jdbcType=VARCHAR}) AS AR_SHIFTNO_NAME,
+            TO_CHAR(EC.APPLY_TIME, 'DD/MM/YYYY') AS APPLY_TIME,
+            TO_CHAR(EC.AFFIRM_FLAG) AS AFFIRM_FLAG,
+            TO_CHAR(EC.CONFIRM_FLAG) AS CONFIRM_FLAG,
+            GET_GLOBAL_NAME(EC.AFFIRM_FLAG, #{lang, jdbcType=VARCHAR}) AS AFFIRM_FLAG_NAME,
+            TO_CHAR(EC.IN_TIME, 'DD/MM/YYYY HH24:MI') AS IN_TIME,
+            TO_CHAR(EC.OUT_TIME, 'DD/MM/YYYY HH24:MI') AS OUT_TIME,
+            TO_CHAR(EC.FROM_TIME, 'DD/MM/YYYY HH24:MI') AS FROM_TIME,
+            TO_CHAR(EC.TO_TIME, 'DD/MM/YYYY HH24:MI') AS TO_TIME,
+            TO_CHAR(EC.WORK_HOUR) AS WORK_HOUR,
+            TO_CHAR(EC.ITEM_NO) AS ITEM_NO,
+            GET_GLOBAL_NAME(EC.ITEM_NO, #{lang, jdbcType=VARCHAR}) AS ITEM_NAME,
+            GET_AR_SHIFT_END_TIME(EC.PERSON_ID, EC.AR_DATE_STR, #{cpnyId, jdbcType=VARCHAR}) AS SHIFT_END_TIME,
+            GET_AR_SHIFT_START_TIME(EC.PERSON_ID, EC.AR_DATE_STR, #{cpnyId, jdbcType=VARCHAR}) AS SHIFT_START_TIME,
+            GET_AR_TIME_BY_CPNYID(EC.PERSON_ID, EC.AR_DATE_STR, 'IN', #{cpnyId, jdbcType=VARCHAR}) AS INDOOR_TIME,
+            GET_AR_TIME_BY_CPNYID(EC.PERSON_ID, EC.AR_DATE_STR, 'OUT', #{cpnyId, jdbcType=VARCHAR}) AS OUTDOOR_TIME
         FROM ESS_CARD_APPLY_TB EC
         INNER JOIN HR_EMPLOYEE HR ON EC.PERSON_ID = HR.PERSON_ID
-        WHERE HR.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+        WHERE EC.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
           AND HR.PERSON_ID NOT LIKE '111111%'
-          AND EC.ITEM_NO IN ('141443', '141442', '141441', '14015448')
+          AND EC.ACTIVITY = '1'
           AND EXISTS (
               SELECT B1.DEPTID
               FROM HR_DEPARTMENT B1
@@ -258,30 +291,84 @@
           )
         <if test="keyword != null and keyword != ''">
             AND (
-                UPPER(HR.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
-                OR UPPER(HR.LOCAL_NAME) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                HR.EMPID LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
+                OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
+                OR HR.ENGLISH_NAME LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
             )
         </if>
         <if test="deptNos != null and deptNos != ''">
             AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || HR.DEPTNO || ',') &gt; 0
         </if>
+        <if test="affirmFlag != null and affirmFlag != ''">
+            AND EC.AFFIRM_FLAG = #{affirmFlag, jdbcType=VARCHAR}
+        </if>
         <if test="fromDate != null and fromDate != ''">
-            AND EC.AR_DATE_STR &gt;= #{fromDate, jdbcType=VARCHAR}
+            AND EC.AR_DATE_STR &gt;= TO_CHAR(TO_DATE(#{fromDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD')
         </if>
         <if test="toDate != null and toDate != ''">
-            AND EC.AR_DATE_STR &lt;= #{toDate, jdbcType=VARCHAR}
+            AND EC.AR_DATE_STR &lt;= TO_CHAR(TO_DATE(#{toDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD')
         </if>
-        <if test="postFamily != null and postFamily != ''">
-            AND HR.POST_FAMILY = #{postFamily, jdbcType=VARCHAR}
-        </if>
-        <if test="shiftNo != null and shiftNo != ''">
-            AND GET_AR_SHIFTNO(EC.PERSON_ID, EC.AR_DATE_STR, #{cpnyId, jdbcType=VARCHAR}) = #{shiftNo, jdbcType=VARCHAR}
-        </if>
-        <if test="itemNo != null and itemNo != ''">
-            AND EC.ITEM_NO = #{itemNo, jdbcType=VARCHAR}
-        </if>
-        ORDER BY EC.AR_DATE_STR DESC, EC.CREATE_DATE DESC, EC.APPLY_NO DESC
+        ORDER BY ORDER_DATE DESC
     </select>
+
+    <!-- Lọc các đơn còn được phép hủy: đơn đang hiệu lực, trạng thái 14014306/14014307/14014308 (đúng điều kiện
+         hiển thị checkbox ở bản gốc) và thuộc phòng ban người đăng nhập quản lý / giám sát. -->
+    <select id="selectCancelableCardApplyNos" resultType="java.lang.String">
+        SELECT TO_CHAR(EC.APPLY_NO)
+        FROM ESS_CARD_APPLY_TB EC
+        INNER JOIN HR_EMPLOYEE HR ON EC.PERSON_ID = HR.PERSON_ID
+        WHERE EC.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+          AND EC.ACTIVITY = '1'
+          AND EC.AFFIRM_FLAG IN ('14014306', '14014307', '14014308')
+          AND EXISTS (
+              SELECT B1.DEPTID
+              FROM HR_DEPARTMENT B1
+              WHERE B1.DEPTNO = HR.DEPTNO
+              START WITH B1.DEPTNO IN (
+                  SELECT HRD.DEPTID
+                  FROM HR_DEPARTMENT HRD
+                  WHERE HRD.MANAGER_EMP_ID = #{adminID, jdbcType=VARCHAR}
+              )
+              CONNECT BY PRIOR B1.DEPTNO = B1.PARENT_DEPT_NO
+              UNION
+              SELECT AR_SUPERVISOR_INFO.DEPTNO
+              FROM AR_SUPERVISOR_INFO
+              WHERE AR_SUPERVISOR_INFO.DEPTNO = HR.DEPTNO
+                AND AR_SUPERVISOR_INFO.PERSON_ID = #{adminID, jdbcType=VARCHAR}
+          )
+          AND TO_CHAR(EC.APPLY_NO) IN
+        <foreach collection="applyNos" item="no" open="(" separator="," close=")">
+            #{no, jdbcType=VARCHAR}
+        </foreach>
+    </select>
+
+    <!-- PKG_AFFIRM_EMAIL.PR_DELETE_ATTENDANCEEX_CONFIRM (PR_DELETE_ATTENDANCEEX_CONFIRM bản gốc) -->
+    <update id="callDeleteAttendanceExConfirm" statementType="CALLABLE">
+        {CALL PKG_AFFIRM_EMAIL.PR_DELETE_ATTENDANCEEX_CONFIRM(
+            #{applyNo, jdbcType=VARCHAR, mode=IN},
+            #{message, jdbcType=VARCHAR, mode=OUT}
+        )}
+    </update>
+
+    <!-- Hủy đơn: AFFIRM_FLAG = 14014310 (updateEssCardApplyTableForBatch bản gốc) -->
+    <update id="cancelCardApply">
+        UPDATE ESS_CARD_APPLY_TB
+        SET ACTIVITY    = 1,
+            AFFIRM_FLAG = 14014310,
+            UPDATE_DATE = SYSDATE,
+            UPDATED_IP  = #{adminIP, jdbcType=VARCHAR},
+            UPDATED_BY  = #{adminID, jdbcType=VARCHAR}
+        WHERE APPLY_NO = #{applyNo, jdbcType=VARCHAR}
+    </update>
+
+    <!-- updateArDetailTable bản gốc -->
+    <update id="updateArDetailForCardCancel">
+        UPDATE AR_DETAIL_HTSV
+        SET ACTIVITY    = 1,
+            UPDATE_DATE = SYSDATE,
+            UPDATED_BY  = #{adminID, jdbcType=VARCHAR}
+        WHERE PK_NO = #{applyNo, jdbcType=VARCHAR}
+    </update>
 
     <select id="selectCardApplyInfo" resultMap="CardApplyDetailResultMap">
         SELECT

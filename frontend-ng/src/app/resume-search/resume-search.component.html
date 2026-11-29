@@ -1,0 +1,134 @@
+<nz-card [nzBodyStyle]="{ padding: '10px' }">
+  <!-- ════ Điều kiện tìm kiếm ════ -->
+  <form class="row g-2 mb-2 align-items-end" (ngSubmit)="search()">
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="rssSearchKeyword">{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }}</label>
+      <input nz-input id="rssSearchKeyword" name="rssSearchKeyword" nzSize="small" [(ngModel)]="searchKeyword">
+    </div>
+    <div class="col-md-3" *ngIf="!isHae">
+      <label class="form-label small mb-1">{{ 'hrm.addRecPage.postDivision.k' | translate:'Vị trí công việc' }}</label>
+      <nz-select class="w-100" id="rssSearchPostType" name="rssSearchPostType" nzSize="small" nzShowSearch nzAllowClear
+                 [(ngModel)]="searchPostType" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of postTypeOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+    <ng-container *ngIf="isHae">
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="rssSearchOldCompany">{{ 'hr.viewWorkInfo.title.CPNY_NAME' | translate:'Đơn vị làm việc' }}</label>
+        <input nz-input id="rssSearchOldCompany" name="rssSearchOldCompany" nzSize="small" [(ngModel)]="searchOldCompany">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="rssSearchTelphone">{{ 'empsubject.officePhone' | translate:'Điện thoại' }}</label>
+        <input nz-input id="rssSearchTelphone" name="rssSearchTelphone" nzSize="small" [(ngModel)]="searchTelphone">
+      </div>
+    </ng-container>
+    <div class="col-md-3">
+      <label class="form-label small mb-1">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</label>
+      <nz-select class="w-100" id="rssSearchFinalEdu" name="rssSearchFinalEdu" nzSize="small" nzShowSearch nzAllowClear
+                 [(ngModel)]="searchFinalEdu" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option *ngFor="let o of finalEduOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1">{{ 'hrm.addRecPage.workExperience.k' | translate:'Kinh nghiệm' }}</label>
+      <div class="d-flex align-items-center gap-1">
+        <nz-select class="rss-eq" id="rssSearchEqOrMore" name="rssSearchEqOrMore" nzSize="small" [(ngModel)]="searchEqOrMore">
+          <nz-option nzValue="0" [nzLabel]="'sys.affirm.title.euqal' | translate:'Bằng'"></nz-option>
+          <nz-option nzValue="1" [nzLabel]="'sys.affirm.title.moreThanEqualTo' | translate:'Lớn hơn hoặc bằng'"></nz-option>
+        </nz-select>
+        <input nz-input class="rss-num" id="rssSearchWorkExp" name="rssSearchWorkExp" nzSize="small" maxlength="5"
+               [(ngModel)]="searchWorkExperience">
+        <span class="small">{{ 'rp.report.title.year' | translate:'Năm' }}</span>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1">{{ 'org.title.status' | translate:'Trạng thái' }}</label>
+      <nz-select class="w-100" id="rssSearchRecType" name="rssSearchRecType" nzSize="small" nzAllowClear
+                 [(ngModel)]="searchRecType" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option [nzValue]="REC_TYPE.NEW" [nzLabel]="'hr.hrm.empinfo.resume.new' | translate:'Hồ sơ mới'"></nz-option>
+        <nz-option [nzValue]="REC_TYPE.ARRANGE" [nzLabel]="'hr.hrm.empinfo.anpaimianshi' | translate:'Sắp xếp phỏng vấn'"></nz-option>
+        <nz-option [nzValue]="REC_TYPE.BACKUP" [nzLabel]="'hr.hrm.empinfo.beiyong' | translate:'Lưu trữ'"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1">{{ 'hr.hrm.empinfo.miashiqingkuang' | translate:'Tình hình phỏng vấn' }}</label>
+      <nz-select class="w-100" id="rssSearchFinalConfirm" name="rssSearchFinalConfirm" nzSize="small" nzAllowClear
+                 [(ngModel)]="searchFinalConfirm" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        <nz-option [nzValue]="AFFIRM_FLAG.PENDING" [nzLabel]="'hr.hrm.empinfo.resume.new' | translate:'Hồ sơ mới'"></nz-option>
+        <nz-option [nzValue]="AFFIRM_FLAG.PASS" [nzLabel]="'ess.viewApply.title.pass' | translate:'Duyệt'"></nz-option>
+        <nz-option [nzValue]="AFFIRM_FLAG.REJECT" [nzLabel]="'ess.viewApply.title.reject' | translate:'Từ chối'"></nz-option>
+      </nz-select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1">{{ 'hrm.addRecPage.interviewPeriod.k' | translate:'Đợt tuyển dụng' }}</label>
+      <nz-date-picker class="w-100" id="rssSearchPeriod" name="rssSearchPeriod" nzSize="small" nzFormat="dd/MM/yyyy"
+                      [(ngModel)]="searchPeriod"></nz-date-picker>
+    </div>
+    <div class="col-md-3 d-flex flex-wrap gap-1">
+      <button nz-button nzType="primary" nzSize="small" type="submit" id="rssBtnSearch" [nzLoading]="loading()">
+        <i class="bx bx-search"></i> {{ 'common.search' | translate:'Tìm kiếm' }}
+      </button>
+      <button nz-button nzSize="small" type="button" id="rssBtnExport" [disabled]="rows().length === 0"
+              (click)="exportExcel()">
+        <i class="bx bx-export"></i> {{ 'common.exportExcel' | translate:'Xuất Excel' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="small text-muted mb-1">{{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ rows().length }}</div>
+
+  <nz-table #rssTable id="rssTable" [nzData]="rows()" [nzLoading]="loading()" nzSize="small" class="table-nowrap"
+            [(nzPageIndex)]="pageIndex" [(nzPageSize)]="pageSize" nzShowSizeChanger [nzPageSizeOptions]="pageSizeOptions"
+            [nzNoResult]="'common.noData' | translate:'Không có dữ liệu'"
+            [nzScroll]="{ x: '1400px', y: 'calc(100vh - 360px)' }">
+    <thead>
+      <tr>
+        <th class="text-center" nzWidth="50px" nzLeft>No.</th>
+        <th nzWidth="160px" nzLeft>{{ 'alert.pa.pasalarycanshu.xingming' | translate:'Họ tên' }}</th>
+        <th nzWidth="130px">{{ 'hr.viewPersonalInfo.title.FINAL_DEGREE_NAME' | translate:'Trình độ học vấn' }}</th>
+        <th *ngIf="isHae" nzWidth="180px">{{ 'hr.viewPersonalInfo.title.FINAL_SCHOOL' | translate:'Trường tốt nghiệp' }}</th>
+        <th *ngIf="!isHae" nzWidth="150px">{{ 'hrm.addRecPage.postDivision.k' | translate:'Vị trí công việc' }}</th>
+        <th class="text-center" nzWidth="80px">{{ 'empsubject.sexName' | translate:'Giới tính' }}</th>
+        <th class="text-center" nzWidth="70px">{{ 'hrm.empinfo.AGE' | translate:'Độ tuổi' }}</th>
+        <th nzWidth="100px">{{ 'hr.viewCondSql.title.GUOJI' | translate:'Quốc tịch' }}</th>
+        <th *ngIf="!isHae" nzWidth="120px">{{ 'empsubject.officePhone' | translate:'Điện thoại' }}</th>
+        <th nzWidth="220px">{{ 'hr.viewRelation.title.FAM_ADDRESS' | translate:'Địa chỉ' }}</th>
+        <th class="text-center" nzWidth="140px">{{ 'is.joininstance.title.statement' | translate:'Trạng thái' }}</th>
+        <ng-container *ngIf="isHae">
+          <th class="text-center" nzWidth="90px">{{ 'hrm.addRecPage.workExperience.k' | translate:'Kinh nghiệm' }}</th>
+          <th nzWidth="160px">{{ 'hr.viewWorkInfo.title.CPNY_NAME' | translate:'Đơn vị làm việc' }}</th>
+          <th class="text-center" nzWidth="110px">{{ 'hrm.addRecPage.interviewPeriod.k' | translate:'Đợt tuyển dụng' }}</th>
+        </ng-container>
+        <th class="text-center" nzWidth="120px" nzRight>{{ 'hr.hrm.empinfo.miashiqingkuang' | translate:'Tình hình phỏng vấn' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of rssTable.data; let i = index">
+        <td class="text-center" nzLeft>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+        <td nzLeft><a class="rss-link" (click)="openDetail(row)">{{ row.empName }}</a></td>
+        <td>{{ row.finalEduName }}</td>
+        <td *ngIf="isHae">{{ row.finalSchool }}</td>
+        <td *ngIf="!isHae">{{ row.postTypeName }}</td>
+        <td class="text-center">{{ row.sexName }}</td>
+        <td class="text-center">{{ row.age }}</td>
+        <td>{{ row.nationalityName }}</td>
+        <td *ngIf="!isHae">{{ row.empTelphone }}</td>
+        <td>{{ row.empAddress }}</td>
+        <td class="text-center">
+          <nz-tag *ngIf="recTypeLabel(row.recType) as l" [nzColor]="l.color">{{ l.key | translate:l.fallback }}</nz-tag>
+        </td>
+        <ng-container *ngIf="isHae">
+          <td class="text-center">{{ row.workExperience }}</td>
+          <td>{{ row.oldCompany }}</td>
+          <td class="text-center">{{ row.interviewPeriod }}</td>
+        </ng-container>
+        <td class="text-center" nzRight>
+          <a class="rss-link" (click)="openAffirm(row)">{{ 'pa.ins.alert.message.title.clickForDetail' | translate:'Xem' }}</a>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</nz-card>
+
+<app-rec-candidate-detail [(visible)]="detailVisible" [recEmployeeNo]="detailNo" [cpnyId]="cpnyId()"></app-rec-candidate-detail>
+<app-rec-affirm-list [(visible)]="affirmVisible" [recInterviewNo]="affirmInterviewNo" [cpnyId]="cpnyId()"></app-rec-affirm-list>
