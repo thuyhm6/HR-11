@@ -1,0 +1,42 @@
+﻿create table PA_AR_SUMMARY_SEARCH
+(
+  created_by                 VARCHAR2(20),
+  person_id                  VARCHAR2(4000),
+  pay_schedule_no            VARCHAR2(30),
+  first_flag                 VARCHAR2(50),
+  ot_hours_trial             VARCHAR2(50),
+  sick_leave_hours           VARCHAR2(50),
+  sick_leave_two_hours       VARCHAR2(50),
+  actual_work_days           VARCHAR2(50),
+  beyond_ot_hours_trial      VARCHAR2(50),
+  ot_hours                   VARCHAR2(50),
+  weekend_ot_hours           VARCHAR2(50),
+  sick_leave_hours_trial     VARCHAR2(50),
+  personal_leave_hours       VARCHAR2(50),
+  late_minutes_trial         VARCHAR2(50),
+  should_work_days_att       VARCHAR2(50),
+  formal_days                VARCHAR2(50),
+  beyond_ot_hours            VARCHAR2(50),
+  late_minutes               VARCHAR2(50),
+  early_minutes_trial        VARCHAR2(50),
+  formal_days_att            VARCHAR2(50),
+  personal_leave_hours_trial VARCHAR2(50),
+  early_minutes              VARCHAR2(50),
+  absenteeism_hours_trial    VARCHAR2(50),
+  trial_days                 VARCHAR2(50),
+  trial_days_att             VARCHAR2(50),
+  holiday_ot_hours_trial     VARCHAR2(50),
+  should_work_days           VARCHAR2(50),
+  actual_work_days_att       VARCHAR2(50),
+  holiday_ot_hours           VARCHAR2(50),
+  weekend_ot_hours_trial     VARCHAR2(50),
+  stop_work_leave_days       VARCHAR2(50),
+  absenteeism_hours          VARCHAR2(50),
+  maternity_leave_days       VARCHAR2(50)
+)
+;
+comment on column PA_AR_SUMMARY_SEARCH.created_by
+  is '创建者';
+comment on column PA_AR_SUMMARY_SEARCH.first_flag
+  is '表头的标识';
+

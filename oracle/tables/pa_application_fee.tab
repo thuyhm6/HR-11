@@ -1,0 +1,21 @@
+﻿create table PA_APPLICATION_FEE
+(
+  person_salarycode_no VARCHAR2(30),
+  person_id            VARCHAR2(30),
+  salary_code          VARCHAR2(4000),
+  salary_name          VARCHAR2(4000),
+  cpny_id              VARCHAR2(30),
+  create_date          DATE,
+  created_by           VARCHAR2(30),
+  update_date          DATE,
+  updated_by           VARCHAR2(30),
+  activity             NUMBER
+)
+;
+comment on column PA_APPLICATION_FEE.person_salarycode_no
+  is '系统自动生成的no';
+comment on column PA_APPLICATION_FEE.salary_code
+  is '工资代码，多个用“，”隔开';
+comment on column PA_APPLICATION_FEE.salary_name
+  is '工资代码名称';
+

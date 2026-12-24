@@ -1,0 +1,80 @@
+﻿create table AR_VAC_EMP
+(
+  vacation_no     NUMBER(10) not null,
+  person_id       VARCHAR2(30),
+  cpny_id         VARCHAR2(30),
+  vac_tp          VARCHAR2(20) not null,
+  vac_id          VARCHAR2(20) not null,
+  strt_date       DATE,
+  end_date        DATE,
+  tot_vac_cnt     NUMBER(8,4) default 0,
+  last_year_vac   NUMBER(8,4) default 0,
+  add_vac         NUMBER(8,4) default 0,
+  use_vac_cnt     NUMBER(8,4) default 0,
+  remark          VARCHAR2(1000),
+  create_date     DATE default SYSDATE,
+  created_by      VARCHAR2(20),
+  created_ip      VARCHAR2(100),
+  update_date     DATE default SYSDATE,
+  updated_by      VARCHAR2(20),
+  updated_ip      VARCHAR2(100),
+  activity        NUMBER(1),
+  ment_vac        VARCHAR2(20) default 0,
+  work_month      VARCHAR2(20),
+  is_locked       CHAR(1),
+  reason_wujia    VARCHAR2(100),
+  last_year_cal   NUMBER(8,4) default 0,
+  year_vac_cal    NUMBER(8,4),
+  last_year_cal_2 NUMBER(8,4)
+)
+;
+comment on table AR_VAC_EMP
+  is '员工年休假';
+comment on column AR_VAC_EMP.vacation_no
+  is 'SEQ';
+comment on column AR_VAC_EMP.vac_tp
+  is '休假类型   2648 福利年假';
+comment on column AR_VAC_EMP.vac_id
+  is '休假ID名，例如年假：2007；';
+comment on column AR_VAC_EMP.strt_date
+  is '本年使用的开始日期';
+comment on column AR_VAC_EMP.end_date
+  is '本年使用的结束日期';
+comment on column AR_VAC_EMP.tot_vac_cnt
+  is '本年休假总天数';
+comment on column AR_VAC_EMP.last_year_vac
+  is '移年年假(上一年剩余年假)（有效期内可使用的天数）';
+comment on column AR_VAC_EMP.add_vac
+  is '新添加休假';
+comment on column AR_VAC_EMP.use_vac_cnt
+  is '已使用年假';
+comment on column AR_VAC_EMP.remark
+  is '备注';
+comment on column AR_VAC_EMP.create_date
+  is 'CREATE_DATE';
+comment on column AR_VAC_EMP.created_by
+  is 'CREATED_BY';
+comment on column AR_VAC_EMP.created_ip
+  is 'CREATED_IP';
+comment on column AR_VAC_EMP.update_date
+  is 'UPDATE_DATE';
+comment on column AR_VAC_EMP.updated_by
+  is 'UPDATED_BY';
+comment on column AR_VAC_EMP.updated_ip
+  is 'UPDATED_IP';
+comment on column AR_VAC_EMP.activity
+  is 'ACTIVITY';
+comment on column AR_VAC_EMP.ment_vac
+  is '结算年假';
+comment on column AR_VAC_EMP.work_month
+  is '工作月份';
+comment on column AR_VAC_EMP.is_locked
+  is '1锁定  0 未锁定';
+comment on column AR_VAC_EMP.reason_wujia
+  is '未生成年假原因';
+create index IDX_AR_VAC_EMP_END_DATE on AR_VAC_EMP (END_DATE);
+create index IDX_AR_VAC_EMP_N2 on AR_VAC_EMP (PERSON_ID, VAC_ID);
+create index IDX_AR_VAC_EMP_NN on AR_VAC_EMP (PERSON_ID, VAC_ID, VAC_TP, CPNY_ID);
+alter table AR_VAC_EMP
+  add primary key (VACATION_NO);
+

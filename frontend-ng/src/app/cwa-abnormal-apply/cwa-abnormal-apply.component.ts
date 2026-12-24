@@ -18,6 +18,7 @@ import { AttendanceExApplyItem, CwaAbnormalDisplayRow, EssBasicInfoDto, EssCwaAb
 import { AttendanceExBatchInfoService } from '../attendance-ex-batch-info/attendance-ex-batch-info.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Key gốc của viewShowCwaAbnormalApply.jsp (đã có đủ 5 file properties) + key card thông tin NV dùng chung. */
 const I18N_KEYS = [
   'essEmpCard.localName', 'essEmpCard.empId', 'essEmpCard.deptName', 'essEmpCard.headDept',
@@ -49,7 +50,7 @@ const NO_SWIPE = '**:**';
 @Component({
   selector: 'app-cwa-abnormal-apply',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -111,7 +112,6 @@ export class CwaAbnormalApplyComponent implements OnInit {
       this.personId = data?.personId || '';
       this.localName = data?.localName || '';
       this.empId = data?.empId || '';
-      this.search();
     });
   }
 

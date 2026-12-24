@@ -20,7 +20,10 @@ import { ChangeUserService } from '../change-user/change-user.service';
 import { AuthDeptNode, CodeItem, EmployeeSearchDto, PaEmpAccountDto, PaEmpAccountSavePayload } from './view-pa-emp-account.model';
 import { ViewPaEmpAccountService } from './view-pa-emp-account.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đã có sẵn đầy đủ ở namespace pa.empAccount.* (dùng
  *  chung cho cả bản Thymeleaf gốc), common.* và các key empSearch.x / arSupervisor.x dùng chung cho popup
  *  tìm nhân viên (tái dùng đúng namespace của AddEmpShiftComponent). Tải trước 1 lần ở ngOnInit. */
@@ -89,7 +92,7 @@ const EMPTY_FORM: EmpAccountForm = {
 @Component({
   selector: 'app-view-pa-emp-account',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -163,7 +166,6 @@ export class ViewPaEmpAccountComponent implements OnInit {
     this.loadDeptTree();
     this.empApi.getCodeList(BANK_PARENT_CODE).subscribe((list) => this.bankOptions.set(list ?? []));
     this.empApi.getCodeList(EMP_OFFICE_PARENT_CODE).subscribe((list) => this.empOfficeOptions.set(list ?? []));
-    this.search();
   }
 
   private loadDeptTree(): void {
@@ -509,7 +511,7 @@ export class ViewPaEmpAccountComponent implements OnInit {
       this.i18n.t('pa.empAccount.updateDate', 'Thời gian thay đổi'),
     ];
     const dataRows = list.map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, r.postGradeName, this.toDmy(r.dateStarted), r.accountTypeName,
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, r.postGradeName, this.toDmy(r.dateStarted), r.accountTypeName,
       r.accountNo, r.accountName, r.securityNo, r.taxNo, r.createdBy, this.toDmy(r.createDate),
       r.updatedBy, this.toDmy(r.updateDate),
     ]);

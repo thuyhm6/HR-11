@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import com.ait.util.ExcelCellUtil;
 
 @Service
 public class EssDeptOtApplyInfoServiceImpl implements EssDeptOtApplyInfoService {
@@ -123,7 +124,9 @@ public class EssDeptOtApplyInfoServiceImpl implements EssDeptOtApplyInfoService 
         for (EssDeptOtApplyInfoDto dto : rows) {
             Row row = sheet.createRow(rowIdx++);
             setCell(row, colStt, (double) stt++, dataCenterStyle);
-            setCell(row, colEmpId, dto.getEmpId(), dataCenterStyle);
+            Cell empIdCell = row.createCell(colEmpId);
+            ExcelCellUtil.setEmpIdCell(empIdCell, dto.getEmpId()); // mã NV dạng number
+            empIdCell.setCellStyle(dataCenterStyle);
             setCell(row, colLocalName, dto.getLocalName(), dataLeftStyle);
             setCell(row, colDeptName, dto.getDeptName(), dataLeftStyle);
 

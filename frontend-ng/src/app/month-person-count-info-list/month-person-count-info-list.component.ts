@@ -19,6 +19,7 @@ import {
 import { PaSalaryCheckService } from '../pa-salary-check/pa-salary-check.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Cột danh sách NV tăng/giảm (bản gốc monthPersonCountInfoSonList.jsp currentIndex = 0). */
 const EMP_LIST_COLUMNS: PaCheckColumn<PaSalaryCheckRow>[] = [
   ...EMP_COLUMNS.slice(0, 4),
@@ -57,7 +58,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-month-person-count-info-list',
   standalone: true,
-  imports: [CommonModule, NzCardModule, NzButtonModule, NzTableModule, TranslatePipe, PaPayPeriodComponent],
+  imports: [TableQuickFilterDirective, CommonModule, NzCardModule, NzButtonModule, NzTableModule, TranslatePipe, PaPayPeriodComponent],
   templateUrl: './month-person-count-info-list.component.html',
   styleUrl: './month-person-count-info-list.component.css',
 })

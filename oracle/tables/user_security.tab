@@ -1,0 +1,10 @@
+﻿create table USER_SECURITY
+(
+  user_id   NUMBER(10) not null,
+  role_name VARCHAR2(255 CHAR)
+)
+;
+alter table USER_SECURITY
+  add constraint FK7DE1C934E4B42987 foreign key (USER_ID)
+  references REPORT_USER (REPORTUSER_ID);
+

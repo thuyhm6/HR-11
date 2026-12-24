@@ -1,0 +1,26 @@
+﻿CREATE OR REPLACE FUNCTION "GET_PQD_STD" (IN_CPNY_ID  IN VARCHAR2,
+                                       IN_POSITION IN VARCHAR2,
+                                       IN_AREA     IN VARCHAR2)
+  RETURN NUMBER IS
+  V_RETURN NUMBER;
+BEGIN
+
+  BEGIN
+    SELECT NVL(T.PQD_SHUZHI, 0)
+      INTO V_RETURN --获取派遣津贴标准
+      FROM sy_dispatch_allow_std T
+     WHERE T.PQD_ZHIZE = IN_POSITION
+       AND T.PQD_FAREN = IN_CPNY_ID
+       AND T.PQD_DIQUMINGCHENG = IN_AREA
+       AND T.ACTIVITY = 1
+       AND ROWNUM = 1;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      V_RETURN := 0;
+  END;
+
+
+  RETURN V_RETURN;
+END;
+/
+

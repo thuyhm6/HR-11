@@ -18,7 +18,10 @@ import { HrDepartmentDto } from '../view-current-org-info/view-current-org-info.
 import { SyUserDto, UserRelationsPayload } from './view-login-user.model';
 import { ViewLoginUserService } from './view-login-user.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const DEFAULT_PASSWORD = '123456A@';
 
 /** Các key message.properties dùng trong trang này - toàn bộ đã có sẵn từ bản Thymeleaf gốc (namespace
@@ -60,7 +63,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-login-user',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -115,7 +118,6 @@ export class ViewLoginUserComponent implements OnInit {
       next: (list) => this.departments.set(list ?? []),
       error: () => this.departments.set([]),
     });
-    this.search();
   }
 
   search(): void {
@@ -243,7 +245,7 @@ export class ViewLoginUserComponent implements OnInit {
       this.i18n.t('sys.role.viewLoginUser.col.accountType', 'Loại TK'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.userName, r.empName || r.userName, r.deptName, r.personId, r.userType,
+      i + 1, r.userName, r.empName || r.userName, r.deptName, empIdCell(r.personId), r.userType,
     ]);
 
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);

@@ -47,6 +47,18 @@ export interface ApproverInfo {
   postionName: string;
 }
 
+/** Dữ liệu đơn cũ khi mở form ở chế độ sửa (từ trang Chi tiết nghỉ phép - apply-attendance-info-list).
+ *  Ngày dạng DD/MM/YYYY, giờ dạng HH:mm - đúng định dạng GET /api/myLeaveApply/list trả về. */
+export interface SstLeaveEditData {
+  applyNo: string;
+  leaveTypeCode: string;
+  fromDate: string;
+  fromTime: string;
+  toDate: string;
+  toTime: string;
+  reason: string;
+}
+
 export interface SaveResult {
   success: boolean;
   message?: string;

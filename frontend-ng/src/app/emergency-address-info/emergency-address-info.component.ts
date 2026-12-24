@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -13,6 +14,7 @@ import { NzAutocompleteModule } from 'ng-zorro-antd/auto-complete';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
+import { EmpHandoffService } from '../shared/emp-handoff.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import {
   CodeItem,
@@ -22,15 +24,20 @@ import {
 } from './emergency-address-info.model';
 import { EmergencyAddressInfoService } from './emergency-address-info.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
+import { RowSelection } from '../shared/row-selection';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đều đã có sẵn (từ trang ESS liên hệ khẩn cấp và
  *  các trang tra cứu tương tự), tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
-  'common.stt', 'common.empId', 'common.empName', 'common.action', 'common.addNew', 'common.edit',
+  'common.search.empIdOrName',
+  'common.stt', 'common.empId', 'common.empName', 'common.addNew', 'evsParam.js.selectRow',
   'common.delete', 'common.save', 'common.close', 'common.confirm', 'common.cancel', 'common.yes', 'common.no',
   'common.saveSuccess', 'common.saveFail', 'common.deleteSuccess', 'common.deleteFail',
   'common.loadFail', 'common.noData', 'common.totalRows', 'common.placeholder.enterEmpId', 'common.placeholder.enterEmpName',
-  'common.selectAll', 'essDept.search', 'essDept.clearFilter', 'essDept.exportExcel',
+  'common.selectAll', 'common.placeholder.select', 'essDept.search', 'essDept.clearFilter', 'essDept.exportExcel',
   'hrm.empinfo.workexp.selectEmp',
   'hrm.empinfo.emer.addTitle', 'hrm.empinfo.emer.editTitle', 'hrm.empinfo.emer.employee',
   'hrm.empinfo.emer.emerName', 'hrm.empinfo.emer.emerType', 'hrm.empinfo.emer.emerPhone',
@@ -45,6 +52,7 @@ const I18N_KEYS = [
 
 /** parentCodeNo của bảng SY_CODE cho quan hệ người liên hệ khẩn cấp - dùng chung với PersonalInfoComponent (emerTypeOptions). */
 const EMER_TYPE_PARENT_CODE = '1693';
+const NATIONALITY_PARENT_CODE = '870';
 
 interface EmergencyForm {
   emergencyNo: number | null;
@@ -59,7 +67,7 @@ interface EmergencyForm {
   emerPhoneSecond: string;
   emerEmail: string;
   emerAddress: string;
-  nationality: string;
+  nationality: string | null;
   mainContactAddress: string;
   mainLiaisonOffice: string;
   isEmergencyAddress: boolean;
@@ -68,7 +76,7 @@ interface EmergencyForm {
 const EMPTY_FORM: EmergencyForm = {
   emergencyNo: null, personId: '', empId: '', localName: '', emerName: '', emerTypeCode: null,
   emerPhone: '', emerCellphone: '', emerWorkPhone: '', emerPhoneSecond: '', emerEmail: '', emerAddress: '',
-  nationality: '', mainContactAddress: '', mainLiaisonOffice: 'N', isEmergencyAddress: false,
+  nationality: null, mainContactAddress: '', mainLiaisonOffice: 'N', isEmergencyAddress: false,
 };
 
 /**
@@ -88,7 +96,7 @@ const EMPTY_FORM: EmergencyForm = {
 @Component({
   selector: 'app-emergency-address-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -110,9 +118,12 @@ export class EmergencyAddressInfoComponent implements OnInit {
 
   readonly rows = signal<HrEmergencyAddressDto[]>([]);
   readonly loading = signal(false);
+  pageIndex = 1;
+  pageSize = 25;
   readonly errorMessage = signal<string | null>(null);
 
   readonly emerTypeOptions = signal<CodeItem[]>([]);
+  readonly nationalityOptions = signal<CodeItem[]>([]);
 
   searchEmpId = '';
   searchLocalName = '';
@@ -134,7 +145,13 @@ export class EmergencyAddressInfoComponent implements OnInit {
 
   readonly deleteVisible = signal(false);
   readonly deleting = signal(false);
-  private deleteTarget: HrEmergencyAddressDto | null = null;
+  /** Các dòng đã tick - dùng cho nút Xóa. */
+  readonly selection = new RowSelection<HrEmergencyAddressDto>((r) => r.emergencyNo);
+  /** Dòng đang sửa (null = thêm mới). */
+  private editingRow: HrEmergencyAddressDto | null = null;
+
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly handoff = inject(EmpHandoffService);
 
   constructor(
     private readonly api: EmergencyAddressInfoService,
@@ -145,7 +162,14 @@ export class EmergencyAddressInfoComponent implements OnInit {
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
     this.api.getCodeList(EMER_TYPE_PARENT_CODE).subscribe((list) => this.emerTypeOptions.set(list ?? []));
-    this.search();
+    this.api.getCodeList(NATIONALITY_PARENT_CODE).subscribe((list) => this.nationalityOptions.set(list ?? []));
+    // Mở từ nút "Cập nhật" / "Thẻ nhân sự" của trang Tổng hợp thông tin nhân viên -> tìm sẵn nhân viên đó
+    this.handoff.receive('/emergency-address-info').pipe(takeUntilDestroyed(this.destroyRef)).subscribe((emp) => {
+      this.searchEmpId = emp.empId;
+      this.searchLocalName = '';
+      this.searchEmerName = '';
+      this.search();
+    });
   }
 
   search(): void {
@@ -156,6 +180,7 @@ export class EmergencyAddressInfoComponent implements OnInit {
       .subscribe({
         next: (rows) => {
           this.rows.set(rows ?? []);
+          this.selection.clear();
           this.loading.set(false);
         },
         error: () => {
@@ -167,6 +192,7 @@ export class EmergencyAddressInfoComponent implements OnInit {
   }
 
   clearSearch(): void {
+    this.pageIndex = 1;
     this.searchEmpId = '';
     this.searchLocalName = '';
     this.searchEmerName = '';
@@ -177,6 +203,7 @@ export class EmergencyAddressInfoComponent implements OnInit {
 
   openAddModal(): void {
     this.isNew.set(true);
+    this.editingRow = null;
     this.form = { ...EMPTY_FORM };
     this.empKeyword = '';
     this.empOptions.set([]);
@@ -185,6 +212,7 @@ export class EmergencyAddressInfoComponent implements OnInit {
 
   openEditModal(row: HrEmergencyAddressDto): void {
     this.isNew.set(false);
+    this.editingRow = row;
     this.form = {
       emergencyNo: row.emergencyNo,
       personId: row.personId,
@@ -198,7 +226,7 @@ export class EmergencyAddressInfoComponent implements OnInit {
       emerPhoneSecond: row.emerPhoneSecond || '',
       emerEmail: row.emerEmail || '',
       emerAddress: row.emerAddress || '',
-      nationality: row.nationality || '',
+      nationality: row.nationality || null,
       mainContactAddress: row.mainContactAddress || '',
       mainLiaisonOffice: row.mainLiaisonOffice || 'N',
       isEmergencyAddress: this.toBool(row.isEmergencyAddress),
@@ -212,7 +240,12 @@ export class EmergencyAddressInfoComponent implements OnInit {
     this.modalVisible.set(false);
   }
 
-  onEmpKeywordChange(value: string): void {
+  /** nz-autocomplete trả về chính option khi chọn, trả về chuỗi khi gõ. */
+  onEmpKeywordChange(value: string | EmployeeOption): void {
+    if (typeof value !== 'string') {
+      this.onEmpSelected(value);
+      return;
+    }
     this.empKeyword = value;
     this.form.personId = '';
     if (this.empSearchTimer) clearTimeout(this.empSearchTimer);
@@ -243,6 +276,8 @@ export class EmergencyAddressInfoComponent implements OnInit {
       return;
     }
     const payload: EmergencyAddressSavePayload = {
+      // Giữ nguyên các cột không có trên form (mapper update() ghi đè toàn bộ cột)
+      ...this.editingRow,
       emergencyNo: this.form.emergencyNo,
       personId: this.form.personId,
       emerName: this.form.emerName,
@@ -253,7 +288,7 @@ export class EmergencyAddressInfoComponent implements OnInit {
       emerPhoneSecond: this.form.emerPhoneSecond,
       emerEmail: this.form.emerEmail,
       emerAddress: this.form.emerAddress,
-      nationality: this.form.nationality,
+      nationality: this.form.nationality ?? '',
       mainContactAddress: this.form.mainContactAddress,
       mainLiaisonOffice: this.form.mainLiaisonOffice,
       isEmergencyAddress: this.form.isEmergencyAddress ? '1' : '0',
@@ -276,8 +311,11 @@ export class EmergencyAddressInfoComponent implements OnInit {
 
   // ==================== Xóa ====================
 
-  openDeleteConfirm(row: HrEmergencyAddressDto): void {
-    this.deleteTarget = row;
+  openDeleteConfirm(): void {
+    if (!this.selection.count()) {
+      this.message.warning(this.i18n.t('evsParam.js.selectRow', 'Vui lòng chọn ít nhất một dòng để xóa.'));
+      return;
+    }
     this.deleteVisible.set(true);
   }
 
@@ -285,24 +323,18 @@ export class EmergencyAddressInfoComponent implements OnInit {
     this.deleteVisible.set(false);
   }
 
-  get deleteTargetName(): string {
-    return this.deleteTarget ? `${this.deleteTarget.empId} - ${this.deleteTarget.localName} (${this.deleteTarget.emerName})` : '';
-  }
-
   confirmDelete(): void {
-    if (!this.deleteTarget?.emergencyNo) return;
+    const total = this.selection.count();
     this.deleting.set(true);
-    this.api.delete(this.deleteTarget.emergencyNo).subscribe({
-      next: () => {
-        this.deleting.set(false);
-        this.deleteVisible.set(false);
+    this.selection.deleteAll((id) => this.api.delete(id)).subscribe((failed) => {
+      this.deleting.set(false);
+      this.deleteVisible.set(false);
+      if (failed) {
+        this.message.error(`${this.i18n.t('common.deleteFail', 'Xóa thất bại!')} (${failed}/${total})`);
+      } else {
         this.message.success(this.i18n.t('common.deleteSuccess', 'Xóa thành công!'));
-        this.search();
-      },
-      error: () => {
-        this.deleting.set(false);
-        this.message.error(this.i18n.t('common.deleteFail', 'Xóa thất bại!'));
-      },
+      }
+      this.search();
     });
   }
 
@@ -324,8 +356,8 @@ export class EmergencyAddressInfoComponent implements OnInit {
       this.i18n.t('hrm.empinfo.emer.colNationality', 'Quốc gia'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.emerName, r.emerTypeName, r.emerPhone,
-      r.emerCellphone, r.emerEmail, r.emerAddress, r.nationality,
+      i + 1, empIdCell(r.empId), r.localName, r.emerName, r.emerTypeName, r.emerPhone,
+      r.emerCellphone, r.emerEmail, r.emerAddress, r.nationalityName,
     ]);
 
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);

@@ -2,15 +2,9 @@
   <form class="row g-3" (ngSubmit)="search()">
     <div class="col-md-4">
       <label class="form-label" [attr.for]="idPrefix + 'Emp'">{{ 'hr.viewContractByInsert.title.EMPIDANDLOCALNAME' | translate:'Mã nhân viên/Họ tên' }} <span class="text-danger">*</span></label>
-      <input nz-input [id]="idPrefix + 'Emp'" [name]="idPrefix + 'Emp'" autocomplete="off" [ngModel]="empKeyword"
-             (ngModelChange)="onEmpKeywordChange($event)" [nzAutocomplete]="dpciEmpAuto"
-             [placeholder]="'hrm.empinfo.workexp.selectEmp' | translate:'Chọn nhân viên...'">
-      <nz-autocomplete #dpciEmpAuto>
-        <nz-auto-option *ngFor="let opt of empOptions()" [nzValue]="empLabel(opt)" [nzLabel]="empLabel(opt)"
-                        (selectionChange)="$event.isUserInput && onEmpSelected(opt)">
-          {{ opt.empId }} - {{ opt.localName }} <small class="text-muted">({{ opt.deptName }})</small>
-        </nz-auto-option>
-      </nz-autocomplete>
+      <app-emp-keyword-input [inputId]="idPrefix + 'Emp'" [name]="idPrefix + 'Emp'" [ngModel]="empKeyword"
+             (ngModelChange)="onEmpKeywordChange($event)" (picked)="onEmpSelected($any($event))"
+             [placeholder]="'hrm.empinfo.workexp.selectEmp' | translate:'Chọn nhân viên...'"></app-emp-keyword-input>
     </div>
     <div class="col-md-4">
       <label class="form-label" [attr.for]="idPrefix + 'PaySchedule'">{{ 'ess.empInfo.pay_plan' | translate:'Kế hoạch trả lương' }} <span class="text-danger">*</span></label>

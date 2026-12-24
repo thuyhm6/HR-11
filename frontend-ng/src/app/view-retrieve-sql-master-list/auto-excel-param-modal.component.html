@@ -25,7 +25,7 @@
       </div>
     </div>
 
-    <nz-table [nzData]="params()" [nzLoading]="loading()" nzSize="small" nzBordered
+    <nz-table #qfTbl1 [nzData]="params()" [nzLoading]="loading()" nzSize="small" nzBordered
               [nzShowPagination]="false" [nzFrontPagination]="false" [nzScroll]="{ y: '40vh' }">
       <thead>
         <tr>
@@ -37,7 +37,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let p of params()">
+        <tr *ngFor="let p of qfTbl1.data">
           <td>
             <code>{{ p.param }}</code>
             <nz-tag *ngIf="p.system" nzColor="default" class="ms-1">{{ 'autoExcel.tag.system' | translate:'Hệ thống' }}</nz-tag>

@@ -115,10 +115,8 @@
                   AND EVS.EVS_YEAR = #{year, jdbcType=VARCHAR}
                 </if>
                 <if test="keyword != null and keyword != ''">
-                  AND (
-                      UPPER(HRE.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
-                      OR UPPER(HRE.LOCAL_NAME) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
-                  )
+                  AND (UPPER(HRE.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                       OR CONVERTTOUNSIGN(UPPER(HRE.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
                 </if>
                 <if test="deptNos != null and deptNos != ''">
                   AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || HRE.DEPTNO || ',') &gt; 0
@@ -164,7 +162,7 @@
             GROUP BY EMPID, LOCAL_NAME, DEPTNO, ORDERNO, DATE_STARTED, POST_FAMILY, EMP_TYPE_CODE, EMP_OFFICE, EVS_YEAR, EVS_MONTH
         )
         GROUP BY EMPID, LOCAL_NAME, DEPTNO, ORDERNO, DATE_STARTED, POST_FAMILY, EMP_TYPE_CODE, EMP_OFFICE, EVS_YEAR
-        ORDER BY DEPTNO, ORDERNO, EMPID, EVS_YEAR
+        ORDER BY EMPID ASC, EVS_YEAR
     </select>
 
 </mapper>

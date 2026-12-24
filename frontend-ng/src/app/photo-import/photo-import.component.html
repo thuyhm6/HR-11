@@ -51,7 +51,7 @@
     </button>
   </div>
 
-  <nz-table [nzData]="results()" [nzFrontPagination]="false" [nzShowPagination]="false" nzSize="small">
+  <nz-table #qfTbl1 [nzData]="results()" [nzFrontPagination]="false" [nzShowPagination]="false" nzSize="small">
     <thead>
       <tr>
         <th class="text-center" nzWidth="50px">{{ 'hrm.photoImport.col.no' | translate:'STT' }}</th>
@@ -63,7 +63,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let r of results(); let i = index">
+      <tr *ngFor="let r of qfTbl1.data; let i = index">
         <td class="text-center">{{ i + 1 }}</td>
         <td>{{ r.fileName }}</td>
         <td>{{ r.empId }}</td>

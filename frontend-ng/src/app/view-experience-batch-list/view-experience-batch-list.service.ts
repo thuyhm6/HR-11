@@ -13,6 +13,11 @@ import {
 const API_BASE = '/hrm/recruitManage/api';
 /** File mẫu import (ExcelController.buildStartPointTemplate - có sẵn danh mục mã để chọn). */
 const TEMPLATE_NAME = 'StartPoint_add_Template';
+/**
+ * File mẫu gốc dự án Hanwha_HTSV (templates/HTSV/MassAction_DeptChange.xlsx, có sheet TemplateCode + dropdown danh mục).
+ * Import vẫn gọi endpoint cũ - backend tự nhận dạng file theo mẫu gốc hoặc mẫu StartPoint_add_Template.
+ */
+const LEGACY_TEMPLATE_URL = '/sy/excel/api/legacyTemplate?file=MassAction_DeptChange';
 
 /** API Quyết định hàng loạt ở HrRecruitManageController (bản gốc /hrm/recruitManage/viewExperienceBatchList). */
 @Injectable({ providedIn: 'root' })
@@ -58,6 +63,6 @@ export class ViewExperienceBatchListService {
   }
 
   downloadTemplateUrl(): string {
-    return `/sy/excel/api/downloadTemplate?templateName=${TEMPLATE_NAME}`;
+    return LEGACY_TEMPLATE_URL;
   }
 }

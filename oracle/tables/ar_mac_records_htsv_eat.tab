@@ -1,0 +1,50 @@
+﻿create table AR_MAC_RECORDS_HTSV_EAT
+(
+  seq           VARCHAR2(20) not null,
+  person_id     VARCHAR2(20),
+  oid           VARCHAR2(20),
+  cid           VARCHAR2(20),
+  rid           VARCHAR2(20),
+  rid_name      VARCHAR2(60),
+  tid           VARCHAR2(20),
+  empid         VARCHAR2(50),
+  eat_name      VARCHAR2(100),
+  work_company  VARCHAR2(60),
+  depart_name   VARCHAR2(60),
+  name          VARCHAR2(60),
+  title         VARCHAR2(200),
+  eat_date      VARCHAR2(20),
+  dtm           VARCHAR2(30),
+  amt           VARCHAR2(20),
+  stat          VARCHAR2(20),
+  card_type     VARCHAR2(20),
+  memo          VARCHAR2(20),
+  sid           VARCHAR2(20),
+  create_date   DATE,
+  record_no     NUMBER(10),
+  card_no       VARCHAR2(50),
+  employee_name VARCHAR2(100),
+  ar_date_str   VARCHAR2(60),
+  r_time        DATE,
+  door_type     VARCHAR2(50),
+  remark        VARCHAR2(500),
+  amount        NUMBER(2),
+  insert_by     VARCHAR2(100),
+  upload_by     VARCHAR2(10),
+  cpny_id       VARCHAR2(8),
+  upload_date   DATE,
+  line_id       NUMBER(10),
+  activity      NUMBER,
+  update_date   DATE,
+  updated_by    VARCHAR2(20)
+)
+;
+comment on table AR_MAC_RECORDS_HTSV_EAT
+  is 'tsto食堂卡';
+comment on column AR_MAC_RECORDS_HTSV_EAT.seq
+  is 'SEQ';
+comment on column AR_MAC_RECORDS_HTSV_EAT.person_id
+  is 'varchar2(20)';
+alter table AR_MAC_RECORDS_HTSV_EAT
+  add constraint PK_EAT_MAC primary key (SEQ);
+

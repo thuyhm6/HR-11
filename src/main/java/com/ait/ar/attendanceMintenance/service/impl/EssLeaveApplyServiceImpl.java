@@ -1,5 +1,6 @@
 package com.ait.ar.attendanceMintenance.service.impl;
 
+import com.ait.cleverse.service.CleverseApprovalService;
 import com.ait.ar.attendanceMintenance.dto.EssLeaveApplyDto;
 import com.ait.ar.attendanceMintenance.dto.EssLeaveApplyImportTempDto;
 import com.ait.sy.syAffirm.dto.SyAffirmEmailDto;
@@ -38,6 +39,10 @@ public class EssLeaveApplyServiceImpl implements EssLeaveApplyService {
 
     @Autowired
     private EssLeaveApplyMapper essLeaveApplymapper;
+
+    /** Hủy văn bản trên Cleverse khi đơn đã gửi bị hủy / sửa / xin phép lại */
+    @Autowired
+    private CleverseApprovalService cleverseApprovalService;
 
     @Autowired
     private EssFileMapper essFileMapper;
@@ -153,6 +158,8 @@ public class EssLeaveApplyServiceImpl implements EssLeaveApplyService {
             essLeaveApplymapper.insertLeaveApply(params);
         } else {
             applyNo = applyNoObj.toString();
+            // Sửa tại chỗ: hủy văn bản cũ trên Cleverse sau commit, cấp MISDOCID mới để gửi lại
+            params.put("misDocId", cleverseApprovalService.renewMisDocIdForUpdate(applyNo));
             essLeaveApplymapper.updateLeaveApply(params);
         }
 
@@ -252,7 +259,10 @@ public class EssLeaveApplyServiceImpl implements EssLeaveApplyService {
         if (lockedByDetail > 0 || lockedByDept > 0) {
             throw new IllegalStateException("Đơn nghỉ phép này đã bị khóa, không thể hủy bỏ!");
         }
-        return essLeaveApplymapper.cancelMyLeaveApplyList(applyNos);
+        int count = essLeaveApplymapper.cancelMyLeaveApplyList(applyNos);
+        // Chỉ hủy trên Cleverse các đơn thực sự đã chuyển sang trạng thái hủy (câu UPDATE chỉ hủy đơn đang ở trạng thái Gửi)
+        cleverseApprovalService.cancelSentApprovalsAfterCommit(applyNos, true);
+        return count;
     }
 
     @Override
@@ -301,6 +311,9 @@ public class EssLeaveApplyServiceImpl implements EssLeaveApplyService {
         }
         log.info("cancelLeaveApplyByApplyNo applyNo={}", trimmedApplyNo);
 
+        // Hủy văn bản trên Cleverse sau khi commit (đơn đã gửi)
+        cleverseApprovalService.cancelSentApprovalsAfterCommit(Collections.singletonList(trimmedApplyNo), false);
+
         // 1. Cập nhật ACTIVITY=1, AFFIRM_FLAG=14014310
         Map<String, Object> updateParams = new HashMap<>();
         updateParams.put("applyNo", trimmedApplyNo);
@@ -344,6 +357,9 @@ public class EssLeaveApplyServiceImpl implements EssLeaveApplyService {
             throw new IllegalArgumentException("applyNo là bắt buộc để tạo lại đơn");
         }
         log.info("resubmitLeaveApply oldApplyNo={}", oldApplyNo);
+
+        // Lấy MISDOCID đơn cũ trước khi xóa -> hủy văn bản cũ trên Cleverse sau commit
+        cleverseApprovalService.cancelSentApprovalsAfterCommit(Collections.singletonList(oldApplyNo), false);
 
         // 1. Xóa đơn cũ khỏi ESS_LEAVE_APPLY_TB
         essLeaveApplymapper.deleteLeaveApplyByApplyNo(oldApplyNo);

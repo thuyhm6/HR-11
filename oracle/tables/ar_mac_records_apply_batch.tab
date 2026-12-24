@@ -1,0 +1,30 @@
+﻿create table AR_MAC_RECORDS_APPLY_BATCH
+(
+  record_no       NUMBER(10) not null,
+  cpny_id         VARCHAR2(10),
+  person_id       VARCHAR2(20),
+  door_type       VARCHAR2(15),
+  r_time          DATE,
+  apply_date      VARCHAR2(10),
+  remark          VARCHAR2(500),
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  orderno         NUMBER,
+  activity        NUMBER,
+  batch_record_no NUMBER(10),
+  lastmonth_yn    CHAR(1)
+)
+;
+comment on table AR_MAC_RECORDS_APPLY_BATCH
+  is '漏刷卡批量申请表';
+comment on column AR_MAC_RECORDS_APPLY_BATCH.batch_record_no
+  is '批次号：按审批线分';
+comment on column AR_MAC_RECORDS_APPLY_BATCH.lastmonth_yn
+  is 'Y:追溯申请，N或者空：不是追溯申请';
+create index INDEX2_AR_MAC on AR_MAC_RECORDS_APPLY_BATCH (CPNY_ID, PERSON_ID, ACTIVITY);
+create index INDEX_AR_MAC on AR_MAC_RECORDS_APPLY_BATCH (BATCH_RECORD_NO);
+alter table AR_MAC_RECORDS_APPLY_BATCH
+  add constraint PK_AR_MAC_RECORDS_APPLY_BATCH primary key (RECORD_NO);
+

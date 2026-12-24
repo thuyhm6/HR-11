@@ -1,0 +1,26 @@
+﻿create table AR_TX_EMP_CC
+(
+  seq                NUMBER not null,
+  person_id          NVARCHAR2(20),
+  cpny_id            NVARCHAR2(10),
+  empid              NVARCHAR2(20),
+  local_name         NVARCHAR2(50),
+  ar_month           NVARCHAR2(6),
+  total_tx           NUMBER,
+  use_tx             NUMBER,
+  use_tx_other_month NUMBER,
+  leave_tx           NUMBER,
+  clean_tx           NUMBER,
+  adjust_tx          NUMBER,
+  valid_date         NVARCHAR2(20),
+  remark             NVARCHAR2(2000),
+  create_date        DATE,
+  created_by         NVARCHAR2(20),
+  created_ip         NVARCHAR2(20),
+  update_date        DATE,
+  updated_by         NVARCHAR2(20),
+  updated_ip         NVARCHAR2(20),
+  activity           CHAR(1)
+)
+;
+

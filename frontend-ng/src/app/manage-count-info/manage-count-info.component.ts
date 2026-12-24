@@ -16,7 +16,10 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { AuthDeptNode, CodeItem, ManageCountInfoEmpDto, ManageCountInfoSummaryDto } from './manage-count-info.model';
 import { ManageCountInfoService } from './manage-count-info.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 declare var ApexCharts: any;
 
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
@@ -52,7 +55,7 @@ const AS_OF_DATE_FORMAT = 'yyyy/MM/dd';
 @Component({
   selector: 'app-manage-count-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -173,7 +176,7 @@ export class ManageCountInfoComponent implements AfterViewInit, OnDestroy {
       this.i18n.t('common.status', 'Trạng thái'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, r.postFamilyName, r.postGradeNo,
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, r.postFamilyName, r.postGradeNo,
       r.empTypeName, r.dob, r.sexName, r.dateStarted, r.empOfficeName,
     ]);
 

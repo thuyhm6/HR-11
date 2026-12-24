@@ -1,0 +1,83 @@
+﻿create table HR_EXPERIENCE_INSIDE
+(
+  seq                NUMBER not null,
+  trans_code         VARCHAR2(30),
+  person_id          VARCHAR2(30) not null,
+  start_date         VARCHAR2(20) not null,
+  deptno             VARCHAR2(50),
+  emp_type_code      VARCHAR2(30),
+  employee_belong    VARCHAR2(30),
+  emp_office         VARCHAR2(30),
+  end_probation_date VARCHAR2(20),
+  post_grade_no      VARCHAR2(30),
+  post_family        VARCHAR2(30),
+  job_type           VARCHAR2(30),
+  duty_no            VARCHAR2(50),
+  work_hour_type     VARCHAR2(30),
+  wage_type          VARCHAR2(30),
+  remark             VARCHAR2(300),
+  activity           NUMBER default 0,
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_by         VARCHAR2(20),
+  created_ip         VARCHAR2(80),
+  updated_ip         VARCHAR2(40),
+  position_no        VARCHAR2(50),
+  main_business      VARCHAR2(200),
+  trans_resource     VARCHAR2(20),
+  cost_center        VARCHAR2(20),
+  pay_step_no        VARCHAR2(200),
+  position           VARCHAR2(20)
+)
+;
+comment on table HR_EXPERIENCE_INSIDE
+  is '发令表';
+comment on column HR_EXPERIENCE_INSIDE.trans_code
+  is '发令区分(ParentCodeNo14013956)';
+comment on column HR_EXPERIENCE_INSIDE.person_id
+  is '人员ID';
+comment on column HR_EXPERIENCE_INSIDE.start_date
+  is '开始日期(命令日期)';
+comment on column HR_EXPERIENCE_INSIDE.deptno
+  is '部门';
+comment on column HR_EXPERIENCE_INSIDE.emp_type_code
+  is '员工类型';
+comment on column HR_EXPERIENCE_INSIDE.employee_belong
+  is '员工所属';
+comment on column HR_EXPERIENCE_INSIDE.emp_office
+  is '在离职区分(任职状态)';
+comment on column HR_EXPERIENCE_INSIDE.end_probation_date
+  is '试用期终止日';
+comment on column HR_EXPERIENCE_INSIDE.post_grade_no
+  is '职级NO(ParentCodeNo400001)';
+comment on column HR_EXPERIENCE_INSIDE.post_family
+  is '职群';
+comment on column HR_EXPERIENCE_INSIDE.job_type
+  is '职种';
+comment on column HR_EXPERIENCE_INSIDE.duty_no
+  is '岗位';
+comment on column HR_EXPERIENCE_INSIDE.work_hour_type
+  is '工时';
+comment on column HR_EXPERIENCE_INSIDE.wage_type
+  is '工资类型';
+comment on column HR_EXPERIENCE_INSIDE.remark
+  is '备注';
+comment on column HR_EXPERIENCE_INSIDE.activity
+  is '是否活动(已经生效发令:1 删除:0, 新增发令:2)';
+comment on column HR_EXPERIENCE_INSIDE.position_no
+  is '职责';
+comment on column HR_EXPERIENCE_INSIDE.main_business
+  is '主要业务';
+comment on column HR_EXPERIENCE_INSIDE.trans_resource
+  is '法令原因';
+comment on column HR_EXPERIENCE_INSIDE.cost_center
+  is '成本中心';
+comment on column HR_EXPERIENCE_INSIDE.pay_step_no
+  is '号俸NO(ParentCodeNo14016325)';
+create index IDX2_HR_EXP_INS_TYPE_EMP on HR_EXPERIENCE_INSIDE (PERSON_ID);
+create index IDX_HR_EXP_INS_TYPE_EMP on HR_EXPERIENCE_INSIDE (TRANS_CODE, PERSON_ID);
+create index IDX_HR_EXP_TRANS_EMP_DATE on HR_EXPERIENCE_INSIDE (TRANS_CODE, PERSON_ID, START_DATE);
+alter table HR_EXPERIENCE_INSIDE
+  add constraint PK_HR_EXPERIENCE_INSIDE primary key (SEQ);
+

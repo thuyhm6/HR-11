@@ -1,11 +1,11 @@
 /** Tương ứng với HrReward.java (danh sách chính, đầy đủ field cho form thêm/sửa) - đã có đủ field cần
- *  cho form sửa, không cần gọi thêm GET /api/reward/{rewardNo} như bản gốc. Không có field nào được
- *  BE resolve tên qua GET_GLOBAL_NAME (xem HrRewardMapper.xml) nên giữ nguyên text input như bản gốc,
- *  không đổi sang nz-select. */
+ *  cho form sửa, không cần gọi thêm GET /api/reward/{rewardNo} như bản gốc. */
 export interface HrRewardDto {
   rewardNo: number;
   personId: string;
   rewardType: string;
+  /** Tên loại khen thưởng; dữ liệu cũ lưu thẳng tên thì bằng rewardType. */
+  rewardTypeName: string;
   rewardDate: string | null;
   rewardCnpy: string;
   reward: string;
@@ -53,4 +53,10 @@ export interface EmployeeOption {
   localName: string;
   deptNo: string;
   deptName: string;
+}
+
+/** Tương ứng với response GET /sys/api/getCode/list?parentCodeNo=... */
+export interface CodeItem {
+  codeNo: string;
+  codeName: string;
 }

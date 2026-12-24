@@ -23,6 +23,7 @@ import {
 } from './view-depart-manager-list.model';
 import { ViewDepartManagerListService } from './view-depart-manager-list.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tái dùng nguyên namespace deptManage.* (đã có
  *  sẵn đủ cho đúng trang này từ bản Thymeleaf gốc, kể cả các chuỗi từng nằm trong biến JS) cộng thêm
  *  các key deptMgr.saveSuccess/saveFail, vdp.search.dept.placeholder và common.* dùng chung. Tải
@@ -74,7 +75,7 @@ function emptyColumnState(): Record<LockColumnKey, boolean> {
 @Component({
   selector: 'app-view-depart-manager-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzCardModule,
@@ -127,7 +128,6 @@ export class ViewDepartManagerListComponent implements OnInit {
       error: () =>
         this.deptTreeErrorMessage.set(this.i18n.t('mep.msg.loadDeptFailed', 'Lỗi khi tải danh sách phòng ban')),
     });
-    this.search();
   }
 
   search(): void {

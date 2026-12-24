@@ -27,6 +27,10 @@ export class WorkExperienceInfoService {
     return this.http.get<HrWorkExperienceDto[]>(API_BASE, { params: httpParams, withCredentials: true });
   }
 
+  getById(workExpNo: number): Observable<HrWorkExperienceDto> {
+    return this.http.get<HrWorkExperienceDto>(`${API_BASE}/${workExpNo}`, { withCredentials: true });
+  }
+
   save(payload: WorkExperienceSavePayload): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${API_BASE}/save`, payload, { withCredentials: true });
   }

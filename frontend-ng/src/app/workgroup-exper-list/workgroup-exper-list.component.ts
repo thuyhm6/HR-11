@@ -13,6 +13,7 @@ import { CodeItem, EssBasicInfoDto, WorkGroupHistoryDto } from './workgroup-expe
 import { WorkgroupExperListService } from './workgroup-exper-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'essEmpCard.localName', 'essEmpCard.empId', 'essEmpCard.deptName', 'essEmpCard.headDept',
@@ -38,7 +39,7 @@ const SHIFT_PARENT_CODE = '400223';
 @Component({
   selector: 'app-workgroup-exper-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -80,7 +81,6 @@ export class WorkgroupExperListComponent implements OnInit {
     this.i18n.loadKeys(I18N_KEYS);
     this.loadBasicInfo();
     this.api.getCodeList(SHIFT_PARENT_CODE).subscribe((list) => this.shiftOptions.set(list ?? []));
-    this.search();
   }
 
   search(): void {

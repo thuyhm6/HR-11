@@ -1,0 +1,75 @@
+﻿create table EVS_AFFIRM
+(
+  seq             NUMBER not null,
+  resume_seq      NUMBER,
+  evs_object_seq  NUMBER,
+  confirm_flag    VARCHAR2(20),
+  affirm_flag     NUMBER,
+  affirm_level    NUMBER,
+  affirmor_id     VARCHAR2(20),
+  affirm_content  VARCHAR2(4000),
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  created_ip      VARCHAR2(30),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  updated_ip      VARCHAR2(30),
+  activity        NUMBER(1),
+  evs_point       NUMBER,
+  evs_grade       VARCHAR2(2),
+  empid           VARCHAR2(20),
+  local_name      VARCHAR2(50),
+  post_grade_no   VARCHAR2(20),
+  post_grade_name VARCHAR2(50),
+  deptno          VARCHAR2(20),
+  deptname        VARCHAR2(100),
+  affirm_content2 VARCHAR2(4000),
+  affirm_type     VARCHAR2(1),
+  affirm_rat      NUMBER,
+  affirm_comment  VARCHAR2(4000)
+)
+;
+comment on table EVS_AFFIRM
+  is '评价决裁流程表';
+comment on column EVS_AFFIRM.seq
+  is 'SEQ';
+comment on column EVS_AFFIRM.evs_object_seq
+  is '考核对象';
+comment on column EVS_AFFIRM.confirm_flag
+  is '目标确认状态 1：通过   2：退回 0：未处理';
+comment on column EVS_AFFIRM.affirm_flag
+  is '考核状态 1：已审核 0：未审批';
+comment on column EVS_AFFIRM.affirm_level
+  is '考核等级';
+comment on column EVS_AFFIRM.affirmor_id
+  is '考核者工号';
+comment on column EVS_AFFIRM.affirm_content
+  is '审批批注';
+comment on column EVS_AFFIRM.evs_point
+  is '分数';
+comment on column EVS_AFFIRM.evs_grade
+  is '评价等级';
+comment on column EVS_AFFIRM.empid
+  is '社号';
+comment on column EVS_AFFIRM.local_name
+  is '项目';
+comment on column EVS_AFFIRM.post_grade_no
+  is '职级code';
+comment on column EVS_AFFIRM.post_grade_name
+  is '职级name';
+comment on column EVS_AFFIRM.deptno
+  is '部门code';
+comment on column EVS_AFFIRM.deptname
+  is '部门name';
+comment on column EVS_AFFIRM.affirm_content2
+  is '不足';
+comment on column EVS_AFFIRM.affirm_type
+  is '裁决类型';
+comment on column EVS_AFFIRM.affirm_rat
+  is '比重';
+comment on column EVS_AFFIRM.affirm_comment
+  is '评价者意见';
+create index EVS_AFFIRM_PK on EVS_AFFIRM (AFFIRM_LEVEL, EVS_OBJECT_SEQ);
+alter table EVS_AFFIRM
+  add constraint EVS_AFFIRM_PK1 primary key (SEQ);
+

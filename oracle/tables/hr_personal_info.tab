@@ -1,0 +1,195 @@
+﻿create table HR_PERSONAL_INFO
+(
+  person_id               VARCHAR2(30) not null,
+  final_degree_code       VARCHAR2(30),
+  sexcode                 VARCHAR2(30),
+  dob                     DATE,
+  nation_code             VARCHAR2(30),
+  nationality_code        VARCHAR2(30) default 871,
+  marital_status_code     VARCHAR2(30),
+  wedding_date            DATE,
+  idcard_no               VARCHAR2(200),
+  home_address            VARCHAR2(200),
+  email                   VARCHAR2(100),
+  reg_type_code           VARCHAR2(50),
+  reg_place               VARCHAR2(200),
+  office_phone            VARCHAR2(200),
+  home_phone              VARCHAR2(200),
+  cellphone               VARCHAR2(200),
+  photo_path              VARCHAR2(100),
+  house_tp                VARCHAR2(20),
+  wedd_date               DATE,
+  create_date             DATE,
+  created_by              VARCHAR2(20),
+  update_date             DATE,
+  updated_by              VARCHAR2(20),
+  orderno                 NUMBER(10),
+  activity                NUMBER(1),
+  residential_distinction VARCHAR2(30),
+  exist_single            VARCHAR2(40),
+  sing_id                 VARCHAR2(30),
+  company_phone           VARCHAR2(40),
+  email_second            VARCHAR2(100),
+  file_location           VARCHAR2(100),
+  file_enter              DATE,
+  file_out                DATE,
+  created_ip              VARCHAR2(100),
+  updated_ip              VARCHAR2(100),
+  contact_phone           VARCHAR2(50),
+  ext                     VARCHAR2(50),
+  interested              VARCHAR2(100),
+  old_department          VARCHAR2(30),
+  marriage_supplement     VARCHAR2(30),
+  character_code          VARCHAR2(40),
+  safe_type_code          VARCHAR2(30),
+  political_status        VARCHAR2(30),
+  children_code           VARCHAR2(30),
+  safe_address_code       VARCHAR2(100),
+  insurance_distinguish   VARCHAR2(30),
+  idcard_expire_date      VARCHAR2(30),
+  long_term               VARCHAR2(30),
+  remark                  VARCHAR2(500),
+  group_residence         VARCHAR2(50) default 'N',
+  insurance_xz            VARCHAR2(50),
+  document_type           VARCHAR2(50),
+  religion                VARCHAR2(50),
+  origin                  VARCHAR2(200),
+  idcard_start_date       VARCHAR2(50),
+  become_regular_evaluate VARCHAR2(500),
+  political_outlook       VARCHAR2(50),
+  issuing_authority       VARCHAR2(80),
+  cv_update_status        VARCHAR2(50),
+  army_or_not             VARCHAR2(30),
+  obstacle_or_not         VARCHAR2(30),
+  graduation_achievement  VARCHAR2(100),
+  average_score           VARCHAR2(100),
+  language_ability        VARCHAR2(100),
+  height                  VARCHAR2(100),
+  weight                  VARCHAR2(100),
+  person_supplier_company VARCHAR2(200)
+)
+;
+comment on table HR_PERSONAL_INFO
+  is '员工个人信息表';
+comment on column HR_PERSONAL_INFO.final_degree_code
+  is '最终学历';
+comment on column HR_PERSONAL_INFO.sexcode
+  is '性别';
+comment on column HR_PERSONAL_INFO.dob
+  is '生日';
+comment on column HR_PERSONAL_INFO.nation_code
+  is '民族';
+comment on column HR_PERSONAL_INFO.nationality_code
+  is '国籍';
+comment on column HR_PERSONAL_INFO.marital_status_code
+  is '结婚状态';
+comment on column HR_PERSONAL_INFO.wedding_date
+  is '结婚日期';
+comment on column HR_PERSONAL_INFO.idcard_no
+  is '证件号（身份证、护照）';
+comment on column HR_PERSONAL_INFO.home_address
+  is '现住址';
+comment on column HR_PERSONAL_INFO.email
+  is '公司邮件';
+comment on column HR_PERSONAL_INFO.reg_type_code
+  is '户口性质';
+comment on column HR_PERSONAL_INFO.reg_place
+  is '户口所在地';
+comment on column HR_PERSONAL_INFO.office_phone
+  is '办公室电话';
+comment on column HR_PERSONAL_INFO.home_phone
+  is '家庭电话';
+comment on column HR_PERSONAL_INFO.cellphone
+  is '手机';
+comment on column HR_PERSONAL_INFO.photo_path
+  is '照片路径';
+comment on column HR_PERSONAL_INFO.house_tp
+  is '户口类型';
+comment on column HR_PERSONAL_INFO.wedd_date
+  is '结婚纪念日';
+comment on column HR_PERSONAL_INFO.residential_distinction
+  is '住宅区分';
+comment on column HR_PERSONAL_INFO.exist_single
+  is 'EagLem 与否';
+comment on column HR_PERSONAL_INFO.sing_id
+  is 'EagLem  ID';
+comment on column HR_PERSONAL_INFO.company_phone
+  is '会社电话';
+comment on column HR_PERSONAL_INFO.email_second
+  is '个人邮箱';
+comment on column HR_PERSONAL_INFO.file_location
+  is '档案所在地';
+comment on column HR_PERSONAL_INFO.file_enter
+  is '档案转入';
+comment on column HR_PERSONAL_INFO.file_out
+  is '档案转出';
+comment on column HR_PERSONAL_INFO.created_ip
+  is '创建者的ip地址';
+comment on column HR_PERSONAL_INFO.updated_ip
+  is '变更者的ip地址';
+comment on column HR_PERSONAL_INFO.contact_phone
+  is '联系电话';
+comment on column HR_PERSONAL_INFO.ext
+  is 'EXT';
+comment on column HR_PERSONAL_INFO.interested
+  is '兴趣';
+comment on column HR_PERSONAL_INFO.old_department
+  is '旧部门(是:YES, 否:NO)';
+comment on column HR_PERSONAL_INFO.marriage_supplement
+  is '是否婚补(是:YES, 否:NO)';
+comment on column HR_PERSONAL_INFO.character_code
+  is '性格';
+comment on column HR_PERSONAL_INFO.safe_type_code
+  is '保险类型(parentno:14015313)';
+comment on column HR_PERSONAL_INFO.political_status
+  is 'Political Status';
+comment on column HR_PERSONAL_INFO.children_code
+  is '子女情况';
+comment on column HR_PERSONAL_INFO.safe_address_code
+  is '保险缴纳地';
+comment on column HR_PERSONAL_INFO.insurance_distinguish
+  is '保险区分';
+comment on column HR_PERSONAL_INFO.idcard_expire_date
+  is '身份证到期日期';
+comment on column HR_PERSONAL_INFO.long_term
+  is '长期（Y长期  N非长期）';
+comment on column HR_PERSONAL_INFO.remark
+  is '备注';
+comment on column HR_PERSONAL_INFO.group_residence
+  is '是否集体户口（Y为是，N为否）';
+comment on column HR_PERSONAL_INFO.insurance_xz
+  is '保险性质';
+comment on column HR_PERSONAL_INFO.document_type
+  is '证件类型';
+comment on column HR_PERSONAL_INFO.religion
+  is '宗教
+';
+comment on column HR_PERSONAL_INFO.origin
+  is '出生地';
+comment on column HR_PERSONAL_INFO.idcard_start_date
+  is '获证日期（身份证）';
+comment on column HR_PERSONAL_INFO.become_regular_evaluate
+  is '转正评价';
+comment on column HR_PERSONAL_INFO.political_outlook
+  is '政治面貌';
+comment on column HR_PERSONAL_INFO.issuing_authority
+  is '签发机关';
+comment on column HR_PERSONAL_INFO.army_or_not
+  is '参军与否(Y/N)';
+comment on column HR_PERSONAL_INFO.obstacle_or_not
+  is '障碍与否(Y/N)';
+comment on column HR_PERSONAL_INFO.graduation_achievement
+  is '毕业成绩';
+comment on column HR_PERSONAL_INFO.average_score
+  is '平均分数';
+comment on column HR_PERSONAL_INFO.language_ability
+  is '外语能力';
+comment on column HR_PERSONAL_INFO.height
+  is '身高';
+comment on column HR_PERSONAL_INFO.weight
+  is '体重';
+comment on column HR_PERSONAL_INFO.person_supplier_company
+  is '供人公司';
+alter table HR_PERSONAL_INFO
+  add constraint PK_HR_PERSONAL primary key (PERSON_ID);
+

@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    Trang Thẻ nhân sự (Angular /hr-card-info) - chuyển từ hrm.empinfo.viewCardInfoList1 / viewBaseInfoList /
+    viewJiaoyuInfoList / viewJiatingInfoList / viewJingliInfoList / viewPingjiaInfoList / viewZigeInfoList /
+    viewPeixunInfoList / viewFalingInfoList (sqlEmpInfo.xml dự án HTSV). Chỉ đọc.
+    Khác bản gốc:
+      - Bỏ các dòng trống "UNION ALL SELECT ' ' ... FROM HR_EMPLOYEE WHERE ROWNUM < n" dùng để độn bảng cho đủ số
+        dòng - frontend tự độn dòng trống. Giữ nguyên số dòng tối đa của từng bảng như bản gốc.
+      - Tên đa ngôn ngữ lấy theo #{lang} (bản gốc cố định 'en'); các điều kiện IN ($...$) đổi sang <foreach>.
+      - Order Information bổ sung cột Department (bản gốc JSP có cột nhưng SQL không trả DEPT_NAME nên luôn trống).
+      - Ngày sinh người thân format DD/MM/YYYY (bản gốc MM/DD/YYYY, lệch với phần còn lại của thẻ).
+-->
+<mapper namespace="com.ait.hrm.empinfo.mapper.HrCardInfoMapper">
+
+    <!-- ═══════════════════ ResultMaps ═══════════════════ -->
+
+    <resultMap id="EmployeeResultMap" type="com.ait.hrm.empinfo.dto.HrCardInfoDto$Employee">
+        <id     column="PERSON_ID"          property="personId"        jdbcType="VARCHAR"/>
+        <result column="EMPID"              property="empId"           jdbcType="VARCHAR"/>
+        <result column="LOCAL_NAME"         property="localName"       jdbcType="VARCHAR"/>
+        <result column="DEPT_NAME"          property="deptName"        jdbcType="VARCHAR"/>
+        <result column="POST_GRADE_NO_NAME" property="postGradeNoName" jdbcType="VARCHAR"/>
+        <result column="DUTY_NO_NAME"       property="dutyNoName"      jdbcType="VARCHAR"/>
+        <result column="DATE_STARTED"       property="dateStarted"     jdbcType="VARCHAR"/>
+        <result column="STATUS_CODE_NAME"   property="statusCodeName"  jdbcType="VARCHAR"/>
+        <result column="EMP_OFFICE_NAME"    property="empOfficeName"   jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="BaseResultMap" type="com.ait.hrm.empinfo.dto.HrCardInfoDto$Base">
+        <id     column="PERSON_ID"        property="personId"        jdbcType="VARCHAR"/>
+        <result column="EMPID"            property="empId"           jdbcType="VARCHAR"/>
+        <result column="LOCAL_NAME"       property="localName"       jdbcType="VARCHAR"/>
+        <result column="ENGLISH_NAME"     property="englishName"     jdbcType="VARCHAR"/>
+        <result column="DEPT_NAME"        property="deptName"        jdbcType="VARCHAR"/>
+        <result column="POST_GRADE_NAME"  property="postGradeName"   jdbcType="VARCHAR"/>
+        <result column="POSITION_NO_NAME" property="positionNoName"  jdbcType="VARCHAR"/>
+        <result column="EMP_OFFICE"       property="empOffice"       jdbcType="VARCHAR"/>
+        <result column="COST_CENTER"      property="costCenter"      jdbcType="VARCHAR"/>
+        <result column="GENDER"           property="gender"          jdbcType="VARCHAR"/>
+        <result column="NATION_NAME"      property="nationName"      jdbcType="VARCHAR"/>
+        <result column="PERSON_EMAIL"     property="personEmail"     jdbcType="VARCHAR"/>
+        <result column="EAGLEM_ID"        property="eaglemId"        jdbcType="VARCHAR"/>
+        <result column="COMPANY_EMAIL"    property="companyEmail"    jdbcType="VARCHAR"/>
+        <result column="MAIN_BUSINESS"    property="mainBusiness"    jdbcType="VARCHAR"/>
+        <result column="DATE_GROUP_ENTRY" property="dateGroupEntry"  jdbcType="VARCHAR"/>
+        <result column="DATE_STARTED"     property="dateStarted"     jdbcType="VARCHAR"/>
+        <result column="DATE_LEFT"        property="dateLeft"        jdbcType="VARCHAR"/>
+        <result column="PHOTO_PATH"       property="photoPath"       jdbcType="VARCHAR"/>
+        <result column="NATIONALITY_NAME" property="nationalityName" jdbcType="VARCHAR"/>
+        <result column="DOB"              property="dob"             jdbcType="VARCHAR"/>
+        <result column="REG_PLACE"        property="regPlace"        jdbcType="VARCHAR"/>
+        <result column="HOME_PHONE"       property="homePhone"       jdbcType="VARCHAR"/>
+        <result column="CELLPHONE"        property="cellphone"       jdbcType="VARCHAR"/>
+        <result column="MARITAL_STATUS"   property="maritalStatus"   jdbcType="VARCHAR"/>
+        <result column="WEDDING_DATE"     property="weddingDate"     jdbcType="VARCHAR"/>
+        <result column="DEGREE_NAME"      property="degreeName"      jdbcType="VARCHAR"/>
+        <result column="GRADUATION_DATE"  property="graduationDate"  jdbcType="VARCHAR"/>
+        <result column="MAJOR"            property="major"           jdbcType="VARCHAR"/>
+        <result column="GRADUATE_SCHOOL"  property="graduateSchool"  jdbcType="VARCHAR"/>
+        <result column="LANGUAGE_1"       property="language1"       jdbcType="VARCHAR"/>
+        <result column="LANGUAGE_2"       property="language2"       jdbcType="VARCHAR"/>
+        <result column="CURRENT_ADDRESS"  property="currentAddress"  jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="EducationResultMap" type="com.ait.hrm.empinfo.dto.HrCardInfoDto$Education">
+        <result column="START_DATE"       property="startDate"       jdbcType="VARCHAR"/>
+        <result column="END_DATE"         property="endDate"         jdbcType="VARCHAR"/>
+        <result column="DEGREE_NAME"      property="degreeName"      jdbcType="VARCHAR"/>
+        <result column="INSTITUTION_NAME" property="institutionName" jdbcType="VARCHAR"/>
+        <result column="SUBJECT"          property="subject"         jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="FamilyResultMap" type="com.ait.hrm.empinfo.dto.HrCardInfoDto$Family">
+        <result column="FAM_TYPE_NAME" property="famTypeName"  jdbcType="VARCHAR"/>
+        <result column="FAM_NAME"      property="famName"      jdbcType="VARCHAR"/>
+        <result column="FAM_BORNDATE"  property="famBorndate"  jdbcType="VARCHAR"/>
+        <result column="FAM_EDUCATION" property="famEducation" jdbcType="VARCHAR"/>
+        <result column="FAM_PHONE"     property="famPhone"     jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="ExperienceResultMap" type="com.ait.hrm.empinfo.dto.HrCardInfoDto$Experience">
+        <result column="START_DATE" property="startDate" jdbcType="VARCHAR"/>
+        <result column="END_DATE"   property="endDate"   jdbcType="VARCHAR"/>
+        <result column="CPNY_NAME"  property="cpnyName"  jdbcType="VARCHAR"/>
+        <result column="DEPT_NAME"  property="deptName"  jdbcType="VARCHAR"/>
+        <result column="REMARK"     property="remark"    jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="EvaluationResultMap" type="com.ait.hrm.empinfo.dto.HrCardInfoDto$Evaluation">
+        <result column="EVS_YEAR"    property="evsYear" jdbcType="VARCHAR"/>
+        <result column="EVS_MONTH1"  property="month1"  jdbcType="VARCHAR"/>
+        <result column="EVS_MONTH2"  property="month2"  jdbcType="VARCHAR"/>
+        <result column="EVS_MONTH3"  property="month3"  jdbcType="VARCHAR"/>
+        <result column="EVS_MONTH4"  property="month4"  jdbcType="VARCHAR"/>
+        <result column="EVS_MONTH5"  property="month5"  jdbcType="VARCHAR"/>
+        <result column="EVS_MONTH6"  property="month6"  jdbcType="VARCHAR"/>
+        <result column="EVS_MONTH7"  property="month7"  jdbcType="VARCHAR"/>
+        <result column="EVS_MONTH8"  property="month8"  jdbcType="VARCHAR"/>
+        <result column="EVS_MONTH9"  property="month9"  jdbcType="VARCHAR"/>
+        <result column="EVS_MONTH10" property="month10" jdbcType="VARCHAR"/>
+        <result column="EVS_MONTH11" property="month11" jdbcType="VARCHAR"/>
+        <result column="EVS_MONTH12" property="month12" jdbcType="VARCHAR"/>
+        <result column="EVS_ABILITY" property="ability" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="QualificationResultMap" type="com.ait.hrm.empinfo.dto.HrCardInfoDto$Qualification">
+        <result column="QUAL_NAME"      property="qualName"      jdbcType="VARCHAR"/>
+        <result column="QUAL_LEVEL"     property="qualLevel"     jdbcType="VARCHAR"/>
+        <result column="QUAL_INSTITUTE" property="qualInstitute" jdbcType="VARCHAR"/>
+        <result column="DATE_OBTAINED"  property="dateObtained"  jdbcType="VARCHAR"/>
+        <result column="VALIDITY_DATE"  property="validityDate"  jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="TrainingResultMap" type="com.ait.hrm.empinfo.dto.HrCardInfoDto$Training">
+        <result column="COURSE_NAME_CODE" property="courseName"     jdbcType="VARCHAR"/>
+        <result column="IMPLE_START_DATE" property="impleStartDate" jdbcType="VARCHAR"/>
+        <result column="IMPLE_END_DATE"   property="impleEndDate"   jdbcType="VARCHAR"/>
+        <result column="EVA_RESULT"       property="evaResult"      jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="OrderResultMap" type="com.ait.hrm.empinfo.dto.HrCardInfoDto$Order">
+        <result column="START_DATE"      property="startDate"     jdbcType="VARCHAR"/>
+        <result column="TRANS_REASON"    property="transReason"   jdbcType="VARCHAR"/>
+        <result column="DEPT_NAME"       property="deptName"      jdbcType="VARCHAR"/>
+        <result column="MAIN_BUSINESS"   property="mainBusiness"  jdbcType="VARCHAR"/>
+        <result column="POST_GRADE_NAME" property="postGradeName" jdbcType="VARCHAR"/>
+        <result column="POSITION_NAME"   property="positionName"  jdbcType="VARCHAR"/>
+        <result column="EMP_OFFICE"      property="empOffice"     jdbcType="VARCHAR"/>
+        <result column="EMP_TYPE_NAME"   property="empTypeName"   jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- ═══════════════════ Danh sách nhân viên (viewCardInfoList1) ═══════════════════ -->
+
+    <select id="selectEmployeeList" resultMap="EmployeeResultMap">
+        SELECT A.PERSON_ID,
+               A.EMPID,
+               A.LOCAL_NAME,
+               GET_DEPT_NAME(A.DEPTNO, #{lang, jdbcType=VARCHAR})         AS DEPT_NAME,
+               GET_GLOBAL_NAME(A.POST_GRADE_NO, #{lang, jdbcType=VARCHAR}) AS POST_GRADE_NO_NAME,
+               GET_GLOBAL_NAME(A.DUTY_NO, #{lang, jdbcType=VARCHAR})       AS DUTY_NO_NAME,
+               TO_CHAR(A.DATE_STARTED, 'DD/MM/YYYY')                       AS DATE_STARTED,
+               GET_GLOBAL_NAME(A.STATUS_CODE, #{lang, jdbcType=VARCHAR})   AS STATUS_CODE_NAME,
+               GET_GLOBAL_NAME(A.EMP_OFFICE, #{lang, jdbcType=VARCHAR})    AS EMP_OFFICE_NAME
+          FROM HR_EMPLOYEE A
+         WHERE A.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND A.EMPID NOT LIKE '111111%'
+           <!-- Phân quyền: chỉ phòng ban user là trưởng bộ phận (kể cả cấp dưới) hoặc được phân quyền giám sát -->
+           AND EXISTS (SELECT B1.DEPTID
+                         FROM HR_DEPARTMENT B1
+                        WHERE B1.DEPTNO = A.DEPTNO
+                        START WITH B1.DEPTNO IN (SELECT HRD.DEPTID
+                                                   FROM HR_DEPARTMENT HRD
+                                                  WHERE HRD.MANAGER_EMP_ID = #{adminID, jdbcType=VARCHAR})
+                      CONNECT BY PRIOR B1.DEPTNO = B1.PARENT_DEPT_NO
+                       UNION
+                       SELECT S.DEPTNO
+                         FROM AR_SUPERVISOR_INFO S
+                        WHERE S.DEPTNO = A.DEPTNO
+                          AND S.PERSON_ID = #{adminID, jdbcType=VARCHAR})
+        <if test="keyword != null and keyword != ''">
+           AND (UPPER(A.EMPID) LIKE '%' || UPPER(TRIM(#{keyword, jdbcType=VARCHAR})) || '%'
+                OR CONVERTTOUNSIGN(UPPER(A.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(TRIM(#{keyword, jdbcType=VARCHAR}))) || '%')
+        </if>
+        <if test="startDateJoin != null and startDateJoin != ''">
+           AND A.DATE_STARTED &gt;= TO_DATE(#{startDateJoin, jdbcType=VARCHAR}, 'DD/MM/YYYY')
+        </if>
+        <if test="endDateJoin != null and endDateJoin != ''">
+           AND A.DATE_STARTED &lt; TO_DATE(#{endDateJoin, jdbcType=VARCHAR}, 'DD/MM/YYYY') + 1
+        </if>
+        <if test="startDateLeft != null and startDateLeft != ''">
+           AND A.DATE_LEFT &gt;= TO_DATE(#{startDateLeft, jdbcType=VARCHAR}, 'DD/MM/YYYY')
+        </if>
+        <if test="endDateLeft != null and endDateLeft != ''">
+           AND A.DATE_LEFT &lt; TO_DATE(#{endDateLeft, jdbcType=VARCHAR}, 'DD/MM/YYYY') + 1
+        </if>
+        <if test="empOffices != null and empOffices.size() > 0">
+           AND A.EMP_OFFICE IN
+            <foreach collection="empOffices" item="code" open="(" separator="," close=")">#{code, jdbcType=VARCHAR}</foreach>
+        </if>
+        <if test="gradeNos != null and gradeNos.size() > 0">
+           AND A.POST_GRADE_NO IN
+            <foreach collection="gradeNos" item="code" open="(" separator="," close=")">#{code, jdbcType=VARCHAR}</foreach>
+        </if>
+        <if test="empTypeCodes != null and empTypeCodes.size() > 0">
+           AND A.EMP_TYPE_CODE IN
+            <foreach collection="empTypeCodes" item="code" open="(" separator="," close=")">#{code, jdbcType=VARCHAR}</foreach>
+        </if>
+        <if test="deptNo != null and deptNo != ''">
+            <choose>
+                <when test="sonFlag != null and sonFlag">
+           AND A.DEPTNO IN (SELECT D.DEPTNO
+                              FROM HR_DEPARTMENT D
+                             WHERE D.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                             START WITH D.DEPTNO = #{deptNo, jdbcType=VARCHAR}
+                           CONNECT BY PRIOR D.DEPTNO = D.PARENT_DEPT_NO)
+                </when>
+                <otherwise>
+           AND A.DEPTNO = #{deptNo, jdbcType=VARCHAR}
+                </otherwise>
+            </choose>
+        </if>
+         ORDER BY A.EMPID
+    </select>
+
+    <!-- ═══════════════════ Thông tin cơ bản (viewBaseInfoList) ═══════════════════ -->
+
+    <select id="selectBase" resultMap="BaseResultMap">
+        SELECT HR.PERSON_ID,
+               HR.EMPID,
+               HR.LOCAL_NAME,
+               HR.ENGLISH_NAME,
+               GET_DEPT_NAME(HR.DEPTNO, #{lang, jdbcType=VARCHAR})                                   AS DEPT_NAME,
+               GET_CODE_NAME(HR.POST_GRADE_NO, #{lang, jdbcType=VARCHAR})                            AS POST_GRADE_NAME,
+               GET_CODE_NAME(HR.POSITION_NO, #{lang, jdbcType=VARCHAR})                              AS POSITION_NO_NAME,
+               GET_CODE_NAME(HR.EMP_OFFICE, #{lang, jdbcType=VARCHAR})                               AS EMP_OFFICE,
+               GET_COST_CENTER_NAME(#{cpnyId, jdbcType=VARCHAR}, HR.COST_CENTER, #{lang, jdbcType=VARCHAR}) AS COST_CENTER,
+               GET_CODE_NAME(HRP.SEXCODE, #{lang, jdbcType=VARCHAR})                                 AS GENDER,
+               GET_CODE_NAME(HRP.NATION_CODE, #{lang, jdbcType=VARCHAR})                             AS NATION_NAME,
+               HRP.EMAIL_SECOND                                                                      AS PERSON_EMAIL,
+               HRP.SING_ID                                                                           AS EAGLEM_ID,
+               HRP.EMAIL                                                                             AS COMPANY_EMAIL,
+               GET_CODE_NAME(HR.MAIN_BUSINESS, #{lang, jdbcType=VARCHAR})                            AS MAIN_BUSINESS,
+               TO_CHAR(HR.DATE_GROUP_ENTRY, 'DD/MM/YYYY')                                            AS DATE_GROUP_ENTRY,
+               TO_CHAR(HR.DATE_STARTED, 'DD/MM/YYYY')                                                AS DATE_STARTED,
+               TO_CHAR(HR.DATE_LEFT, 'DD/MM/YYYY')                                                   AS DATE_LEFT,
+               HRP.PHOTO_PATH,
+               GET_CODE_NAME(HRP.NATIONALITY_CODE, #{lang, jdbcType=VARCHAR})                        AS NATIONALITY_NAME,
+               TO_CHAR(HRP.DOB, 'DD/MM/YYYY')                                                        AS DOB,
+               HRP.REG_PLACE,
+               HRP.HOME_PHONE,
+               HRP.CELLPHONE,
+               (CASE WHEN HRP.MARITAL_STATUS_CODE = '1710' THEN 'Y'
+                     WHEN HRP.MARITAL_STATUS_CODE IN ('1711', '14016041') THEN 'N'
+                     ELSE NULL END)                                                                  AS MARITAL_STATUS,
+               TO_CHAR(HRP.WEDDING_DATE, 'DD/MM/YYYY')                                               AS WEDDING_DATE,
+               HRE.DEGREE_NAME,
+               HRE.END_DATE                                                                          AS GRADUATION_DATE,
+               HRE.SUBJECT                                                                           AS MAJOR,
+               HRE.INSTITUTION_NAME                                                                  AS GRADUATE_SCHOOL,
+               L1.LANGUAGE_TYPE                                                                      AS LANGUAGE_1,
+               L2.LANGUAGE_TYPE                                                                      AS LANGUAGE_2,
+               (SELECT MAX(M.ADDRESS_CONTENT) KEEP (DENSE_RANK LAST ORDER BY M.CREATE_DATE)
+                  FROM HR_ADDRESS_MATTERS M
+                 WHERE M.PERSON_ID = HR.PERSON_ID
+                   AND M.ADDRESS_TYPE = '14013841'
+                   AND M.ACTIVITY = '1')                                                             AS CURRENT_ADDRESS
+          FROM HR_EMPLOYEE HR
+          JOIN HR_PERSONAL_INFO HRP ON HRP.PERSON_ID = HR.PERSON_ID
+          <!-- Bằng cấp cuối cùng: dòng HR_EDUCATION có END_DATE mới nhất -->
+          LEFT JOIN (SELECT T.PERSON_ID, T.DEGREE_NAME, T.END_DATE, T.SUBJECT, T.INSTITUTION_NAME
+                       FROM (SELECT E.PERSON_ID,
+                                    GET_CODE_NAME(E.DEGREE_CODE, #{lang, jdbcType=VARCHAR}) AS DEGREE_NAME,
+                                    E.END_DATE, E.SUBJECT, E.INSTITUTION_NAME,
+                                    ROW_NUMBER() OVER (PARTITION BY E.PERSON_ID ORDER BY E.END_DATE DESC) AS RN
+                               FROM HR_EDUCATION E
+                              WHERE E.PERSON_ID = #{personId, jdbcType=VARCHAR}
+                                AND E.ACTIVITY = '1') T
+                      WHERE T.RN = 1) HRE ON HRE.PERSON_ID = HR.PERSON_ID
+          <!-- Ngoại ngữ thứ 1 / thứ 2 theo thứ tự tạo mới nhất (bản gốc: LANGUAGE1 / LANGUAGE2) -->
+          LEFT JOIN (SELECT L.PERSON_ID, L.LANGUAGE_TYPE,
+                            ROW_NUMBER() OVER (PARTITION BY L.PERSON_ID ORDER BY L.CREATE_DATE DESC) AS RN
+                       FROM HR_LANGUAGE_LEVEL L
+                      WHERE L.PERSON_ID = #{personId, jdbcType=VARCHAR}
+                        AND L.ACTIVITY = '1') L1 ON L1.PERSON_ID = HR.PERSON_ID AND L1.RN = 1
+          LEFT JOIN (SELECT L.PERSON_ID, L.LANGUAGE_TYPE,
+                            ROW_NUMBER() OVER (PARTITION BY L.PERSON_ID ORDER BY L.CREATE_DATE DESC) AS RN
+                       FROM HR_LANGUAGE_LEVEL L
+                      WHERE L.PERSON_ID = #{personId, jdbcType=VARCHAR}
+                        AND L.ACTIVITY = '1') L2 ON L2.PERSON_ID = HR.PERSON_ID AND L2.RN = 2
+         WHERE HR.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND HR.PERSON_ID = #{personId, jdbcType=VARCHAR}
+    </select>
+
+    <!-- ═══════════════════ Education Information (viewJiaoyuInfoList) - tối đa 6 dòng ═══════════════════ -->
+
+    <select id="selectEducationList" resultMap="EducationResultMap">
+        SELECT *
+          FROM (SELECT E.START_DATE,
+                       E.END_DATE,
+                       GET_GLOBAL_NAME(E.DEGREE_CODE, #{lang, jdbcType=VARCHAR}) AS DEGREE_NAME,
+                       E.INSTITUTION_NAME,
+                       E.SUBJECT
+                  FROM HR_EDUCATION E
+                 WHERE E.PERSON_ID = #{personId, jdbcType=VARCHAR}
+                   AND E.ACTIVITY = 1
+                 ORDER BY E.END_DATE DESC)
+         WHERE ROWNUM &lt;= 6
+    </select>
+
+    <!-- ═══════════════════ Family Information (viewJiatingInfoList) - tối đa 6 dòng ═══════════════════ -->
+
+    <select id="selectFamilyList" resultMap="FamilyResultMap">
+        SELECT *
+          FROM (SELECT INITCAP(GET_GLOBAL_NAME(F.FAM_TYPE_CODE, #{lang, jdbcType=VARCHAR})) AS FAM_TYPE_NAME,
+                       F.FAM_NAME,
+                       TO_CHAR(F.FAM_BORNDATE, 'DD/MM/YYYY')                                AS FAM_BORNDATE,
+                       GET_GLOBAL_NAME(F.FAM_EDUCATION, #{lang, jdbcType=VARCHAR})          AS FAM_EDUCATION,
+                       F.FAM_PHONE
+                  FROM HR_FAMILY F
+                 WHERE F.PERSON_ID = #{personId, jdbcType=VARCHAR}
+                   AND F.ACTIVITY = 1)
+         WHERE ROWNUM &lt;= 6
+    </select>
+
+    <!-- ═══════════════════ Experience Information (viewJingliInfoList) - tối đa 3 dòng ═══════════════════ -->
+
+    <select id="selectExperienceList" resultMap="ExperienceResultMap">
+        SELECT *
+          FROM (SELECT W.START_DATE,
+                       W.END_DATE,
+                       W.CPNY_NAME,
+                       W.DEPT_NAME,
+                       W.REMARK
+                  FROM HR_WORK_EXPERIENCE W
+                 WHERE W.PERSON_ID = #{personId, jdbcType=VARCHAR}
+                   AND W.ACTIVITY = 1
+                 ORDER BY W.START_DATE DESC)
+         WHERE ROWNUM &lt;= 3
+    </select>
+
+    <!-- ═══════════════════ Evaluation Record (viewPingjiaInfoList) - tối đa 4 năm ═══════════════════
+         EVS_MONTH: 14015045..14015055 = tháng 1..11, 14015057 = tháng 12 (14015058 -> tháng 6, 14015059 -> tháng 12);
+         EVS_TYPE 'ability' = đánh giá năng lực. Xếp loại A/B/C/D/E hiển thị EX/VG/GD/NI/UX. -->
+
+    <select id="selectEvaluationList" resultMap="EvaluationResultMap">
+        SELECT *
+          FROM (SELECT TO_CHAR(EVS_YEAR)  AS EVS_YEAR,
+                       MAX(EVS_MONTH1)    AS EVS_MONTH1,
+                       MAX(EVS_MONTH2)    AS EVS_MONTH2,
+                       MAX(EVS_MONTH3)    AS EVS_MONTH3,
+                       MAX(EVS_MONTH4)    AS EVS_MONTH4,
+                       MAX(EVS_MONTH5)    AS EVS_MONTH5,
+                       MAX(EVS_MONTH6)    AS EVS_MONTH6,
+                       MAX(EVS_MONTH7)    AS EVS_MONTH7,
+                       MAX(EVS_MONTH8)    AS EVS_MONTH8,
+                       MAX(EVS_MONTH9)    AS EVS_MONTH9,
+                       MAX(EVS_MONTH10)   AS EVS_MONTH10,
+                       MAX(EVS_MONTH11)   AS EVS_MONTH11,
+                       MAX(EVS_MONTH12)   AS EVS_MONTH12,
+                       MAX(EVS_ABILITY)   AS EVS_ABILITY
+                  FROM (SELECT EVS_YEAR,
+                               DECODE(EVS_MONTH, '14015045', MAX(FINAL_GRADE)) AS EVS_MONTH1,
+                               DECODE(EVS_MONTH, '14015046', MAX(FINAL_GRADE)) AS EVS_MONTH2,
+                               DECODE(EVS_MONTH, '14015047', MAX(FINAL_GRADE)) AS EVS_MONTH3,
+                               DECODE(EVS_MONTH, '14015048', MAX(FINAL_GRADE)) AS EVS_MONTH4,
+                               DECODE(EVS_MONTH, '14015049', MAX(FINAL_GRADE)) AS EVS_MONTH5,
+                               DECODE(EVS_MONTH, '14015050', MAX(FINAL_GRADE)) AS EVS_MONTH6,
+                               DECODE(EVS_MONTH, '14015051', MAX(FINAL_GRADE)) AS EVS_MONTH7,
+                               DECODE(EVS_MONTH, '14015052', MAX(FINAL_GRADE)) AS EVS_MONTH8,
+                               DECODE(EVS_MONTH, '14015053', MAX(FINAL_GRADE)) AS EVS_MONTH9,
+                               DECODE(EVS_MONTH, '14015054', MAX(FINAL_GRADE)) AS EVS_MONTH10,
+                               DECODE(EVS_MONTH, '14015055', MAX(FINAL_GRADE)) AS EVS_MONTH11,
+                               DECODE(EVS_MONTH, '14015057', MAX(FINAL_GRADE)) AS EVS_MONTH12,
+                               DECODE(EVS_MONTH, 'ability',  MAX(FINAL_GRADE)) AS EVS_ABILITY
+                          FROM (SELECT EVS.EVS_YEAR,
+                                       DECODE(EVS.EVS_TYPE, 'ability', 'ability',
+                                              DECODE(EVS.EVS_MONTH, '14015058', '14015050',
+                                                                    '14015059', '14015057',
+                                                                    EVS.EVS_MONTH)) AS EVS_MONTH,
+                                       CASE WHEN EVS.FINAL_GRADE = 'A' THEN 'EX'
+                                            WHEN EVS.FINAL_GRADE = 'B' THEN 'VG'
+                                            WHEN EVS.FINAL_GRADE = 'C' THEN 'GD'
+                                            WHEN EVS.FINAL_GRADE = 'D' THEN 'NI'
+                                            WHEN EVS.FINAL_GRADE = 'E' THEN 'UX'
+                                            ELSE EVS.FINAL_GRADE END AS FINAL_GRADE
+                                  FROM EVS_OBJECT EVS
+                                 WHERE EVS.PERSON_ID = #{personId, jdbcType=VARCHAR}
+                                   AND EVS.ACTIVITY = '14015361')
+                         GROUP BY EVS_YEAR, EVS_MONTH)
+                 GROUP BY EVS_YEAR
+                 ORDER BY EVS_YEAR DESC)
+         WHERE ROWNUM &lt;= 4
+    </select>
+
+    <!-- ═══════════════════ Qualification Information (viewZigeInfoList) - tối đa 5 dòng ═══════════════════ -->
+
+    <select id="selectQualificationList" resultMap="QualificationResultMap">
+        SELECT QUAL_NAME, QUAL_LEVEL, QUAL_INSTITUTE, DATE_OBTAINED, VALIDITY_DATE
+          FROM (SELECT Q.QUAL_NAME,
+                       Q.QUAL_LEVEL,
+                       Q.QUAL_INSTITUTE,
+                       TO_CHAR(Q.DATE_OBTAINED, 'DD/MM/YYYY') AS DATE_OBTAINED,
+                       TO_CHAR(Q.VALIDITY_DATE, 'DD/MM/YYYY') AS VALIDITY_DATE
+                  FROM HR_QUALIFICATION Q
+                 WHERE Q.PERSON_ID = #{personId, jdbcType=VARCHAR}
+                   AND Q.ACTIVITY = 1
+                 ORDER BY Q.DATE_OBTAINED DESC)
+         WHERE ROWNUM &lt;= 5
+    </select>
+
+    <!-- ═══════════════════ Training Content (viewPeixunInfoList) - tối đa 4 dòng ═══════════════════ -->
+
+    <select id="selectTrainingList" resultMap="TrainingResultMap">
+        SELECT COURSE_NAME_CODE, IMPLE_START_DATE, IMPLE_END_DATE, EVA_RESULT
+          FROM (SELECT B.COURSE_NAME_CODE,
+                       TO_CHAR(B.IMPLE_START_DATE, 'DD/MM/YYYY') AS IMPLE_START_DATE,
+                       TO_CHAR(B.IMPLE_END_DATE, 'DD/MM/YYYY')   AS IMPLE_END_DATE,
+                       F.EVA_RESULT
+                  FROM EDU_FREE_EMPLOYEE F, EDU_BASIC_INFORMATION B
+                 WHERE F.EMPID = (SELECT H.EMPID FROM HR_EMPLOYEE H WHERE H.PERSON_ID = #{personId, jdbcType=VARCHAR})
+                   AND F.ACTIVITY = 1
+                   AND F.BASIC_NO = B.BASIC_NO
+                 ORDER BY B.IMPLE_START_DATE DESC)
+         WHERE ROWNUM &lt;= 4
+    </select>
+
+    <!-- ═══════════════════ Order Information / Main Business (viewFalingInfoList) - tối đa 5 dòng ═══════════════════ -->
+
+    <select id="selectOrderList" resultMap="OrderResultMap">
+        SELECT START_DATE, TRANS_REASON, DEPT_NAME, MAIN_BUSINESS, POST_GRADE_NAME, POSITION_NAME, EMP_OFFICE, EMP_TYPE_NAME
+          FROM (SELECT A.START_DATE,
+                       GET_CODE_NAME(A.TRANS_CODE, #{lang, jdbcType=VARCHAR})       AS TRANS_REASON,
+                       GET_DEPT_NAME(A.DEPTNO, #{lang, jdbcType=VARCHAR})           AS DEPT_NAME,
+                       GET_GLOBAL_NAME(A.MAIN_BUSINESS, #{lang, jdbcType=VARCHAR})  AS MAIN_BUSINESS,
+                       GET_CODE_NAME(A.POST_GRADE_NO, #{lang, jdbcType=VARCHAR})    AS POST_GRADE_NAME,
+                       GET_GLOBAL_NAME(A.POSITION_NO, #{lang, jdbcType=VARCHAR})    AS POSITION_NAME,
+                       GET_GLOBAL_NAME(A.EMP_OFFICE, #{lang, jdbcType=VARCHAR})     AS EMP_OFFICE,
+                       GET_GLOBAL_NAME(A.EMP_TYPE_CODE, #{lang, jdbcType=VARCHAR})  AS EMP_TYPE_NAME
+                  FROM HR_EXPERIENCE_INSIDE A
+                 WHERE A.ACTIVITY = 1
+                   AND A.PERSON_ID = #{personId, jdbcType=VARCHAR}
+                 ORDER BY TO_DATE(A.START_DATE, 'DD/MM/YYYY') DESC NULLS LAST)
+         WHERE ROWNUM &lt;= 5
+    </select>
+
+</mapper>

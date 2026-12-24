@@ -8,6 +8,11 @@
          Đổi bằng property logging.charset.console hoặc biến môi trường LOGGING_CHARSET_CONSOLE nếu cần. -->
     <springProperty scope="context" name="consoleCharset" source="logging.charset.console" defaultValue="UTF-8"/>
 
+    <!-- Mức tối thiểu hiển thị ra CONSOLE (file log KHÔNG bị ảnh hưởng, vẫn ghi theo logging.level.*).
+         Đặt bằng property logging.threshold.console = biến môi trường CONSOLE_LOG_LEVEL (setenv.bat của Tomcat: WARN).
+         Không đặt (chạy từ IDE) = TRACE: console hiện đầy đủ như file. -->
+    <springProperty scope="context" name="consoleLevel" source="logging.threshold.console" defaultValue="TRACE"/>
+
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <charset>${consoleCharset}</charset>
@@ -33,6 +38,12 @@
          giữ connection DB -> pool cạn -> toàn bộ ứng dụng đứng.
          neverBlock=true: hàng đợi đầy thì bỏ bớt log console chứ không chặn thread. -->
     <appender name="ASYNC_CONSOLE" class="ch.qos.logback.classic.AsyncAppender">
+        <!-- Lọc trước khi đưa vào hàng đợi: console chỉ nhận log >= consoleLevel,
+             riêng com.ait.Hr11Application (dòng "Started Hr11Application in X seconds") luôn hiện -->
+        <filter class="com.ait.config.ConsoleLogFilter">
+            <level>${consoleLevel}</level>
+            <alwaysAllow>com.ait.Hr11Application</alwaysAllow>
+        </filter>
         <queueSize>2048</queueSize>
         <discardingThreshold>0</discardingThreshold>
         <neverBlock>true</neverBlock>
@@ -54,9 +65,10 @@
         </logger>
     </springProfile>
 
-    <!-- Mặc định (prod/không có profile): WARN -->
+    <!-- Mặc định (prod/không có profile): INFO (console vẫn lọc theo consoleLevel ở trên).
+         Lưu ý: logging.level.* trong application*.properties GHI ĐÈ level khai báo ở file này. -->
     <springProfile name="!dev">
-        <logger name="com.ait" level="WARN" additivity="false">
+        <logger name="com.ait" level="INFO" additivity="false">
             <appender-ref ref="ASYNC_CONSOLE"/>
             <appender-ref ref="ASYNC_FILE"/>
         </logger>
@@ -68,7 +80,7 @@
     <logger name="com.zaxxer.hikari" level="WARN"/>
     <logger name="oracle.jdbc" level="WARN"/>
 
-    <root level="WARN">
+    <root level="INFO">
         <appender-ref ref="ASYNC_CONSOLE"/>
         <appender-ref ref="ASYNC_FILE"/>
     </root>

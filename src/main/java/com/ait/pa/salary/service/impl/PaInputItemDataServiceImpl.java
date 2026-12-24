@@ -248,13 +248,51 @@ public class PaInputItemDataServiceImpl implements PaInputItemDataService {
         }
     }
 
+    /** V_DISTINCT_FIELD của package là DISTINCT_FIELD của hạng mục (PERSON_ID / POST_GRADE_NO), không phải PARAM_NO. */
+    private String resolveDistinctField(String paramNo) {
+        PaInputItemDataDto item = mapper.selectParamItemOne(paramNo);
+        return item != null && item.getDistinctField() != null ? item.getDistinctField() : DISTINCT_PERSON_ID;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String validateParamDataTemp(String paramNo) {
+        try {
+            String distinctField = resolveDistinctField(paramNo);
+            Map<String, Object> params = new HashMap<>();
+            params.put("distinctField", distinctField);
+            params.put("message", "");
+            mapper.callValidParamDataTemp(params);
+            String message = params.get("message") != null ? params.get("message").toString().trim() : "";
+            log.info("Gọi PKG_WAGEBASE_EXCEL_TEMP_DATE.PR_VALID_TEMP_PAPARAM_DATA, paramNo={}, distinctField={}, message={}",
+                    paramNo, distinctField, message);
+            // Package trả 'OK' khi hợp lệ, 'NG' khi có dòng lỗi, còn lại là lỗi hệ thống
+            if ("OK".equals(message)) return "";
+            if ("NG".equals(message)) return "Dữ liệu import có dòng lỗi, vui lòng xem cột thông báo lỗi và sửa lại!";
+            return message;
+        } catch (Exception e) {
+            log.error("Lỗi khi kiểm tra dữ liệu PA_PARAM_DATA_TEMP, paramNo={}: {}", paramNo, e.getMessage(), e);
+            throw e;
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void clearParamDataTemp() {
+        try {
+            mapper.deleteParamDataTemp(new HashMap<>());
+            log.info("Đã xóa dữ liệu PA_PARAM_DATA_TEMP của người upload hiện tại (hủy import)");
+        } catch (Exception e) {
+            log.error("Lỗi khi xóa dữ liệu PA_PARAM_DATA_TEMP: {}", e.getMessage(), e);
+            throw e;
+        }
+    }
+
     @Override
     @Transactional
     public String saveParamDataTemp(String paramNo) {
         try {
-            // V_DISTINCT_FIELD của package là DISTINCT_FIELD của hạng mục (PERSON_ID / POST_GRADE_NO), không phải PARAM_NO
-            PaInputItemDataDto item = mapper.selectParamItemOne(paramNo);
-            String distinctField = item != null && item.getDistinctField() != null ? item.getDistinctField() : DISTINCT_PERSON_ID;
+            String distinctField = resolveDistinctField(paramNo);
             Map<String, Object> params = new HashMap<>();
             params.put("distinctField", distinctField);
             params.put("message", "");

@@ -1,0 +1,19 @@
+﻿create table HR_QUALIFICATION_TEMP
+(
+  empid            VARCHAR2(30) not null,
+  local_name       VARCHAR2(30),
+  qual_name        VARCHAR2(100),
+  qual_level       VARCHAR2(30),
+  qual_card_no     VARCHAR2(30),
+  qual_institute   VARCHAR2(100),
+  date_obtained    DATE,
+  qual_remark      VARCHAR2(30),
+  upload_by        VARCHAR2(10),
+  upload_date      DATE,
+  line_id          NUMBER(20),
+  upload_error_msg VARCHAR2(1000),
+  result_flag      VARCHAR2(1) default 'N',
+  cpny_id          VARCHAR2(20)
+)
+;
+

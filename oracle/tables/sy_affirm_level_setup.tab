@@ -1,0 +1,23 @@
+﻿create table SY_AFFIRM_LEVEL_SETUP
+(
+  cpny_id      VARCHAR2(10) not null,
+  duty         VARCHAR2(30) not null,
+  affirm_level NUMBER,
+  create_date  DATE,
+  created_by   VARCHAR2(30),
+  update_date  DATE,
+  updated_by   VARCHAR2(30),
+  activity     CHAR(1)
+)
+;
+comment on table SY_AFFIRM_LEVEL_SETUP
+  is '决裁等级设置';
+comment on column SY_AFFIRM_LEVEL_SETUP.cpny_id
+  is '法人';
+comment on column SY_AFFIRM_LEVEL_SETUP.duty
+  is '职责';
+comment on column SY_AFFIRM_LEVEL_SETUP.affirm_level
+  is '等级';
+alter table SY_AFFIRM_LEVEL_SETUP
+  add constraint PK_SY_AFFIRM_LEVEL_SETUP primary key (CPNY_ID, DUTY);
+

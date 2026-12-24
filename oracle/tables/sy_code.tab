@@ -1,0 +1,41 @@
+﻿create table SY_CODE
+(
+  code_no        VARCHAR2(30) not null,
+  description    VARCHAR2(200),
+  depth          NUMBER(10),
+  parent_code_no VARCHAR2(30),
+  operation_id   VARCHAR2(50),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  orderno        NUMBER(10),
+  activity       NUMBER(1),
+  remark         VARCHAR2(2000),
+  group_code     VARCHAR2(30),
+  code_id        VARCHAR2(5)
+)
+;
+comment on table SY_CODE
+  is '系统CODE表';
+comment on column SY_CODE.code_no
+  is 'CODE序号';
+comment on column SY_CODE.description
+  is '描述';
+comment on column SY_CODE.depth
+  is '级别';
+comment on column SY_CODE.parent_code_no
+  is '父级CODE_NO';
+comment on column SY_CODE.operation_id
+  is '国家ID';
+comment on column SY_CODE.remark
+  is '备注';
+comment on column SY_CODE.group_code
+  is '接口专用-勿动';
+comment on column SY_CODE.code_id
+  is '接口专用-code id';
+create index SY_CODE_IDX$$_0ABA000C on SY_CODE (PARENT_CODE_NO, CODE_NO, ACTIVITY);
+create index SY_CODE_IDX$$_0ABA0027 on SY_CODE (PARENT_CODE_NO, ACTIVITY, CODE_NO);
+alter table SY_CODE
+  add constraint PK_SY_CODE primary key (CODE_NO);
+

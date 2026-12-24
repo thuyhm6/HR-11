@@ -33,6 +33,7 @@ import { PaSalaryCheckService } from '../pa-salary-check/pa-salary-check.service
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { ViewPaPayStubService } from '../view-pa-pay-stub/view-pa-pay-stub.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Cột có định dạng số: 'int' = #,##0 | 'dec' = tối đa 4 số lẻ (thuế suất, số người phụ thuộc). */
 interface ConfirmColumn extends PaCheckColumn<PaSalaryCheckRow> {
   format?: 'int' | 'dec';
@@ -136,7 +137,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-result-confirm-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzCardModule, NzButtonModule, NzTabsModule, NzTableModule, NzTreeSelectModule,
+  imports: [TableQuickFilterDirective, CommonModule, FormsModule, NzCardModule, NzButtonModule, NzTabsModule, NzTableModule, NzTreeSelectModule,
     NzTooltipModule, TranslatePipe, PaPayPeriodComponent, PaCompareChartComponent, PaMonthDifDetailComponent],
   templateUrl: './view-result-confirm-list.component.html',
   styleUrl: './view-result-confirm-list.component.css',

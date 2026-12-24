@@ -25,6 +25,7 @@ import {
 import { ViewHrmAffirmListService } from './view-hrm-affirm-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'sys.affirm.title.applyType', 'alert.message.sys.arAffirm.pleaseChooseApplyType', 'vaap.col.duty',
@@ -67,7 +68,7 @@ interface HrmAffirmForm {
 @Component({
   selector: 'app-view-hrm-affirm-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -137,7 +138,6 @@ export class ViewHrmAffirmListComponent implements OnInit {
     this.api.getApplyTypes(this.kind).subscribe({ next: (l) => this.applyTypes.set(l), error: () => this.applyTypes.set([]) });
     this.affirmPostApi.getDutyOptions().subscribe({ next: (l) => this.dutyOptions.set(l ?? []), error: () => this.dutyOptions.set([]) });
     this.affirmPostApi.getList().subscribe({ next: (l) => this.levelRows.set(l ?? []), error: () => this.levelRows.set([]) });
-    this.search();
   }
 
   search(): void {

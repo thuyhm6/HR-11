@@ -1,0 +1,22 @@
+﻿create table HR_UNIFORM_CHANGE
+(
+  change_no   NUMBER(12) not null,
+  cpny_id     VARCHAR2(20) not null,
+  person_id   VARCHAR2(50) not null,
+  change_date DATE not null,
+  reason      VARCHAR2(500),
+  remark      VARCHAR2(1000),
+  activity    NUMBER(1) default 1,
+  create_date DATE default SYSDATE,
+  created_by  VARCHAR2(50),
+  create_ip   VARCHAR2(50),
+  update_date DATE default SYSDATE,
+  updated_by  VARCHAR2(50),
+  update_ip   VARCHAR2(50)
+)
+;
+create index IDX_HR_UNIFORM_CHANGE_D on HR_UNIFORM_CHANGE (CPNY_ID, CHANGE_DATE);
+create index IDX_HR_UNIFORM_CHANGE_P on HR_UNIFORM_CHANGE (CPNY_ID, PERSON_ID, CHANGE_DATE);
+alter table HR_UNIFORM_CHANGE
+  add constraint PK_HR_UNIFORM_CHANGE primary key (CHANGE_NO);
+

@@ -15,9 +15,11 @@
         <result column="CNT"             property="cnt"           jdbcType="INTEGER"/>
     </resultMap>
 
-    <!-- ===== Điều kiện phân quyền phòng ban dùng chung: chỉ lấy nhân viên thuộc cây phòng ban mà adminID quản lý ===== -->
+    <!-- ===== Điều kiện phân quyền phòng ban dùng chung: chỉ lấy nhân viên thuộc cây phòng ban mà adminID quản lý.
+         Fragment tự chứa "AND"; allCompany = true (trang HR /hrm/empinfo/employeeSearch) thì bỏ qua để xem toàn công ty ===== -->
     <sql id="deptAuthCondition">
-        EXISTS (
+        <if test="!allCompany">
+        AND EXISTS (
             SELECT B1.DEPTID
             FROM HR_DEPARTMENT B1
             WHERE B1.DEPTNO = H.DEPTNO
@@ -33,6 +35,7 @@
             WHERE ASI.DEPTNO = H.DEPTNO
               AND ASI.PERSON_ID = #{adminID, jdbcType=VARCHAR}
         )
+        </if>
     </sql>
 
     <!-- ===== Số nhân viên đang làm việc tính đến weekEndDate, theo từng phòng ban cấp 2 (DEPT_LEVEL = 2),
@@ -55,8 +58,8 @@
                   )
                   AND TRUNC(H.DATE_STARTED) &lt;= TO_DATE(#{weekEndDate, jdbcType=VARCHAR}, 'YYYY/MM/DD')
                   AND (H.DATE_LEFT IS NULL
-                       OR TRUNC(H.DATE_LEFT) &gt;= TO_DATE(#{weekEndDate, jdbcType=VARCHAR}, 'YYYY/MM/DD'))
-                  AND <include refid="deptAuthCondition"/>
+                       OR TRUNC(H.DATE_LEFT) &gt; TO_DATE(#{weekEndDate, jdbcType=VARCHAR}, 'YYYY/MM/DD'))
+                  <include refid="deptAuthCondition"/>
             ) AS EMP_COUNT
         FROM HR_DEPARTMENT D2
         WHERE D2.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
@@ -78,7 +81,7 @@
               AND H.EMPID NOT LIKE '111111%'
               AND TRUNC(H.DATE_STARTED) BETWEEN TO_DATE(#{weekStart, jdbcType=VARCHAR}, 'YYYY/MM/DD')
                                              AND TO_DATE(#{weekEnd, jdbcType=VARCHAR}, 'YYYY/MM/DD')
-              AND <include refid="deptAuthCondition"/>
+              <include refid="deptAuthCondition"/>
             UNION ALL
             SELECT 'RESIGN' AS TYPE_CODE, H.POST_GRADE_NO AS POST_GRADE_NO
             FROM HR_EMPLOYEE H
@@ -87,7 +90,7 @@
               AND H.DATE_LEFT IS NOT NULL
               AND TRUNC(H.DATE_LEFT) BETWEEN TO_DATE(#{weekStart, jdbcType=VARCHAR}, 'YYYY/MM/DD')
                                           AND TO_DATE(#{weekEnd, jdbcType=VARCHAR}, 'YYYY/MM/DD')
-              AND <include refid="deptAuthCondition"/>
+              <include refid="deptAuthCondition"/>
         ) Q
         LEFT JOIN SY_CODE SC ON SC.CODE_NO = Q.POST_GRADE_NO
         GROUP BY Q.TYPE_CODE, Q.POST_GRADE_NO, SC.ORDERNO

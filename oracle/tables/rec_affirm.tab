@@ -1,0 +1,40 @@
+﻿create table REC_AFFIRM
+(
+  rec_affirm_no    NUMBER not null,
+  rec_interview_no NUMBER,
+  affirm_level     NUMBER,
+  affirmor_id      VARCHAR2(30),
+  affirm_flag      NUMBER default 0,
+  affirm_remark    VARCHAR2(100),
+  create_date      DATE,
+  created_by       VARCHAR2(30),
+  update_date      DATE,
+  updated_by       VARCHAR2(30),
+  activity         NUMBER(1) default 1,
+  score            VARCHAR2(30)
+)
+;
+comment on table REC_AFFIRM
+  is '面试确认';
+comment on column REC_AFFIRM.rec_affirm_no
+  is '确认编码';
+comment on column REC_AFFIRM.rec_interview_no
+  is '面试编码';
+comment on column REC_AFFIRM.affirm_level
+  is '确认水平';
+comment on column REC_AFFIRM.affirmor_id
+  is '面试官编码';
+comment on column REC_AFFIRM.affirm_flag
+  is '0还没确认，1通过，2否决';
+comment on column REC_AFFIRM.affirm_remark
+  is '面试记录';
+comment on column REC_AFFIRM.activity
+  is '活动';
+comment on column REC_AFFIRM.score
+  is '分数';
+alter table REC_AFFIRM
+  add constraint PK_REC_AFFIRM primary key (REC_AFFIRM_NO);
+alter table REC_AFFIRM
+  add constraint FK_REC_AFFIRM foreign key (REC_INTERVIEW_NO)
+  references REC_INTERVIEW (REC_INTERVIEW_NO);
+

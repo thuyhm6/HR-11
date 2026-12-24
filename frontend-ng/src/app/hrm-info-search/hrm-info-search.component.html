@@ -1,9 +1,9 @@
 <nz-card [nzBodyStyle]="{ padding: '10px' }">
   <!-- ════ Điều kiện tìm kiếm ════ -->
-  <form class="row g-2 mb-2" (ngSubmit)="search()">
+  <form class="row g-2 mb-2" (ngSubmit)="pageIndex = 1; search()">
     <div class="col-md-3">
       <label class="form-label small mb-1" for="hisKeyword">{{ 'common.search.empIdOrName' | translate:'Mã nhân viên / Họ tên' }}</label>
-      <input nz-input id="hisKeyword" name="hisKeyword" [(ngModel)]="filter.keyword" nzSize="small">
+      <app-emp-keyword-input inputId="hisKeyword" name="hisKeyword" [(ngModel)]="filter.keyword"></app-emp-keyword-input>
     </div>
     <div class="col-md-3">
       <label class="form-label small mb-1">{{ 'common.deptName' | translate:'Phòng ban' }}</label>
@@ -90,6 +90,14 @@
       <button nz-button nzSize="small" type="button" id="hisBtnClear" (click)="clearFilter()">
         <i class="bx bx-eraser"></i> {{ 'common.clearFilter' | translate:'Xóa bộ lọc' }}
       </button>
+      <ng-container *ngIf="config.editable">
+        <button nz-button nzType="primary" nzSize="small" type="button" id="hisBtnAdd" (click)="openNew()">
+          <i class="bx bx-plus"></i> {{ 'common.addNew' | translate:'Thêm mới' }}
+        </button>
+        <button nz-button nzDanger nzSize="small" type="button" id="hisBtnDelete" (click)="openDeleteConfirm()">
+          <i class="bx bx-trash"></i> {{ 'common.delete' | translate:'Xóa' }}<span *ngIf="selection.count()">&nbsp;({{ selection.count() }})</span>
+        </button>
+      </ng-container>
       <button nz-button nzSize="small" type="button" id="hisBtnExport" [disabled]="filteredRows().length === 0"
               (click)="exportExcel()">
         <i class="bx bx-export"></i> {{ 'common.exportExcel' | translate:'Xuất Excel' }}
@@ -110,6 +118,9 @@
             [nzScroll]="{ x: scrollX, y: 'calc(100vh - 380px)' }">
     <thead>
       <tr>
+        <th *ngIf="config.editable" nzLeft nzWidth="45px" [nzChecked]="selection.allChecked(hisTable.data)"
+            [nzIndeterminate]="selection.someChecked(hisTable.data)"
+            (nzCheckedChange)="selection.toggleAll(hisTable.data, $event)"></th>
         <th class="text-center" nzLeft nzWidth="60px">{{ 'common.stt' | translate:'STT' }}</th>
         <th *ngFor="let c of config.columns; trackBy: trackColumn" [nzWidth]="c.width"
             [class.text-center]="c.align === 'center'" [class.text-end]="c.align === 'right'">
@@ -118,7 +129,9 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let row of hisTable.data; let i = index">
+      <tr *ngFor="let row of hisTable.data; let i = index" [class.his-row]="config.editable" (click)="openEdit(row)">
+        <td *ngIf="config.editable" nzLeft [nzChecked]="selection.isChecked(row)"
+            (nzCheckedChange)="selection.toggle(row, $event)" (click)="$event.stopPropagation()"></td>
         <td class="text-center" nzLeft>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
         <td *ngFor="let c of config.columns; trackBy: trackColumn"
             [class.text-center]="c.align === 'center'" [class.text-end]="c.align === 'right'">{{ row[c.field] }}</td>
@@ -126,3 +139,19 @@
     </tbody>
   </nz-table>
 </nz-card>
+
+<ng-container *ngIf="config.editable">
+  <app-work-experience-form-modal (saved)="search()"></app-work-experience-form-modal>
+
+  <!-- Modal xác nhận xóa -->
+  <nz-modal [nzVisible]="deleteVisible()" [nzTitle]="'common.confirm' | translate:'Xác nhận'"
+            (nzOnCancel)="deleteVisible.set(false)" (nzOnOk)="confirmDelete()" [nzOkLoading]="deleting()"
+            [nzOkText]="'common.confirm' | translate:'Xác nhận'" [nzCancelText]="'common.cancel' | translate:'Hủy'">
+    <ng-container *nzModalContent>
+      <p class="mb-1">{{ 'hrm.empinfo.workexp.confirmDelete' | translate:'Bạn có chắc chắn muốn xóa bản ghi này?' }}</p>
+      <ul class="his-delete-list fw-bold mb-0">
+        <li *ngFor="let r of selection.rows()">{{ r.empId }} - {{ r.localName }}<span *ngIf="r.companyName"> ({{ r.companyName }})</span></li>
+      </ul>
+    </ng-container>
+  </nz-modal>
+</ng-container>

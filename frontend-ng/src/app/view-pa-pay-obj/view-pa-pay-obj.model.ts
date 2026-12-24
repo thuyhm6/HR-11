@@ -83,3 +83,17 @@ export interface EmployeeSearchDto {
   email: string;
   phone: string;
 }
+
+/** Payload POST .../payObj/import - upload danh sách NV tham gia tính lương (PaPayObjImportDto.java). */
+export interface PaPayObjImportPayload {
+  payScheduleNo: string;
+  rows: { rowNo: number; empId: string; empName: string }[];
+}
+
+/** Kết quả upload (PaPayObjImportDto.Result) - errors dạng "rowNo|CODE|empId". */
+export interface PaPayObjImportResult {
+  success: boolean;
+  inserted: number;
+  skipped: number;
+  errors: string[];
+}

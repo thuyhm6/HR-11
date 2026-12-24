@@ -52,6 +52,8 @@ public class SecurityConfig implements WebMvcConfigurer {
                                 "/error/**", "/favicon.ico",
                                 "/actuator/health", "/api/health", "/api/csrf-token",
                                 "/change-language", "/api/current-language", "/api/supported-languages",
+                                // Text đa ngôn ngữ (chỉ đọc messages*.properties) - trang login cần tải trước khi đăng nhập
+                                "/api/i18n/messages",
                                 // Bundle tĩnh của Angular (main-*.js, styles-*.css...) build ra thư mục
                                 // static root - phải public vì trình duyệt cần tải được các file này
                                 // TRƯỚC KHI có session (vd: đang ở trang /login chưa đăng nhập).
@@ -63,6 +65,10 @@ public class SecurityConfig implements WebMvcConfigurer {
                         .requestMatchers("/sy/excel/api/**")
                         .authenticated()
                         .requestMatchers("/sys/api/user/**")
+                        .hasAnyRole("ADMIN", "SYS", "HRM")
+                        // Trang Phân quyền sử dụng (view-login-user) cho phép HRM gán nhóm quyền cho user
+                        // -> HRM cần ĐỌC danh sách Nhóm quyền (chỉ GET list; thêm/sửa/xóa nhóm quyền vẫn chỉ ADMIN/SYS).
+                        .requestMatchers(HttpMethod.GET, "/sys/api/role_group/list")
                         .hasAnyRole("ADMIN", "SYS", "HRM")
                         .requestMatchers(
                                 "/api/admin/**",
@@ -183,6 +189,7 @@ public class SecurityConfig implements WebMvcConfigurer {
                     uri.equals("/change-language") ||
                     uri.equals("/api/current-language") ||
                     uri.equals("/api/supported-languages") ||
+                    uri.equals("/api/i18n/messages") ||
                     isAngularStaticAsset(uri);
         }
 

@@ -1,0 +1,91 @@
+﻿create table ESS_CARD_APPLY_TB
+(
+  apply_no          NUMBER not null,
+  person_id         VARCHAR2(30) not null,
+  apply_reason      VARCHAR2(100),
+  card_no           VARCHAR2(50),
+  r_time            DATE,
+  orderno           NUMBER,
+  current_affirm_id VARCHAR2(30),
+  id                NUMBER,
+  affirm_flag       VARCHAR2(30),
+  item_no           VARCHAR2(30),
+  ar_date_str       VARCHAR2(30),
+  from_time         DATE,
+  to_time           DATE,
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  activity          NUMBER default 1,
+  apply_time        DATE,
+  in_time           DATE,
+  out_time          DATE,
+  work_hour         VARCHAR2(20),
+  updated_ip        VARCHAR2(20),
+  created_ip        VARCHAR2(20),
+  seq               VARCHAR2(20) not null,
+  confirm_date      DATE,
+  confirm_by        VARCHAR2(20),
+  confirm_ip        VARCHAR2(20),
+  confirm_flag      VARCHAR2(20) default 0,
+  cpny_id           VARCHAR2(20),
+  hr_comment        VARCHAR2(100),
+  send_email_flag   NUMBER default 0,
+  misdocid          VARCHAR2(32),
+  misdocid_old      VARCHAR2(32),
+  attendace_flag    VARCHAR2(32)
+)
+;
+comment on table ESS_CARD_APPLY_TB
+  is '考勤异常申请';
+comment on column ESS_CARD_APPLY_TB.apply_reason
+  is '原因';
+comment on column ESS_CARD_APPLY_TB.affirm_flag
+  is '审批状态';
+comment on column ESS_CARD_APPLY_TB.item_no
+  is '考勤类型(异常)';
+comment on column ESS_CARD_APPLY_TB.ar_date_str
+  is '考勤日期 (YYYY/MM/DD)';
+comment on column ESS_CARD_APPLY_TB.from_time
+  is '开始时间(打卡)';
+comment on column ESS_CARD_APPLY_TB.to_time
+  is '结束时间';
+comment on column ESS_CARD_APPLY_TB.create_date
+  is '建立时间';
+comment on column ESS_CARD_APPLY_TB.created_by
+  is '建立者';
+comment on column ESS_CARD_APPLY_TB.update_date
+  is '变更时间';
+comment on column ESS_CARD_APPLY_TB.updated_by
+  is '变更者';
+comment on column ESS_CARD_APPLY_TB.apply_time
+  is '申请日期';
+comment on column ESS_CARD_APPLY_TB.in_time
+  is '进门卡(时间段)';
+comment on column ESS_CARD_APPLY_TB.out_time
+  is '出门卡(时间段)';
+comment on column ESS_CARD_APPLY_TB.work_hour
+  is '工作时间';
+comment on column ESS_CARD_APPLY_TB.updated_ip
+  is '变更ip';
+comment on column ESS_CARD_APPLY_TB.created_ip
+  is '创建ip';
+comment on column ESS_CARD_APPLY_TB.seq
+  is 'SEQ';
+comment on column ESS_CARD_APPLY_TB.confirm_date
+  is '确认时间';
+comment on column ESS_CARD_APPLY_TB.confirm_by
+  is '确认人';
+comment on column ESS_CARD_APPLY_TB.confirm_ip
+  is '确认ip';
+comment on column ESS_CARD_APPLY_TB.cpny_id
+  is '法人';
+comment on column ESS_CARD_APPLY_TB.hr_comment
+  is '人事意见';
+create index INDEX2_ESS_CARD_APPLY_TB on ESS_CARD_APPLY_TB (AR_DATE_STR);
+create index INDEX_ESS_CARD_APPLY_TB on ESS_CARD_APPLY_TB (PERSON_ID);
+create unique index UNI_ESS_CARD_APPLY_TB on ESS_CARD_APPLY_TB (APPLY_NO, AFFIRM_FLAG);
+alter table ESS_CARD_APPLY_TB
+  add constraint PK_ESS_CARD_APPLY_TB_SEQ primary key (SEQ);
+

@@ -1,32 +1,27 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { EmpMonthlyStatsRow, HrmDashboardSummary } from './hrm-dashboard.model';
 
-export interface EmpMonthlyStatsRow {
-  monthNum: number;
-  empCount: number;
-  newJoinerCount: number;
-  leaverCount: number;
-}
+export type { EmpMonthlyStatsRow } from './hrm-dashboard.model';
+
+const API_BASE = '/hrm/dashboard';
 
 /**
- * Gọi lại các API JSON mà login/hrm.html (Thymeleaf, đã xoá) đang dùng - không đổi backend, chỉ port
- * phần gọi/hiển thị sang Angular. Riêng /hrm/api/expiringContracts/count là API mới thêm ở
- * HomeController (bản gốc lấy số liệu này qua Model lúc render trang Thymeleaf, giờ cần expose dạng
- * JSON). API /hrm/contractInfo/api/noContract/count CHƯA từng tồn tại ở backend (gọi luôn lỗi 404 ở
- * cả bản gốc lẫn bản này) - giữ nguyên hành vi gốc (ô số lượng hiển thị "-"), không tự ý thêm logic
- * đếm mới ngoài phạm vi yêu cầu.
+ * API Dashboard HR Management System:
+ * - /hrm/dashboard/api/summary (HrmDashboardController): KPI, cơ cấu nhân sự, xu hướng chấm công, danh sách cảnh báo.
+ * - /hrm/api/empMonthlyStats (HomeController): biến động nhân sự theo tháng (+ export Excel).
  */
 @Injectable({ providedIn: 'root' })
 export class HrmDashboardService {
   constructor(private readonly http: HttpClient) {}
 
-  getExpiringContractsCount(): Observable<number> {
-    return this.http.get<number>('/hrm/api/expiringContracts/count', { withCredentials: true });
-  }
-
-  getNoContractCount(): Observable<number> {
-    return this.http.get<number>('/hrm/contractInfo/api/noContract/count', { withCredentials: true });
+  getSummary(contractDays = 30, probationDays = 30, trendDays = 14): Observable<HrmDashboardSummary> {
+    const params = new HttpParams()
+      .set('contractDays', contractDays)
+      .set('probationDays', probationDays)
+      .set('trendDays', trendDays);
+    return this.http.get<HrmDashboardSummary>(`${API_BASE}/api/summary`, { params, withCredentials: true });
   }
 
   getEmpMonthlyStats(year: number): Observable<EmpMonthlyStatsRow[]> {

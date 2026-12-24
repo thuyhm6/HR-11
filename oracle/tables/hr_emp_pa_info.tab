@@ -1,0 +1,93 @@
+﻿create table HR_EMP_PA_INFO
+(
+  person_id              VARCHAR2(30) not null,
+  bank_id                VARCHAR2(30),
+  card_no                VARCHAR2(50),
+  card_name              VARCHAR2(100),
+  bank_branch_cd         VARCHAR2(20),
+  create_date            DATE,
+  created_by             VARCHAR2(20),
+  update_date            DATE,
+  updated_by             VARCHAR2(20),
+  activity               NUMBER,
+  calc_flag              VARCHAR2(4),
+  is_calc_flag           VARCHAR2(4),
+  orderno                NUMBER,
+  bn_calc_flag           VARCHAR2(4),
+  ansal                  NUMBER,
+  base_pay               NUMBER,
+  expns_bank_acct_no     VARCHAR2(50),
+  expns_bank_brnch_nm    VARCHAR2(100),
+  expns_bank_cd          VARCHAR2(50),
+  pay_grade              VARCHAR2(50),
+  pay_step               VARCHAR2(50),
+  paymnt_term            VARCHAR2(50),
+  paymnt_tp              VARCHAR2(50),
+  varb_pay               NUMBER,
+  prob_pay_rat           NUMBER,
+  love_fund_payment_type VARCHAR2(50),
+  if_payment_love_fund   VARCHAR2(20),
+  if_payment_rent        VARCHAR2(20),
+  if_payment_medical     VARCHAR2(20),
+  if_payment_education   VARCHAR2(20),
+  c_prob_pay_rat         NUMBER,
+  update_remark          VARCHAR2(100)
+)
+;
+comment on table HR_EMP_PA_INFO
+  is '员工帐户信息(已废弃)';
+comment on column HR_EMP_PA_INFO.person_id
+  is '工号';
+comment on column HR_EMP_PA_INFO.bank_id
+  is '开户行ID';
+comment on column HR_EMP_PA_INFO.card_no
+  is '卡号';
+comment on column HR_EMP_PA_INFO.card_name
+  is '卡名';
+comment on column HR_EMP_PA_INFO.bank_branch_cd
+  is '银行所在地';
+comment on column HR_EMP_PA_INFO.calc_flag
+  is '工资计算标示,Y计算，N不计算';
+comment on column HR_EMP_PA_INFO.is_calc_flag
+  is '保险计算标示';
+comment on column HR_EMP_PA_INFO.bn_calc_flag
+  is '奖金计算标示';
+comment on column HR_EMP_PA_INFO.ansal
+  is '年薪';
+comment on column HR_EMP_PA_INFO.base_pay
+  is '基本工资';
+comment on column HR_EMP_PA_INFO.expns_bank_acct_no
+  is '费用银行账号';
+comment on column HR_EMP_PA_INFO.expns_bank_brnch_nm
+  is '费用开户行';
+comment on column HR_EMP_PA_INFO.expns_bank_cd
+  is '费用银行代码';
+comment on column HR_EMP_PA_INFO.pay_grade
+  is '工资级号';
+comment on column HR_EMP_PA_INFO.pay_step
+  is '工资级号等级';
+comment on column HR_EMP_PA_INFO.paymnt_term
+  is '付款期';
+comment on column HR_EMP_PA_INFO.paymnt_tp
+  is '付款类型';
+comment on column HR_EMP_PA_INFO.varb_pay
+  is '变动工资';
+comment on column HR_EMP_PA_INFO.prob_pay_rat
+  is 'G试用期支付比例';
+comment on column HR_EMP_PA_INFO.love_fund_payment_type
+  is '爱心基金支付方式';
+comment on column HR_EMP_PA_INFO.if_payment_love_fund
+  is '是否支付爱心基金';
+comment on column HR_EMP_PA_INFO.if_payment_rent
+  is '负担房租标志';
+comment on column HR_EMP_PA_INFO.if_payment_medical
+  is '负担医疗费标志';
+comment on column HR_EMP_PA_INFO.if_payment_education
+  is '负担教育费标志';
+comment on column HR_EMP_PA_INFO.c_prob_pay_rat
+  is 'C试用期支付比例可以修改';
+comment on column HR_EMP_PA_INFO.update_remark
+  is '修改原因';
+alter table HR_EMP_PA_INFO
+  add constraint PK_HR_EMP_PA_INFO primary key (PERSON_ID);
+

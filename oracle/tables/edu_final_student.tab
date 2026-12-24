@@ -1,0 +1,21 @@
+﻿create table EDU_FINAL_STUDENT
+(
+  final_no            NUMBER not null,
+  final_student_name  VARCHAR2(30),
+  final_student_empid VARCHAR2(30),
+  basic_no            NUMBER not null,
+  create_date         DATE,
+  created_by          VARCHAR2(30),
+  created_ip          VARCHAR2(30),
+  update_date         DATE,
+  updated_by          VARCHAR2(30),
+  updated_ip          VARCHAR2(30),
+  activity            NUMBER default 1,
+  cpny_id             VARCHAR2(30)
+)
+;
+comment on table EDU_FINAL_STUDENT
+  is '最后确定实际学员表';
+alter table EDU_FINAL_STUDENT
+  add constraint PK_EDU_FINAL_STUDENT primary key (FINAL_NO);
+

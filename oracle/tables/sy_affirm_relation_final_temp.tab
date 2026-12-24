@@ -1,0 +1,26 @@
+﻿create table SY_AFFIRM_RELATION_FINAL_TEMP
+(
+  affirm_object     NVARCHAR2(80),
+  apply_type        NVARCHAR2(80),
+  affirm_level      NVARCHAR2(10),
+  affirm_empid      NVARCHAR2(20),
+  affirm_local_name NVARCHAR2(50),
+  upload_error_msg  VARCHAR2(1000),
+  line_id           NUMBER(20),
+  result_flag       VARCHAR2(1) default 'N',
+  upload_by         VARCHAR2(10),
+  upload_date       DATE,
+  cpny_id           VARCHAR2(8)
+)
+;
+comment on table SY_AFFIRM_RELATION_FINAL_TEMP
+  is '最终确认导入临时表';
+comment on column SY_AFFIRM_RELATION_FINAL_TEMP.affirm_object
+  is '审批对象';
+comment on column SY_AFFIRM_RELATION_FINAL_TEMP.apply_type
+  is '申请类型';
+comment on column SY_AFFIRM_RELATION_FINAL_TEMP.affirm_level
+  is '审批等级';
+comment on column SY_AFFIRM_RELATION_FINAL_TEMP.affirm_empid
+  is '审批者社号';
+

@@ -1,0 +1,30 @@
+﻿create table AR_SHIFT_CHANGE
+(
+  no           NUMBER not null,
+  person_id    VARCHAR2(20),
+  cpny_id      VARCHAR2(20),
+  date_str     VARCHAR2(20),
+  activity     NUMBER(1) default 0,
+  create_date  DATE,
+  end_date_str VARCHAR2(20),
+  change_type  VARCHAR2(40),
+  updated_ip   VARCHAR2(100),
+  created_ip   VARCHAR2(100)
+)
+;
+comment on table AR_SHIFT_CHANGE
+  is '考勤班次改变记录表';
+comment on column AR_SHIFT_CHANGE.person_id
+  is '员工号';
+comment on column AR_SHIFT_CHANGE.cpny_id
+  is '公司ID';
+comment on column AR_SHIFT_CHANGE.date_str
+  is '改变日期';
+comment on column AR_SHIFT_CHANGE.end_date_str
+  is '改变结束日期';
+comment on column AR_SHIFT_CHANGE.change_type
+  is '修改类别（休假，加班，班次变更等）';
+create index AR_SHIFT_CHG_IDX1 on AR_SHIFT_CHANGE (ACTIVITY, DATE_STR, CPNY_ID);
+alter table AR_SHIFT_CHANGE
+  add constraint PK_AR_SHIFT_CHANGE primary key (NO);
+

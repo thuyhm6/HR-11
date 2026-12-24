@@ -1,0 +1,49 @@
+﻿create table HR_CONTRACT_TEMP2
+(
+  line_id             NUMBER(20),
+  empid               VARCHAR2(10),
+  contract_type       VARCHAR2(30),
+  start_contract_date VARCHAR2(30),
+  end_contract_date   VARCHAR2(30),
+  contract_number     VARCHAR2(20),
+  contract_version    VARCHAR2(30),
+  remark              VARCHAR2(200),
+  result_flag         VARCHAR2(1) default 'N',
+  upload_by           VARCHAR2(10),
+  upload_date         DATE,
+  cpny_id             VARCHAR2(8),
+  upload_error_msg    VARCHAR2(2000),
+  work_area           VARCHAR2(50),
+  total_period_08     NUMBER(10),
+  work_position       VARCHAR2(30),
+  work_content        VARCHAR2(30),
+  work_hour_type      VARCHAR2(30),
+  salary              VARCHAR2(30),
+  emp_distin          VARCHAR2(30)
+)
+;
+comment on table HR_CONTRACT_TEMP2
+  is '未签合同导入，临时表';
+comment on column HR_CONTRACT_TEMP2.contract_number
+  is '合同编号';
+comment on column HR_CONTRACT_TEMP2.contract_version
+  is '合同版本';
+comment on column HR_CONTRACT_TEMP2.remark
+  is '备注';
+comment on column HR_CONTRACT_TEMP2.upload_error_msg
+  is '错误信息';
+comment on column HR_CONTRACT_TEMP2.work_area
+  is '工作地';
+comment on column HR_CONTRACT_TEMP2.total_period_08
+  is '08年后合同次数';
+comment on column HR_CONTRACT_TEMP2.work_position
+  is '  岗位i';
+comment on column HR_CONTRACT_TEMP2.work_content
+  is '    工作内容';
+comment on column HR_CONTRACT_TEMP2.work_hour_type
+  is '  工时区分';
+comment on column HR_CONTRACT_TEMP2.salary
+  is '  工资';
+comment on column HR_CONTRACT_TEMP2.emp_distin
+  is '  区分';
+

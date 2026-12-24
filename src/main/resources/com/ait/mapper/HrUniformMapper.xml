@@ -154,6 +154,7 @@
            AND C.CPNY_ID  = #{cpnyId, jdbcType=VARCHAR}
            AND C.CHANGE_DATE &gt;= TO_DATE(#{month, jdbcType=VARCHAR}, 'YYYY-MM')
            AND C.CHANGE_DATE &lt; ADD_MONTHS(TO_DATE(#{month, jdbcType=VARCHAR}, 'YYYY-MM'), 1)
+        AND HE.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="keyword != null and keyword != ''">
            AND (
                UPPER(HE.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'

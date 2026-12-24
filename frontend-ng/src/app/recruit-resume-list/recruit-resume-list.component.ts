@@ -26,6 +26,7 @@ import {
 import { RecruitResumeListService } from './recruit-resume-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   'rrl.registerCode', 'rrl.registerInfo', 'rrl.registerType', 'rrl.registerDate', 'rrl.outline',
   'rrl.status.inProgress', 'rrl.status.completed', 'rrl.modalAddTitle', 'rrl.modalEditTitle',
@@ -65,7 +66,7 @@ function emptyForm(): ResumeForm {
 @Component({
   selector: 'app-recruit-resume-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -118,7 +119,6 @@ export class RecruitResumeListComponent implements OnInit {
       next: (list) => this.registerTypeOptions.set(list ?? []),
       error: () => this.registerTypeOptions.set([]),
     });
-    this.search();
   }
 
   private t(key: string, fallback: string): string {

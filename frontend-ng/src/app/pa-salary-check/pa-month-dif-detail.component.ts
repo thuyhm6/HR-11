@@ -11,6 +11,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { PaSalaryCheckQuery, PaSalaryCheckRow, apiError, compareBy, diff } from './pa-salary-check.model';
 import { PaSalaryCheckService } from './pa-salary-check.service';
+import { exportCell } from '../shared/excel-export.util';
 
 type DifField = keyof PaSalaryCheckRow | 'diff';
 
@@ -160,7 +161,7 @@ export class PaMonthDifDetailComponent implements OnChanges {
       return;
     }
     const headers = [this.i18n.t('common.stt', 'STT'), ...this.columns.map((c) => this.title(c))];
-    const data = rows.map((r, i) => [i + 1, ...this.columns.map((c) => this.value(r, c) ?? '')]);
+    const data = rows.map((r, i) => [i + 1, ...this.columns.map((c) => exportCell(c.field, this.value(r, c) ?? ''))]);
     writeExcel(`${this.exportName}.xlsx`, headers, data);
   }
 

@@ -1,0 +1,41 @@
+﻿create table AR_MEDICAL_DAY_TB
+(
+  seq         VARCHAR2(20) not null,
+  person_id   VARCHAR2(20),
+  cpny_id     VARCHAR2(20),
+  start_date  DATE,
+  end_date    DATE,
+  total       VARCHAR2(30),
+  remark      VARCHAR2(300),
+  activity    VARCHAR2(2),
+  create_date DATE default SYSDATE,
+  created_by  VARCHAR2(20),
+  created_ip  VARCHAR2(100),
+  update_date DATE default SYSDATE,
+  updated_by  VARCHAR2(20),
+  updated_ip  VARCHAR2(100),
+  is_locked   VARCHAR2(2),
+  apply_no    VARCHAR2(20)
+)
+;
+comment on table AR_MEDICAL_DAY_TB
+  is '医疗期天数表';
+comment on column AR_MEDICAL_DAY_TB.total
+  is 'NJ 按月份';
+comment on column AR_MEDICAL_DAY_TB.create_date
+  is 'CREATE_DATE';
+comment on column AR_MEDICAL_DAY_TB.created_by
+  is 'CREATED_BY';
+comment on column AR_MEDICAL_DAY_TB.created_ip
+  is 'CREATED_IP';
+comment on column AR_MEDICAL_DAY_TB.update_date
+  is 'UPDATE_DATE';
+comment on column AR_MEDICAL_DAY_TB.updated_by
+  is 'UPDATED_BY';
+comment on column AR_MEDICAL_DAY_TB.updated_ip
+  is 'UPDATED_IP';
+comment on column AR_MEDICAL_DAY_TB.apply_no
+  is 'ESS_LEAVE_APPLY_TB 表申请编号';
+alter table AR_MEDICAL_DAY_TB
+  add constraint MEDICAL_SEQ primary key (SEQ);
+

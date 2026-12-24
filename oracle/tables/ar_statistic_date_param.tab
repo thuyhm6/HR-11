@@ -1,0 +1,32 @@
+﻿create table AR_STATISTIC_DATE_PARAM
+(
+  param_no    VARCHAR2(30) not null,
+  stat_no     VARCHAR2(30),
+  cpny_id     VARCHAR2(20),
+  start_date  DATE,
+  end_date    DATE,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER(1),
+  orderno     NUMBER(10)
+)
+;
+comment on table AR_STATISTIC_DATE_PARAM
+  is '考勤区间参数表';
+comment on column AR_STATISTIC_DATE_PARAM.param_no
+  is '序号';
+comment on column AR_STATISTIC_DATE_PARAM.stat_no
+  is '区间序号';
+comment on column AR_STATISTIC_DATE_PARAM.cpny_id
+  is '公司ID';
+comment on column AR_STATISTIC_DATE_PARAM.start_date
+  is '开始时间';
+comment on column AR_STATISTIC_DATE_PARAM.end_date
+  is '结束时间';
+alter table AR_STATISTIC_DATE_PARAM
+  add constraint PK_AR_STATISTIC_DATE_PARAM primary key (PARAM_NO);
+alter table AR_STATISTIC_DATE_PARAM
+  add constraint UK_AR_STATISTIC_DATE_PARAM unique (STAT_NO, CPNY_ID);
+

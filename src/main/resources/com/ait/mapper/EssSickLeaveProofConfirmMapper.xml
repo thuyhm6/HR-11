@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- Xác nhận nộp giấy khám bệnh - migrate từ Hanwha_HTSV sqlAttendanceExConfirm.xml
+     (viewSickLeaveProofConfirmList / sickLeaveProofConfirm). -->
+<mapper namespace="com.ait.ess.arConfirm.mapper.EssSickLeaveProofConfirmMapper">
+
+    <resultMap id="EssSickLeaveProofConfirmResultMap" type="com.ait.ess.arConfirm.dto.EssSickLeaveProofConfirmDto">
+        <result property="applyNo"           column="APPLY_NO"/>
+        <result property="applyTime"         column="APPLY_TIME"/>
+        <result property="personId"          column="PERSON_ID"/>
+        <result property="dayHours"          column="DAY_HOURS"/>
+        <result property="leaveFromTime"     column="LEAVE_FROM_TIME"/>
+        <result property="leaveToTime"       column="LEAVE_TO_TIME"/>
+        <result property="overDay"           column="OVER_DAY"/>
+        <result property="overHour"          column="OVER_HOUR"/>
+        <result property="leaveReason"       column="LEAVE_REASON"/>
+        <result property="leaveTypeCode"     column="LEAVE_TYPE_CODE"/>
+        <result property="leaveTypeCodeName" column="LEAVE_TYPE_CODE_NAME"/>
+        <result property="applyLength"       column="APPLY_LENGTH"/>
+        <result property="confirmFlag"       column="CONFIRM_FLAG"/>
+        <result property="createdBy"         column="CREATED_BY"/>
+        <result property="createdName"       column="CREATED_NAME"/>
+        <result property="localName"         column="LOCAL_NAME"/>
+        <result property="deptNo"            column="DEPTNO"/>
+        <result property="empId"             column="EMPID"/>
+        <result property="deptName"          column="DEPT_NAME"/>
+        <result property="postGradeName"     column="POST_GRADE_NAME"/>
+        <result property="postFamilyName"    column="POST_FAMILY_NAME"/>
+        <result property="confirmBy"         column="CONFIRM_BY"/>
+        <result property="proofYn"           column="PROOF_YN"/>
+    </resultMap>
+
+    <!-- SQL base dùng chung cho countList và selectListPage.
+         Điều kiện cố định giữ nguyên bản gốc: loại nghỉ ốm ('15821','14015956','14013816'),
+         đơn chưa bị hủy/từ chối quy trình, HR chưa từ chối. -->
+    <sql id="baseQuery">
+        SELECT EL.APPLY_NO,
+               TO_CHAR(EL.APPLY_TIME, 'DD/MM/YYYY') AS APPLY_TIME,
+               EL.PERSON_ID,
+               AR_GET_DAY_HOURS(EL.PERSON_ID, TO_CHAR(EL.LEAVE_FROM_TIME, 'YYYY/MM/DD')) AS DAY_HOURS,
+               TO_CHAR(EL.LEAVE_FROM_TIME, 'DD/MM/YYYY HH24:MI') AS LEAVE_FROM_TIME,
+               TO_CHAR(EL.LEAVE_TO_TIME,   'DD/MM/YYYY HH24:MI') AS LEAVE_TO_TIME,
+               TRUNC(EL.LEAVE_TO_TIME - SYSDATE) AS OVER_DAY,
+               TRUNC(((EL.LEAVE_TO_TIME - SYSDATE) - TRUNC(EL.LEAVE_TO_TIME - SYSDATE)) * 24) AS OVER_HOUR,
+               EL.LEAVE_REASON,
+               EL.LEAVE_TYPE_CODE,
+               GET_GLOBAL_NAME(EL.LEAVE_TYPE_CODE, #{lang, jdbcType=VARCHAR}) AS LEAVE_TYPE_CODE_NAME,
+               EL.APPLY_LENGTH,
+               EL.CONFIRM_FLAG,
+               EL.CREATED_BY,
+               CASE WHEN EL.PERSON_ID &lt;&gt; EL.CREATED_BY
+                    THEN GET_LOCAL_NAME_BY_PERSONID(EL.CREATED_BY, #{cpnyId, jdbcType=VARCHAR})
+               END AS CREATED_NAME,
+               HR.LOCAL_NAME,
+               HR.DEPTNO,
+               HR.EMPID,
+               GET_DEPT_NAME(HR.DEPTNO, #{lang, jdbcType=VARCHAR}) AS DEPT_NAME,
+               GET_GLOBAL_NAME(HR.POST_GRADE_NO, #{lang, jdbcType=VARCHAR}) AS POST_GRADE_NAME,
+               GET_GLOBAL_NAME(HR.POST_FAMILY, #{lang, jdbcType=VARCHAR}) AS POST_FAMILY_NAME,
+               GET_UPDATED_INFO(EL.PROOF_CONFIRM_BY) AS CONFIRM_BY,
+               EL.PROOF_YN
+          FROM ESS_LEAVE_APPLY_TB EL
+          JOIN HR_EMPLOYEE HR ON EL.PERSON_ID = HR.PERSON_ID
+         WHERE EL.AFFIRM_FLAG NOT IN ('14014309', '14014310')
+           AND EL.PERSON_ID NOT LIKE '111111%'
+           AND EL.LEAVE_TYPE_CODE IN ('15821', '14015956', '14013816')
+           AND EL.ACTIVITY = '1'
+           AND EL.CONFIRM_FLAG &lt;&gt; '2'
+           AND EL.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+        <if test="searchDeptNo != null and searchDeptNo != ''">
+            AND EXISTS (
+                SELECT 1
+                  FROM HR_DEPARTMENT D
+                 WHERE D.DEPTNO = HR.DEPTNO
+                   AND D.ACTIVITY = 1
+                 START WITH D.DEPTNO = #{searchDeptNo, jdbcType=VARCHAR}
+               CONNECT BY PRIOR D.DEPTNO = D.PARENT_DEPT_NO
+            )
+        </if>
+        <if test="searchKey != null and searchKey != ''">
+            AND (UPPER(HR.EMPID) LIKE '%' || UPPER(#{searchKey, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{searchKey, jdbcType=VARCHAR})) || '%')
+        </if>
+        <if test="searchProofYn != null and searchProofYn != ''">
+            <choose>
+                <when test="searchProofYn == '0'.toString()">
+                    AND NVL(EL.PROOF_YN, '0') = '0'
+                </when>
+                <otherwise>
+                    AND EL.PROOF_YN = #{searchProofYn, jdbcType=VARCHAR}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="searchEmpTypeCode != null and searchEmpTypeCode != ''">
+            AND HR.EMP_TYPE_CODE = #{searchEmpTypeCode, jdbcType=VARCHAR}
+        </if>
+        <!-- Kỳ nghỉ giao với khoảng [startDate, endDate] - tương đương 3 điều kiện OR của bản gốc -->
+        <if test="startDate != null and startDate != ''">
+            AND EL.LEAVE_TO_TIME &gt;= TO_DATE(#{startDate, jdbcType=VARCHAR}, 'YYYY-MM-DD')
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND EL.LEAVE_FROM_TIME &lt; TO_DATE(#{endDate, jdbcType=VARCHAR}, 'YYYY-MM-DD') + 1
+        </if>
+    </sql>
+
+    <select id="countList" resultType="int">
+        SELECT COUNT(*) FROM (
+            <include refid="baseQuery"/>
+        )
+    </select>
+
+    <select id="selectListPage" resultMap="EssSickLeaveProofConfirmResultMap">
+        SELECT * FROM (
+            SELECT INNER_Q.*, ROWNUM AS RN FROM (
+                <include refid="baseQuery"/>
+                ORDER BY EL.APPLY_TIME DESC
+            ) INNER_Q
+            WHERE ROWNUM &lt;= #{start, jdbcType=INTEGER} + #{length, jdbcType=INTEGER}
+        ) WHERE RN &gt; #{start, jdbcType=INTEGER}
+    </select>
+
+    <update id="updateProofConfirm">
+        UPDATE ESS_LEAVE_APPLY_TB TB
+           SET TB.PROOF_YN           = #{flag, jdbcType=VARCHAR},
+               TB.PROOF_CONFIRM_DATE = SYSDATE,
+               TB.PROOF_CONFIRM_BY   = #{adminID, jdbcType=VARCHAR},
+               TB.PROOF_CONFIRM_IP   = #{adminIP, jdbcType=VARCHAR}
+         WHERE TB.APPLY_NO = #{applyNo, jdbcType=VARCHAR}
+           AND TB.CPNY_ID  = #{cpnyId, jdbcType=VARCHAR}
+    </update>
+
+</mapper>

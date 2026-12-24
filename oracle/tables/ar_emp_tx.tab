@@ -1,0 +1,51 @@
+﻿create table AR_EMP_TX
+(
+  no          NUMBER not null,
+  cpny_id     NVARCHAR2(10),
+  empid       NVARCHAR2(20),
+  person_id   NVARCHAR2(20),
+  ar_month    NVARCHAR2(6),
+  total_tx    NUMBER default 0,
+  use_tx      NUMBER default 0,
+  leave_tx    NUMBER default 0,
+  clean_tx    NUMBER default 0,
+  create_date DATE default SYSDATE,
+  created_by  NVARCHAR2(20) default 'SYS',
+  activity    CHAR(1) default 1,
+  update_date DATE,
+  updated_by  NVARCHAR2(20) default 'SYS'
+)
+;
+comment on table AR_EMP_TX
+  is '调休表';
+comment on column AR_EMP_TX.no
+  is 'SEQ';
+comment on column AR_EMP_TX.cpny_id
+  is '法人';
+comment on column AR_EMP_TX.empid
+  is '社号';
+comment on column AR_EMP_TX.ar_month
+  is '考勤月';
+comment on column AR_EMP_TX.total_tx
+  is '总调休';
+comment on column AR_EMP_TX.use_tx
+  is '已使用';
+comment on column AR_EMP_TX.leave_tx
+  is '剩余';
+comment on column AR_EMP_TX.clean_tx
+  is '清楚';
+comment on column AR_EMP_TX.create_date
+  is '创建时间';
+comment on column AR_EMP_TX.created_by
+  is '创建人';
+comment on column AR_EMP_TX.activity
+  is '是否有效';
+comment on column AR_EMP_TX.update_date
+  is '更新时间';
+comment on column AR_EMP_TX.updated_by
+  is '更新人';
+alter table AR_EMP_TX
+  add constraint PK_AR_EMP_TX primary key (NO);
+alter table AR_EMP_TX
+  add constraint UQ_AR_EMP_TX unique (PERSON_ID, AR_MONTH);
+

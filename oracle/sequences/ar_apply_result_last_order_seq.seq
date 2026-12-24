@@ -1,0 +1,7 @@
+﻿create sequence AR_APPLY_RESULT_LAST_ORDER_SEQ
+minvalue 1
+maxvalue 99999999999999999999
+start with 558601
+increment by 1
+cache 20;
+

@@ -1,0 +1,30 @@
+﻿create table AR_STA_FORMULAR
+(
+  formular_no NUMBER not null,
+  item_no     VARCHAR2(30),
+  condition   VARCHAR2(2000),
+  formular    VARCHAR2(4000),
+  cpny_id     VARCHAR2(20) not null,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER(1),
+  orderno     NUMBER(10)
+)
+;
+comment on table AR_STA_FORMULAR
+  is '汇总项目公式表';
+comment on column AR_STA_FORMULAR.formular_no
+  is '序号';
+comment on column AR_STA_FORMULAR.item_no
+  is '考汇总项目号';
+comment on column AR_STA_FORMULAR.condition
+  is '条件';
+comment on column AR_STA_FORMULAR.formular
+  is '公式';
+comment on column AR_STA_FORMULAR.cpny_id
+  is '公司ID';
+alter table AR_STA_FORMULAR
+  add constraint PK_AR_STA_FORMULAR primary key (FORMULAR_NO, CPNY_ID);
+

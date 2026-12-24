@@ -79,4 +79,12 @@ export class SstApplyAttendanceService {
     files.forEach((f) => fd.append('attachFiles', f));
     return this.http.post<SaveResult>('/ess/infoApplyAttendance/api/sstApply/save', fd, { withCredentials: true });
   }
+
+  /** Sửa đơn đã gửi: xóa đơn cũ (payload.oldApplyNo) và tạo đơn mới thay thế - /api/sstApply/resubmit. */
+  resubmit(payload: Record<string, unknown>, files: File[]): Observable<SaveResult> {
+    const fd = new FormData();
+    fd.append('data', JSON.stringify(payload));
+    files.forEach((f) => fd.append('attachFiles', f));
+    return this.http.post<SaveResult>('/ess/infoApplyAttendance/api/sstApply/resubmit', fd, { withCredentials: true });
+  }
 }

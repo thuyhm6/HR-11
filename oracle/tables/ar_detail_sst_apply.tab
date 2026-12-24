@@ -1,0 +1,67 @@
+﻿create table AR_DETAIL_SST_APPLY
+(
+  pk_no          NUMBER not null,
+  person_id      VARCHAR2(30),
+  from_time      DATE,
+  to_time        DATE,
+  ar_date_str    VARCHAR2(10),
+  ar_month_str   VARCHAR2(6),
+  quantity       NUMBER(6,2),
+  lock_yn        VARCHAR2(1),
+  date_type      NUMBER,
+  unit           VARCHAR2(20),
+  item_no        VARCHAR2(30),
+  shift_no       VARCHAR2(30),
+  status_code    VARCHAR2(30),
+  status_name    VARCHAR2(30),
+  remark         VARCHAR2(200),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  orderno        NUMBER,
+  activity       NUMBER,
+  group_id       VARCHAR2(50),
+  dept_no        VARCHAR2(50),
+  iweek          VARCHAR2(50),
+  reason         VARCHAR2(500),
+  reason_other   VARCHAR2(4000),
+  allowance      NUMBER,
+  affirm_flag    NUMBER(10),
+  confirm_flag   NUMBER,
+  created_ip     VARCHAR2(100),
+  updated_ip     VARCHAR2(100),
+  apply_no       NUMBER,
+  input_flag     NUMBER(3) default 1,
+  delete_flag    NUMBER(3) default 1,
+  null_flag      NUMBER default 1,
+  post_grade_no  VARCHAR2(20),
+  apply_lock     NUMBER default 0,
+  per_apply_lock NUMBER default 0,
+  final_date     VARCHAR2(20),
+  adjust_flag    NUMBER default 0
+)
+;
+comment on column AR_DETAIL_SST_APPLY.confirm_flag
+  is '认识确认标记';
+comment on column AR_DETAIL_SST_APPLY.apply_no
+  is '申请表编号';
+comment on column AR_DETAIL_SST_APPLY.input_flag
+  is '1保存，0不保存';
+comment on column AR_DETAIL_SST_APPLY.delete_flag
+  is '删除标记';
+comment on column AR_DETAIL_SST_APPLY.null_flag
+  is '是否为空标识：1不空;0空';
+comment on column AR_DETAIL_SST_APPLY.apply_lock
+  is '锁定标识；1：锁定；0：不锁定';
+comment on column AR_DETAIL_SST_APPLY.per_apply_lock
+  is 'TSTO用';
+comment on column AR_DETAIL_SST_APPLY.final_date
+  is '截止日期';
+comment on column AR_DETAIL_SST_APPLY.adjust_flag
+  is '倒休标识使用标识，0表示未使用的倒休，1表示使用，2表示使用半天';
+create index AR_DETAIL_SST_APPLY_IDX1 on AR_DETAIL_SST_APPLY (PERSON_ID, AR_DATE_STR, STATUS_NAME, ITEM_NO);
+create index AR_DETAIL_SST_APPLY_IDX2 on AR_DETAIL_SST_APPLY (AR_MONTH_STR, PERSON_ID, AR_DATE_STR);
+create index AR_DETAIL_SST_APPLY_IDX3 on AR_DETAIL_SST_APPLY (PERSON_ID, AR_DATE_STR, DATE_TYPE);
+create index AR_DETAIL_SST_APPLY_IDX4 on AR_DETAIL_SST_APPLY (AR_DATE_STR, PERSON_ID);
+

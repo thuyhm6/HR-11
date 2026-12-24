@@ -1,0 +1,26 @@
+﻿create table AR_DYNAMIC_GROUP
+(
+  group_no            VARCHAR2(30) not null,
+  cpny_id             VARCHAR2(20) not null,
+  description         VARCHAR2(200),
+  dept_distinguish_no NUMBER,
+  create_date         DATE,
+  created_by          VARCHAR2(20),
+  update_date         DATE,
+  updated_by          VARCHAR2(20),
+  activity            NUMBER default 1,
+  orderno             NUMBER,
+  group_id            VARCHAR2(20)
+)
+;
+comment on table AR_DYNAMIC_GROUP
+  is '动态组名称';
+comment on column AR_DYNAMIC_GROUP.group_no
+  is '动态组号';
+comment on column AR_DYNAMIC_GROUP.cpny_id
+  is '法人区分';
+comment on column AR_DYNAMIC_GROUP.description
+  is '描述';
+alter table AR_DYNAMIC_GROUP
+  add constraint PK_AR_DYNAMIC_GROUP primary key (GROUP_NO, CPNY_ID);
+

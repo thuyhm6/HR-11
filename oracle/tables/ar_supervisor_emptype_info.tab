@@ -1,0 +1,27 @@
+﻿create table AR_SUPERVISOR_EMPTYPE_INFO
+(
+  ar_supervisor_no NUMBER not null,
+  person_id        VARCHAR2(30),
+  emp_type_code    VARCHAR2(50),
+  create_date      DATE,
+  created_by       VARCHAR2(20),
+  update_date      DATE,
+  updated_by       VARCHAR2(20),
+  activity         NUMBER(1),
+  orderno          NUMBER(10)
+)
+;
+comment on table AR_SUPERVISOR_EMPTYPE_INFO
+  is '考勤员权限表-人员类型';
+comment on column AR_SUPERVISOR_EMPTYPE_INFO.ar_supervisor_no
+  is '考勤员编号';
+comment on column AR_SUPERVISOR_EMPTYPE_INFO.person_id
+  is '工号';
+comment on column AR_SUPERVISOR_EMPTYPE_INFO.emp_type_code
+  is '人员类型code';
+create index AR_SUPERVISOR_EMPTYPE_INDEX on AR_SUPERVISOR_EMPTYPE_INFO (PERSON_ID);
+alter table AR_SUPERVISOR_EMPTYPE_INFO
+  add constraint PK_AR_SUPERVISOR_EMPTYPE_INFO primary key (AR_SUPERVISOR_NO);
+alter table AR_SUPERVISOR_EMPTYPE_INFO
+  add constraint UK_AR_SUPERVISOR_EMPTYPE_INFO unique (PERSON_ID, EMP_TYPE_CODE);
+

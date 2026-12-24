@@ -25,7 +25,10 @@ import {
   UniformImportRow,
   UniformItem,
 } from './uniform-change-list.model';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   'common.search.empIdOrName', 'common.search', 'common.clearFilter', 'common.exportExcel', 'common.importExcel',
   'common.downloadTemplate', 'common.addNew', 'common.edit', 'common.delete', 'common.save', 'common.cancel',
@@ -86,7 +89,7 @@ interface FormDetail {
 @Component({
   selector: 'app-uniform-change-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -175,7 +178,6 @@ export class UniformChangeListComponent implements OnInit {
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
     this.loadItems();
-    this.search();
   }
 
   private loadItems(): void {
@@ -565,7 +567,7 @@ export class UniformChangeListComponent implements OnInit {
       ? [r?.deptName ?? '', r?.postGradeName ?? '', r?.sexName ?? '', r?.dateStarted ?? '']
       : [];
     const fixed: (string | number)[] = r
-      ? [r.empId, r.localName, ...empInfo, r.changeDate, r.reason ?? '']
+      ? [empIdCell(r.empId), r.localName, ...empInfo, r.changeDate, r.reason ?? '']
       : ['', '', ...empInfo, formatDate(new Date(), 'dd/MM/yyyy', 'vi'), ''];
     const cells: (string | number)[] = [...fixed];
     this.excelItems().forEach((item) => {

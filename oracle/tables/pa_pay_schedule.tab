@@ -1,0 +1,69 @@
+﻿create table PA_PAY_SCHEDULE
+(
+  pay_schedule_no  NUMBER not null,
+  pay_date         DATE not null,
+  salary_distin_no NUMBER not null,
+  hr_start_date    DATE,
+  hr_end_date      DATE,
+  ar_start_date    DATE,
+  ar_end_date      DATE,
+  pa_open_date     DATE,
+  pa_trans_date    DATE,
+  pa_lock_flag     NUMBER default 0,
+  confirm_date     DATE,
+  confirm_by       VARCHAR2(20),
+  confirm_ip       VARCHAR2(20),
+  relieve_date     DATE,
+  relieve_by       VARCHAR2(20),
+  relieve_ip       VARCHAR2(20),
+  create_date      DATE,
+  created_by       VARCHAR2(20),
+  created_ip       VARCHAR2(50),
+  update_date      DATE,
+  updated_by       VARCHAR2(20),
+  updated_ip       VARCHAR2(20),
+  activity         NUMBER,
+  cpny_id          VARCHAR2(20),
+  ar_lock_flag     NUMBER default 0,
+  emp_opinion      VARCHAR2(2000)
+)
+;
+comment on table PA_PAY_SCHEDULE
+  is '工资支付计划';
+comment on column PA_PAY_SCHEDULE.pay_date
+  is '工资支付日期';
+comment on column PA_PAY_SCHEDULE.salary_distin_no
+  is '工资区分NO';
+comment on column PA_PAY_SCHEDULE.hr_start_date
+  is '人员取值开始日期';
+comment on column PA_PAY_SCHEDULE.hr_end_date
+  is '人员取值结束日期';
+comment on column PA_PAY_SCHEDULE.ar_start_date
+  is '考勤取值开始日期';
+comment on column PA_PAY_SCHEDULE.ar_end_date
+  is '考勤取值结束日期';
+comment on column PA_PAY_SCHEDULE.pa_open_date
+  is '工资开放日期';
+comment on column PA_PAY_SCHEDULE.pa_trans_date
+  is '工资传票日期';
+comment on column PA_PAY_SCHEDULE.pa_lock_flag
+  is '工资确认关闭标示(0为未关闭)';
+comment on column PA_PAY_SCHEDULE.confirm_date
+  is '确认日期';
+comment on column PA_PAY_SCHEDULE.confirm_by
+  is '确认者';
+comment on column PA_PAY_SCHEDULE.confirm_ip
+  is '确认IP';
+comment on column PA_PAY_SCHEDULE.relieve_date
+  is '解除日期';
+comment on column PA_PAY_SCHEDULE.relieve_by
+  is '解除者';
+comment on column PA_PAY_SCHEDULE.relieve_ip
+  is '解除IP';
+comment on column PA_PAY_SCHEDULE.cpny_id
+  is '公司ID';
+comment on column PA_PAY_SCHEDULE.ar_lock_flag
+  is '考勤申请关闭标示(0为未关闭)';
+alter table PA_PAY_SCHEDULE
+  add constraint PK_PA_PAY_SCHEDULE primary key (PAY_SCHEDULE_NO);
+

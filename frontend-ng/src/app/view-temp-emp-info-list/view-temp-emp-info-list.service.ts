@@ -1,61 +1,40 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import {
-  DataTablesRequestPayload,
-  DataTablesResponse,
-  EmployeeSearchDto,
-  HrSpecialMatterDto,
-  HrSpecialMatterSavePayload,
-} from './view-temp-emp-info-list.model';
+import { CodeItem, HrSpecialMatterSavePayload, TempEmpPage, TempEmpSearch } from './view-temp-emp-info-list.model';
 
-const API_BASE = '/hrm/empinfo';
+const API_BASE = '/hrm/empinfo/api/tempEmpInfo';
+/** Nhóm code Phân loại thông tin: Kỳ mang thai / Kỳ thai sản / Kỳ nuôi con nhỏ / Khác. */
+const INFOR_DIS_PARENT_CODE = '14014361';
 
-/**
- * Gọi lại nguyên các API JSON đã có sẵn ở HrEmpinfoController (không đổi backend). female-employees
- * vẫn dùng đúng cơ chế DataTables server-side processing cũ (POST + DataTablesRequest/Response) -
- * chỉ đổi phía client sang nz-table (nzFrontPagination=false) thay cho jQuery DataTables. Các API
- * specialMatter/add|update|delete trả về text thuần (không phải JSON) nên phải khai báo
- * responseType: 'text', nếu không Angular sẽ báo lỗi parse dù request thành công (status 200).
- */
+/** API trang danh sách nhân viên nữ (HrTempEmpInfoController). */
 @Injectable({ providedIn: 'root' })
 export class ViewTempEmpInfoListService {
   constructor(private readonly http: HttpClient) {}
 
-  getPageList(payload: DataTablesRequestPayload): Observable<DataTablesResponse<HrSpecialMatterDto>> {
-    return this.http.post<DataTablesResponse<HrSpecialMatterDto>>(`${API_BASE}/female-employees`, payload, {
-      withCredentials: true,
+  getPage(search: TempEmpSearch, start: number, length: number): Observable<TempEmpPage> {
+    let params = new HttpParams().set('start', start).set('length', length);
+    Object.entries(search).forEach(([k, v]) => {
+      if (v) params = params.set(k, v);
     });
+    return this.http.get<TempEmpPage>(`${API_BASE}/list`, { params, withCredentials: true });
   }
 
-  addEmployee(payload: HrSpecialMatterSavePayload): Observable<string> {
-    return this.http.post(`${API_BASE}/specialMatter/add`, payload, {
-      withCredentials: true,
-      responseType: 'text',
-    });
+  insert(payload: HrSpecialMatterSavePayload): Observable<unknown> {
+    return this.http.post(`${API_BASE}/insert`, payload, { withCredentials: true });
   }
 
-  updateEmployee(payload: HrSpecialMatterSavePayload): Observable<string> {
-    return this.http.post(`${API_BASE}/specialMatter/update`, payload, {
-      withCredentials: true,
-      responseType: 'text',
-    });
+  update(payload: HrSpecialMatterSavePayload): Observable<unknown> {
+    return this.http.put(`${API_BASE}/update`, payload, { withCredentials: true });
   }
 
-  deleteEmployee(specialNo: string): Observable<string> {
-    return this.http.delete(`${API_BASE}/specialMatter/delete/${encodeURIComponent(specialNo)}`, {
-      withCredentials: true,
-      responseType: 'text',
-    });
+  delete(specialNos: string[]): Observable<unknown> {
+    return this.http.post(`${API_BASE}/delete`, specialNos, { withCredentials: true });
   }
 
-  /** Dùng chung endpoint tìm kiếm nhân viên mà changeUser.html (bản gốc) và ChangeUserComponent đang
-   *  dùng - cho modal chọn nhân viên khi thêm mới. */
-  searchEmployees(keyword: string): Observable<EmployeeSearchDto[]> {
-    let params = new HttpParams();
-    if (keyword) params = params.set('keyword', keyword);
-    return this.http.get<EmployeeSearchDto[]>(`${API_BASE}/api/employee/search`, {
-      params,
+  getInforDisCodes(): Observable<CodeItem[]> {
+    return this.http.get<CodeItem[]>('/sys/api/getCode/list', {
+      params: new HttpParams().set('parentCodeNo', INFOR_DIS_PARENT_CODE),
       withCredentials: true,
     });
   }

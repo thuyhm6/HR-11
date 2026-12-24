@@ -207,6 +207,41 @@ public class PaInputItemDataController {
         }
     }
 
+    /** Màn hình Xác nhận import: chỉ kiểm tra PA_PARAM_DATA_TEMP (đánh dấu dòng lỗi), chưa ghi bảng chính thức.
+     *  hasError=true khi có dòng lỗi -> FE hiển thị lỗi và không cho Xác nhận. */
+    @PostMapping("/inputItemData/api/importTemp/validate")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> validateImportTemp(
+            @RequestParam(required = false) String paramNo) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            String message = paInputItemDataService.validateParamDataTemp(paramNo);
+            boolean hasError = message != null && !message.isBlank();
+            response.put("success", true);
+            response.put("hasError", hasError);
+            if (hasError) response.put("message", message);
+        } catch (Exception e) {
+            log.error("Lỗi khi kiểm tra PA_PARAM_DATA_TEMP, paramNo={}: {}", paramNo, e.getMessage(), e);
+            response.put("success", false);
+            response.put("error", e.getMessage() != null ? e.getMessage() : "Lỗi hệ thống khi kiểm tra dữ liệu.");
+        }
+        return ResponseEntity.ok(response);
+    }
+
+    /** Hủy bỏ import: xóa dữ liệu temp của người upload hiện tại. */
+    @DeleteMapping("/inputItemData/api/importTemp/clear")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> clearImportTemp() {
+        try {
+            paInputItemDataService.clearParamDataTemp();
+            return ResponseEntity.ok(Map.of("success", true));
+        } catch (Exception e) {
+            log.error("Lỗi khi xóa PA_PARAM_DATA_TEMP: {}", e.getMessage(), e);
+            return ResponseEntity.internalServerError().body(Map.of("error",
+                    e.getMessage() != null ? e.getMessage() : "Lỗi hệ thống khi xóa dữ liệu tạm."));
+        }
+    }
+
     @PostMapping("/inputItemData/api/importTemp/save")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> saveImportTemp(

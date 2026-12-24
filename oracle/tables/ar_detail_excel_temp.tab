@@ -1,0 +1,25 @@
+﻿create table AR_DETAIL_EXCEL_TEMP
+(
+  empid            VARCHAR2(20),
+  local_name       VARCHAR2(20),
+  ar_date_str      VARCHAR2(20),
+  ar_month         VARCHAR2(20),
+  dept_name        VARCHAR2(60),
+  item_name        VARCHAR2(200),
+  ar_start_date    VARCHAR2(20),
+  ar_start_time    VARCHAR2(20),
+  ar_end_date      VARCHAR2(20),
+  ar_end_time      VARCHAR2(20),
+  length           VARCHAR2(20),
+  upload_error_msg VARCHAR2(1000),
+  line_id          NUMBER(20),
+  result_flag      VARCHAR2(1) default 'N',
+  upload_by        VARCHAR2(10),
+  upload_date      DATE,
+  cpny_id          VARCHAR2(8),
+  delete_yn        VARCHAR2(8) default 'N'
+)
+;
+comment on table AR_DETAIL_EXCEL_TEMP
+  is '明细导入临时表';
+

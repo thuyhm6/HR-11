@@ -1,0 +1,152 @@
+﻿create table HR_EXPERIENCE_INSIDE_Y
+(
+  exp_inside_no          NUMBER not null,
+  trans_no               VARCHAR2(40),
+  trans_code             VARCHAR2(30),
+  person_id              VARCHAR2(30) not null,
+  cpny_id                VARCHAR2(30),
+  empid                  VARCHAR2(30),
+  start_date             DATE,
+  end_date               DATE,
+  remark                 VARCHAR2(300),
+  current_affirm_id      VARCHAR2(30),
+  old_position_no        VARCHAR2(20),
+  cur_position_no        VARCHAR2(20),
+  old_post_no            VARCHAR2(50),
+  cur_post_no            VARCHAR2(30),
+  old_deptno             VARCHAR2(50),
+  cur_deptno             VARCHAR2(30),
+  old_duty_no            VARCHAR2(30),
+  cur_duty_no            VARCHAR2(30),
+  old_grade_level        VARCHAR2(30),
+  cur_grade_level        VARCHAR2(30),
+  old_work_area          VARCHAR2(30),
+  old_emp_type_code      VARCHAR2(30),
+  cur_emp_type_code      VARCHAR2(30),
+  old_post_grade_no      VARCHAR2(30),
+  cur_post_grade_no      VARCHAR2(30),
+  old_shift_no           VARCHAR2(30),
+  cur_shift_no           VARCHAR2(30),
+  old_ansal              NUMBER(10),
+  cur_ansal              NUMBER(10),
+  old_base_pay           NUMBER(10),
+  cur_base_pay           NUMBER(10),
+  old_varb_pay           NUMBER(10),
+  cur_varb_pay           NUMBER(10),
+  old_pay_grade          VARCHAR2(50),
+  cur_pay_grade          VARCHAR2(50),
+  old_pay_step           VARCHAR2(50),
+  cur_pay_step           VARCHAR2(50),
+  transfer_order_reason  VARCHAR2(300),
+  activity               NUMBER(1) default 0,
+  state                  NUMBER(1) default 0,
+  status_code            VARCHAR2(30),
+  post_no                VARCHAR2(50),
+  deptno                 VARCHAR2(50),
+  duty_no                VARCHAR2(30),
+  work_area              VARCHAR2(30),
+  work_area_name         VARCHAR2(30),
+  pay_step               INTEGER,
+  agent_post_grade_no    VARCHAR2(50),
+  post_grade_no          VARCHAR2(20),
+  position_no            VARCHAR2(20),
+  grade_level            VARCHAR2(30),
+  parttime_dept          VARCHAR2(50),
+  dept_post_grade_no     VARCHAR2(20),
+  dept_post_no           VARCHAR2(50),
+  parttime_duty          VARCHAR2(30),
+  dept_position_no       VARCHAR2(20),
+  detail_hr_diff         VARCHAR2(30),
+  sal_calculate_date     DATE,
+  trans_num              VARCHAR2(100),
+  relation_exp_inside_no NUMBER(10),
+  replace_dept           VARCHAR2(30),
+  replace_post_grade_no  VARCHAR2(30),
+  replace_post_no        VARCHAR2(30),
+  replace_duty           VARCHAR2(30),
+  replace_position_no    VARCHAR2(30),
+  positive_dates         DATE,
+  position_pause_type    VARCHAR2(30),
+  temp_cpny              VARCHAR2(30),
+  parttime_position_no   VARCHAR2(30),
+  parttime_post_grade_no VARCHAR2(30),
+  parttime_post_no       VARCHAR2(30),
+  temp_date              VARCHAR2(500),
+  sendaddress_no         VARCHAR2(30),
+  orderno                NUMBER(10),
+  create_date            DATE,
+  created_by             VARCHAR2(20),
+  update_date            DATE,
+  updated_by             VARCHAR2(20),
+  mgt_type               VARCHAR2(10) default 'C'
+)
+;
+comment on table HR_EXPERIENCE_INSIDE_Y
+  is '临时职入职表调令';
+comment on column HR_EXPERIENCE_INSIDE_Y.old_work_area
+  is '前工作地';
+comment on column HR_EXPERIENCE_INSIDE_Y.old_base_pay
+  is '前基础工资';
+comment on column HR_EXPERIENCE_INSIDE_Y.cur_base_pay
+  is '现基础工资';
+comment on column HR_EXPERIENCE_INSIDE_Y.transfer_order_reason
+  is '调令事由';
+comment on column HR_EXPERIENCE_INSIDE_Y.activity
+  is '标记这条发令是否生效: 0未生效 1已生效2裁决否定3发令取消';
+comment on column HR_EXPERIENCE_INSIDE_Y.post_no
+  is '职务代码';
+comment on column HR_EXPERIENCE_INSIDE_Y.deptno
+  is '部门序号';
+comment on column HR_EXPERIENCE_INSIDE_Y.duty_no
+  is '职责';
+comment on column HR_EXPERIENCE_INSIDE_Y.pay_step
+  is '号俸';
+comment on column HR_EXPERIENCE_INSIDE_Y.agent_post_grade_no
+  is '代理职级';
+comment on column HR_EXPERIENCE_INSIDE_Y.post_grade_no
+  is '职务等级';
+comment on column HR_EXPERIENCE_INSIDE_Y.position_no
+  is '职位';
+comment on column HR_EXPERIENCE_INSIDE_Y.grade_level
+  is '职等';
+comment on column HR_EXPERIENCE_INSIDE_Y.parttime_dept
+  is '兼职部门';
+comment on column HR_EXPERIENCE_INSIDE_Y.dept_post_grade_no
+  is 'D兼职/代职职级';
+comment on column HR_EXPERIENCE_INSIDE_Y.dept_post_no
+  is 'D兼职/代职职级名称';
+comment on column HR_EXPERIENCE_INSIDE_Y.parttime_duty
+  is '兼职职责';
+comment on column HR_EXPERIENCE_INSIDE_Y.dept_position_no
+  is 'D兼职/代职职位';
+comment on column HR_EXPERIENCE_INSIDE_Y.detail_hr_diff
+  is '详细人力区分';
+comment on column HR_EXPERIENCE_INSIDE_Y.replace_dept
+  is '代职部门';
+comment on column HR_EXPERIENCE_INSIDE_Y.replace_post_grade_no
+  is '代职职级';
+comment on column HR_EXPERIENCE_INSIDE_Y.replace_post_no
+  is '代职职级名称';
+comment on column HR_EXPERIENCE_INSIDE_Y.replace_duty
+  is '代职职责';
+comment on column HR_EXPERIENCE_INSIDE_Y.replace_position_no
+  is '代职职位';
+comment on column HR_EXPERIENCE_INSIDE_Y.positive_dates
+  is '转正日期';
+comment on column HR_EXPERIENCE_INSIDE_Y.position_pause_type
+  is '休职类型';
+comment on column HR_EXPERIENCE_INSIDE_Y.temp_cpny
+  is '借调公司';
+comment on column HR_EXPERIENCE_INSIDE_Y.parttime_position_no
+  is '兼职职位';
+comment on column HR_EXPERIENCE_INSIDE_Y.parttime_post_grade_no
+  is '兼职职级';
+comment on column HR_EXPERIENCE_INSIDE_Y.parttime_post_no
+  is '兼职职级名称';
+comment on column HR_EXPERIENCE_INSIDE_Y.temp_date
+  is '借调期间';
+comment on column HR_EXPERIENCE_INSIDE_Y.sendaddress_no
+  is '派遣地';
+alter table HR_EXPERIENCE_INSIDE_Y
+  add constraint PK_HR_EXPERIENCE_INSIDE_Y primary key (PERSON_ID, EXP_INSIDE_NO);
+

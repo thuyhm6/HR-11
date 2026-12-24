@@ -5,8 +5,8 @@
       <form class="row g-3" (ngSubmit)="search()">
         <div class="col-md-4">
           <label class="form-label">{{ 'pa.payObj.empSearch' | translate:'Mã NV/Họ tên' }}</label>
-          <input nz-input [(ngModel)]="empSearch" name="vppoEmpSearch"
-                 [placeholder]="'pa.payObj.empSearch.placeholder' | translate:'Nhập mã NV hoặc họ tên'">
+          <app-emp-keyword-input [(ngModel)]="empSearch" name="vppoEmpSearch"
+                 [placeholder]="'pa.payObj.empSearch.placeholder' | translate:'Nhập mã NV hoặc họ tên'"></app-emp-keyword-input>
         </div>
         <div class="col-md-3">
           <label class="form-label">{{ 'pa.payObj.payScheduleNo' | translate:'Kế hoạch trả lương' }}</label>
@@ -46,6 +46,13 @@
           <button nz-button nzType="default" type="button" class="vppo-btn-export" [nzLoading]="exporting()" (click)="exportExcel()">
             <i class="bx bx-export"></i> {{ 'pa.payObj.exportExcel' | translate:'Xuất Excel' }}
           </button>
+          <button nz-button type="button" (click)="downloadTemplate()">
+            <i class="bx bx-download"></i> {{ 'common.downloadTemplate' | translate:'Tải file mẫu' }}
+          </button>
+          <button nz-button type="button" [nzLoading]="importing()" (click)="openImportFile(vppoImportFile)">
+            <i class="bx bx-upload"></i> {{ 'pa.payObj.uploadEmp' | translate:'Upload danh sách NV' }}
+          </button>
+          <input #vppoImportFile type="file" accept=".xlsx,.xls" class="d-none" (change)="onImportFile($event)">
         </div>
       </form>
     </nz-card>
@@ -53,7 +60,7 @@
     <nz-card>
       <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
 
-      <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+      <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
                 [nzTotal]="recordsFiltered()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
                 [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzShowTotal]="vppoTotalTpl"
                 (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
@@ -79,7 +86,7 @@
           <tr *ngIf="!loading() && rows().length === 0">
             <td colspan="10" class="text-center text-muted">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
           </tr>
-          <tr *ngFor="let row of rows(); let i = index" [class.table-warning]="isDirty(row)">
+          <tr *ngFor="let row of qfTbl1.data; let i = index" [class.table-warning]="isDirty(row)">
             <td class="text-center">
               <label nz-checkbox [ngModel]="isChecked(row)" [ngModelOptions]="{ standalone: true }"
                      (ngModelChange)="toggleRow(row, $event)"></label>
@@ -177,6 +184,18 @@
         </tr>
       </tbody>
     </nz-table>
+  </ng-container>
+</nz-modal>
+
+<!-- Modal lỗi upload danh sách NV -->
+<nz-modal [nzVisible]="importErrors().length > 0"
+          [nzTitle]="'pa.payObj.import.failTitle' | translate:'Upload thất bại - vui lòng sửa file rồi upload lại'"
+          nzWidth="560px" (nzOnCancel)="closeImportErrors()" (nzOnOk)="closeImportErrors()"
+          [nzOkText]="'common.close' | translate:'Đóng'" [nzCancelText]="null">
+  <ng-container *nzModalContent>
+    <div class="vppo-import-errors">
+      <div *ngFor="let line of importErrors()" class="text-danger">{{ line }}</div>
+    </div>
   </ng-container>
 </nz-modal>
 

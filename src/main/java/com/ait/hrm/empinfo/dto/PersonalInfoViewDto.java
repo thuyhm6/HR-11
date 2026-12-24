@@ -64,6 +64,8 @@ public final class PersonalInfoViewDto {
         private String email;
         private String armyOrNot;
         private String obstacleOrNot;
+        /** User đăng nhập có được sửa nhân viên này không (hiện các nút "Cập nhật") - service gán, không lấy từ SQL. */
+        private boolean canEdit;
     }
 
     /** Liên hệ khẩn cấp (HR_EMERGENCY_ADDRESS - bản gốc gethrEmergencyAddressList). */

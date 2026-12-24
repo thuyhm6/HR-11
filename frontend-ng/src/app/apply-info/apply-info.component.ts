@@ -130,7 +130,6 @@ export class ApplyInfoComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.loadData();
   }
 
   search(): void {

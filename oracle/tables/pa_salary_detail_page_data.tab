@@ -1,0 +1,27 @@
+﻿create table PA_SALARY_DETAIL_PAGE_DATA
+(
+  cpny_id       VARCHAR2(30),
+  person_id     VARCHAR2(30),
+  item_type     NUMBER,
+  item_name     VARCHAR2(100),
+  item_value    NUMBER,
+  item_formular VARCHAR2(600),
+  orderno       NUMBER,
+  create_by     VARCHAR2(30),
+  create_date   DATE,
+  item_no       VARCHAR2(50)
+)
+;
+comment on table PA_SALARY_DETAIL_PAGE_DATA
+  is '工资详细明细页面数据表';
+comment on column PA_SALARY_DETAIL_PAGE_DATA.item_type
+  is '1给予项目2扣除3保险(公司)';
+comment on column PA_SALARY_DETAIL_PAGE_DATA.item_name
+  is '项目名称';
+comment on column PA_SALARY_DETAIL_PAGE_DATA.item_value
+  is '项目金额';
+comment on column PA_SALARY_DETAIL_PAGE_DATA.item_formular
+  is '项目公式';
+comment on column PA_SALARY_DETAIL_PAGE_DATA.item_no
+  is '项目NO';
+

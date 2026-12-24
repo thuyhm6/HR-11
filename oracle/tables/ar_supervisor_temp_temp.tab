@@ -1,0 +1,7 @@
+﻿create table AR_SUPERVISOR_TEMP_TEMP
+(
+  empid  VARCHAR2(20),
+  deptno VARCHAR2(30)
+)
+;
+

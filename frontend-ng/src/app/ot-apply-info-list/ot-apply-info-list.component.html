@@ -109,6 +109,7 @@
           <th nzWidth="200px">{{ 'common.reason' | translate:'Lý do' }}</th>
           <th class="text-center" nzWidth="120px">{{ 'common.approvalStatus' | translate:'Trạng thái duyệt' }}</th>
           <th class="text-center" nzWidth="120px">{{ 'common.status' | translate:'Trạng thái' }}</th>
+          <th class="text-center" nzWidth="80px" nzRight>{{ 'common.action' | translate:'Thao tác' }}</th>
         </tr>
       </thead>
       <tbody>
@@ -126,6 +127,12 @@
           <td [attr.title]="row.applyOtRemark || null">{{ row.applyOtRemark }}</td>
           <td class="text-center">{{ row.affirmFlagName || row.affirmFlag }}</td>
           <td class="text-center">{{ row.confirmFlagName }}</td>
+          <td class="text-center" nzRight (click)="$event.stopPropagation()">
+            <button *ngIf="isEditable(row)" nz-button nzType="link" nzSize="small" (click)="openEdit(row)"
+                    [attr.title]="'common.edit' | translate:'Sửa'">
+              <i class="bx bx-edit"></i> {{ 'common.edit' | translate:'Sửa' }}
+            </button>
+          </td>
         </tr>
       </tbody>
       <ng-template #oailTotalTpl let-total>
@@ -147,9 +154,24 @@
     </nz-spin>
   </ng-container>
   <ng-template #oailDetailFooter>
+    <button *ngIf="detailEditable()" nz-button (click)="editDetailRow()">
+      <i class="bx bx-edit me-1"></i>{{ 'common.edit' | translate:'Sửa' }}
+    </button>
     <button nz-button nzType="primary" (click)="printDetail()" [disabled]="detailLoading() || !detailData()">
       <i class="bx bx-printer me-1"></i>{{ 'common.print' | translate:'In' }}
     </button>
     <button nz-button (click)="closeDetail()">{{ 'common.close' | translate:'Đóng' }}</button>
   </ng-template>
+</nz-modal>
+
+<!-- Modal sửa đơn đã gửi: dùng lại form SstOtApplyInfoComponent ở chế độ sửa ("Xin phép lại" = xóa đơn cũ, tạo đơn mới).
+     @if để form được tạo mới mỗi lần mở (điền lại dữ liệu đơn đang chọn). -->
+<nz-modal [nzVisible]="!!editData()" [nzTitle]="'ess.applyEdit.titleOt' | translate:'Sửa đơn xin tăng ca'" nzWidth="70vw"
+          [nzBodyStyle]="{ 'max-height': '78vh', 'overflow-y': 'auto' }" [nzFooter]="null" [nzMaskClosable]="false"
+          (nzOnCancel)="closeEdit()">
+  <ng-container *nzModalContent>
+    @if (editData(); as ed) {
+      <app-sst-ot-apply-info [editData]="ed" (saved)="onEditSaved()"></app-sst-ot-apply-info>
+    }
+  </ng-container>
 </nz-modal>

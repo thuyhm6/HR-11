@@ -176,10 +176,10 @@
           FROM PA_SUMMARY_HTSV PA
          WHERE PA.CPNY_ID         = #{cpnyId, jdbcType=VARCHAR}
            AND PA.PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR}
+        AND PA.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="empSearch != null and empSearch != ''">
-           AND (PA.EMPID LIKE '%' || #{empSearch, jdbcType=VARCHAR} || '%'
-                OR CONVERTTOUNSIGN(UPPER(PA.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empSearch, jdbcType=VARCHAR})) || '%'
-                OR PA.ENGLISH_NAME LIKE '%' || #{empSearch, jdbcType=VARCHAR} || '%')
+           AND (UPPER(PA.EMPID) LIKE '%' || UPPER(#{empSearch, jdbcType=VARCHAR}) || '%'
+                OR CONVERTTOUNSIGN(UPPER(PA.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empSearch, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="deptNo != null and deptNo != ''">
            AND EXISTS (SELECT B1.DEPTID
@@ -383,10 +383,10 @@
                PA.SOCIAL_SICK_INS_COMPANY
           FROM PA_SUMMARY_HTSV PA
         <include refid="resultSummaryWhere"/>
+        AND PA.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="empSearch != null and empSearch != ''">
-           AND (PA.EMPID LIKE '%' || #{empSearch, jdbcType=VARCHAR} || '%'
-                OR CONVERTTOUNSIGN(UPPER(PA.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empSearch, jdbcType=VARCHAR})) || '%'
-                OR PA.ENGLISH_NAME LIKE '%' || #{empSearch, jdbcType=VARCHAR} || '%')
+           AND (UPPER(PA.EMPID) LIKE '%' || UPPER(#{empSearch, jdbcType=VARCHAR}) || '%'
+                OR CONVERTTOUNSIGN(UPPER(PA.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empSearch, jdbcType=VARCHAR})) || '%')
         </if>
          ORDER BY PA.EMPID ASC
     </select>

@@ -1,0 +1,32 @@
+﻿create table ESS_ANNUAL_LEAVE_APPLY_TB
+(
+  apply_no               NUMBER not null,
+  person_id              VARCHAR2(30),
+  apply_time             DATE,
+  annual_leave_reason    VARCHAR2(2000),
+  current_affirm_id      VARCHAR2(30),
+  annual_leave_type_no   VARCHAR2(40),
+  annual_leave_type_code VARCHAR2(40),
+  likeleave_time         DATE,
+  file_url               VARCHAR2(100),
+  dob_time               DATE,
+  expected_date          DATE,
+  spouse_birth           DATE,
+  file_name              VARCHAR2(100),
+  old_day                DATE,
+  apply_tanshu           VARCHAR2(20),
+  affirm_flag            VARCHAR2(30),
+  remark                 VARCHAR2(2000),
+  create_date            DATE,
+  created_by             VARCHAR2(20),
+  updated_by             VARCHAR2(20),
+  update_date            DATE,
+  orderno                NUMBER,
+  activity               NUMBER,
+  batch_apply_no         NUMBER,
+  batch_yn               CHAR(1) default 'N'
+)
+;
+comment on table ESS_ANNUAL_LEAVE_APPLY_TB
+  is '年假调整表';
+

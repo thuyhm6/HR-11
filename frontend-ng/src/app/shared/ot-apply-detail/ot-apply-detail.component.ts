@@ -8,6 +8,7 @@ import { I18nService } from '../../i18n/i18n.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { OtApplyDetail, OtApprovalItem } from './ot-apply-detail.model';
 
+import { TableQuickFilterDirective } from '../../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key đều dùng lại từ viewApprovaledOtInfo.jsp bản gốc - đã có đủ trong 5 file messages*.properties. */
 const I18N_KEYS = [
   'ess.infoApply.title.overtimeApply', 'ess.title.Title', 'public.title.qianzhe', 'ess.infoApply.in_order',
@@ -78,7 +79,7 @@ const OTD_PRINT_CSS = `
 @Component({
   selector: 'app-ot-apply-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzTableModule, NzTagModule, NzInputModule, TranslatePipe],
+  imports: [TableQuickFilterDirective, CommonModule, FormsModule, NzTableModule, NzTagModule, NzInputModule, TranslatePipe],
   templateUrl: './ot-apply-detail.component.html',
   styleUrl: './ot-apply-detail.component.css',
 })

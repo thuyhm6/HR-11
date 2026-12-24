@@ -20,6 +20,7 @@ import { RoleGroupRelationsPayload, RoleGroupSavePayload, SyRoleGroupDto } from 
 import { ViewRolesGroupListService } from './view-roles-group-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - toàn bộ đã có sẵn từ bản Thymeleaf gốc (namespace
  *  sys.role.viewRolesGroupList và các label/opt dùng chung của sys.role.viewRolesGroup), không cần thêm
  *  key mới. Tải trước 1 lần ở ngOnInit. */
@@ -82,7 +83,7 @@ const EMPTY_FORM: RoleGroupForm = {
 @Component({
   selector: 'app-view-roles-group-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -141,7 +142,6 @@ export class ViewRolesGroupListComponent implements OnInit {
       next: (list) => this.allRoles.set(list ?? []),
       error: () => this.allRoles.set([]),
     });
-    this.search();
   }
 
   sysTypeLabel(sysType: number | null): string {

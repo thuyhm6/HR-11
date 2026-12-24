@@ -1,0 +1,7 @@
+﻿create sequence REPORT_ITEM_SEQ
+minvalue 1
+maxvalue 9999999
+start with 421
+increment by 1
+cache 20;
+

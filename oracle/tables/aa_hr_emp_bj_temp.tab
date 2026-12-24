@@ -1,0 +1,41 @@
+﻿create table AA_HR_EMP_BJ_TEMP
+(
+  person_id           VARCHAR2(100) not null,
+  local_name          VARCHAR2(100),
+  empid               VARCHAR2(100),
+  parent_dept_name    VARCHAR2(100),
+  dept_name           VARCHAR2(100),
+  dept_leader         VARCHAR2(100),
+  post_grade_no       VARCHAR2(30),
+  post_family         VARCHAR2(100),
+  position            VARCHAR2(50),
+  duty_no             VARCHAR2(500),
+  position_no         VARCHAR2(500),
+  employee_owned      VARCHAR2(50),
+  emp_office          VARCHAR2(20),
+  emp_type_code       VARCHAR2(30),
+  date_started        VARCHAR2(50),
+  end_probation_date  VARCHAR2(50),
+  cost_statistics     VARCHAR2(10),
+  idcard_no           VARCHAR2(200),
+  dob                 VARCHAR2(30),
+  sexcode             VARCHAR2(30),
+  nationality_code    VARCHAR2(30),
+  nation_code         VARCHAR2(30),
+  safe_type_code      VARCHAR2(30),
+  safe_address_code   VARCHAR2(100),
+  marital_status_code VARCHAR2(30),
+  children_code       VARCHAR2(30),
+  home_address        VARCHAR2(200),
+  reg_place           VARCHAR2(100),
+  cellphone           VARCHAR2(200),
+  home_phone          VARCHAR2(200),
+  filenumber          VARCHAR2(50),
+  deptno              VARCHAR2(50),
+  wage_type           VARCHAR2(50),
+  work_hour_type      VARCHAR2(50)
+)
+;
+alter table AA_HR_EMP_BJ_TEMP
+  add constraint PK_AA_HR_EMP_BJ_TEMP primary key (PERSON_ID);
+

@@ -1,0 +1,60 @@
+﻿create table PA_MONTH_CONTRAST_REPORT_TEMP
+(
+  create_date            DATE,
+  created_by             VARCHAR2(50),
+  created_ip             VARCHAR2(50),
+  month_now              VARCHAR2(50),
+  month_pro              VARCHAR2(50),
+  month_pro_pro          VARCHAR2(50),
+  month_now_after        VARCHAR2(50),
+  month_now_avg          VARCHAR2(50),
+  month_pro_avg          VARCHAR2(50),
+  month_pro_pro_avg      VARCHAR2(50),
+  month_now_after_avg    VARCHAR2(50),
+  month_dif              VARCHAR2(50),
+  month_dif_avg          VARCHAR2(50),
+  item_type              NUMBER,
+  item_name              VARCHAR2(100),
+  activity               NUMBER,
+  cpny_id                VARCHAR2(50),
+  month_person_now       VARCHAR2(50),
+  month_person_pro       VARCHAR2(50),
+  month_person_pro_pro   VARCHAR2(50),
+  month_proson_dif       VARCHAR2(50),
+  input_no               VARCHAR2(50),
+  orderno                VARCHAR2(50),
+  p_or_g                 VARCHAR2(50),
+  month_person_now_after VARCHAR2(50),
+  remark                 VARCHAR2(50),
+  remark2                VARCHAR2(50)
+)
+;
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.month_now
+  is '当前月 累计';
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.month_pro
+  is '前月累计';
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.month_pro_pro
+  is '前月的前月累计';
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.month_now_after
+  is '当月的后月累计';
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.month_now_avg
+  is '当前月的人均';
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.month_pro_avg
+  is '前月的人均';
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.month_pro_pro_avg
+  is '前月的前月的人均';
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.month_now_after_avg
+  is '当月的后月的人均';
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.month_dif
+  is '差异累计';
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.month_dif_avg
+  is '差异人均';
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.item_type
+  is '类型';
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.p_or_g
+  is 'PG都查 是1 只查P是2 视察G3';
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.remark
+  is '备注 其他计税';
+comment on column PA_MONTH_CONTRAST_REPORT_TEMP.remark2
+  is '备注 其他免税';
+

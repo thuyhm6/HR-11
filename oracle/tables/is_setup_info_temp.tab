@@ -1,0 +1,48 @@
+﻿create table IS_SETUP_INFO_TEMP
+(
+  data_no      NUMBER,
+  cpny_id      VARCHAR2(20),
+  pay_area_cd  VARCHAR2(20),
+  insrarea_id  VARCHAR2(20),
+  insure_id    VARCHAR2(50),
+  insure_rate  NUMBER,
+  insure_value NUMBER,
+  remark       VARCHAR2(500),
+  upload_by    VARCHAR2(20),
+  upload_date  DATE,
+  check_flag   NUMBER,
+  check_error  VARCHAR2(1000),
+  create_date  DATE,
+  created_by   VARCHAR2(20),
+  update_date  DATE,
+  updated_by   VARCHAR2(20),
+  orderno      NUMBER,
+  activity     NUMBER,
+  carry_way    VARCHAR2(10)
+)
+;
+comment on column IS_SETUP_INFO_TEMP.data_no
+  is 'seq';
+comment on column IS_SETUP_INFO_TEMP.cpny_id
+  is '法人代码';
+comment on column IS_SETUP_INFO_TEMP.pay_area_cd
+  is '大区编码（存储BJO）';
+comment on column IS_SETUP_INFO_TEMP.insrarea_id
+  is '福利地区编号（父级code:216736）';
+comment on column IS_SETUP_INFO_TEMP.insure_id
+  is '保险代码编号（父级code:219677）';
+comment on column IS_SETUP_INFO_TEMP.insure_rate
+  is '比例';
+comment on column IS_SETUP_INFO_TEMP.insure_value
+  is '数值';
+comment on column IS_SETUP_INFO_TEMP.remark
+  is '备注';
+comment on column IS_SETUP_INFO_TEMP.upload_by
+  is '导入者';
+comment on column IS_SETUP_INFO_TEMP.upload_date
+  is '导入时间';
+comment on column IS_SETUP_INFO_TEMP.check_flag
+  is '是否验证：0：未验证；1：已验证；';
+comment on column IS_SETUP_INFO_TEMP.check_error
+  is '验证结果，提示信息';
+

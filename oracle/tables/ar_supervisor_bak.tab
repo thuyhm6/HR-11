@@ -1,0 +1,15 @@
+﻿create table AR_SUPERVISOR_BAK
+(
+  person_id   VARCHAR2(30) not null,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER,
+  orderno     NUMBER,
+  modify_yn   NUMBER,
+  created_ip  VARCHAR2(100),
+  updated_ip  VARCHAR2(100)
+)
+;
+

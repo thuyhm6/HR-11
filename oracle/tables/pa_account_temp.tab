@@ -1,0 +1,17 @@
+﻿create table PA_ACCOUNT_TEMP
+(
+  empid            VARCHAR2(30),
+  chinese_name     VARCHAR2(20),
+  calc_flag        VARCHAR2(4),
+  cpny_id          VARCHAR2(20),
+  activity         CHAR(1),
+  upload_error_msg VARCHAR2(1000),
+  line_id          NUMBER(20),
+  result_flag      VARCHAR2(1) default 'N',
+  upload_by        VARCHAR2(10),
+  upload_date      DATE,
+  update_remark    VARCHAR2(100)
+)
+;
+create index PA_ACCOUNT_TEMP_IDX1 on PA_ACCOUNT_TEMP (CPNY_ID, EMPID, UPLOAD_BY);
+

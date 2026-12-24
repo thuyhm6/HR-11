@@ -18,6 +18,7 @@ import { ArStaItemDto, ArStaItemSavePayload } from './view-summary-item.model';
 import { ViewSummaryItemService } from './view-summary-item.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - dùng lại nguyên namespace staItem.* đã chuẩn bị
  *  sẵn cho đúng trang này (trước đó chỉ có ở bản tiếng Việt, đã bổ sung đủ en/ko/zh/mặc định - xem
  *  messages_vi_VN.properties), kết hợp common.* dùng chung và key thông báo bắt buộc tên tiếng Việt đã
@@ -70,7 +71,7 @@ const EMPTY_FORM: StaItemForm = {
 @Component({
   selector: 'app-view-summary-item',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -118,7 +119,6 @@ export class ViewSummaryItemComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {

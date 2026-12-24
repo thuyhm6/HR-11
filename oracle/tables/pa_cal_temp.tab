@@ -1,0 +1,16 @@
+﻿create table PA_CAL_TEMP
+(
+  item_type       VARCHAR2(200),
+  pay_date        VARCHAR2(200),
+  empid           VARCHAR2(200),
+  local_name      VARCHAR2(200),
+  item_name_yang  VARCHAR2(200),
+  item_name_yi    VARCHAR2(200),
+  item_name_gong  VARCHAR2(200),
+  item_name_shi   VARCHAR2(200),
+  item_name_sheng VARCHAR2(200),
+  item_name_zhu   VARCHAR2(200),
+  pay_schedule_no VARCHAR2(200)
+)
+;
+

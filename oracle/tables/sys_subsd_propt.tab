@@ -1,0 +1,20 @@
+﻿create table SYS_SUBSD_PROPT
+(
+  subsd_cd          VARCHAR2(8) not null,
+  org_id            VARCHAR2(20) not null,
+  id_card_use_yn    VARCHAR2(1),
+  vac_befo_use_yn   VARCHAR2(1),
+  vac_auto_set_yn   VARCHAR2(1),
+  vac_auto_set_date VARCHAR2(8),
+  ofice_use_yn      VARCHAR2(1),
+  insr_ptn_cnt      NUMBER(3),
+  das_use_yn        VARCHAR2(1),
+  rgst_dtime        DATE,
+  updt_dtime        DATE,
+  updt_user         VARCHAR2(10),
+  use_yn            VARCHAR2(1),
+  fete_rep_email    VARCHAR2(100),
+  id_card_if_yn     VARCHAR2(1)
+)
+;
+

@@ -1,11 +1,7 @@
 .vpi-search {
+  display: inline-block;
   width: 260px;
   max-width: 100%;
-}
-
-.vpi-search .bx {
-  cursor: pointer;
-  font-size: 18px;
 }
 
 .vpi-summary {

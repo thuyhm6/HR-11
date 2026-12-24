@@ -1,0 +1,84 @@
+﻿create table EDU_PR_EVAL_EXCEL_IMP
+(
+  line_id        NUMBER(20) not null,
+  subsd_cd       VARCHAR2(8) not null,
+  pay_area_cd    VARCHAR2(10) not null,
+  empno          VARCHAR2(20) not null,
+  subjt_gr       VARCHAR2(10) not null,
+  subjt_id       VARCHAR2(20) not null,
+  grade_point    NUMBER(5,2),
+  rgst_dtime     DATE default SYSDATE,
+  updt_dtime     DATE default SYSDATE,
+  updt_user      VARCHAR2(20) not null,
+  use_yn         VARCHAR2(1) default 'Y',
+  edu_time       VARCHAR2(20),
+  edu_rm         VARCHAR2(200),
+  course_s       VARCHAR2(20),
+  lecturer_s     VARCHAR2(20),
+  nps            VARCHAR2(20),
+  subjt_time     VARCHAR2(20),
+  tcr_nm         VARCHAR2(20),
+  nps_reason     VARCHAR2(800),
+  nps_no_reason  VARCHAR2(800),
+  sales_talk     VARCHAR2(800),
+  com_club_info  VARCHAR2(800),
+  other_feedback VARCHAR2(800),
+  error_info     VARCHAR2(1000),
+  result_flag    VARCHAR2(1) default 'N',
+  branch_cd      VARCHAR2(50) not null,
+  avg_point      NUMBER(5,2)
+)
+;
+comment on column EDU_PR_EVAL_EXCEL_IMP.subsd_cd
+  is '工厂';
+comment on column EDU_PR_EVAL_EXCEL_IMP.pay_area_cd
+  is '支社';
+comment on column EDU_PR_EVAL_EXCEL_IMP.empno
+  is 'emp no';
+comment on column EDU_PR_EVAL_EXCEL_IMP.subjt_gr
+  is '课程组ID';
+comment on column EDU_PR_EVAL_EXCEL_IMP.subjt_id
+  is '课程ID';
+comment on column EDU_PR_EVAL_EXCEL_IMP.grade_point
+  is '分数';
+comment on column EDU_PR_EVAL_EXCEL_IMP.rgst_dtime
+  is 'Register date';
+comment on column EDU_PR_EVAL_EXCEL_IMP.updt_dtime
+  is 'Update date';
+comment on column EDU_PR_EVAL_EXCEL_IMP.updt_user
+  is 'Update User';
+comment on column EDU_PR_EVAL_EXCEL_IMP.use_yn
+  is 'Use YN';
+comment on column EDU_PR_EVAL_EXCEL_IMP.edu_time
+  is 'Education start date';
+comment on column EDU_PR_EVAL_EXCEL_IMP.edu_rm
+  is 'Education place';
+comment on column EDU_PR_EVAL_EXCEL_IMP.course_s
+  is 'Subject course';
+comment on column EDU_PR_EVAL_EXCEL_IMP.lecturer_s
+  is 'Lecturer';
+comment on column EDU_PR_EVAL_EXCEL_IMP.nps
+  is 'NPS';
+comment on column EDU_PR_EVAL_EXCEL_IMP.subjt_time
+  is '课时';
+comment on column EDU_PR_EVAL_EXCEL_IMP.tcr_nm
+  is '讲师姓名';
+comment on column EDU_PR_EVAL_EXCEL_IMP.nps_reason
+  is 'NPS推荐理由';
+comment on column EDU_PR_EVAL_EXCEL_IMP.nps_no_reason
+  is 'NPS不推荐理由';
+comment on column EDU_PR_EVAL_EXCEL_IMP.sales_talk
+  is 'Sales Talk内容';
+comment on column EDU_PR_EVAL_EXCEL_IMP.com_club_info
+  is '竞争社信息';
+comment on column EDU_PR_EVAL_EXCEL_IMP.other_feedback
+  is '促销员其他反馈';
+comment on column EDU_PR_EVAL_EXCEL_IMP.error_info
+  is '错误FLAG';
+comment on column EDU_PR_EVAL_EXCEL_IMP.branch_cd
+  is '支社序号';
+comment on column EDU_PR_EVAL_EXCEL_IMP.avg_point
+  is 'online 和offline 课程的加权分数';
+alter table EDU_PR_EVAL_EXCEL_IMP
+  add primary key (LINE_ID, SUBSD_CD, PAY_AREA_CD, SUBJT_GR, SUBJT_ID, EMPNO, UPDT_USER);
+

@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzInputModule } from 'ng-zorro-antd/input';
@@ -11,9 +11,10 @@ import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
-import { ApproverInfo, CodeItem, EssBasicInfoDto, VacationInfoMap } from './sst-apply-attendance.model';
+import { ApproverInfo, CodeItem, EssBasicInfoDto, SstLeaveEditData, VacationInfoMap } from './sst-apply-attendance.model';
 import { SstApplyAttendanceService } from './sst-apply-attendance.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Key gốc của viewSSTApplyAttendance.jsp (đã có đủ 5 file properties) + key card thông tin NV đang dùng chung. */
 const I18N_KEYS = [
   'essEmpCard.localName', 'essEmpCard.empId', 'essEmpCard.deptName', 'essEmpCard.headDept',
@@ -31,6 +32,7 @@ const I18N_KEYS = [
   'alert.message.CHANJIAZUIDUOYIBAIBASHITIAN.b', 'alert.message.YOUXINSANGJIAZUIDUOSANTIAN.b',
   'alert.message.ess.infoApply.applyTimeCanNotLessThanMinValue', 'alert.message.pleaseFirstSetRuler.b',
   'ess.message.confirm_sava', 'alert.message.save_success', 'alert.message.add_fail', 'js.upload.msg.firstSelectDelete',
+  'ess.applyEdit.resubmit', 'ess.applyEdit.confirm', 'ess.applyEdit.hint',
 ];
 
 /** Giờ 00..23, phút theo đúng <select fromTime_fen> bản gốc. */
@@ -60,7 +62,7 @@ interface AttachItem {
 @Component({
   selector: 'app-sst-apply-attendance',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -77,7 +79,14 @@ interface AttachItem {
 })
 export class SstApplyAttendanceComponent implements OnInit {
   readonly hours = HOURS;
-  readonly minutes = MINUTES;
+  /** Mảng riêng mỗi instance - ở chế độ sửa có thể phải chèn thêm phút của đơn cũ không nằm trong MINUTES. */
+  minutes = [...MINUTES];
+
+  /** Chế độ sửa (nhúng trong modal của trang Chi tiết nghỉ phép): có dữ liệu đơn cũ thì "Xin phép lại" sẽ xóa
+   *  đơn cũ và tạo đơn mới thay thế (/api/sstApply/resubmit). */
+  readonly editData = input<SstLeaveEditData | null>(null);
+  /** Phát ra khi xin phép lại thành công - trang cha đóng modal và tải lại danh sách. */
+  readonly saved = output<void>();
   readonly LEAVE_ANNUAL = LEAVE_ANNUAL;
 
   readonly basicInfo = signal<EssBasicInfoDto | null>(null);
@@ -115,6 +124,7 @@ export class SstApplyAttendanceComponent implements OnInit {
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
     this.resetTimes();
+    this.applyEditData();
     this.api.getCodeList('21').subscribe({ next: (list) => this.leaveTypeOptions.set(list ?? []), error: () => undefined });
     this.api.getVacationInfo().subscribe({ next: (data) => this.vacInfo.set(data), error: () => undefined });
     this.api.getBasicInfo().subscribe((data) => {
@@ -123,6 +133,40 @@ export class SstApplyAttendanceComponent implements OnInit {
       this.localName = data?.localName || '';
       this.loadApprovers();
     });
+  }
+
+  get isEdit(): boolean {
+    return !!this.editData();
+  }
+
+  /** Điền sẵn form theo đơn cũ (chế độ sửa) rồi tính lại thời lượng + tuyến duyệt. */
+  private applyEditData(): void {
+    const d = this.editData();
+    if (!d) return;
+    this.leaveTypeCode = d.leaveTypeCode || null;
+    this.reason = d.reason || '';
+    this.fromDate = this.parseDmy(d.fromDate) ?? this.fromDate;
+    this.toDate = this.parseDmy(d.toDate) ?? this.toDate;
+    [this.fromHour, this.fromMinute] = this.splitHm(d.fromTime, this.fromHour, this.fromMinute);
+    [this.toHour, this.toMinute] = this.splitHm(d.toTime, this.toHour, this.toMinute);
+    this.calcLength();
+  }
+
+  /** Tách 'HH:mm'; phút không có trong danh sách chọn thì chèn thêm để hiển thị đúng giá trị đơn cũ. */
+  private splitHm(value: string | null | undefined, defHour: string, defMinute: string): [string, string] {
+    const m = (value || '').match(/^(\d{1,2}):(\d{2})/);
+    if (!m) return [defHour, defMinute];
+    const hour = m[1].padStart(2, '0');
+    const minute = m[2];
+    if (!this.minutes.includes(minute)) {
+      this.minutes = [...this.minutes, minute].sort();
+    }
+    return [hour, minute];
+  }
+
+  private parseDmy(value: string | null | undefined): Date | null {
+    const m = (value || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    return m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])) : null;
   }
 
   private t(key: string, fallback: string): string {
@@ -248,8 +292,10 @@ export class SstApplyAttendanceComponent implements OnInit {
       return;
     }
     this.modal.confirm({
-      nzTitle: this.t('ess.infoApply.title.apply', 'Xin phép'),
-      nzContent: this.t('ess.message.confirm_sava', 'Đồng ý lưu không?'),
+      nzTitle: this.isEdit ? this.t('ess.applyEdit.resubmit', 'Xin phép lại') : this.t('ess.infoApply.title.apply', 'Xin phép'),
+      nzContent: this.isEdit
+        ? this.t('ess.applyEdit.confirm', 'Đơn cũ sẽ bị xóa và thay thế bằng đơn mới này. Tiếp tục?')
+        : this.t('ess.message.confirm_sava', 'Đồng ý lưu không?'),
       nzOnOk: () => this.doSubmit(),
     });
   }
@@ -276,8 +322,10 @@ export class SstApplyAttendanceComponent implements OnInit {
 
   private doSubmit(): void {
     this.submitting.set(true);
+    const edit = this.editData();
     const payload = {
       applyNo: '',
+      oldApplyNo: edit?.applyNo ?? '',
       personId: this.personId,
       localName: this.localName,
       leaveTypeCode: this.leaveTypeCode,
@@ -286,11 +334,17 @@ export class SstApplyAttendanceComponent implements OnInit {
       applyLength: String(this.applyLength),
       leaveReason: this.reason,
     };
-    this.api.save(payload, this.attachments().map((a) => a.file)).subscribe({
+    const files = this.attachments().map((a) => a.file);
+    const request$ = edit ? this.api.resubmit(payload, files) : this.api.save(payload, files);
+    request$.subscribe({
       next: (res) => {
         this.submitting.set(false);
         if (res?.success) {
           this.message.success(res.message || this.t('alert.message.save_success', 'Lưu thành công!'));
+          if (edit) {
+            this.saved.emit();
+            return;
+          }
           this.resetForm();
         } else {
           this.showError(res?.error || this.t('alert.message.add_fail', 'Thêm thất bại!'));

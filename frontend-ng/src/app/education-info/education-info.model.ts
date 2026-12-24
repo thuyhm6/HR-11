@@ -1,6 +1,6 @@
 /** Tương ứng với HrEducation.java (danh sách chính, đầy đủ field cho form thêm/sửa) - đã có đủ field
  *  cần cho form sửa, không cần gọi thêm GET /api/education/{educNo} như bản gốc. startDate/endDate là
- *  String (định dạng YYYYMMDD) chứ không phải LocalDate - giữ nguyên input text như bản gốc. */
+ *  String (định dạng MM/YYYY) chứ không phải LocalDate - giữ nguyên input text như bản gốc. */
 export interface HrEducationDto {
   educNo: number;
   personId: string;

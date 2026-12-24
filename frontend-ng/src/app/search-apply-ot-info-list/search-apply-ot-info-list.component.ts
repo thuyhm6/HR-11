@@ -16,7 +16,10 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { AuthDeptNode, CodeItem, ItemOption, SearchApplyOtRow, ShiftOption } from './search-apply-ot-info-list.model';
 import { SearchApplyOtInfoListService } from './search-apply-ot-info-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'common.search.empIdOrName', 'common.placeholder.enterEmpId', 'common.deptName', 'common.select',
@@ -41,7 +44,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-search-apply-ot-info-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -90,7 +93,6 @@ export class SearchApplyOtInfoListComponent implements OnInit {
     this.i18n.loadKeys(I18N_KEYS);
     this.loadDeptTree();
     this.loadCodeOptions();
-    this.search();
   }
 
   search(): void {
@@ -151,7 +153,7 @@ export class SearchApplyOtInfoListComponent implements OnInit {
       this.i18n.t('common.status', 'Trạng thái'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.arDateStr, r.dateTypeRealName, r.empId, r.localName, r.deptName, r.postGradeName,
+      i + 1, r.arDateStr, r.dateTypeRealName, empIdCell(r.empId), r.localName, r.deptName, r.postGradeName,
       r.postFamilyName, r.shiftName, r.itemName, r.fromTime, r.toTime, r.quantity, r.unit,
       r.statusName,
     ]);

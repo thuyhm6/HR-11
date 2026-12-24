@@ -1,0 +1,40 @@
+﻿create table HR_ALLOWANCE
+(
+  allowance_id         NUMBER,
+  person_id            VARCHAR2(20) not null,
+  change_date          DATE not null,
+  position_allowance   NUMBER(20,4),
+  job_allowance        NUMBER(20,4),
+  license_allowance    NUMBER(20,4),
+  title_allowance      NUMBER(20,4),
+  family_allowance     NUMBER(20,4),
+  percent_allowance    NUMBER(5,2),
+  start_date           VARCHAR2(20),
+  valid_month          NUMBER(4,2),
+  demo_allowance       VARCHAR2(200),
+  create_date          DATE,
+  created_by           VARCHAR2(20),
+  update_date          DATE,
+  updated_by           VARCHAR2(20),
+  activity             NUMBER(1),
+  orderno              NUMBER(10),
+  position_allowance_c NUMBER(20,4)
+)
+;
+comment on table HR_ALLOWANCE
+  is 'G系统的津贴发令表';
+comment on column HR_ALLOWANCE.allowance_id
+  is '自增长';
+comment on column HR_ALLOWANCE.person_id
+  is '员工号';
+comment on column HR_ALLOWANCE.percent_allowance
+  is '支付比例';
+comment on column HR_ALLOWANCE.start_date
+  is '发令日期';
+comment on column HR_ALLOWANCE.valid_month
+  is '有效月数';
+comment on column HR_ALLOWANCE.demo_allowance
+  is '备注';
+alter table HR_ALLOWANCE
+  add constraint PK_HR_ALLOWANCE primary key (PERSON_ID, CHANGE_DATE);
+

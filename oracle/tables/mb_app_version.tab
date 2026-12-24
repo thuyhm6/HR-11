@@ -1,0 +1,14 @@
+﻿create table MB_APP_VERSION
+(
+  platform       VARCHAR2(20) not null,
+  min_version    VARCHAR2(20) not null,
+  latest_version VARCHAR2(20) not null,
+  download_url   VARCHAR2(500),
+  release_note   VARCHAR2(2000),
+  update_date    DATE default SYSDATE,
+  updated_by     VARCHAR2(50)
+)
+;
+alter table MB_APP_VERSION
+  add constraint PK_MB_APP_VERSION primary key (PLATFORM);
+

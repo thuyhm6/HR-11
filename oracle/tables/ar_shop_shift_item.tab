@@ -1,0 +1,14 @@
+﻿create table AR_SHOP_SHIFT_ITEM
+(
+  item_no   VARCHAR2(20) not null,
+  item_name VARCHAR2(50),
+  cpny_id   VARCHAR2(20) not null,
+  emp_type  VARCHAR2(20) not null,
+  order_no  NUMBER
+)
+;
+comment on table AR_SHOP_SHIFT_ITEM
+  is '店铺排班员工类型';
+alter table AR_SHOP_SHIFT_ITEM
+  add constraint PK_AR_SHOP_SHIFT_ITEM primary key (ITEM_NO, CPNY_ID, EMP_TYPE);
+

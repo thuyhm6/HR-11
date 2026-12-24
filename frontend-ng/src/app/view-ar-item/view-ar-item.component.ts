@@ -18,6 +18,7 @@ import { ArItemDto, ArItemSavePayload, CodeItem } from './view-ar-item.model';
 import { ViewArItemService } from './view-ar-item.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Combo Mã nhóm hạng mục lấy theo parentCodeNo=1429 (xem viewArItem.html gốc, data-parent-code="1429"). */
 const ITEM_GROUP_PARENT_CODE = '1429';
 
@@ -76,7 +77,7 @@ const EMPTY_FORM: ArItemForm = {
 @Component({
   selector: 'app-view-ar-item',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -126,7 +127,6 @@ export class ViewArItemComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
     this.api.getCodeList(ITEM_GROUP_PARENT_CODE).subscribe({
       next: (list) => this.itemGroupOptions.set(list ?? []),
       error: () => this.itemGroupOptions.set([]),

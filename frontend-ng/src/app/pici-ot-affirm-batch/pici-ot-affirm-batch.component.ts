@@ -20,6 +20,7 @@ import { NzSpinModule } from 'ng-zorro-antd/spin';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
+import { LEGACY_TEMPLATE_EXPORT_I18N_KEYS, LegacyTemplateExportService } from '../shared/legacy-template-export.service';
 import { TabService } from '../shell/tab.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { OtApplyDetailComponent } from '../shared/ot-apply-detail/ot-apply-detail.component';
@@ -31,7 +32,10 @@ import { AttendanceExBatchInfoService } from '../attendance-ex-batch-info/attend
 import { AuthDeptNode, CodeItem, ShiftOption } from '../attendance-ex-batch-info/attendance-ex-batch-info.model';
 import { PiciOtAffirmBatchService } from './pici-ot-affirm-batch.service';
 import { PiciOtApiRow, PiciOtPayload, PiciOtRow, PiciOtValidateInfo } from './pici-ot-affirm-batch.model';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới là key gốc của viewPiciOtAffirmLBatchList.jsp, đã có sẵn đủ 5 file messages*.properties. */
 const I18N_KEYS = [
   'hrm.empinfo.nameAndEmpid', 'hr.viewPersonalInfo.title.DEPTNAME', 'org.title.DATE',
@@ -157,7 +161,7 @@ function buildBaseTimes(spacing: number, extras: string[]): string[] {
 @Component({
   selector: 'app-pici-ot-affirm-batch',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -240,6 +244,9 @@ export class PiciOtAffirmBatchComponent implements OnInit {
   /** Dòng đang chọn nhân viên qua popup. */
   private pickerRow: PiciOtRow | null = null;
 
+  private readonly templateExport = inject(LegacyTemplateExportService);
+  readonly exportingTemplate = signal(false);
+
   constructor(
     private readonly api: PiciOtAffirmBatchService,
     private readonly otApi: OtApplyBatchInfoService,
@@ -252,7 +259,7 @@ export class PiciOtAffirmBatchComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.i18n.loadKeys(I18N_KEYS);
+    this.i18n.loadKeys([...I18N_KEYS, ...LEGACY_TEMPLATE_EXPORT_I18N_KEYS]);
     // Mặc định Từ ngày = Đến ngày = hôm nay - đúng START_DATE/END_DATE bản gốc.
     this.startDate = new Date();
     this.endDate = new Date();
@@ -262,9 +269,13 @@ export class PiciOtAffirmBatchComponent implements OnInit {
     this.lookupApi.getCodeList(AFFIRM_FLAG_PARENT_CODE).subscribe({ next: (list) => this.affirmFlagOptions.set(list ?? []), error: () => undefined });
     this.lookupApi.getCodeList(EMP_OFFICE_PARENT_CODE).subscribe({ next: (list) => this.empOfficeOptions.set(list ?? []), error: () => undefined });
     // Menu có tham số deleteYN=Y (vd ?deleteYN=Y&CONFIRM_FLAG=1101): xóa các dòng trống do người đăng nhập
-    // tạo trước khi tải danh sách - chỉ áp dụng lần tải đầu khi mở menu, bấm Tìm kiếm sau đó không xóa.
-    this.search(this.route.snapshot.queryParamMap.get('deleteYN')?.toUpperCase() === 'Y');
+    // tạo trước khi tải danh sách - chỉ áp dụng lần Tìm kiếm đầu tiên sau khi mở menu, các lần sau không xóa.
+    // Không tự tìm kiếm khi mở trang - chỉ tìm khi người dùng bấm nút Tìm kiếm.
+    this.pendingDeleteEmptyRows = this.route.snapshot.queryParamMap.get('deleteYN')?.toUpperCase() === 'Y';
   }
+
+  /** Cờ deleteYN=Y từ menu, dùng 1 lần cho lần Tìm kiếm đầu tiên. */
+  private pendingDeleteEmptyRows = false;
 
   private t(key: string, fallback: string): string {
     return this.i18n.t(key, fallback);
@@ -278,18 +289,15 @@ export class PiciOtAffirmBatchComponent implements OnInit {
   // ==================== Tra cứu ====================
 
   search(deleteEmptyRows = false): void {
+    if (this.pendingDeleteEmptyRows) {
+      deleteEmptyRows = true;
+      this.pendingDeleteEmptyRows = false;
+    }
     this.loading.set(true);
     this.errorMessage.set(null);
     this.api
       .getList({
-        keyword: this.keyword.trim(),
-        deptNos: this.expandDeptSelection(this.deptNos).join(','),
-        startDate: this.formatDmy(this.startDate),
-        endDate: this.formatDmy(this.endDate),
-        shiftNo: this.shiftNo ?? '',
-        searchOtTypeCode: this.otTypeCode ?? '',
-        searchAffirmFlag: this.affirmFlag ?? '',
-        cancelFlag: this.cancelFlag ? '1' : '',
+        ...this.listFilter(),
         deleteYN: deleteEmptyRows ? 'Y' : '',
       })
       .subscribe({
@@ -876,6 +884,32 @@ export class PiciOtAffirmBatchComponent implements OnInit {
     });
   }
 
+  /** Bộ lọc hiện tại - dùng chung cho API list và nút "Xuất theo mẫu" (cùng tên field với tham số API list). */
+  private listFilter() {
+    return {
+      keyword: this.keyword.trim(),
+      deptNos: this.expandDeptSelection(this.deptNos).join(','),
+      startDate: this.formatDmy(this.startDate),
+      endDate: this.formatDmy(this.endDate),
+      shiftNo: this.shiftNo ?? '',
+      searchOtTypeCode: this.otTypeCode ?? '',
+      searchAffirmFlag: this.affirmFlag ?? '',
+      cancelFlag: this.cancelFlag ? '1' : '',
+    };
+  }
+
+  /**
+   * Xuất Excel theo file mẫu gốc Hanwha_HTSV templates/report/128.xlsx (bản gốc: SQL_SEQMEAN=128) - toàn bộ dữ liệu
+   * theo bộ lọc hiện tại, backend chạy lại query của màn hình (ScreenListReportDataProvider).
+   */
+  exportTemplate(): void {
+    this.exportingTemplate.set(true);
+    this.templateExport.export('128', this.listFilter()).subscribe({
+      next: () => this.exportingTemplate.set(false),
+      error: () => this.exportingTemplate.set(false),
+    });
+  }
+
   /** Xuất Excel danh sách đang hiển thị (client-side) - thay /disc/autoExcel/exportLOtImportExcel bản gốc. */
   exportExcel(): void {
     const tl = (l: [string, string]) => this.t(l[0], l[1]);
@@ -883,7 +917,7 @@ export class PiciOtAffirmBatchComponent implements OnInit {
     // [tiêu đề, giá trị] - bộ cột theo đúng bảng của từng trang gốc
     const cols: [string, (r: PiciOtRow, i: number) => string | number][] = [
       ['NO', (_, i) => i + 1],
-      [this.t('ess.infoApply.EMPID', 'Mã nhân viên'), (r) => r.empId ?? ''],
+      [this.t('ess.infoApply.EMPID', 'Mã nhân viên'), (r) => empIdCell(r.empId ?? '')],
       [tl(this.L.name), (r) => r.localName ?? ''],
       [this.t('ess.infoApply.DEPT', 'Phòng ban'), (r) => r.deptName ?? ''],
       [this.t('hr.viewPersonalInfo.title.banzu', 'Ca'), (r) => this.shiftLabel(r)],

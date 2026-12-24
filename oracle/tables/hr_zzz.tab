@@ -1,0 +1,15 @@
+﻿create table HR_ZZZ
+(
+  empid        VARCHAR2(50),
+  person_id    VARCHAR2(100),
+  work_address VARCHAR2(100),
+  gongsiname   VARCHAR2(100),
+  sdate        VARCHAR2(100),
+  edate        VARCHAR2(50),
+  zhiwu        VARCHAR2(50),
+  zzzzz        VARCHAR2(50),
+  zzzz         VARCHAR2(50),
+  zzz          VARCHAR2(100)
+)
+;
+

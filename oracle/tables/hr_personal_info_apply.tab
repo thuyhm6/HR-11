@@ -1,0 +1,175 @@
+﻿create table HR_PERSONAL_INFO_APPLY
+(
+  person_no               VARCHAR2(20) not null,
+  final_degree_code       VARCHAR2(30),
+  sexcode                 VARCHAR2(30),
+  dob                     DATE,
+  nation_code             VARCHAR2(30),
+  nationality_code        VARCHAR2(30) default 'CHI' not null,
+  marital_status_code     VARCHAR2(30),
+  wedding_date            DATE,
+  idcard_no               VARCHAR2(100),
+  home_address            VARCHAR2(200),
+  email                   VARCHAR2(100),
+  reg_type_code           VARCHAR2(50),
+  reg_place               VARCHAR2(100),
+  office_phone            VARCHAR2(40),
+  home_phone              VARCHAR2(40),
+  cellphone               VARCHAR2(40),
+  photo_path              VARCHAR2(100),
+  house_tp                VARCHAR2(20),
+  wedd_date               DATE,
+  create_date             DATE,
+  created_by              VARCHAR2(20),
+  update_date             DATE,
+  updated_by              VARCHAR2(20),
+  orderno                 NUMBER(10),
+  activity                NUMBER(1),
+  residential_distinction VARCHAR2(30),
+  exist_single            VARCHAR2(40),
+  sing_id                 VARCHAR2(30),
+  company_phone           VARCHAR2(40),
+  email_second            VARCHAR2(100),
+  file_location           VARCHAR2(100),
+  file_enter              DATE,
+  file_out                DATE,
+  created_ip              VARCHAR2(100),
+  updated_ip              VARCHAR2(100),
+  contact_phone           VARCHAR2(50),
+  ext                     VARCHAR2(50),
+  interested              VARCHAR2(100),
+  old_department          VARCHAR2(30),
+  add_add                 VARCHAR2(30),
+  character_code          VARCHAR2(40),
+  name                    VARCHAR2(20),
+  middle                  VARCHAR2(20),
+  lastname                VARCHAR2(20),
+  othername               VARCHAR2(20),
+  update_person_id        VARCHAR2(20),
+  apply_type              NUMBER default 2,
+  ess_type_code           VARCHAR2(20) default 14013945,
+  person_id               VARCHAR2(20),
+  children_code           VARCHAR2(100),
+  long_term               VARCHAR2(30),
+  callback                VARCHAR2(100),
+  earror                  VARCHAR2(100),
+  idcard_start_date       VARCHAR2(50),
+  issuing_authority       VARCHAR2(100),
+  cv_update_status        VARCHAR2(50),
+  origin                  VARCHAR2(100),
+  religion                VARCHAR2(50),
+  political_outlook       VARCHAR2(50),
+  obstacle_or_not         VARCHAR2(50),
+  army_or_not             VARCHAR2(50),
+  apply_no                VARCHAR2(20)
+)
+;
+comment on table HR_PERSONAL_INFO_APPLY
+  is '员工个人信息表';
+comment on column HR_PERSONAL_INFO_APPLY.person_no
+  is ' ';
+comment on column HR_PERSONAL_INFO_APPLY.final_degree_code
+  is '最终学历';
+comment on column HR_PERSONAL_INFO_APPLY.sexcode
+  is '性别';
+comment on column HR_PERSONAL_INFO_APPLY.dob
+  is '生日';
+comment on column HR_PERSONAL_INFO_APPLY.nation_code
+  is '民族';
+comment on column HR_PERSONAL_INFO_APPLY.nationality_code
+  is '国籍';
+comment on column HR_PERSONAL_INFO_APPLY.marital_status_code
+  is '结婚状态';
+comment on column HR_PERSONAL_INFO_APPLY.wedding_date
+  is '结婚日期';
+comment on column HR_PERSONAL_INFO_APPLY.idcard_no
+  is '身份证号';
+comment on column HR_PERSONAL_INFO_APPLY.home_address
+  is '现住址(邮编)';
+comment on column HR_PERSONAL_INFO_APPLY.email
+  is '公司邮件';
+comment on column HR_PERSONAL_INFO_APPLY.reg_type_code
+  is '户口性质';
+comment on column HR_PERSONAL_INFO_APPLY.reg_place
+  is '户口所在地(邮编)';
+comment on column HR_PERSONAL_INFO_APPLY.office_phone
+  is '办公室电话';
+comment on column HR_PERSONAL_INFO_APPLY.home_phone
+  is '家庭电话';
+comment on column HR_PERSONAL_INFO_APPLY.cellphone
+  is '手机';
+comment on column HR_PERSONAL_INFO_APPLY.photo_path
+  is '照片路径';
+comment on column HR_PERSONAL_INFO_APPLY.house_tp
+  is '户口类型';
+comment on column HR_PERSONAL_INFO_APPLY.wedd_date
+  is '结婚纪念日';
+comment on column HR_PERSONAL_INFO_APPLY.residential_distinction
+  is '住宅区分';
+comment on column HR_PERSONAL_INFO_APPLY.exist_single
+  is 'Single有无';
+comment on column HR_PERSONAL_INFO_APPLY.sing_id
+  is 'Single ID';
+comment on column HR_PERSONAL_INFO_APPLY.company_phone
+  is '会社电话';
+comment on column HR_PERSONAL_INFO_APPLY.email_second
+  is '第二邮箱';
+comment on column HR_PERSONAL_INFO_APPLY.file_location
+  is '档案所在地';
+comment on column HR_PERSONAL_INFO_APPLY.file_enter
+  is '档案转入';
+comment on column HR_PERSONAL_INFO_APPLY.file_out
+  is '档案转出';
+comment on column HR_PERSONAL_INFO_APPLY.created_ip
+  is '创建者的ip地址';
+comment on column HR_PERSONAL_INFO_APPLY.updated_ip
+  is '变更者的ip地址';
+comment on column HR_PERSONAL_INFO_APPLY.contact_phone
+  is '联系电话';
+comment on column HR_PERSONAL_INFO_APPLY.ext
+  is 'EXT';
+comment on column HR_PERSONAL_INFO_APPLY.interested
+  is '兴趣';
+comment on column HR_PERSONAL_INFO_APPLY.old_department
+  is '旧部门';
+comment on column HR_PERSONAL_INFO_APPLY.add_add
+  is '是否婚补';
+comment on column HR_PERSONAL_INFO_APPLY.character_code
+  is '性格';
+comment on column HR_PERSONAL_INFO_APPLY.name
+  is 'name名';
+comment on column HR_PERSONAL_INFO_APPLY.middle
+  is 'middle';
+comment on column HR_PERSONAL_INFO_APPLY.lastname
+  is 'lastname姓';
+comment on column HR_PERSONAL_INFO_APPLY.othername
+  is '别称 ';
+comment on column HR_PERSONAL_INFO_APPLY.update_person_id
+  is '修改的ID';
+comment on column HR_PERSONAL_INFO_APPLY.apply_type
+  is '申请类型  默认为修改2';
+comment on column HR_PERSONAL_INFO_APPLY.ess_type_code
+  is '修改类型';
+comment on column HR_PERSONAL_INFO_APPLY.children_code
+  is '子女情况';
+comment on column HR_PERSONAL_INFO_APPLY.long_term
+  is '长期（Y长期  N非长期）';
+comment on column HR_PERSONAL_INFO_APPLY.callback
+  is '审批回复信息';
+comment on column HR_PERSONAL_INFO_APPLY.earror
+  is '审批回复错误内容';
+comment on column HR_PERSONAL_INFO_APPLY.idcard_start_date
+  is '获证日期(身份证)';
+comment on column HR_PERSONAL_INFO_APPLY.issuing_authority
+  is '签发机构';
+comment on column HR_PERSONAL_INFO_APPLY.origin
+  is '出生地';
+comment on column HR_PERSONAL_INFO_APPLY.religion
+  is '宗教';
+comment on column HR_PERSONAL_INFO_APPLY.political_outlook
+  is '政治面貌';
+comment on column HR_PERSONAL_INFO_APPLY.obstacle_or_not
+  is '障碍与否';
+comment on column HR_PERSONAL_INFO_APPLY.army_or_not
+  is '参军与否';
+

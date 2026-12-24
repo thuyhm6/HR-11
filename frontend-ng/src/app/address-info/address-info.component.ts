@@ -1,5 +1,6 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -13,6 +14,7 @@ import { NzAutocompleteModule } from 'ng-zorro-antd/auto-complete';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
+import { EmpHandoffService } from '../shared/emp-handoff.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import {
   AddressSavePayload,
@@ -22,11 +24,17 @@ import {
 } from './address-info.model';
 import { AddressInfoService } from './address-info.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
+import { isoToDisplay } from '../shared/iso-date.util';
+import { RowSelection } from '../shared/row-selection';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đều đã có sẵn (hrm.empinfo.address.* dành riêng
  *  cho trang này, cộng các key chung), tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
-  'common.stt', 'common.empId', 'common.empName', 'common.action', 'common.addNew', 'common.edit',
+  'common.search.empIdOrName',
+  'common.stt', 'common.empId', 'common.empName', 'common.addNew', 'evsParam.js.selectRow',
   'common.delete', 'common.save', 'common.close', 'common.confirm', 'common.cancel',
   'common.saveSuccess', 'common.saveFail', 'common.deleteSuccess', 'common.deleteFail',
   'common.loadFail', 'common.noData', 'common.totalRows', 'common.placeholder.enterEmpId', 'common.placeholder.enterEmpName',
@@ -77,7 +85,7 @@ const EMPTY_FORM: AddressForm = {
 @Component({
   selector: 'app-address-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -99,6 +107,8 @@ export class AddressInfoComponent implements OnInit {
 
   readonly rows = signal<HrAddressMattersDto[]>([]);
   readonly loading = signal(false);
+  pageIndex = 1;
+  pageSize = 25;
   readonly errorMessage = signal<string | null>(null);
 
   readonly addressTypeOptions = signal<CodeItem[]>([]);
@@ -124,7 +134,13 @@ export class AddressInfoComponent implements OnInit {
 
   readonly deleteVisible = signal(false);
   readonly deleting = signal(false);
-  private deleteTarget: HrAddressMattersDto | null = null;
+  /** Các dòng đã tick - dùng cho nút Xóa. */
+  readonly selection = new RowSelection<HrAddressMattersDto>((r) => r.addressNo);
+  /** Dòng đang sửa (null = thêm mới). */
+  private editingRow: HrAddressMattersDto | null = null;
+
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly handoff = inject(EmpHandoffService);
 
   constructor(
     private readonly api: AddressInfoService,
@@ -136,7 +152,13 @@ export class AddressInfoComponent implements OnInit {
     this.i18n.loadKeys(I18N_KEYS);
     this.api.getCodeList(ADDRESS_TYPE_PARENT_CODE).subscribe((list) => this.addressTypeOptions.set(list ?? []));
     this.api.getCodeList(NATIONALITY_PARENT_CODE).subscribe((list) => this.nationalityOptions.set(list ?? []));
-    this.search();
+    // Mở từ nút "Cập nhật" / "Thẻ nhân sự" của trang Tổng hợp thông tin nhân viên -> tìm sẵn nhân viên đó
+    this.handoff.receive('/address-info').pipe(takeUntilDestroyed(this.destroyRef)).subscribe((emp) => {
+      this.searchEmpId = emp.empId;
+      this.searchLocalName = '';
+      this.searchAddressContent = '';
+      this.search();
+    });
   }
 
   search(): void {
@@ -147,6 +169,7 @@ export class AddressInfoComponent implements OnInit {
       .subscribe({
         next: (rows) => {
           this.rows.set(rows ?? []);
+          this.selection.clear();
           this.loading.set(false);
         },
         error: () => {
@@ -158,6 +181,7 @@ export class AddressInfoComponent implements OnInit {
   }
 
   clearSearch(): void {
+    this.pageIndex = 1;
     this.searchEmpId = '';
     this.searchLocalName = '';
     this.searchAddressContent = '';
@@ -168,6 +192,7 @@ export class AddressInfoComponent implements OnInit {
 
   openAddModal(): void {
     this.isNew.set(true);
+    this.editingRow = null;
     this.form = { ...EMPTY_FORM };
     this.empKeyword = '';
     this.empOptions.set([]);
@@ -176,6 +201,7 @@ export class AddressInfoComponent implements OnInit {
 
   openEditModal(row: HrAddressMattersDto): void {
     this.isNew.set(false);
+    this.editingRow = row;
     this.form = {
       addressNo: row.addressNo,
       personId: row.personId,
@@ -195,7 +221,12 @@ export class AddressInfoComponent implements OnInit {
     this.modalVisible.set(false);
   }
 
-  onEmpKeywordChange(value: string): void {
+  /** nz-autocomplete trả về chính option khi chọn, trả về chuỗi khi gõ. */
+  onEmpKeywordChange(value: string | EmployeeOption): void {
+    if (typeof value !== 'string') {
+      this.onEmpSelected(value);
+      return;
+    }
     this.empKeyword = value;
     this.form.personId = '';
     if (this.empSearchTimer) clearTimeout(this.empSearchTimer);
@@ -226,6 +257,8 @@ export class AddressInfoComponent implements OnInit {
       return;
     }
     const payload: AddressSavePayload = {
+      // Giữ nguyên các cột không có trên form (mapper update() ghi đè toàn bộ cột)
+      ...this.editingRow,
       addressNo: this.form.addressNo,
       personId: this.form.personId,
       addressType: this.form.addressType,
@@ -251,8 +284,11 @@ export class AddressInfoComponent implements OnInit {
 
   // ==================== Xóa ====================
 
-  openDeleteConfirm(row: HrAddressMattersDto): void {
-    this.deleteTarget = row;
+  openDeleteConfirm(): void {
+    if (!this.selection.count()) {
+      this.message.warning(this.i18n.t('evsParam.js.selectRow', 'Vui lòng chọn ít nhất một dòng để xóa.'));
+      return;
+    }
     this.deleteVisible.set(true);
   }
 
@@ -260,24 +296,18 @@ export class AddressInfoComponent implements OnInit {
     this.deleteVisible.set(false);
   }
 
-  get deleteTargetName(): string {
-    return this.deleteTarget ? `${this.deleteTarget.empId} - ${this.deleteTarget.localName} (${this.deleteTarget.addressTypeName})` : '';
-  }
-
   confirmDelete(): void {
-    if (!this.deleteTarget?.addressNo) return;
+    const total = this.selection.count();
     this.deleting.set(true);
-    this.api.delete(this.deleteTarget.addressNo).subscribe({
-      next: () => {
-        this.deleting.set(false);
-        this.deleteVisible.set(false);
+    this.selection.deleteAll((id) => this.api.delete(id)).subscribe((failed) => {
+      this.deleting.set(false);
+      this.deleteVisible.set(false);
+      if (failed) {
+        this.message.error(`${this.i18n.t('common.deleteFail', 'Xóa thất bại!')} (${failed}/${total})`);
+      } else {
         this.message.success(this.i18n.t('common.deleteSuccess', 'Xóa thành công!'));
-        this.search();
-      },
-      error: () => {
-        this.deleting.set(false);
-        this.message.error(this.i18n.t('common.deleteFail', 'Xóa thất bại!'));
-      },
+      }
+      this.search();
     });
   }
 
@@ -296,7 +326,7 @@ export class AddressInfoComponent implements OnInit {
       this.i18n.t('hrm.empinfo.address.colNationality', 'Quốc gia'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.addressTypeName, r.effectiveStartDate, r.addressContent, r.nationalityName,
+      i + 1, empIdCell(r.empId), r.localName, r.addressTypeName, isoToDisplay(r.effectiveStartDate), r.addressContent, r.nationalityName,
     ]);
 
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);

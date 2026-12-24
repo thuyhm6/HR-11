@@ -1,0 +1,23 @@
+﻿create table EDU_TRAIN_SYLLABUS_TEMP
+(
+  plan_no           NUMBER not null,
+  course_name_code  NVARCHAR2(1000),
+  course_date       DATE,
+  course_start_date VARCHAR2(30),
+  course_end_date   VARCHAR2(30),
+  agree_name        VARCHAR2(30),
+  detail_address    NVARCHAR2(1000),
+  activity          NUMBER default 1,
+  create_date       DATE,
+  created_by        VARCHAR2(30),
+  created_ip        VARCHAR2(30),
+  update_date       DATE,
+  updated_by        VARCHAR2(30),
+  updated_ip        VARCHAR2(30),
+  cpny_id           VARCHAR2(30),
+  line_id           NUMBER(20),
+  upload_by         VARCHAR2(30),
+  upload_date       DATE
+)
+;
+

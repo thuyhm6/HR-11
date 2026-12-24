@@ -1,0 +1,13 @@
+﻿create table REPORT_GROUP_MAP
+(
+  group_id  NUMBER(10) not null,
+  report_id NUMBER(10) not null,
+  map_id    NUMBER(10) not null
+)
+;
+alter table REPORT_GROUP_MAP
+  add primary key (GROUP_ID, MAP_ID);
+alter table REPORT_GROUP_MAP
+  add constraint FKEF946211DF17134D foreign key (GROUP_ID)
+  references REPORT_GROUP (GROUP_ID);
+

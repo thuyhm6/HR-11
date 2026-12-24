@@ -1,0 +1,14 @@
+.es-total-card {
+  border-color: #1a3fa0;
+}
+.es-total-count {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #1a3fa0;
+  line-height: 1.2;
+}
+
+.es-btn-export {
+  color: #52c41a;
+  border-color: #52c41a;
+}

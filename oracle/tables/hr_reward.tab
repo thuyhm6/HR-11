@@ -1,0 +1,49 @@
+﻿create table HR_REWARD
+(
+  person_id              VARCHAR2(20) not null,
+  reward_no              NUMBER not null,
+  reward_type            VARCHAR2(30),
+  reward_date            DATE,
+  reward_cnpy            VARCHAR2(80),
+  reward                 VARCHAR2(30),
+  created_by             VARCHAR2(30),
+  create_date            DATE,
+  updated_date           DATE,
+  updated_by             VARCHAR2(30),
+  activity               NUMBER,
+  created_ip             VARCHAR2(60),
+  updated_ip             VARCHAR2(30),
+  remarks                VARCHAR2(500),
+  reward_type_code       VARCHAR2(20),
+  reward_pay_date        DATE,
+  personnel_card_inquiry VARCHAR2(1),
+  pay_appear_isnot       VARCHAR2(3),
+  line_id                VARCHAR2(20),
+  other_type             VARCHAR2(80)
+)
+;
+comment on table HR_REWARD
+  is '表彰事项';
+comment on column HR_REWARD.reward_type
+  is '表彰类型';
+comment on column HR_REWARD.reward_date
+  is '表彰日期';
+comment on column HR_REWARD.reward_cnpy
+  is '授奖机构';
+comment on column HR_REWARD.reward
+  is '奖品/奖金';
+comment on column HR_REWARD.remarks
+  is '备注';
+comment on column HR_REWARD.reward_type_code
+  is '奖金支付类型代码';
+comment on column HR_REWARD.reward_pay_date
+  is '奖金支付日';
+comment on column HR_REWARD.personnel_card_inquiry
+  is '人事卡查询与否(是:Y 否;N)';
+comment on column HR_REWARD.pay_appear_isnot
+  is '工资反应与否(是:Y,否:N)';
+comment on column HR_REWARD.other_type
+  is '其他类型';
+alter table HR_REWARD
+  add constraint PK_HR_REWARD primary key (REWARD_NO, PERSON_ID);
+

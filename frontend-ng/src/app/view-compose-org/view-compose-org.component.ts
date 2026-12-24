@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -11,15 +11,17 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTableModule } from 'ng-zorro-antd/table';
-import { NzFormatEmitEvent, NzTreeModule } from 'ng-zorro-antd/tree';
+import { NzFormatEmitEvent, NzTreeComponent, NzTreeModule } from 'ng-zorro-antd/tree';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { OrgResumeInfoDto } from '../view-resume-list/view-resume-list.model';
 import { OrgTreeNodeOptions, buildOrgTree, collectAllKeys } from './org-info-tree.util';
 import { OrgCostCenterOption, OrgEmployeeDto, OrgInfoDto } from './view-compose-org.model';
 import { ViewComposeOrgService } from './view-compose-org.service';
+import { collapseAllTreeNodes } from '../shared/dept-tree.util';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - namespace "orgCompose" dành riêng cho trang này,
  *  còn lại tái sử dụng nguyên các key đã có ở "common", "orgResumeProcess" (dropdown phiên bản - cùng
  *  khái niệm ORG_RESUME_INFO với trang view-resume-process), "org.orgManage.*"/"org.title.*"/
@@ -90,7 +92,7 @@ const EMPTY_FORM: OrgInfoForm = {
 @Component({
   selector: 'app-view-compose-org',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzButtonModule,
@@ -119,6 +121,7 @@ export class ViewComposeOrgComponent implements OnInit {
   readonly loadingTree = signal(false);
   readonly treeNodes = computed<OrgTreeNodeOptions[]>(() => buildOrgTree(this.orgList()));
   readonly expandedKeys = signal<string[]>([]);
+  private readonly tree = viewChild<NzTreeComponent>('vcoOrgTree');
   treeSearchValue = '';
   selectedDeptKey: string | null = null;
 
@@ -216,6 +219,7 @@ export class ViewComposeOrgComponent implements OnInit {
 
   collapseAllNodes(): void {
     this.expandedKeys.set([]);
+    collapseAllTreeNodes(this.tree());
   }
 
   onTreeClick(event: NzFormatEmitEvent): void {

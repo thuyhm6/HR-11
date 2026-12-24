@@ -87,7 +87,6 @@ export class AttendancePersonalInfoListComponent implements OnInit {
     this.loadBasicInfo();
     this.api.getItemList().subscribe((list) => this.itemOptions.set(list ?? []));
     this.initDefaultDateRange();
-    this.search();
   }
 
   search(): void {

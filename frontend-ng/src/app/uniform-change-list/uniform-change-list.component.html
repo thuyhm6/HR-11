@@ -10,8 +10,8 @@
         </div>
         <div class="col-md-3">
           <label class="form-label">{{ 'common.search.empIdOrName' | translate:'Mã nhân viên / Họ tên' }}</label>
-          <input nz-input [(ngModel)]="keyword" name="keyword"
-                 [placeholder]="'hrm.uniform.keywordPlaceholder' | translate:'Mã NV, họ tên hoặc lý do'">
+          <app-emp-keyword-input [(ngModel)]="keyword" name="keyword"
+                 [placeholder]="'hrm.uniform.keywordPlaceholder' | translate:'Mã NV, họ tên hoặc lý do'"></app-emp-keyword-input>
         </div>
         <div class="col-12 d-flex align-items-center gap-2 flex-wrap">
           <span class="ucl-hint">
@@ -46,7 +46,7 @@
     <nz-card>
       <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
 
-      <nz-table [nzData]="viewRows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+      <nz-table #qfTbl1 [nzData]="viewRows()" [nzFrontPagination]="false" [nzLoading]="loading()"
                 [nzTotal]="recordsTotal()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
                 [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzShowTotal]="uclTotalTpl"
                 (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
@@ -84,7 +84,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of viewRows(); let i = index" (dblclick)="openEdit(row)">
+          <tr *ngFor="let row of qfTbl1.data; let i = index" (dblclick)="openEdit(row)">
             <td class="text-center" nzLeft>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
             <td class="text-center" nzLeft>{{ row.empId }}</td>
             <td nzLeft [attr.title]="row.localName || null">{{ row.localName }}</td>
@@ -137,7 +137,7 @@
     {{ 'hrm.uniform.history.title' | translate:'Chi tiết đổi đồng phục' }} - {{ historyTitle() }}
   </ng-template>
   <ng-container *nzModalContent>
-    <nz-table [nzData]="historyRows()" [nzLoading]="historyLoading()" [nzFrontPagination]="false"
+    <nz-table #qfTbl2 [nzData]="historyRows()" [nzLoading]="historyLoading()" [nzFrontPagination]="false"
               nzSize="small" nzBordered [nzScroll]="{ y: '55vh' }"
               [nzNoResult]="'hrm.uniform.history.empty' | translate:'Không có dữ liệu đổi đồng phục trong tháng này'">
       <thead>
@@ -151,7 +151,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let h of historyRows()">
+        <tr *ngFor="let h of qfTbl2.data">
           <td *ngIf="h.first" [attr.rowspan]="h.span" class="text-center">{{ h.change.changeDate }}</td>
           <td *ngIf="h.first" [attr.rowspan]="h.span" class="ucl-wrap">{{ h.change.reason }}</td>
           <td>{{ h.itemName }}</td>

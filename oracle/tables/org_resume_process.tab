@@ -1,0 +1,36 @@
+﻿create table ORG_RESUME_PROCESS
+(
+  no          VARCHAR2(20) not null,
+  copy_flag   CHAR(1),
+  scfl_flag   CHAR(1),
+  sczz_flag   CHAR(1),
+  qdzz_flag   CHAR(1),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  updated_ip  VARCHAR2(20),
+  cpny_id     VARCHAR2(20) not null
+)
+;
+comment on table ORG_RESUME_PROCESS
+  is '改编流程状态';
+comment on column ORG_RESUME_PROCESS.no
+  is '概要改编ID';
+comment on column ORG_RESUME_PROCESS.copy_flag
+  is '复制现组织操作标示';
+comment on column ORG_RESUME_PROCESS.scfl_flag
+  is '生成发令基础材料操作标示';
+comment on column ORG_RESUME_PROCESS.sczz_flag
+  is '生成组织变更详细内容操作标示';
+comment on column ORG_RESUME_PROCESS.qdzz_flag
+  is '确定组织操作标示';
+comment on column ORG_RESUME_PROCESS.update_date
+  is '更新时间';
+comment on column ORG_RESUME_PROCESS.updated_by
+  is '更新人';
+comment on column ORG_RESUME_PROCESS.updated_ip
+  is '更新人IP';
+comment on column ORG_RESUME_PROCESS.cpny_id
+  is '法人';
+alter table ORG_RESUME_PROCESS
+  add constraint PK_ORG_RESUME_PROCESS primary key (NO, CPNY_ID);
+

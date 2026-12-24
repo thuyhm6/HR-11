@@ -1,0 +1,84 @@
+﻿create table AR_DETAIL_CONFIRM
+(
+  ar_month              VARCHAR2(10) not null,
+  person_id             VARCHAR2(20) not null,
+  activity              CHAR(1),
+  remark                VARCHAR2(3000),
+  create_date           DATE,
+  created_by            VARCHAR2(20),
+  created_ip            VARCHAR2(20),
+  update_date           DATE,
+  updated_by            VARCHAR2(20),
+  updated_ip            VARCHAR2(20),
+  cpny_id               VARCHAR2(20),
+  p_activity_fee        VARCHAR2(30),
+  p_shop_sub            VARCHAR2(30),
+  p_health_bt           VARCHAR2(30),
+  p_pinzhi_bt           VARCHAR2(30),
+  p_zhiwu_bt            VARCHAR2(30),
+  p_shengchan_bt        VARCHAR2(30),
+  p_spcialshop_sub      VARCHAR2(30),
+  p_multifunctional_sub VARCHAR2(30),
+  lunch_allowance       VARCHAR2(30),
+  p_gaowen_bt           VARCHAR2(30),
+  p_lengdong_bt         VARCHAR2(30),
+  p_yebu_bt             VARCHAR2(30),
+  p_train_fee           VARCHAR2(30),
+  dept_no               VARCHAR2(30)
+)
+;
+comment on table AR_DETAIL_CONFIRM
+  is '月考勤明细确认';
+comment on column AR_DETAIL_CONFIRM.ar_month
+  is '月份';
+comment on column AR_DETAIL_CONFIRM.person_id
+  is 'SEQ';
+comment on column AR_DETAIL_CONFIRM.activity
+  is '状态 1已确认   0 默认状态   3待确认  2否决';
+comment on column AR_DETAIL_CONFIRM.remark
+  is '备注';
+comment on column AR_DETAIL_CONFIRM.create_date
+  is '创建时间';
+comment on column AR_DETAIL_CONFIRM.created_by
+  is '创建人';
+comment on column AR_DETAIL_CONFIRM.created_ip
+  is '创建IP';
+comment on column AR_DETAIL_CONFIRM.update_date
+  is '创建时间';
+comment on column AR_DETAIL_CONFIRM.updated_by
+  is '创建人';
+comment on column AR_DETAIL_CONFIRM.updated_ip
+  is '创建IP';
+comment on column AR_DETAIL_CONFIRM.cpny_id
+  is '法人';
+comment on column AR_DETAIL_CONFIRM.p_activity_fee
+  is '活动费';
+comment on column AR_DETAIL_CONFIRM.p_shop_sub
+  is '店铺补助';
+comment on column AR_DETAIL_CONFIRM.p_health_bt
+  is '卫生补贴';
+comment on column AR_DETAIL_CONFIRM.p_pinzhi_bt
+  is '品质津贴';
+comment on column AR_DETAIL_CONFIRM.p_zhiwu_bt
+  is '职务津贴';
+comment on column AR_DETAIL_CONFIRM.p_shengchan_bt
+  is '生产津贴';
+comment on column AR_DETAIL_CONFIRM.p_spcialshop_sub
+  is '特殊店铺补助';
+comment on column AR_DETAIL_CONFIRM.p_multifunctional_sub
+  is '多功能技师补助';
+comment on column AR_DETAIL_CONFIRM.lunch_allowance
+  is '餐补';
+comment on column AR_DETAIL_CONFIRM.p_gaowen_bt
+  is '高温津贴确认';
+comment on column AR_DETAIL_CONFIRM.p_lengdong_bt
+  is '冷冻补贴';
+comment on column AR_DETAIL_CONFIRM.p_yebu_bt
+  is '夜补奖金';
+comment on column AR_DETAIL_CONFIRM.p_train_fee
+  is '扣除培训费用';
+comment on column AR_DETAIL_CONFIRM.dept_no
+  is '部门';
+alter table AR_DETAIL_CONFIRM
+  add constraint PK_AR_DETAIL_CONFIRM primary key (AR_MONTH, PERSON_ID);
+

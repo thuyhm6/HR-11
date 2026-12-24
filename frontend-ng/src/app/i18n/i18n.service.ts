@@ -76,4 +76,19 @@ export class I18nService {
     );
     window.location.reload();
   }
+
+  /** Đổi ngôn ngữ KHÔNG reload trang - dùng cho trang đăng nhập (giữ nguyên dữ liệu đang nhập).
+   *  Sau khi session đã đổi locale, tải lại toàn bộ key đã tải trước đó: các request tiếp theo
+   *  được Spring resolve theo locale mới nên text trả về đúng ngôn ngữ vừa chọn. */
+  async switchLanguage(lang: string): Promise<void> {
+    await firstValueFrom(
+      this.http.get(CURRENT_LANGUAGE_URL, { params: { lang }, withCredentials: true })
+    );
+    this.currentLang.set(lang);
+    const keys = Array.from(this.loadedKeys);
+    this.loadedKeys.clear();
+    if (keys.length > 0) {
+      await this.loadKeys(keys);
+    }
+  }
 }

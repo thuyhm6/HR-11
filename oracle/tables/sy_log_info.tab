@@ -1,0 +1,16 @@
+﻿create table SY_LOG_INFO
+(
+  cpny_id    VARCHAR2(10),
+  type_name  VARCHAR2(100) not null,
+  yyyymmdd   VARCHAR2(8),
+  start_time DATE,
+  end_time   DATE,
+  remark     VARCHAR2(200),
+  error_info VARCHAR2(2000)
+)
+;
+comment on table SY_LOG_INFO
+  is '日志记录';
+create index IDX1_SY_LOG_INFO on SY_LOG_INFO (CPNY_ID, TYPE_NAME);
+create index IDX2_SY_LOG_INFO on SY_LOG_INFO (CPNY_ID, TYPE_NAME, YYYYMMDD);
+

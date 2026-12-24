@@ -1,0 +1,36 @@
+﻿create table SY_MENU
+(
+  menu_no        VARCHAR2(30) not null,
+  menu_parent_no VARCHAR2(30),
+  menu_code      VARCHAR2(50),
+  menu_img       VARCHAR2(50),
+  depth          NUMBER(10) not null,
+  menu_url       VARCHAR2(250),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  orderno        NUMBER(10),
+  activity       NUMBER(1)
+)
+;
+comment on table SY_MENU
+  is '系统菜单表';
+comment on column SY_MENU.menu_no
+  is '菜单序号';
+comment on column SY_MENU.menu_parent_no
+  is '菜单父级NO';
+comment on column SY_MENU.menu_code
+  is '菜单CODE';
+comment on column SY_MENU.menu_img
+  is '菜单图片';
+comment on column SY_MENU.depth
+  is '级别';
+comment on column SY_MENU.menu_url
+  is '菜单URL';
+create index SY_MENU_IDX1 on SY_MENU (DEPTH, ACTIVITY, ORDERNO);
+alter table SY_MENU
+  add constraint PK_SY_MENU primary key (MENU_NO);
+alter table SY_MENU
+  add constraint UK_SY_MENU unique (MENU_CODE);
+

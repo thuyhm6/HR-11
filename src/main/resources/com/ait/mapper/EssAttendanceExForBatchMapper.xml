@@ -208,11 +208,8 @@
               )
           )
         <if test="keyword != null and keyword != ''">
-            AND (
-                UPPER(HR.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
-                OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
-                OR UPPER(HR.ENGLISH_NAME) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
-            )
+            AND (UPPER(HR.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="deptNos != null and deptNos != ''">
             AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || HR.DEPTNO || ',') &gt; 0
@@ -290,11 +287,8 @@
                 AND AR_SUPERVISOR_INFO.PERSON_ID = #{adminID, jdbcType=VARCHAR}
           )
         <if test="keyword != null and keyword != ''">
-            AND (
-                HR.EMPID LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
-                OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
-                OR HR.ENGLISH_NAME LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
-            )
+            AND (UPPER(HR.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="deptNos != null and deptNos != ''">
             AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || HR.DEPTNO || ',') &gt; 0
@@ -553,7 +547,9 @@
             CREATED_IP,
             SEQ,
             CONFIRM_FLAG,
-            CPNY_ID
+            CPNY_ID,
+            SEND_EMAIL_FLAG,
+            MISDOCID
         ) VALUES (
             #{applyNo, jdbcType=VARCHAR},
             #{personId, jdbcType=VARCHAR},
@@ -576,7 +572,11 @@
             #{adminIP, jdbcType=VARCHAR},
             ESS_APPLY_SEQ.NEXTVAL,
             0,
-            #{cpnyId, jdbcType=VARCHAR}
+            #{cpnyId, jdbcType=VARCHAR},
+            <!-- Giống insertEssCardApplyNotConfirm (Hanwha_HAE): có MISDOCID thì CleverseApprovalService mới lấy
+                 đơn để gửi sang hộp phê duyệt Cleverse (điều kiện MISDOCID IS NOT NULL AND SEND_EMAIL_FLAG = 0) -->
+            0,
+            TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS') || LPAD(MISDOCID.NEXTVAL, 7, 0)
         )
     </insert>
 </mapper>

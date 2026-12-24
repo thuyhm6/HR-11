@@ -1,7 +1,9 @@
 package com.ait.ess.infoApplyAttendance.service.impl;
 
+import com.ait.cleverse.service.CleverseApprovalService;
 import com.ait.ar.attendanceMintenance.mapper.EssLeaveApplyMapper;
 import com.ait.ar.attendanceMintenance.service.EssLeaveApplyService;
+import com.ait.ess.empinfo.mapper.EssFileMapper;
 import com.ait.ess.empinfo.service.EssPersonalInfoService;
 import com.ait.ess.infoApplyAttendance.mapper.EssAttendancePersonalInfoMapper;
 import com.ait.ess.infoApplyAttendance.service.EssSstApplyAttendanceService;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +43,10 @@ public class EssSstApplyAttendanceServiceImpl implements EssSstApplyAttendanceSe
     @Autowired
     private EssLeaveApplyService leaveApplyService;
 
+    /** Hủy văn bản trên Cleverse khi đơn đã gửi bị hủy / sửa / xin phép lại */
+    @Autowired
+    private CleverseApprovalService cleverseApprovalService;
+
     @Autowired
     private EssLeaveApplyMapper leaveApplyMapper;
 
@@ -48,6 +55,9 @@ public class EssSstApplyAttendanceServiceImpl implements EssSstApplyAttendanceSe
 
     @Autowired
     private EssPersonalInfoService personalInfoService;
+
+    @Autowired
+    private EssFileMapper essFileMapper;
 
     @Override
     public String checkLeaveType(String personId, String applyType) {
@@ -125,6 +135,41 @@ public class EssSstApplyAttendanceServiceImpl implements EssSstApplyAttendanceSe
             throw e;
         } catch (Exception e) {
             log.error("save SST leave apply error personId={}: {}", personId, e.getMessage(), e);
+            throw e;
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String resubmit(String oldApplyNo, Map<String, Object> params, List<MultipartFile> files) throws Exception {
+        String oldNo = safe(oldApplyNo);
+        log.info("resubmit SST leave apply oldApplyNo={}", oldNo);
+        try {
+            if (oldNo.isEmpty() || leaveApplyMapper.countMyEditableLeaveApply(oldNo) == 0) {
+                throw new IllegalArgumentException(I18nUtil.getMessage("ess.applyEdit.notEditable"));
+            }
+            List<String> nos = Collections.singletonList(oldNo);
+            if (leaveApplyMapper.countLockedByArDetailHtsv(nos) > 0 || leaveApplyMapper.countLockedByArDeptManage(nos) > 0) {
+                throw new IllegalStateException(I18nUtil.getMessage("ess.applyEdit.locked"));
+            }
+
+            // Lấy MISDOCID đơn cũ trước khi xóa -> hủy văn bản cũ trên Cleverse sau commit
+            cleverseApprovalService.cancelSentApprovalsAfterCommit(nos, false);
+
+            // Xóa đơn cũ trước để kiểm tra trùng lịch / phép năm của đơn mới không tính đơn cũ
+            leaveApplyMapper.deleteArApplyResult(oldNo);
+            affirmEmailMapper.delete(oldNo);
+            leaveApplyMapper.deleteLeaveApplyByApplyNo(oldNo);
+
+            String newApplyNo = save(params, files);
+            essFileMapper.relinkFiles(FILE_APPLY_TYPE, oldNo, newApplyNo);
+            log.info("resubmit SST leave apply oldApplyNo={} -> newApplyNo={}", oldNo, newApplyNo);
+            return newApplyNo;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            log.warn("resubmit SST leave apply validation oldApplyNo={}: {}", oldNo, e.getMessage());
+            throw e;
+        } catch (Exception e) {
+            log.error("resubmit SST leave apply error oldApplyNo={}: {}", oldNo, e.getMessage(), e);
             throw e;
         }
     }

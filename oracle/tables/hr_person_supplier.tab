@@ -1,0 +1,26 @@
+﻿create table HR_PERSON_SUPPLIER
+(
+  seq          NUMBER,
+  company_id   VARCHAR2(20),
+  company_name VARCHAR2(200),
+  address      VARCHAR2(300),
+  phone        VARCHAR2(20),
+  cpny_id      VARCHAR2(10),
+  activity     NUMBER,
+  created_by   VARCHAR2(20),
+  create_date  DATE,
+  created_ip   VARCHAR2(20),
+  update_date  DATE,
+  updated_by   VARCHAR2(20),
+  updated_ip   VARCHAR2(20)
+)
+;
+comment on column HR_PERSON_SUPPLIER.company_id
+  is '公司编码';
+comment on column HR_PERSON_SUPPLIER.company_name
+  is '公司名称';
+comment on column HR_PERSON_SUPPLIER.address
+  is '地址';
+comment on column HR_PERSON_SUPPLIER.phone
+  is '电话';
+

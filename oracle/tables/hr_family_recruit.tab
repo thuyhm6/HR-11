@@ -1,0 +1,77 @@
+﻿create table HR_FAMILY_RECRUIT
+(
+  seq                  NUMBER(10) not null,
+  person_id            VARCHAR2(30) not null,
+  fam_name             VARCHAR2(40),
+  fam_type_code        VARCHAR2(20),
+  gender               VARCHAR2(10),
+  fam_borndate         VARCHAR2(10),
+  emergency_contact_yn VARCHAR2(1),
+  fam_address          VARCHAR2(300),
+  fam_family_phone     VARCHAR2(40),
+  fam_email            VARCHAR2(40),
+  fam_phone            VARCHAR2(100),
+  work_phone           VARCHAR2(100),
+  welfare_type         VARCHAR2(20),
+  remark               VARCHAR2(1000),
+  create_date          DATE,
+  created_by           VARCHAR2(20),
+  created_ip           VARCHAR2(40),
+  update_date          DATE,
+  updated_by           VARCHAR2(20),
+  updated_ip           VARCHAR2(40),
+  orderno              NUMBER(10),
+  activity             VARCHAR2(1),
+  children_code        VARCHAR2(20),
+  occupation           VARCHAR2(40),
+  country              VARCHAR2(40),
+  diploma              VARCHAR2(40),
+  work_unit            VARCHAR2(40),
+  age                  VARCHAR2(20)
+)
+;
+comment on table HR_FAMILY_RECRUIT
+  is '家庭关系表(招聘)';
+comment on column HR_FAMILY_RECRUIT.seq
+  is 'SEQ';
+comment on column HR_FAMILY_RECRUIT.person_id
+  is '员工号';
+comment on column HR_FAMILY_RECRUIT.fam_name
+  is '名字';
+comment on column HR_FAMILY_RECRUIT.fam_type_code
+  is '关系';
+comment on column HR_FAMILY_RECRUIT.gender
+  is '性别';
+comment on column HR_FAMILY_RECRUIT.fam_borndate
+  is '出生日期';
+comment on column HR_FAMILY_RECRUIT.emergency_contact_yn
+  is '是否紧急联系处';
+comment on column HR_FAMILY_RECRUIT.fam_address
+  is '地址';
+comment on column HR_FAMILY_RECRUIT.fam_family_phone
+  is '家庭电话';
+comment on column HR_FAMILY_RECRUIT.fam_email
+  is '邮箱';
+comment on column HR_FAMILY_RECRUIT.fam_phone
+  is '手机号码';
+comment on column HR_FAMILY_RECRUIT.work_phone
+  is '工作处电话';
+comment on column HR_FAMILY_RECRUIT.welfare_type
+  is '福利状态';
+comment on column HR_FAMILY_RECRUIT.remark
+  is '备注';
+comment on column HR_FAMILY_RECRUIT.children_code
+  is '子女情况';
+comment on column HR_FAMILY_RECRUIT.occupation
+  is '职业';
+comment on column HR_FAMILY_RECRUIT.country
+  is '国家';
+comment on column HR_FAMILY_RECRUIT.diploma
+  is '学历';
+comment on column HR_FAMILY_RECRUIT.work_unit
+  is '工作单位';
+comment on column HR_FAMILY_RECRUIT.age
+  is '年龄';
+alter table HR_FAMILY_RECRUIT
+  add constraint PK_HR_FAMILY_RECRUIT primary key (SEQ);
+

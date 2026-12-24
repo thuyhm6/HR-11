@@ -5,7 +5,7 @@
       <form class="row g-2 align-items-end" (ngSubmit)="search()">
         <div class="col-md-2">
           <label class="form-label">{{ 'hrm.empinfo.nameAndEmpid' | translate:'Mã nhân viên/Họ tên' }}</label>
-          <input nz-input [(ngModel)]="keyword" name="keyword">
+          <app-emp-keyword-input [(ngModel)]="keyword" name="keyword"></app-emp-keyword-input>
         </div>
         <div class="col-md-3">
           <label class="form-label">{{ 'hr.viewPersonalInfo.title.DEPTNAME' | translate:'Phòng ban' }}</label>
@@ -84,6 +84,9 @@
           <input #plabImportFile type="file" hidden accept=".xlsx,.xls" (change)="onImportFileSelected($event)">
           <button nz-button type="button" (click)="exportExcel()">
             <i class="bx bx-export"></i> {{ L.export[0] | translate:L.export[1] }}
+          </button>
+          <button nz-button type="button" id="plab-btn-export-template" [nzLoading]="exportingTemplate()" (click)="exportTemplate()">
+            <i class="bx bx-spreadsheet"></i> {{ 'common.exportTemplate' | translate:'Xuất theo mẫu' }}
           </button>
         </div>
       </form>

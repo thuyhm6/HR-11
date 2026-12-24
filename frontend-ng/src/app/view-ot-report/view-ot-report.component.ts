@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
@@ -14,7 +14,9 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { ViewOtReportService } from './view-ot-report.service';
 import { AuthDeptNode, EssOtReportDto } from './view-ot-report.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 interface OtMetricColumn {
   labelKey: string;
   fallback: string;
@@ -38,9 +40,20 @@ const OT_METRIC_COLUMNS: OtMetricColumn[] = [
   { labelKey: 'ess.viewArPersonalYearList.HOLIDAYOT390_HOURS.b', fallback: 'Tăng ca ngày Lễ 390%', monthField: 'otHoliday390Month', officialField: 'otHoliday390ExcessOfficial', probationField: 'otHoliday390ExcessProbation' },
 ];
 
+/** 3 lựa chọn nhanh khoảng ngày (nzRanges của nz-range-picker), tính theo tháng (y, m) của "Từ ngày". */
+const PERIOD_PRESETS: { labelKey: string; fallback: string; range: (y: number, m: number) => [Date, Date] }[] = [
+  { labelKey: 'ess.viewOtReport.period.fullMonth', fallback: 'Từ ngày 01 đến cuối tháng',
+    range: (y, m) => [new Date(y, m, 1), new Date(y, m + 1, 0)] },
+  { labelKey: 'ess.viewOtReport.period.from25ToEnd', fallback: 'Từ ngày 25 đến cuối tháng',
+    range: (y, m) => [new Date(y, m, 25), new Date(y, m + 1, 0)] },
+  { labelKey: 'ess.viewOtReport.period.from25ToNext24', fallback: 'Từ ngày 25 đến ngày 24 tháng sau',
+    range: (y, m) => [new Date(y, m, 25), new Date(y, m + 1, 24)] },
+];
+
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
-  'common.month', 'essDept.keyword', 'vdp.search.empKeyword.placeholder',
+  'common.fromDate', 'common.toDate', 'essDept.keyword', 'vdp.search.empKeyword.placeholder',
+  ...PERIOD_PRESETS.map((p) => p.labelKey),
   'common.deptName', 'ex.placeholder.dept',
   'essDept.search', 'ess.viewMonthDetailList.btnExport',
   'common.stt', 'common.empId', 'common.empName',
@@ -62,7 +75,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-ot-report',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule, FormsModule, NzTableModule, NzDatePickerModule, NzInputModule,
     NzButtonModule, NzCardModule, NzAlertModule, NzTreeSelectModule, TranslatePipe,
   ],
@@ -81,7 +94,21 @@ export class ViewOtReportComponent implements OnInit {
   readonly deptNodes = signal<NzTreeNodeOptions[]>([]);
   readonly deptTreeErrorMessage = signal<string | null>(null);
 
-  monthValue: Date = new Date();
+  /** Mặc định: 01 → cuối tháng hiện tại. */
+  dateRange: Date[] = PERIOD_PRESETS[0].range(new Date().getFullYear(), new Date().getMonth());
+  /** Tháng gốc (ngày bất kỳ trong tháng) để tính 3 lựa chọn nhanh = tháng của "Từ ngày" đang chọn. */
+  private readonly presetBase = signal<Date>(this.dateRange[0]);
+  /** nzRanges: nhãn đã dịch -> [từ, đến]; tính lại khi đổi ngày hoặc khi tải xong i18n. */
+  readonly presetRanges = computed(() => {
+    this.i18n.messages();
+    const base = this.presetBase();
+    const ranges: Record<string, Date[]> = {};
+    PERIOD_PRESETS.forEach((p) => {
+      ranges[this.i18n.t(p.labelKey, p.fallback)] = p.range(base.getFullYear(), base.getMonth());
+    });
+    return ranges;
+  });
+
   keyword = '';
   deptNos: string[] = [];
   pageIndex = 1;
@@ -117,19 +144,17 @@ export class ViewOtReportComponent implements OnInit {
   }
 
   exportReport(): void {
-    const { month, year } = this.monthYear();
     const deptNos = this.expandDeptSelection(this.deptNos).join(',');
-    const url = this.api.buildExportUrl({ month, year, keyword: this.keyword, deptNos });
+    const url = this.api.buildExportUrl({ ...this.dateParams(), keyword: this.keyword, deptNos });
     window.location.href = url;
   }
 
   private loadPage(): void {
-    const { month, year } = this.monthYear();
     this.loading.set(true);
     this.errorMessage.set(null);
     this.api
       .getPageList({
-        month, year,
+        ...this.dateParams(),
         keyword: this.keyword,
         deptNos: this.expandDeptSelection(this.deptNos).join(','),
         draw: this.pageIndex,
@@ -155,9 +180,17 @@ export class ViewOtReportComponent implements OnInit {
       });
   }
 
-  private monthYear(): { month: string; year: string } {
-    const d = this.monthValue;
-    return { month: String(d.getMonth() + 1).padStart(2, '0'), year: String(d.getFullYear()) };
+  onDateRangeChange(range: Date[] | null): void {
+    if (!range || range.length < 2 || !range[0] || !range[1]) return;
+    this.dateRange = range;
+    this.presetBase.set(range[0]);
+  }
+
+  /** Khoảng ngày gửi lên backend (DD/MM/YYYY) - xem EssOtReportServiceImpl#resolvePeriod. */
+  private dateParams(): { fromDate: string; toDate: string } {
+    const fmt = (x: Date) =>
+      `${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}/${x.getFullYear()}`;
+    return { fromDate: fmt(this.dateRange[0]), toDate: fmt(this.dateRange[1]) };
   }
 
   // ==================== Cây phòng ban ====================

@@ -1,0 +1,36 @@
+﻿create table PA_FORMULAR
+(
+  formular_no   NUMBER not null,
+  item_no       VARCHAR2(30),
+  condition     VARCHAR2(4000),
+  formular      VARCHAR2(4000),
+  condition_seq NUMBER,
+  description   VARCHAR2(2000),
+  cpny_id       VARCHAR2(20),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  orderno       NUMBER,
+  activity      NUMBER
+)
+;
+comment on table PA_FORMULAR
+  is '工资公式';
+comment on column PA_FORMULAR.item_no
+  is '计算项目NO';
+comment on column PA_FORMULAR.condition
+  is '条件';
+comment on column PA_FORMULAR.formular
+  is '公式';
+comment on column PA_FORMULAR.condition_seq
+  is '公式顺序';
+comment on column PA_FORMULAR.description
+  is '描述';
+comment on column PA_FORMULAR.cpny_id
+  is '公司ID';
+alter table PA_FORMULAR
+  add constraint PK_PA_FORMULAR primary key (FORMULAR_NO);
+alter table PA_FORMULAR
+  add constraint UK_PA_FORMULAR unique (ITEM_NO, CPNY_ID, CONDITION_SEQ);
+

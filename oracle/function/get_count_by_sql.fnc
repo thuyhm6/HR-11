@@ -1,0 +1,19 @@
+﻿CREATE OR REPLACE FUNCTION "GET_COUNT_BY_SQL" (SQL_STR IN VARCHAR2)
+  RETURN NUMBER Is
+  V_ROW_COUNT NUMBER;
+Begin
+  Begin
+    IF LENGTH(SQL_STR) > 0 THEN
+       EXECUTE IMMEDIATE 'SELECT COUNT(1) FROM ('||SQL_STR||')' INTO V_ROW_COUNT;
+    ELSE
+       V_ROW_COUNT := 0;
+    END IF;
+  Exception
+    WHEN OTHERS THEN
+      V_ROW_COUNT := 0;
+  End;
+  --dbms_output.put_line('sql ' || SQL_STR);
+  Return V_ROW_COUNT;
+END;
+/
+

@@ -46,6 +46,9 @@ public final class ExcelJxForEachUtil {
     private static final Pattern SUM_PATTERN = Pattern.compile("^\\$\\[SUM\\(([A-Za-z]+)\\d+:([A-Za-z]+)\\d+\\)]$");
 
     /** Nhận diện các cột ngày dạng DATE_&lt;số&gt;/DATE_IN_&lt;số&gt;/DATE_OUT_&lt;số&gt; (luôn là chuỗi). */
+    /** Ô mẫu chỉ chứa mã nhân viên: {@code ${reports.EMPID}} / {@code ${reports.EMP_ID}} -> ghi dạng number. */
+    private static final Pattern EMP_ID_EXPR_PATTERN = Pattern.compile("^\\$\\{reports\\.(EMPID|EMP_ID)}$", Pattern.CASE_INSENSITIVE);
+
     private static final Pattern DATE_FIELD_PATTERN = Pattern.compile("^DATE(_IN|_OUT)?_\\d+$");
 
     private ExcelJxForEachUtil() {
@@ -218,6 +221,7 @@ public final class ExcelJxForEachUtil {
         CellStyle[] cellStyles = new CellStyle[lastCol];
         int[] sumStartCol = new int[lastCol];
         int[] sumEndCol = new int[lastCol];
+        boolean[] empIdCols = new boolean[lastCol];
         for (int c = 0; c < lastCol; c++) {
             sumStartCol[c] = -1;
             sumEndCol[c] = -1;
@@ -235,6 +239,7 @@ public final class ExcelJxForEachUtil {
                 sumStartCol[c] = CellReference.convertColStringToIndex(sumMatcher.group(1));
                 sumEndCol[c] = CellReference.convertColStringToIndex(sumMatcher.group(2));
             } else if (text.startsWith("${") && text.endsWith("}")) {
+                empIdCols[c] = EMP_ID_EXPR_PATTERN.matcher(text.trim()).matches();
                 String expr = text.substring(2, text.length() - 1)
                         .replace("i.index", "#i.index")
                         .replace("reports.", "#reports.");
@@ -245,7 +250,7 @@ public final class ExcelJxForEachUtil {
                 }
             }
         }
-        return new RowTemplate(lastCol, expressions, cellStyles, sumStartCol, sumEndCol);
+        return new RowTemplate(lastCol, expressions, cellStyles, sumStartCol, sumEndCol, empIdCols);
     }
 
     /** Tính giá trị từng cột (SpEL + tổng SUM) của 1 dòng mẫu đã phân tích rồi ghi vào dòng đích. */
@@ -291,7 +296,11 @@ public final class ExcelJxForEachUtil {
             if (rt.expressions[c] == null && rt.sumStartCol[c] < 0) {
                 continue;
             }
-            setCellObjectValue(cell, rowValues[c]);
+            if (rt.empIdCols[c]) {
+                ExcelCellUtil.setEmpIdCell(cell, rowValues[c]);
+            } else {
+                setCellObjectValue(cell, rowValues[c]);
+            }
         }
     }
 
@@ -383,13 +392,17 @@ public final class ExcelJxForEachUtil {
         final CellStyle[] cellStyles;
         final int[] sumStartCol;
         final int[] sumEndCol;
+        /** Cột là mã nhân viên -> ghi dạng number. */
+        final boolean[] empIdCols;
 
-        RowTemplate(int lastCol, Expression[] expressions, CellStyle[] cellStyles, int[] sumStartCol, int[] sumEndCol) {
+        RowTemplate(int lastCol, Expression[] expressions, CellStyle[] cellStyles, int[] sumStartCol, int[] sumEndCol,
+                    boolean[] empIdCols) {
             this.lastCol = lastCol;
             this.expressions = expressions;
             this.cellStyles = cellStyles;
             this.sumStartCol = sumStartCol;
             this.sumEndCol = sumEndCol;
+            this.empIdCols = empIdCols;
         }
     }
 

@@ -1,0 +1,23 @@
+﻿CREATE OR REPLACE FUNCTION "GET_ITEM_GLAG" (IN_ITEM_ID   VARCHAR2,
+                                           IN_CPNY_ID      VARCHAR2)
+  RETURN NUMBER IS
+  VAR_ITEM_GLAG          NUMBER;
+
+BEGIN
+  BEGIN
+    -- 取工资计算结果记录表
+
+       SELECT COUNT(*)
+         INTO VAR_ITEM_GLAG
+         FROM PA_SALARYCALCULATERESULT T
+        WHERE T.CPNY_ID = IN_CPNY_ID
+          AND T.ITEM_ID = IN_ITEM_ID;
+
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      VAR_ITEM_GLAG := 0;
+  END;
+  RETURN VAR_ITEM_GLAG;
+END ;
+/
+

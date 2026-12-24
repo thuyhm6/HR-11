@@ -18,6 +18,7 @@ import { ArItemOption, ArItemParamDto, ArItemParamSavePayload } from './view-ar-
 import { ViewArItemParamListService } from './view-ar-item-param-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** 3 lựa chọn chiều bù trừ quẹt thẻ (cardFromRelation/cardToRelation) - tái dùng key có sẵn
  *  ar.viewitemparameter.title.dayu/xiaoyu/dengyu (>, <, =), thay cho input text tự do của bản gốc
  *  (placeholder "< / > / =") để tránh nhập sai giá trị. */
@@ -108,7 +109,7 @@ const EMPTY_FORM: ArItemParamForm = {
 @Component({
   selector: 'app-view-ar-item-param-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -159,7 +160,6 @@ export class ViewArItemParamListComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
     this.api.getItemOptions().subscribe({
       next: (list) => this.itemOptions.set(list ?? []),
       error: () => this.itemOptions.set([]),

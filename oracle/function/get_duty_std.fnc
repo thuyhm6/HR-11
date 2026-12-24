@@ -1,0 +1,44 @@
+﻿CREATE OR REPLACE FUNCTION "GET_DUTY_STD" (IN_CPNY_ID IN VARCHAR2,
+                                        IN_DEPTNO  IN VARCHAR2,
+                                        IN_DUTY_NO IN VARCHAR2)
+  RETURN NUMBER IS
+  V_RETURN NUMBER;
+BEGIN
+
+  BEGIN
+    --取职责津贴标准（按照部门、职责别）
+    SELECT T.POSITION_ALLOWANCE
+      INTO V_RETURN
+      FROM HR_ALLOWANCE_GROUP T
+     WHERE T.CPNY_NAME = IN_CPNY_ID
+       AND T.DEPT_ID = IN_DEPTNO
+       AND T.DUTY_ALLOWANCE = IN_DUTY_NO
+       AND T.ACTIVITY = 1
+       AND ROWNUM = 1;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      V_RETURN := 0;
+  END;
+
+  /*
+  IF V_RETURN = 0 THEN
+    BEGIN
+      --取职责津贴标准（职责别）
+      SELECT T.POSITION_ALLOWANCE
+        INTO V_RETURN
+        FROM HR_ALLOWANCE_GROUP T
+       WHERE T.CPNY_NAME = IN_CPNY_ID
+         AND T.DUTY_ALLOWANCE = IN_DUTY_NO
+         AND T.ACTIVITY = 1
+         AND ROWNUM = 1;
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        V_RETURN := 0;
+    END;
+  END IF;
+  */
+
+  RETURN V_RETURN;
+END;
+/
+

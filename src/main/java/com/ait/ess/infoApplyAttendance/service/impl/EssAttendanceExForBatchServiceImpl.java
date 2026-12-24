@@ -1,5 +1,6 @@
 package com.ait.ess.infoApplyAttendance.service.impl;
 
+import com.ait.cleverse.service.CleverseApprovalService;
 import com.ait.ar.attendanceMintenance.dto.EssLeaveApplyDto;
 import com.ait.ar.attendanceMintenance.mapper.ArAttendanceSearchMapper;
 import com.ait.ess.empinfo.dto.EssPersonalInfoDto;
@@ -39,6 +40,10 @@ public class EssAttendanceExForBatchServiceImpl implements EssAttendanceExForBat
 
     @Autowired
     private EssAttendanceExForBatchMapper mapper;
+
+    /** Hủy văn bản trên Cleverse khi đơn đã gửi bị hủy / sửa / xin phép lại */
+    @Autowired
+    private CleverseApprovalService cleverseApprovalService;
 
     @Autowired
     private SyAffirmEmailMapper affirmorMapper;
@@ -102,6 +107,8 @@ public class EssAttendanceExForBatchServiceImpl implements EssAttendanceExForBat
             if (cancelable == null || cancelable.isEmpty()) {
                 throw new IllegalStateException(I18nUtil.getMessage("essCommon.cancelFail"));
             }
+            // Hủy văn bản trên Cleverse sau khi commit (đơn đã gửi)
+            cleverseApprovalService.cancelSentApprovalsAfterCommit(cancelable, false);
             for (String applyNo : cancelable) {
                 // Thứ tự giống InfoApplyLeaveDaoImpl.delAttencetanceEx bản gốc.
                 Map<String, Object> procParams = new HashMap<>();

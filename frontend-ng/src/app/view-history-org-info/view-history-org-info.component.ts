@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -8,15 +8,17 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTableModule } from 'ng-zorro-antd/table';
-import { NzFormatEmitEvent, NzTreeModule } from 'ng-zorro-antd/tree';
+import { NzFormatEmitEvent, NzTreeComponent, NzTreeModule } from 'ng-zorro-antd/tree';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { OrgTreeNodeOptions, buildOrgTree, collectAllKeys } from '../view-compose-org/org-info-tree.util';
 import { OrgEmployeeDto, OrgInfoDto } from '../view-compose-org/view-compose-org.model';
 import { ViewComposeOrgService } from '../view-compose-org/view-compose-org.service';
 import { OrgResumeInfoDto } from '../view-resume-list/view-resume-list.model';
+import { collapseAllTreeNodes } from '../shared/dept-tree.util';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - toàn bộ tái dùng key đã có sẵn (không cần tạo
  *  namespace riêng): "org.orgManage.viewHistoryOrgInfo.title" (tiêu đề trang), "orgResumeProcess.*"
  *  (dropdown phiên bản), "orgCompose.*" (cây tổ chức/form thông tin tổ chức/danh sách nhân viên - cùng
@@ -50,7 +52,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-history-org-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzButtonModule,
@@ -76,6 +78,7 @@ export class ViewHistoryOrgInfoComponent implements OnInit {
   readonly loadingTree = signal(false);
   readonly treeNodes = computed<OrgTreeNodeOptions[]>(() => buildOrgTree(this.orgList()));
   readonly expandedKeys = signal<string[]>([]);
+  private readonly tree = viewChild(NzTreeComponent);
   treeSearchValue = '';
   selectedDeptKey: string | null = null;
 
@@ -149,6 +152,7 @@ export class ViewHistoryOrgInfoComponent implements OnInit {
 
   collapseAllNodes(): void {
     this.expandedKeys.set([]);
+    collapseAllTreeNodes(this.tree());
   }
 
   onTreeClick(event: NzFormatEmitEvent): void {

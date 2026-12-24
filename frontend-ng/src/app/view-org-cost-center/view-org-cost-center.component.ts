@@ -14,6 +14,7 @@ import { OrgCostCenterDto } from './view-org-cost-center.model';
 import { ViewOrgCostCenterService } from './view-org-cost-center.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - namespace "orgCostCenter" riêng cho trang này,
  *  "common"/"orgCompose"/"org.title"/"alert.message" dùng chung với các trang org khác đã chuyển đổi -
  *  tải trước 1 lần ở ngOnInit. */
@@ -67,7 +68,7 @@ const EMPTY_FORM: CostCenterForm = {
 @Component({
   selector: 'app-view-org-cost-center',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzButtonModule,
@@ -112,7 +113,6 @@ export class ViewOrgCostCenterComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {

@@ -1,0 +1,26 @@
+﻿create table AR_OVERTIME_LOCK
+(
+  lock_no     NUMBER,
+  lock_date   DATE,
+  lock_flag   NUMBER,
+  cpny_id     VARCHAR2(100),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER,
+  orderno     NUMBER,
+  updated_ip  VARCHAR2(100),
+  created_ip  VARCHAR2(100),
+  remark      VARCHAR2(500)
+)
+;
+comment on table AR_OVERTIME_LOCK
+  is '加班锁定表';
+comment on column AR_OVERTIME_LOCK.lock_date
+  is '加班锁定日期';
+comment on column AR_OVERTIME_LOCK.lock_flag
+  is '加班锁定标识：1锁定；0未锁定';
+comment on column AR_OVERTIME_LOCK.remark
+  is '备注';
+

@@ -17,8 +17,8 @@
         </div>
         <div class="col-md-3">
           <label class="form-label">{{ 'evs.viewEvsAffirmorSetup.PINGJIAREN.a' | translate:'Người đánh giá' }}</label>
-          <input nz-input [(ngModel)]="affirmorKeyword" name="easAffirmorKeyword"
-                 [placeholder]="'evs.viewEvsAffirmorSetup.placeholder.selectKeyword' | translate:'Nhập từ khóa'">
+          <app-emp-keyword-input [(ngModel)]="affirmorKeyword" name="easAffirmorKeyword"
+                 [placeholder]="'evs.viewEvsAffirmorSetup.placeholder.selectKeyword' | translate:'Nhập từ khóa'"></app-emp-keyword-input>
         </div>
         <div class="col-md-3 d-flex align-items-end gap-2 flex-wrap">
           <button nz-button nzType="primary" type="submit">

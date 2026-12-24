@@ -1,0 +1,57 @@
+﻿create table SY_USER
+(
+  user_no                        VARCHAR2(30) not null,
+  person_id                      VARCHAR2(30),
+  cpny_id                        VARCHAR2(30),
+  user_name                      VARCHAR2(50),
+  password                       VARCHAR2(80),
+  special_param                  VARCHAR2(30),
+  special_value                  VARCHAR2(30),
+  user_type                      VARCHAR2(30),
+  password_first                 VARCHAR2(50),
+  password_second                VARCHAR2(50),
+  password_third                 VARCHAR2(50),
+  create_date                    DATE,
+  created_by                     VARCHAR2(20),
+  update_date                    DATE,
+  updated_by                     VARCHAR2(20),
+  orderno                        NUMBER(10),
+  activity                       NUMBER(1),
+  personal_data_flag             NUMBER(1) default 0,
+  personal_data_update_date      DATE,
+  personal_data_updated_ip       VARCHAR2(20),
+  personal_data_updated_by       VARCHAR2(20),
+  personal_send_data_flag        NUMBER(1) default 0,
+  personal_send_data_update_date DATE,
+  personal_send_data_updated_ip  VARCHAR2(20),
+  personal_send_data_updated_by  VARCHAR2(20),
+  password_old                   VARCHAR2(100)
+)
+;
+comment on table SY_USER
+  is '账户信息';
+comment on column SY_USER.person_id
+  is '员工号';
+comment on column SY_USER.cpny_id
+  is '公司ID';
+comment on column SY_USER.user_name
+  is '用户名';
+comment on column SY_USER.password
+  is '密码';
+comment on column SY_USER.special_param
+  is '特殊参数';
+comment on column SY_USER.special_value
+  is '特殊值';
+comment on column SY_USER.user_type
+  is '用户类型';
+comment on column SY_USER.password_first
+  is 'password history1';
+comment on column SY_USER.password_second
+  is 'password history2';
+comment on column SY_USER.password_third
+  is 'password history3';
+create index INX_SY_USER on SY_USER (CPNY_ID);
+create unique index INX_SY_USER2 on SY_USER (PERSON_ID);
+alter table SY_USER
+  add constraint PK_SY_USER primary key (USER_NO);
+

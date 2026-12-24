@@ -1,0 +1,38 @@
+﻿create table PA_PAY_OBJECT
+(
+  pay_schedule_no NUMBER not null,
+  empid           VARCHAR2(20) not null,
+  person_id       VARCHAR2(20) not null,
+  deptno          VARCHAR2(50),
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  created_ip      VARCHAR2(20),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  updated_ip      VARCHAR2(20),
+  activity        NUMBER,
+  create_type     NUMBER default 0,
+  include_type    NUMBER,
+  wage_type       VARCHAR2(20)
+)
+;
+comment on table PA_PAY_OBJECT
+  is '工资支付对象';
+comment on column PA_PAY_OBJECT.pay_schedule_no
+  is '工资支付计划No';
+comment on column PA_PAY_OBJECT.empid
+  is '工号';
+comment on column PA_PAY_OBJECT.person_id
+  is '系统内部编号';
+comment on column PA_PAY_OBJECT.deptno
+  is '部门No';
+comment on column PA_PAY_OBJECT.create_type
+  is '数据来源0为根据基准生成1为手工添加';
+comment on column PA_PAY_OBJECT.include_type
+  is '是否包括0为不包括1为包括';
+comment on column PA_PAY_OBJECT.wage_type
+  is '工资类型';
+alter table PA_PAY_OBJECT
+  add constraint PA_PAY_OBJECT_FK foreign key (PAY_SCHEDULE_NO)
+  references PA_PAY_SCHEDULE (PAY_SCHEDULE_NO) on delete cascade;
+

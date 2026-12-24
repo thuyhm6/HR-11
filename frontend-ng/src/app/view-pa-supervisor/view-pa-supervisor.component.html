@@ -5,8 +5,8 @@
       <form class="row g-3" (ngSubmit)="search()">
         <div class="col-md-3">
           <label class="form-label">{{ 'pa.supervisor.empSearch' | translate:'Mã nhân viên / Họ tên' }}</label>
-          <input nz-input [(ngModel)]="empSearch" name="vpsEmpSearch"
-                 [placeholder]="'pa.supervisor.empSearch' | translate:'Mã nhân viên / Họ tên'">
+          <app-emp-keyword-input [(ngModel)]="empSearch" name="vpsEmpSearch"
+                 [placeholder]="'pa.supervisor.empSearch' | translate:'Mã nhân viên / Họ tên'"></app-emp-keyword-input>
         </div>
         <div class="col-md-4">
           <label class="form-label">{{ 'pa.supervisor.dept' | translate:'Phòng ban' }}</label>
@@ -47,7 +47,7 @@
           <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
 
           <!-- nzWidth khai báo cho từng cột để đồng bộ độ rộng header/body khi dùng nzScroll. -->
-          <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+          <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
                     [nzTotal]="recordsFiltered()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
                     [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzShowTotal]="vpsTotalTpl"
                     (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
@@ -66,7 +66,7 @@
               <tr *ngIf="!loading() && rows().length === 0">
                 <td colspan="6" class="text-center text-muted">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
               </tr>
-              <tr *ngFor="let row of rows(); let i = index" class="vps-row-clickable"
+              <tr *ngFor="let row of qfTbl1.data; let i = index" class="vps-row-clickable"
                   [class.table-active]="selectedPersonId() === row.personId" (click)="selectSupervisor(row)">
                 <td class="text-center">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
                 <td [attr.title]="row.empId || null">{{ row.empId }}</td>

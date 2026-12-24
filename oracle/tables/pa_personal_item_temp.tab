@@ -1,0 +1,29 @@
+﻿create table PA_PERSONAL_ITEM_TEMP
+(
+  created_by     VARCHAR2(20),
+  item_id        VARCHAR2(100),
+  item_name      VARCHAR2(50),
+  item_no        VARCHAR2(40),
+  item_type      VARCHAR2(40),
+  month_all      VARCHAR2(40),
+  formula        VARCHAR2(40),
+  person_id      VARCHAR2(40),
+  year_all       VARCHAR2(40),
+  formular_value VARCHAR2(4000),
+  is_cal_by_day  VARCHAR2(200),
+  remark         VARCHAR2(4000)
+)
+;
+comment on column PA_PERSONAL_ITEM_TEMP.month_all
+  is '当月总额';
+comment on column PA_PERSONAL_ITEM_TEMP.formula
+  is '公式';
+comment on column PA_PERSONAL_ITEM_TEMP.year_all
+  is '年间总额';
+comment on column PA_PERSONAL_ITEM_TEMP.formular_value
+  is '适用式';
+comment on column PA_PERSONAL_ITEM_TEMP.is_cal_by_day
+  is '日割与否';
+comment on column PA_PERSONAL_ITEM_TEMP.remark
+  is '备注';
+

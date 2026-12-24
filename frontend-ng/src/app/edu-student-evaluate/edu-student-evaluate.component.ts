@@ -14,7 +14,9 @@ import { EduStudentScore, EduTrainBasic, EduTrainBasicSearch } from '../edu-comm
 import { EduTrainService } from '../edu-common/edu-train.service';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Key message.properties dùng trong trang - hầu hết dùng lại key sẵn có của bản JSP gốc (edu.studentEvaluate.*). */
 const I18N_KEYS = [
   'edu.studentEvaluate.KAOPING.a', 'edu.studentEvaluate.QINGXIANTIANJIAKAOSHICHENGJI.a', 'edu.studentEvaluate.KAOSHICHENGJI.a',
@@ -43,7 +45,7 @@ const SCORE_PATTERN = /^(100|[1-9]?\d)(\.\d+)?$/;
 @Component({
   selector: 'app-edu-student-evaluate',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzButtonModule, NzModalModule, NzTableModule, NzInputModule, TranslatePipe,
+  imports: [TableQuickFilterDirective, CommonModule, FormsModule, NzButtonModule, NzModalModule, NzTableModule, NzInputModule, TranslatePipe,
     EduCourseListComponent, EduBasicHeaderComponent, EduImportErrorsComponent],
   templateUrl: './edu-student-evaluate.component.html',
   styleUrl: './edu-student-evaluate.component.css',
@@ -75,7 +77,6 @@ export class EduStudentEvaluateComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search(this.lastSearch);
   }
 
   search(criteria: EduTrainBasicSearch): void {
@@ -180,7 +181,7 @@ export class EduStudentEvaluateComponent implements OnInit {
       this.i18n.t('ar.attendanceView.viewNoSwipingCard.deptName', 'Phòng ban'),
       this.i18n.t('ess.trans.title.postGradeName', 'Chức vụ'),
       this.i18n.t('edu.studentEvaluate.KAOSHICHENGJI.a', 'Điểm số'),
-    ], this.students().map((s) => [s.empId, s.localName, s.deptName ?? '', s.postGradeName ?? '', this.scores[s.freeNo] ?? '']));
+    ], this.students().map((s) => [empIdCell(s.empId), s.localName, s.deptName ?? '', s.postGradeName ?? '', this.scores[s.freeNo] ?? '']));
   }
 
   async onImportFile(event: Event): Promise<void> {

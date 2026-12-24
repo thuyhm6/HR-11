@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -7,14 +7,17 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTableModule } from 'ng-zorro-antd/table';
-import { NzFormatEmitEvent, NzTreeModule, NzTreeNodeOptions } from 'ng-zorro-antd/tree';
+import { NzFormatEmitEvent, NzTreeComponent, NzTreeModule, NzTreeNodeOptions } from 'ng-zorro-antd/tree';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { CurrentOrgEmployeeDto, HrDepartmentDto } from './view-current-org-info.model';
 import { ViewCurrentOrgInfoService } from './view-current-org-info.service';
+import { collapseAllTreeNodes } from '../shared/dept-tree.util';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - toàn bộ đều tái dùng key đã có sẵn (không cần tạo
  *  namespace riêng): "org.orgManage.title.orgHorizView" (Sơ đồ tổ chức - tiêu đề cây), "orgCompose.*"
  *  (ô tìm kiếm cây/mở-đóng tất cả/không có dữ liệu tổ chức - cùng khái niệm cây tổ chức với trang
@@ -97,7 +100,7 @@ function collectAllKeys(nodes: OrgTreeNodeOptions[]): string[] {
 @Component({
   selector: 'app-view-current-org-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzButtonModule,
@@ -116,6 +119,7 @@ export class ViewCurrentOrgInfoComponent implements OnInit {
   readonly loadingTree = signal(false);
   readonly treeNodes = computed<OrgTreeNodeOptions[]>(() => buildOrgTree(this.treeData()));
   readonly expandedKeys = signal<string[]>([]);
+  private readonly tree = viewChild(NzTreeComponent);
   treeSearchValue = '';
   selectedDeptKey: string | null = null;
 
@@ -163,6 +167,7 @@ export class ViewCurrentOrgInfoComponent implements OnInit {
 
   collapseAllNodes(): void {
     this.expandedKeys.set([]);
+    collapseAllTreeNodes(this.tree());
   }
 
   onTreeClick(event: NzFormatEmitEvent): void {
@@ -220,7 +225,7 @@ export class ViewCurrentOrgInfoComponent implements OnInit {
     ];
     const dataRows = this.employees().map((e, i) => [
       i + 1,
-      e.empId,
+      empIdCell(e.empId),
       e.localName,
       e.englishName,
       e.position,

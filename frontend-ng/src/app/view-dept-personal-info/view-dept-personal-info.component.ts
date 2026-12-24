@@ -20,7 +20,10 @@ import {
   resolveEmpPhotoUrl,
 } from '../manage-emp-position-info/emp-position-detail-modal.component';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'essDept.dept', 'vdp.search.dept.placeholder', 'essDept.keyword', 'vdp.search.empKeyword.placeholder',
@@ -45,7 +48,7 @@ const DEFAULT_EMP_OFFICE = '15119';
 @Component({
   selector: 'app-view-dept-personal-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -107,7 +110,6 @@ export class ViewDeptPersonalInfoComponent implements OnInit {
     this.i18n.loadKeys(I18N_KEYS);
     this.loadDeptTree();
     this.loadCodeOptions();
-    this.search();
   }
 
   search(): void {
@@ -225,7 +227,7 @@ export class ViewDeptPersonalInfoComponent implements OnInit {
       this.i18n.t('vdpi.card.school', 'Trường tốt nghiệp'),
     ];
     const dataRows = this.filteredRows().map((r, i) => [
-      i + 1, r.empId, r.localName, this.jobTitle(r), r.mainBusiness, r.empTypeName, r.costCenter,
+      i + 1, empIdCell(r.empId), r.localName, this.jobTitle(r), r.mainBusiness, r.empTypeName, r.costCenter,
       this.deptManager(r), this.workDuration(r.dateStarted), r.dateStarted, r.schoolName,
     ]);
 

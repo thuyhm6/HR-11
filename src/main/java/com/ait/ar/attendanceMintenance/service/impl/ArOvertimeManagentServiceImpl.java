@@ -1,5 +1,6 @@
 package com.ait.ar.attendanceMintenance.service.impl;
 
+import com.ait.cleverse.service.CleverseApprovalService;
 import com.ait.ar.attendanceMintenance.dto.ArMacRecordEatDto;
 import com.ait.ar.attendanceMintenance.dto.ArOvertimeImportTempDto;
 import com.ait.ar.attendanceMintenance.dto.ArOvertimeManagentDto;
@@ -34,6 +35,10 @@ public class ArOvertimeManagentServiceImpl implements ArOvertimeManagentService 
 
     @Autowired
     private ArOvertimeManagentMapper mapper;
+
+    /** Hủy văn bản trên Cleverse khi đơn đã gửi bị hủy / sửa / xin phép lại */
+    @Autowired
+    private CleverseApprovalService cleverseApprovalService;
 
     @Autowired
     private SyAffirmEmailMapper affirmEmailMapper;
@@ -224,6 +229,8 @@ public class ArOvertimeManagentServiceImpl implements ArOvertimeManagentService 
             mapper.insertOvertimeApply(dto);
         } else {
             applyNo = safeString(dto.getApplyNo());
+            // Sửa tại chỗ: hủy văn bản cũ trên Cleverse sau commit, cấp MISDOCID mới để gửi lại
+            dto.setMisDocId(cleverseApprovalService.renewMisDocIdForUpdate(applyNo));
             mapper.updateOvertimeApply(dto);
         }
 
@@ -305,6 +312,9 @@ public class ArOvertimeManagentServiceImpl implements ArOvertimeManagentService 
             throw new IllegalArgumentException("Mã đơn tăng ca không hợp lệ.");
         }
 
+        // Hủy văn bản trên Cleverse sau khi commit (đơn đã gửi)
+        cleverseApprovalService.cancelSentApprovalsAfterCommit(Collections.singletonList(resolvedApplyNo), false);
+
         // 1. Cập nhật ACTIVITY = 1, AFFIRM_FLAG = 14014310
         mapper.cancelOvertimeApply(resolvedApplyNo);
 
@@ -366,6 +376,9 @@ public class ArOvertimeManagentServiceImpl implements ArOvertimeManagentService 
         if (applyNo.isEmpty()) {
             throw new IllegalArgumentException("Mã đơn tăng ca không hợp lệ.");
         }
+
+        // Lấy MISDOCID đơn cũ trước khi xóa -> hủy văn bản cũ trên Cleverse sau commit
+        cleverseApprovalService.cancelSentApprovalsAfterCommit(Collections.singletonList(applyNo), false);
 
         // Xóa dữ liệu liên quan theo đúng thứ tự khóa ngoại
         mapper.deleteApplyResultByApplyNo(applyNo);

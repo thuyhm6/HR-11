@@ -1,0 +1,65 @@
+﻿create table ORG_COST_CENTER
+(
+  seq                  VARCHAR2(20) not null,
+  cpny_id              VARCHAR2(20),
+  code_no              VARCHAR2(20),
+  code_name            VARCHAR2(100),
+  code_eng_name        VARCHAR2(100),
+  remark               VARCHAR2(50),
+  start_date           VARCHAR2(20),
+  end_date             VARCHAR2(20),
+  country              VARCHAR2(20),
+  address              VARCHAR2(20),
+  activity             VARCHAR2(20),
+  orderno              NUMBER,
+  create_date          DATE,
+  created_by           VARCHAR2(20),
+  created_ip           VARCHAR2(50),
+  update_date          DATE,
+  updated_by           VARCHAR2(20),
+  updated_ip           VARCHAR2(50),
+  business_scope       VARCHAR2(2000),
+  profit_center        VARCHAR2(2000),
+  code_korean_name     VARCHAR2(100),
+  code_vietnamese_name VARCHAR2(100)
+)
+;
+comment on table ORG_COST_CENTER
+  is '成本中心管理';
+comment on column ORG_COST_CENTER.seq
+  is 'SEQ';
+comment on column ORG_COST_CENTER.cpny_id
+  is '法人区分';
+comment on column ORG_COST_CENTER.code_no
+  is '代码';
+comment on column ORG_COST_CENTER.code_name
+  is '中文名称';
+comment on column ORG_COST_CENTER.code_eng_name
+  is '英文名称';
+comment on column ORG_COST_CENTER.remark
+  is '说明';
+comment on column ORG_COST_CENTER.start_date
+  is '生成日';
+comment on column ORG_COST_CENTER.end_date
+  is '废弃日期';
+comment on column ORG_COST_CENTER.country
+  is '国家';
+comment on column ORG_COST_CENTER.address
+  is '地址';
+comment on column ORG_COST_CENTER.activity
+  is '状态';
+comment on column ORG_COST_CENTER.orderno
+  is '排序号';
+comment on column ORG_COST_CENTER.business_scope
+  is '业务范围';
+comment on column ORG_COST_CENTER.profit_center
+  is '利润中心';
+comment on column ORG_COST_CENTER.code_korean_name
+  is '韩文名称';
+comment on column ORG_COST_CENTER.code_vietnamese_name
+  is '越南文名称';
+alter table ORG_COST_CENTER
+  add constraint PK_ORG_COST_CENTER primary key (SEQ);
+alter table ORG_COST_CENTER
+  add constraint UQ_ORG_COST_CENTER unique (CPNY_ID, CODE_NO);
+

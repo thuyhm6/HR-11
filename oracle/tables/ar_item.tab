@@ -1,0 +1,39 @@
+﻿create table AR_ITEM
+(
+  short_name      VARCHAR2(50),
+  description     VARCHAR2(200),
+  unit            VARCHAR2(10),
+  item_group_code VARCHAR2(20),
+  item_id_mapping VARCHAR2(20),
+  item_id         VARCHAR2(30),
+  item_no         VARCHAR2(30) not null,
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  activity        NUMBER,
+  orderno         NUMBER,
+  orderno_sst     NUMBER
+)
+;
+comment on table AR_ITEM
+  is '考勤项目表';
+comment on column AR_ITEM.short_name
+  is '简称';
+comment on column AR_ITEM.description
+  is '描述';
+comment on column AR_ITEM.unit
+  is '单位(天,小时,分钟)';
+comment on column AR_ITEM.item_group_code
+  is '项目组CODE';
+comment on column AR_ITEM.item_id_mapping
+  is '考勤代码和CHRS1.0系统的对应代码';
+comment on column AR_ITEM.item_id
+  is '考勤项目ID';
+comment on column AR_ITEM.item_no
+  is '考勤项目序号';
+alter table AR_ITEM
+  add constraint PK_AR_ITEM primary key (ITEM_NO);
+alter table AR_ITEM
+  add constraint UK_ITEM_ID unique (ITEM_ID);
+

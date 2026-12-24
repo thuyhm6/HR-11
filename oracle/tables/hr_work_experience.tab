@@ -1,0 +1,73 @@
+﻿create table HR_WORK_EXPERIENCE
+(
+  work_exper_no      NUMBER(10) not null,
+  person_id          VARCHAR2(30) not null,
+  cpny_name          VARCHAR2(100),
+  dept_name          VARCHAR2(100),
+  position           VARCHAR2(80),
+  duty               VARCHAR2(100),
+  pay_year           VARCHAR2(30),
+  resign_reason      VARCHAR2(100),
+  witness            VARCHAR2(100),
+  cellphone          VARCHAR2(50),
+  age_limit          NUMBER,
+  work_address       VARCHAR2(100),
+  seniority_response VARCHAR2(10),
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_by         VARCHAR2(20),
+  orderno            NUMBER(10),
+  activity           NUMBER(1) default 1,
+  remark             VARCHAR2(200),
+  updated_ip         VARCHAR2(30),
+  created_ip         VARCHAR2(60),
+  cpny_english_name  VARCHAR2(30),
+  pro_cpny_phone     VARCHAR2(50),
+  overseas           VARCHAR2(20),
+  nationality        VARCHAR2(20),
+  start_month        VARCHAR2(20),
+  end_month          VARCHAR2(20),
+  start_date         VARCHAR2(20),
+  end_date           VARCHAR2(20)
+)
+;
+comment on table HR_WORK_EXPERIENCE
+  is '工作经验表';
+comment on column HR_WORK_EXPERIENCE.person_id
+  is '员工号';
+comment on column HR_WORK_EXPERIENCE.cpny_name
+  is '工作单位(公司名称)';
+comment on column HR_WORK_EXPERIENCE.dept_name
+  is '部门名';
+comment on column HR_WORK_EXPERIENCE.position
+  is '职务';
+comment on column HR_WORK_EXPERIENCE.duty
+  is '岗位';
+comment on column HR_WORK_EXPERIENCE.pay_year
+  is '月薪(前职场月薪)';
+comment on column HR_WORK_EXPERIENCE.resign_reason
+  is '离职事由';
+comment on column HR_WORK_EXPERIENCE.witness
+  is '证明人';
+comment on column HR_WORK_EXPERIENCE.cellphone
+  is '联系方式';
+comment on column HR_WORK_EXPERIENCE.age_limit
+  is '年限（月）';
+comment on column HR_WORK_EXPERIENCE.work_address
+  is '工作所在地';
+comment on column HR_WORK_EXPERIENCE.seniority_response
+  is '司外工作年资反应与否(Y是,N否)';
+comment on column HR_WORK_EXPERIENCE.remark
+  is '备注';
+comment on column HR_WORK_EXPERIENCE.cpny_english_name
+  is '公司英文名';
+comment on column HR_WORK_EXPERIENCE.pro_cpny_phone
+  is '前人事电话';
+comment on column HR_WORK_EXPERIENCE.overseas
+  is '是否海外';
+comment on column HR_WORK_EXPERIENCE.nationality
+  is '国家';
+alter table HR_WORK_EXPERIENCE
+  add constraint PK_HR_WORK_EXPERIENCE primary key (WORK_EXPER_NO);
+

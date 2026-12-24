@@ -1,0 +1,28 @@
+﻿create table PA_MONTH_DIF_ITEM_TEMP
+(
+  created_by     VARCHAR2(20),
+  item_id        VARCHAR2(100),
+  item_name      VARCHAR2(50),
+  item_no        VARCHAR2(40),
+  item_type      VARCHAR2(40),
+  month_now      VARCHAR2(40),
+  formula        VARCHAR2(40),
+  person_id      VARCHAR2(4000),
+  month_dif      VARCHAR2(40),
+  month_pro      VARCHAR2(40),
+  page_type      VARCHAR2(40),
+  orderno        VARCHAR2(40),
+  formular_value VARCHAR2(500)
+)
+;
+comment on column PA_MONTH_DIF_ITEM_TEMP.month_now
+  is '当月总额';
+comment on column PA_MONTH_DIF_ITEM_TEMP.formula
+  is '公式';
+comment on column PA_MONTH_DIF_ITEM_TEMP.month_dif
+  is '1 是添加的项目 2是减少的项目  3是没变的项目 4有变化但是不同于1，2的';
+comment on column PA_MONTH_DIF_ITEM_TEMP.month_pro
+  is '以前金额';
+comment on column PA_MONTH_DIF_ITEM_TEMP.formular_value
+  is '适用式';
+

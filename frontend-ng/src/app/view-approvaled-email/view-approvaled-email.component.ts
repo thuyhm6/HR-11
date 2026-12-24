@@ -23,6 +23,7 @@ import { ApplyDetailKind, ApplyDetailResponse, SyAffirmEmailDto } from './view-a
 import { ViewApprovaledEmailService } from './view-approvaled-email.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService).
  *  Toàn bộ key bên dưới đã tồn tại sẵn (namespace vaed, arOtf, applyAtt, ck.modal.title) - không cần
  *  thêm key mới trong message properties. */
@@ -66,7 +67,7 @@ const STATUS_COLOR: Record<string, string> = {
 @Component({
   selector: 'app-view-approvaled-email',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -119,7 +120,6 @@ export class ViewApprovaledEmailComponent implements OnInit {
     // Tự lọc theo applyTypeCode từ query string khi mở từ thông báo - đúng hành vi bản gốc.
     const typeCode = this.route.snapshot.queryParamMap.get('applyTypeCode');
     if (typeCode) this.applyTypeFilter = typeCode;
-    this.loadList();
   }
 
   loadList(): void {

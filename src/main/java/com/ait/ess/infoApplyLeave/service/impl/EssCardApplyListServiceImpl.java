@@ -1,5 +1,6 @@
 package com.ait.ess.infoApplyLeave.service.impl;
 
+import com.ait.cleverse.service.CleverseApprovalService;
 import com.ait.ess.infoApplyLeave.dto.EssCardApplyListDto;
 import com.ait.ess.infoApplyLeave.mapper.EssCardApplyListMapper;
 import com.ait.ess.infoApplyLeave.service.EssCardApplyListService;
@@ -23,6 +24,10 @@ public class EssCardApplyListServiceImpl implements EssCardApplyListService {
 
     @Autowired
     private EssCardApplyListMapper mapper;
+
+    /** Hủy văn bản trên Cleverse khi đơn đã gửi bị hủy / sửa / xin phép lại */
+    @Autowired
+    private CleverseApprovalService cleverseApprovalService;
 
     @Override
     public List<EssCardApplyListDto> getMyList(EssCardApplyListDto dto) {
@@ -59,7 +64,10 @@ public class EssCardApplyListServiceImpl implements EssCardApplyListService {
         if (lockedDept > 0) {
             throw new IllegalStateException("essLeave.error.locked");
         }
-        return mapper.cancelMyCardApplyList(applyNos);
+        int count = mapper.cancelMyCardApplyList(applyNos);
+        // Chỉ hủy trên Cleverse các đơn thực sự đã chuyển sang trạng thái hủy (câu UPDATE chỉ hủy đơn đang ở trạng thái Gửi)
+        cleverseApprovalService.cancelSentApprovalsAfterCommit(applyNos, true);
+        return count;
     }
 
     private boolean isEmpty(String s) {

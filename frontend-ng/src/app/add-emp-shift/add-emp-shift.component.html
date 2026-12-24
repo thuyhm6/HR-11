@@ -9,9 +9,9 @@
                            nzMode="month" nzFormat="MM/yyyy" [nzAllowClear]="false"></nz-date-picker>
         </div>
         <div class="col-md-3">
-          <label class="form-label">{{ 'addShift.employee' | translate:'Nhân viên' }}</label>
-          <input nz-input [(ngModel)]="searchEmpId" name="aesSearchEmpId"
-                 [placeholder]="'addShift.placeholder.empIdOrName' | translate:'Nhập mã / tên nhân viên'">
+          <label class="form-label">{{ 'common.search.empIdOrName' | translate:'Mã nhân viên / Họ tên' }}</label>
+          <app-emp-keyword-input [(ngModel)]="searchEmpId" name="aesSearchEmpId"
+                 [placeholder]="'empSearch.placeholder.keyword' | translate:'Nhập mã NV hoặc họ tên...'"></app-emp-keyword-input>
         </div>
         <div class="col-md-6 d-flex align-items-end gap-2 flex-wrap">
           <button nz-button nzType="primary" type="submit">

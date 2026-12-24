@@ -20,6 +20,7 @@ import { RecAffirmListComponent } from '../shared/recruit/rec-affirm-list/rec-af
 import { ISCF_CONFIRM, IscfRow, RecSearchCriteria } from './interview-schedule-confirm.model';
 import { InterviewScheduleConfirmService } from './interview-schedule-confirm.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   ...REC_COMMON_I18N_KEYS,
   'hr.main.page.interviewscheduleConfirm', 'ess.title.WEIQUEREN', 'ess.title.YIQUEREN', 'sys.affirm.title.confirm',
@@ -35,7 +36,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-interview-schedule-confirm',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule, FormsModule, NzTableModule, NzCardModule, NzInputModule, NzSelectModule, NzButtonModule,
     NzDatePickerModule, NzModalModule, TranslatePipe, RecCandidateDetailComponent, RecAffirmListComponent,
   ],
@@ -80,7 +81,6 @@ export class InterviewScheduleConfirmComponent implements OnInit {
     this.common.getCpnyId().subscribe((c) => this.cpnyId.set(c));
     this.common.getCodes('postType').subscribe((l) => this.postTypeOptions.set(l));
     this.common.getCodes('finalEdu').subscribe((l) => this.finalEduOptions.set(l));
-    this.search();
   }
 
   private t(key: string, fallback: string): string {

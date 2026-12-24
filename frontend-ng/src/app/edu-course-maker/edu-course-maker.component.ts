@@ -74,7 +74,6 @@ export class EduCourseMakerComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search({});
   }
 
   search(search: EduApplySearch): void {

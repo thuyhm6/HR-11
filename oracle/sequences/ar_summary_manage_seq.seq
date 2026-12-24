@@ -1,0 +1,7 @@
+﻿create sequence AR_SUMMARY_MANAGE_SEQ
+minvalue 1
+maxvalue 9999999999
+start with 81630120
+increment by 1
+cache 20;
+

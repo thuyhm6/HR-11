@@ -1,0 +1,82 @@
+﻿create table AR_DETAIL_TSTO_TEMP
+(
+  person_id     VARCHAR2(30),
+  from_time     DATE,
+  to_time       DATE,
+  shift_no      VARCHAR2(30),
+  ar_date_str   VARCHAR2(10),
+  ar_month_str  VARCHAR2(20),
+  quantity      NUMBER(10,2),
+  lock_yn       VARCHAR2(1),
+  date_type     INTEGER,
+  unit          VARCHAR2(20),
+  item_type     NUMBER(10),
+  no            NUMBER,
+  status_code   VARCHAR2(30),
+  status_name   VARCHAR2(30),
+  temp_quantity NUMBER(10,2),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  activity      NUMBER default 1,
+  orderno       NUMBER,
+  detail_type   VARCHAR2(20),
+  ar_detial_no  NUMBER not null,
+  item_no       VARCHAR2(30),
+  reason        VARCHAR2(300),
+  created_ip    VARCHAR2(20),
+  updated_ip    VARCHAR2(20),
+  affirm_flag   NUMBER(3),
+  cpny_id       VARCHAR2(20),
+  apply_type    VARCHAR2(20),
+  input_flag    NUMBER default 0
+)
+;
+comment on table AR_DETAIL_TSTO_TEMP
+  is '日考勤批量修改表';
+comment on column AR_DETAIL_TSTO_TEMP.person_id
+  is '员工号';
+comment on column AR_DETAIL_TSTO_TEMP.from_time
+  is '开始时间';
+comment on column AR_DETAIL_TSTO_TEMP.to_time
+  is '结束时间';
+comment on column AR_DETAIL_TSTO_TEMP.shift_no
+  is '班次号';
+comment on column AR_DETAIL_TSTO_TEMP.ar_date_str
+  is '考勤日期';
+comment on column AR_DETAIL_TSTO_TEMP.ar_month_str
+  is '考勤月';
+comment on column AR_DETAIL_TSTO_TEMP.quantity
+  is '长度';
+comment on column AR_DETAIL_TSTO_TEMP.lock_yn
+  is '是否锁定';
+comment on column AR_DETAIL_TSTO_TEMP.date_type
+  is '日期类型';
+comment on column AR_DETAIL_TSTO_TEMP.unit
+  is '单位';
+comment on column AR_DETAIL_TSTO_TEMP.item_type
+  is '考勤项目单位';
+comment on column AR_DETAIL_TSTO_TEMP.status_code
+  is '每日状态';
+comment on column AR_DETAIL_TSTO_TEMP.activity
+  is '删除标记';
+comment on column AR_DETAIL_TSTO_TEMP.detail_type
+  is '详细项目类型（例：哺乳假类型）';
+comment on column AR_DETAIL_TSTO_TEMP.ar_detial_no
+  is '内务批量修改明细的时候自动编号 ';
+comment on column AR_DETAIL_TSTO_TEMP.item_no
+  is '考勤项目';
+comment on column AR_DETAIL_TSTO_TEMP.reason
+  is '原因';
+comment on column AR_DETAIL_TSTO_TEMP.affirm_flag
+  is '决裁标志';
+comment on column AR_DETAIL_TSTO_TEMP.cpny_id
+  is '法人';
+comment on column AR_DETAIL_TSTO_TEMP.apply_type
+  is '区分考勤还是加班';
+comment on column AR_DETAIL_TSTO_TEMP.input_flag
+  is '1保存，0不保存';
+alter table AR_DETAIL_TSTO_TEMP
+  add constraint PK_AR_DETIAL_TSTO primary key (AR_DETIAL_NO);
+

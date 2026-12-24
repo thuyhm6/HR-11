@@ -13,6 +13,7 @@ export interface HrEmergencyAddressDto {
   emerEmail: string;
   emerAddress: string;
   nationality: string;
+  nationalityName: string;
   mainContactAddress: string;
   mainLiaisonOffice: string;
   isEmergencyAddress: string;

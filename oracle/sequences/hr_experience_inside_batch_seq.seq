@@ -1,0 +1,7 @@
+﻿create sequence HR_EXPERIENCE_INSIDE_BATCH_SEQ
+minvalue 1
+maxvalue 9999999999999999999999999999
+start with 11621
+increment by 1
+cache 20;
+

@@ -1,0 +1,56 @@
+﻿create table INF_MDG_CODE_MAPPING
+(
+  grpcd       VARCHAR2(10),
+  corpcd      VARCHAR2(10),
+  maincd      VARCHAR2(20),
+  validfromdt VARCHAR2(8),
+  validtodt   VARCHAR2(8),
+  adtl_01     VARCHAR2(10),
+  adtl_02     VARCHAR2(10),
+  adtl_03     VARCHAR2(50),
+  adtl_04     VARCHAR2(50),
+  adtl_05     VARCHAR2(50),
+  adtl_06     VARCHAR2(50),
+  name        VARCHAR2(200),
+  del_cd      VARCHAR2(10),
+  insert_dt   DATE,
+  insert_uid  VARCHAR2(50),
+  update_dt   DATE,
+  update_uid  VARCHAR2(50)
+)
+;
+comment on column INF_MDG_CODE_MAPPING.grpcd
+  is 'Group Code';
+comment on column INF_MDG_CODE_MAPPING.corpcd
+  is 'Company';
+comment on column INF_MDG_CODE_MAPPING.maincd
+  is 'Main Code';
+comment on column INF_MDG_CODE_MAPPING.validfromdt
+  is '开始时间';
+comment on column INF_MDG_CODE_MAPPING.validtodt
+  is '结束时间';
+comment on column INF_MDG_CODE_MAPPING.adtl_01
+  is '干部标记';
+comment on column INF_MDG_CODE_MAPPING.adtl_02
+  is 'Check 标记';
+comment on column INF_MDG_CODE_MAPPING.adtl_03
+  is '备注1';
+comment on column INF_MDG_CODE_MAPPING.adtl_04
+  is '备注2';
+comment on column INF_MDG_CODE_MAPPING.adtl_05
+  is '备注3';
+comment on column INF_MDG_CODE_MAPPING.adtl_06
+  is '备注4';
+comment on column INF_MDG_CODE_MAPPING.name
+  is '名称';
+comment on column INF_MDG_CODE_MAPPING.del_cd
+  is '删除标记';
+comment on column INF_MDG_CODE_MAPPING.insert_dt
+  is '输入时间';
+comment on column INF_MDG_CODE_MAPPING.insert_uid
+  is '输入者';
+comment on column INF_MDG_CODE_MAPPING.update_dt
+  is '更新时间';
+comment on column INF_MDG_CODE_MAPPING.update_uid
+  is '更新者';
+

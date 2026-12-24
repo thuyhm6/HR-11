@@ -1,0 +1,92 @@
+﻿create table ESS_APPLY_OT_TEMP
+(
+  apply_no          NUMBER(10) not null,
+  person_id         VARCHAR2(30) not null,
+  ot_type_no        VARCHAR2(40),
+  ot_type_code      VARCHAR2(40),
+  ot_time_type      VARCHAR2(10),
+  apply_ot_date     DATE,
+  begin_day_offset  NUMBER(1),
+  ot_from_time      DATE,
+  end_day_offset    NUMBER(10),
+  ot_to_time        DATE,
+  ot_deduct_time    NUMBER,
+  ot_apply_hour     NUMBER,
+  ot_apply_minute   NUMBER,
+  adjust_yn         NUMBER default 0,
+  ot_place_type     VARCHAR2(20),
+  apply_ot_remark   VARCHAR2(2000),
+  current_affirm_id VARCHAR2(30),
+  apply_type        VARCHAR2(20),
+  lot_no            VARCHAR2(100),
+  affirm_flag       NUMBER(1),
+  check_flag        NUMBER,
+  check_error       VARCHAR2(2000),
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  upload_by         VARCHAR2(20),
+  orderno           NUMBER(10),
+  activity          NUMBER(1),
+  line_id           NUMBER(10),
+  teshu_yn          NUMBER default 0,
+  from_time         VARCHAR2(20),
+  to_time           VARCHAR2(20)
+)
+;
+comment on table ESS_APPLY_OT_TEMP
+  is '加班申请表-导入用';
+comment on column ESS_APPLY_OT_TEMP.apply_no
+  is '序号';
+comment on column ESS_APPLY_OT_TEMP.person_id
+  is '工号';
+comment on column ESS_APPLY_OT_TEMP.ot_type_no
+  is '考勤申请类型';
+comment on column ESS_APPLY_OT_TEMP.ot_type_code
+  is '加班类型';
+comment on column ESS_APPLY_OT_TEMP.ot_time_type
+  is 'L：时间段类型（申请加班长度，如1小时30分）；P：时间点类型（从几点到几点额申请）';
+comment on column ESS_APPLY_OT_TEMP.apply_ot_date
+  is '加班日期';
+comment on column ESS_APPLY_OT_TEMP.begin_day_offset
+  is '开始时间,跨越的天数';
+comment on column ESS_APPLY_OT_TEMP.ot_from_time
+  is '加班开始时间';
+comment on column ESS_APPLY_OT_TEMP.end_day_offset
+  is '结束时间,跨越的天数';
+comment on column ESS_APPLY_OT_TEMP.ot_to_time
+  is '加班结束时间';
+comment on column ESS_APPLY_OT_TEMP.ot_deduct_time
+  is '扣除时间';
+comment on column ESS_APPLY_OT_TEMP.ot_apply_hour
+  is '加班申请小时长度';
+comment on column ESS_APPLY_OT_TEMP.ot_apply_minute
+  is '加班申请分钟长度';
+comment on column ESS_APPLY_OT_TEMP.adjust_yn
+  is '是否可以调休（1：是；0：否）';
+comment on column ESS_APPLY_OT_TEMP.ot_place_type
+  is '社内加班或者社外加班：INSIDE-社内；OUTSIDE-社外；';
+comment on column ESS_APPLY_OT_TEMP.apply_ot_remark
+  is '工作内容';
+comment on column ESS_APPLY_OT_TEMP.current_affirm_id
+  is '当前决裁者';
+comment on column ESS_APPLY_OT_TEMP.apply_type
+  is '申请方式的类型：PERSON-个人；BATCH-批量';
+comment on column ESS_APPLY_OT_TEMP.lot_no
+  is '申请批次号：CH-20140501-001';
+comment on column ESS_APPLY_OT_TEMP.affirm_flag
+  is '是否保存标志：-1-未提交；0-未决裁；1-已通过；2-已否决；3-已取消；4-决裁中';
+comment on column ESS_APPLY_OT_TEMP.check_flag
+  is 'check结果0：正常；1：有错
+';
+comment on column ESS_APPLY_OT_TEMP.check_error
+  is '加班申请check之后的错误提示';
+comment on column ESS_APPLY_OT_TEMP.activity
+  is '人事确认标示';
+comment on column ESS_APPLY_OT_TEMP.teshu_yn
+  is '是否特殊加班（1：是；0：否）';
+create index INDEX1_APPLY_OT_TEMP on ESS_APPLY_OT_TEMP (APPLY_NO, PERSON_ID, OT_TYPE_CODE, OT_TIME_TYPE, TO_CHAR(APPLY_OT_DATE,'YYYY-MM-DD'));
+create index INDEX2_APPLY_OT_TEMP on ESS_APPLY_OT_TEMP (UPLOAD_BY, PERSON_ID, OT_FROM_TIME, OT_TO_TIME);
+create index INDEX3_APPLY_OT_TEMP on ESS_APPLY_OT_TEMP (UPLOAD_BY, PERSON_ID, OT_TYPE_CODE, TESHU_YN, ADJUST_YN, OT_PLACE_TYPE);
+

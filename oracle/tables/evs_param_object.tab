@@ -1,0 +1,58 @@
+﻿create table EVS_PARAM_OBJECT
+(
+  seq         VARCHAR2(20) not null,
+  resume_seq  VARCHAR2(20),
+  code_no     VARCHAR2(20),
+  code_name   VARCHAR2(200),
+  formula     VARCHAR2(20),
+  is_include  VARCHAR2(1),
+  evs_type    VARCHAR2(20),
+  evs_grade   VARCHAR2(20),
+  activity    VARCHAR2(1),
+  create_date DATE,
+  created_ip  VARCHAR2(20),
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_ip  VARCHAR2(20),
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER
+)
+;
+comment on table EVS_PARAM_OBJECT
+  is '考核对象类型定义';
+comment on column EVS_PARAM_OBJECT.seq
+  is 'SEQ';
+comment on column EVS_PARAM_OBJECT.resume_seq
+  is '概要seq';
+comment on column EVS_PARAM_OBJECT.code_no
+  is '代码';
+comment on column EVS_PARAM_OBJECT.code_name
+  is '名称';
+comment on column EVS_PARAM_OBJECT.formula
+  is '公式';
+comment on column EVS_PARAM_OBJECT.is_include
+  is '分配率包括与否';
+comment on column EVS_PARAM_OBJECT.evs_type
+  is '分类';
+comment on column EVS_PARAM_OBJECT.evs_grade
+  is '等级';
+comment on column EVS_PARAM_OBJECT.activity
+  is '状态';
+comment on column EVS_PARAM_OBJECT.create_date
+  is '创建日期';
+comment on column EVS_PARAM_OBJECT.created_ip
+  is '创建IP';
+comment on column EVS_PARAM_OBJECT.created_by
+  is '创建人';
+comment on column EVS_PARAM_OBJECT.update_date
+  is '更新日期';
+comment on column EVS_PARAM_OBJECT.updated_ip
+  is '更新IP';
+comment on column EVS_PARAM_OBJECT.updated_by
+  is '更新人';
+comment on column EVS_PARAM_OBJECT.orderno
+  is '排序号';
+create index IDX_EVS_PARAM_OBJECT on EVS_PARAM_OBJECT (RESUME_SEQ);
+alter table EVS_PARAM_OBJECT
+  add constraint PK_EVS_PARAM_OBJECT primary key (SEQ);
+

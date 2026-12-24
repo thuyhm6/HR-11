@@ -8,6 +8,7 @@ import { I18nService } from '../../i18n/i18n.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { LeaveApplyDetail, LeaveApplyFile, LeaveApprovalItem } from './leave-apply-detail.model';
 
+import { TableQuickFilterDirective } from '../../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key đều dùng lại từ viewApprovaledLeaveInfo.jsp bản gốc - đã có đủ trong 5 file messages*.properties. */
 const I18N_KEYS = [
   'ess.infoApply.attendance_application', 'ess.title.Title', 'public.title.qianzhe', 'ess.infoApply.in_order',
@@ -72,7 +73,7 @@ const LAD_PRINT_CSS = `
 @Component({
   selector: 'app-leave-apply-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzTableModule, NzTagModule, NzInputModule, TranslatePipe],
+  imports: [TableQuickFilterDirective, CommonModule, FormsModule, NzTableModule, NzTagModule, NzInputModule, TranslatePipe],
   templateUrl: './leave-apply-detail.component.html',
   styleUrl: './leave-apply-detail.component.css',
 })

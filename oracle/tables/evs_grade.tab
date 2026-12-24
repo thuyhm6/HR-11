@@ -1,0 +1,64 @@
+﻿create table EVS_GRADE
+(
+  seq               VARCHAR2(20) not null,
+  resume_seq        VARCHAR2(20),
+  evs_type          VARCHAR2(20),
+  evs_grade         VARCHAR2(20),
+  is_include        VARCHAR2(1),
+  start_score       NUMBER(6,2),
+  end_score         NUMBER(6,2),
+  score             NUMBER(6,2),
+  remark            VARCHAR2(4000),
+  activity          VARCHAR2(1),
+  create_date       DATE,
+  created_ip        VARCHAR2(20),
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_ip        VARCHAR2(20),
+  updated_by        VARCHAR2(20),
+  orderno           NUMBER,
+  distribution_rate NUMBER
+)
+;
+comment on table EVS_GRADE
+  is '考核等级属性定义';
+comment on column EVS_GRADE.seq
+  is 'SEQ';
+comment on column EVS_GRADE.resume_seq
+  is '考核概要seq';
+comment on column EVS_GRADE.evs_type
+  is 'Evaluatee  /  Non-evaluatee';
+comment on column EVS_GRADE.evs_grade
+  is '评价等级';
+comment on column EVS_GRADE.is_include
+  is '1:包括 0:不包括';
+comment on column EVS_GRADE.start_score
+  is '开始分数';
+comment on column EVS_GRADE.end_score
+  is '结束分数';
+comment on column EVS_GRADE.score
+  is '分数';
+comment on column EVS_GRADE.remark
+  is '备注';
+comment on column EVS_GRADE.activity
+  is '状态';
+comment on column EVS_GRADE.create_date
+  is '创建日期';
+comment on column EVS_GRADE.created_ip
+  is '创建IP';
+comment on column EVS_GRADE.created_by
+  is '创建人';
+comment on column EVS_GRADE.update_date
+  is '更新日期';
+comment on column EVS_GRADE.updated_ip
+  is '更新IP';
+comment on column EVS_GRADE.updated_by
+  is '更新人';
+comment on column EVS_GRADE.orderno
+  is '排序号';
+comment on column EVS_GRADE.distribution_rate
+  is '分配率';
+create index IDX_EVS_GRADE on EVS_GRADE (RESUME_SEQ);
+alter table EVS_GRADE
+  add constraint PK_EVS_GRADE primary key (SEQ);
+

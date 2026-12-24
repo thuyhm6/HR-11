@@ -1,0 +1,82 @@
+﻿create table AR_DETAIL_HTSV
+(
+  pk_no          NUMBER not null,
+  person_id      VARCHAR2(30),
+  from_time      DATE,
+  to_time        DATE,
+  ar_date_str    VARCHAR2(10),
+  ar_month_str   VARCHAR2(6),
+  quantity       NUMBER(6,2),
+  lock_yn        VARCHAR2(1),
+  date_type      NUMBER,
+  unit           VARCHAR2(20),
+  item_no        VARCHAR2(30),
+  shift_no       VARCHAR2(30),
+  status_code    VARCHAR2(30),
+  status_name    VARCHAR2(30),
+  remark         VARCHAR2(50),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  orderno        NUMBER,
+  activity       NUMBER default 1,
+  group_id       VARCHAR2(20),
+  post_grade_no  VARCHAR2(20),
+  dept_no        VARCHAR2(50),
+  post_family    VARCHAR2(20),
+  position_no    VARCHAR2(20),
+  date_type_real NUMBER
+)
+;
+comment on table AR_DETAIL_HTSV
+  is '日考勤明细';
+comment on column AR_DETAIL_HTSV.pk_no
+  is 'SEQ';
+comment on column AR_DETAIL_HTSV.person_id
+  is 'PERSON_ID';
+comment on column AR_DETAIL_HTSV.from_time
+  is '开始时间';
+comment on column AR_DETAIL_HTSV.to_time
+  is '结束时间';
+comment on column AR_DETAIL_HTSV.ar_date_str
+  is '考勤日期';
+comment on column AR_DETAIL_HTSV.ar_month_str
+  is '考勤月';
+comment on column AR_DETAIL_HTSV.quantity
+  is '时长';
+comment on column AR_DETAIL_HTSV.lock_yn
+  is '是否锁定';
+comment on column AR_DETAIL_HTSV.date_type
+  is '日期类型';
+comment on column AR_DETAIL_HTSV.unit
+  is '单位';
+comment on column AR_DETAIL_HTSV.item_no
+  is '考勤项目';
+comment on column AR_DETAIL_HTSV.shift_no
+  is '班次类型';
+comment on column AR_DETAIL_HTSV.status_code
+  is '人员状态';
+comment on column AR_DETAIL_HTSV.remark
+  is '备注';
+comment on column AR_DETAIL_HTSV.group_id
+  is '班组';
+comment on column AR_DETAIL_HTSV.post_grade_no
+  is '职级';
+comment on column AR_DETAIL_HTSV.dept_no
+  is '部门';
+comment on column AR_DETAIL_HTSV.post_family
+  is '职群';
+comment on column AR_DETAIL_HTSV.position_no
+  is '职责';
+comment on column AR_DETAIL_HTSV.date_type_real
+  is '日期类型(可以显示出HTSV的带薪假)';
+create index IDX2_AR_DETAIL_SPC_BJ on AR_DETAIL_HTSV (AR_DATE_STR);
+create index IDX3_AR_DETAIL_SPC_BJ on AR_DETAIL_HTSV (ITEM_NO);
+create index IDX4_AR_DETAIL_SPC_BJ on AR_DETAIL_HTSV (PERSON_ID, AR_MONTH_STR, ITEM_NO);
+create index IDX5_AR_DETAIL_SPC_BJ on AR_DETAIL_HTSV (PERSON_ID, AR_DATE_STR, ITEM_NO);
+create unique index IDX8_AR_DETAIL_HTSV on AR_DETAIL_HTSV (PERSON_ID, FROM_TIME, TO_TIME, AR_DATE_STR, QUANTITY, ITEM_NO);
+create index IDX_AR_DETAIL_SPC_BJ on AR_DETAIL_HTSV (PERSON_ID);
+alter table AR_DETAIL_HTSV
+  add constraint PK_AR_DETAIL_SPC_BJ primary key (PK_NO);
+

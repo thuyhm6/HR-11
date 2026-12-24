@@ -51,8 +51,8 @@
         </div>
         <div class="col-md-3" *ngIf="!isOther()">
           <label class="form-label">{{ 'pa.inputItemData.empSearch' | translate:'Họ tên / Mã NV' }}</label>
-          <input nz-input [(ngModel)]="searchEmpSearch" name="vpidEmpSearch"
-                 [placeholder]="'pa.inputItemData.empSearchPlaceholder' | translate:'Họ tên hoặc mã nhân viên'">
+          <app-emp-keyword-input [(ngModel)]="searchEmpSearch" name="vpidEmpSearch"
+                 [placeholder]="'pa.inputItemData.empSearchPlaceholder' | translate:'Họ tên hoặc mã nhân viên'"></app-emp-keyword-input>
         </div>
         <div class="col-md-2 d-flex align-items-end gap-2">
           <button nz-button nzType="primary" type="submit">

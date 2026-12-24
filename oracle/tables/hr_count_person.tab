@@ -1,0 +1,128 @@
+﻿create table HR_COUNT_PERSON
+(
+  count_no         NUMBER,
+  deptno           VARCHAR2(50),
+  dept_name        VARCHAR2(50),
+  today_cnt        VARCHAR2(50),
+  yesterday_cnt    VARCHAR2(50),
+  activity         NUMBER,
+  is_auto          NUMBER,
+  zzy_cnt          VARCHAR2(100),
+  level1_cnt       VARCHAR2(100),
+  level2_cnt       VARCHAR2(100),
+  level3_cnt       VARCHAR2(100),
+  level4_cnt       VARCHAR2(100),
+  level5_cnt       VARCHAR2(100),
+  level6_cnt       VARCHAR2(100),
+  level7_cnt       VARCHAR2(50),
+  pa_cnt           VARCHAR2(50),
+  pt_cnt           VARCHAR2(50),
+  zj_cnt           VARCHAR2(50),
+  dept_leave       NUMBER,
+  shx_cnt          VARCHAR2(50),
+  nw_cnt           VARCHAR2(50),
+  bj_cnt           VARCHAR2(50),
+  db_cnt           VARCHAR2(50),
+  shj_cnt          VARCHAR2(50),
+  kg_cnt           VARCHAR2(50),
+  chd_cnt          VARCHAR2(50),
+  hs_cnt           VARCHAR2(50),
+  chj_cnt          VARCHAR2(50),
+  br_cnt           VARCHAR2(50),
+  tg_cnt           VARCHAR2(50),
+  chc_cnt          VARCHAR2(50),
+  nj_cnt           VARCHAR2(50),
+  jy_cnt           VARCHAR2(50),
+  gs_cnt           VARCHAR2(50),
+  dx_cnt           VARCHAR2(50),
+  qt_cnt           VARCHAR2(50),
+  kq_cnt           VARCHAR2(50),
+  chq_rate         VARCHAR2(50),
+  now_cnt          VARCHAR2(50),
+  cpny_id          VARCHAR2(50),
+  create_date      DATE,
+  created_by       VARCHAR2(50),
+  created_ip       VARCHAR2(50),
+  parent_dept_name VARCHAR2(50),
+  group_flag       VARCHAR2(50),
+  update_date      DATE,
+  updated_by       VARCHAR2(50),
+  updated_ip       VARCHAR2(50),
+  order_nos        VARCHAR2(50)
+)
+;
+comment on column HR_COUNT_PERSON.deptno
+  is '部门no';
+comment on column HR_COUNT_PERSON.dept_name
+  is '部门名';
+comment on column HR_COUNT_PERSON.today_cnt
+  is '今日人员';
+comment on column HR_COUNT_PERSON.yesterday_cnt
+  is '前日人员';
+comment on column HR_COUNT_PERSON.activity
+  is '是否生效';
+comment on column HR_COUNT_PERSON.is_auto
+  is '是否是自动生成的  1自动  2手动生成';
+comment on column HR_COUNT_PERSON.zzy_cnt
+  is '驻在员人数';
+comment on column HR_COUNT_PERSON.level1_cnt
+  is '1级';
+comment on column HR_COUNT_PERSON.level2_cnt
+  is '2级';
+comment on column HR_COUNT_PERSON.level3_cnt
+  is '3级';
+comment on column HR_COUNT_PERSON.level4_cnt
+  is '4级';
+comment on column HR_COUNT_PERSON.level5_cnt
+  is '5级';
+comment on column HR_COUNT_PERSON.level6_cnt
+  is '6级';
+comment on column HR_COUNT_PERSON.level7_cnt
+  is '7级';
+comment on column HR_COUNT_PERSON.zj_cnt
+  is '小计1';
+comment on column HR_COUNT_PERSON.dept_leave
+  is '部门树';
+comment on column HR_COUNT_PERSON.shx_cnt
+  is '实习';
+comment on column HR_COUNT_PERSON.nw_cnt
+  is '劳务';
+comment on column HR_COUNT_PERSON.bj_cnt
+  is '病假';
+comment on column HR_COUNT_PERSON.db_cnt
+  is '大病';
+comment on column HR_COUNT_PERSON.shj_cnt
+  is '事假';
+comment on column HR_COUNT_PERSON.kg_cnt
+  is '旷工';
+comment on column HR_COUNT_PERSON.chd_cnt
+  is '迟到';
+comment on column HR_COUNT_PERSON.hs_cnt
+  is '婚丧';
+comment on column HR_COUNT_PERSON.chj_cnt
+  is '产假';
+comment on column HR_COUNT_PERSON.br_cnt
+  is '哺乳';
+comment on column HR_COUNT_PERSON.tg_cnt
+  is '停工';
+comment on column HR_COUNT_PERSON.chc_cnt
+  is '出差';
+comment on column HR_COUNT_PERSON.nj_cnt
+  is '年假';
+comment on column HR_COUNT_PERSON.jy_cnt
+  is '教育';
+comment on column HR_COUNT_PERSON.gs_cnt
+  is '工伤';
+comment on column HR_COUNT_PERSON.dx_cnt
+  is '倒休';
+comment on column HR_COUNT_PERSON.qt_cnt
+  is '其他';
+comment on column HR_COUNT_PERSON.kq_cnt
+  is '小计2';
+comment on column HR_COUNT_PERSON.chq_rate
+  is '出勤率';
+comment on column HR_COUNT_PERSON.now_cnt
+  is '现在人员';
+comment on column HR_COUNT_PERSON.cpny_id
+  is '法人';
+

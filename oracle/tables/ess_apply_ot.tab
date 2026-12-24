@@ -1,0 +1,104 @@
+﻿create table ESS_APPLY_OT
+(
+  apply_no           NUMBER(10) not null,
+  person_id          VARCHAR2(30),
+  apply_ot_date      DATE,
+  ot_from_time       DATE,
+  ot_to_time         DATE,
+  apply_ot_remark    VARCHAR2(2000),
+  ot_type_no         VARCHAR2(40),
+  ot_type_code       VARCHAR2(40),
+  ot_apply_hour      NUMBER(10,2),
+  affirm_flag        NUMBER(10),
+  confirm_flag       NUMBER(10) default 0,
+  adjust_yn          NUMBER default 0,
+  special_yn         NUMBER default 0,
+  offset_yn          NUMBER default 0,
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  created_ip         VARCHAR2(20),
+  update_date        DATE,
+  updated_by         VARCHAR2(20),
+  updated_ip         VARCHAR2(20),
+  orderno            NUMBER(10),
+  activity           NUMBER(1) default 1,
+  confirm_date       DATE,
+  confirm_by         VARCHAR2(20),
+  confirm_ip         VARCHAR2(20),
+  apply_time         DATE,
+  cpny_id            VARCHAR2(20),
+  batch_yn           NUMBER default 0,
+  batch_no           NUMBER,
+  deduct_yn          NUMBER default 0,
+  send_email_flag    NUMBER default 0,
+  misdocid           VARCHAR2(32),
+  usecar_yn          NUMBER default 0,
+  misdocid_old       VARCHAR2(32),
+  car_address        VARCHAR2(32),
+  car_address_detail VARCHAR2(32),
+  attendace_flag     VARCHAR2(32)
+)
+;
+comment on table ESS_APPLY_OT
+  is '加班申请表';
+comment on column ESS_APPLY_OT.apply_no
+  is '序号';
+comment on column ESS_APPLY_OT.person_id
+  is '工号';
+comment on column ESS_APPLY_OT.apply_ot_date
+  is '加班日期';
+comment on column ESS_APPLY_OT.ot_from_time
+  is '加班开始时间';
+comment on column ESS_APPLY_OT.ot_to_time
+  is '加班结束时间';
+comment on column ESS_APPLY_OT.apply_ot_remark
+  is '原因';
+comment on column ESS_APPLY_OT.ot_type_no
+  is '考勤申请类型';
+comment on column ESS_APPLY_OT.ot_type_code
+  is '加班类型';
+comment on column ESS_APPLY_OT.ot_apply_hour
+  is '加班申请小时长度';
+comment on column ESS_APPLY_OT.affirm_flag
+  is '审批状态(14014306 提交,14014307审批中,14014308通过,14014309否决,14014310撤回)';
+comment on column ESS_APPLY_OT.confirm_flag
+  is '1人事通过    0   人事未确认   2 人事否决';
+comment on column ESS_APPLY_OT.adjust_yn
+  is '是否可以调休（1：是；0：否）';
+comment on column ESS_APPLY_OT.special_yn
+  is '是否特殊';
+comment on column ESS_APPLY_OT.offset_yn
+  is '是否跨天';
+comment on column ESS_APPLY_OT.create_date
+  is '建立日期';
+comment on column ESS_APPLY_OT.created_by
+  is '建立人';
+comment on column ESS_APPLY_OT.created_ip
+  is '创建IP';
+comment on column ESS_APPLY_OT.update_date
+  is '修改日期';
+comment on column ESS_APPLY_OT.updated_by
+  is '修改人';
+comment on column ESS_APPLY_OT.updated_ip
+  is '修改IP';
+comment on column ESS_APPLY_OT.confirm_date
+  is '确认日期';
+comment on column ESS_APPLY_OT.confirm_by
+  is '确认人';
+comment on column ESS_APPLY_OT.confirm_ip
+  is '确认者ip';
+comment on column ESS_APPLY_OT.apply_time
+  is '申请日期';
+comment on column ESS_APPLY_OT.cpny_id
+  is '法人';
+comment on column ESS_APPLY_OT.batch_yn
+  is '是否为批量,0为不批量,1为批量申请单挑审批,2为批量申请批量审批';
+comment on column ESS_APPLY_OT.batch_no
+  is '批量SEQ';
+comment on column ESS_APPLY_OT.deduct_yn
+  is '是否扣除吃饭时间0.5(1:扣除/0:不扣除)';
+create index IDX_ESS_APPLY_OT on ESS_APPLY_OT (PERSON_ID);
+create index IDX_ESS_APPLY_OT2 on ESS_APPLY_OT (APPLY_OT_DATE);
+alter table ESS_APPLY_OT
+  add constraint PK_ESS_APPLY_OT primary key (APPLY_NO);
+

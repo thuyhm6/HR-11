@@ -1,0 +1,38 @@
+﻿CREATE OR REPLACE FUNCTION "GET_STORE_NUMBER_SPC_DL"(  IN_AR_MONTH_STR VARCHAR2,
+                                                  IN_DEPTNO     VARCHAR2,
+                                                  IN_NUMBER     VARCHAR2)
+
+  RETURN VARCHAR IS
+  VAR_TOTAL VARCHAR(255);
+  /**
+   * 获取部门人数 IN_NUMBER 0:非兼职 1： 兼职
+   * 
+   */
+
+
+BEGIN
+  BEGIN
+    IF IN_NUMBER = '0' THEN
+      EXECUTE IMMEDIATE
+       'SELECT COUNT(PERSON_ID) 
+       FROM HR_EMPLOYEE
+       WHERE DEPTNO  LIKE ''%'||IN_DEPTNO||'%''
+         AND TO_CHAR(DATE_STARTED,''YYYY.MM'') < '||IN_AR_MONTH_STR||'
+         AND (TO_CHAR(DATE_LEFT,''YYYY.MM'') > '||IN_AR_MONTH_STR||'  OR DATE_LEFT IS NULL)
+         AND EMP_TYPE_CODE <> ''14015550'''
+         INTO VAR_TOTAL;
+    ELSE
+      EXECUTE IMMEDIATE
+      'SELECT COUNT(PERSON_ID)
+       FROM HR_EMPLOYEE
+       WHERE DEPTNO  LIKE ''%'||IN_DEPTNO||'%''
+         AND TO_CHAR(DATE_STARTED,''YYYY.MM'') < '||IN_AR_MONTH_STR||'
+         AND (TO_CHAR(DATE_LEFT,''YYYY.MM'') > '||IN_AR_MONTH_STR||'  OR DATE_LEFT IS NULL)
+         AND EMP_TYPE_CODE = ''14015550'''
+         INTO VAR_TOTAL;
+    END IF;
+  END;
+  RETURN NVL(VAR_TOTAL,0);
+END GET_STORE_NUMBER_SPC_DL;
+/
+

@@ -1,0 +1,48 @@
+﻿create table ESS_CHANGE_SHOP
+(
+  seq             NUMBER not null,
+  person_id       VARCHAR2(20),
+  change_date     VARCHAR2(10),
+  deptno          VARCHAR2(20),
+  shift_from_time VARCHAR2(20),
+  shift_to_time   VARCHAR2(20),
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  created_ip      VARCHAR2(30),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  updated_ip      VARCHAR2(30),
+  activity        NUMBER(1) default 0,
+  change_type     VARCHAR2(20) default 1,
+  old_deptno      VARCHAR2(20),
+  confirm_flag    NUMBER(1) default 0
+)
+;
+comment on table ESS_CHANGE_SHOP
+  is '员工调店';
+comment on column ESS_CHANGE_SHOP.seq
+  is 'SEQ';
+comment on column ESS_CHANGE_SHOP.person_id
+  is 'SEQ';
+comment on column ESS_CHANGE_SHOP.change_date
+  is '发令日期 YYYY.MM.DD';
+comment on column ESS_CHANGE_SHOP.deptno
+  is '店铺';
+comment on column ESS_CHANGE_SHOP.shift_from_time
+  is '上班时间';
+comment on column ESS_CHANGE_SHOP.shift_to_time
+  is '下班时间';
+comment on column ESS_CHANGE_SHOP.created_ip
+  is '创建者的ip地址';
+comment on column ESS_CHANGE_SHOP.updated_ip
+  is '变更者的ip地址';
+comment on column ESS_CHANGE_SHOP.activity
+  is '1:已生效，0：待确认';
+comment on column ESS_CHANGE_SHOP.change_type
+  is '变更类型   1：临时   2：正式';
+comment on column ESS_CHANGE_SHOP.old_deptno
+  is '老部门';
+create index IDX_PK_ESS_CHANGE_SHOP on ESS_CHANGE_SHOP (PERSON_ID, CHANGE_DATE);
+alter table ESS_CHANGE_SHOP
+  add constraint PK_ESS_CHANGE_SHOP primary key (SEQ);
+

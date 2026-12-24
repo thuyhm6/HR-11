@@ -1,0 +1,66 @@
+﻿create global temporary table AR_DETAIL_TEMP
+(
+  person_id      VARCHAR2(30),
+  item_no        VARCHAR2(30),
+  from_time      DATE,
+  to_time        DATE,
+  shift_no       VARCHAR2(30),
+  ar_date_str    VARCHAR2(10),
+  ar_month_str   VARCHAR2(6),
+  quantity       NUMBER(10,2),
+  lock_yn        VARCHAR2(1),
+  date_type      INTEGER,
+  unit           VARCHAR2(20),
+  item_type      NUMBER(10),
+  no             NUMBER not null,
+  status_code    VARCHAR2(30),
+  status_name    VARCHAR2(30),
+  temp_quantity  NUMBER(10,2),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  activity       NUMBER,
+  orderno        NUMBER,
+  detail_type    VARCHAR2(20),
+  date_type_real INTEGER
+)
+on commit delete rows;
+comment on table AR_DETAIL_TEMP
+  is '日考勤计算临时表';
+comment on column AR_DETAIL_TEMP.person_id
+  is '员工号';
+comment on column AR_DETAIL_TEMP.item_no
+  is '考勤项目';
+comment on column AR_DETAIL_TEMP.from_time
+  is '开始时间';
+comment on column AR_DETAIL_TEMP.to_time
+  is '结束时间';
+comment on column AR_DETAIL_TEMP.shift_no
+  is '班次号';
+comment on column AR_DETAIL_TEMP.ar_date_str
+  is '考勤日期';
+comment on column AR_DETAIL_TEMP.ar_month_str
+  is '考勤月';
+comment on column AR_DETAIL_TEMP.quantity
+  is '长度';
+comment on column AR_DETAIL_TEMP.lock_yn
+  is '是否锁定';
+comment on column AR_DETAIL_TEMP.date_type
+  is '日期类型';
+comment on column AR_DETAIL_TEMP.unit
+  is '单位';
+comment on column AR_DETAIL_TEMP.item_type
+  is '考勤项目单位';
+comment on column AR_DETAIL_TEMP.status_code
+  is '每日状态';
+comment on column AR_DETAIL_TEMP.temp_quantity
+  is '临时长度';
+comment on column AR_DETAIL_TEMP.detail_type
+  is '详细项目类型（例：哺乳假类型）';
+comment on column AR_DETAIL_TEMP.date_type_real
+  is '日期类型(可以显示出HTSV的带薪假)';
+create index AR_DETAIL_TEMP_IDX1 on AR_DETAIL_TEMP (PERSON_ID, AR_DATE_STR, ITEM_NO);
+alter table AR_DETAIL_TEMP
+  add constraint PK_AR_DETAIL_TEMP primary key (NO);
+

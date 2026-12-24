@@ -42,7 +42,8 @@ src/main/resources/
   messages*.properties         i18n: messages (mặc định), _vi_VN, _en_US, _ko_KR, _zh_CN
   templates/                   File Excel template (.xls/.xlsx) cho export theo mẫu
   static/ng-app/               Output build Angular (KHÔNG sửa tay, bị xóa mỗi lần build)
-  sql/                         Script tạo bảng / dữ liệu mẫu
+  sql/                         Script tạo bảng / dữ liệu mẫu (bổ sung mới của dự án)
+oracle/                        Bản export schema Oracle hiện có (DDL bảng, view, function, procedure, package...) — xem mục 4.5
 frontend-ng/                   Source Angular
   src/app/app.routes.ts        Khai báo route (lazy loadComponent) dưới AppShellComponent
   src/app/shell/               Layout, menu sidebar, tab đa trang (TabService, TabRouteReuseStrategy)
@@ -79,6 +80,27 @@ frontend-ng/                   Source Angular
 - Escape `<`/`>` bằng `&lt;`/`&gt;`; SQL phức tạp viết trong XML (dùng `<sql>` + `<include>`), không ghép SQL trong Java.
 - Tên đa ngôn ngữ trong DB lấy theo `#{lang}` (vd. bảng `SY_GLOBAL_NAME`).
 
+### 4.5 Schema database — thư mục `oracle/` (BẮT BUỘC tham khảo)
+Đây là nguồn tham chiếu cấu trúc DB thật. **Trước khi viết/sửa SQL trong Mapper XML, DTO, procedure call** phải tra trong `oracle/` để dùng đúng tên bảng, tên cột, kiểu dữ liệu, độ dài, `not null` và ý nghĩa cột — không đoán tên cột.
+
+| Thư mục | Nội dung | Đuôi file |
+|---|---|---|
+| `oracle/tables/` | DDL `create table` + `comment on table/column` (mô tả ý nghĩa cột) — ~530 bảng | `.tab` (tên file = tên bảng chữ thường, vd. `hr_employee.tab`) |
+| `oracle/views/` | View (`hr_employee_v`, `v_sy_code`, `ar_shift_v`, `pa_hr_v`...) | `.vw` |
+| `oracle/function/` | Function (`CONVERTTOUNSIGN`, `GET_*`, `AR_*`, `PA_*`, `CHECK_*`...) — ~510 | `.fnc` |
+| `oracle/procedure/` | Stored procedure (`AR_*` tính công, `PA_*` tính lương, `SY_*`...) — ~220 | `.prc` |
+| `oracle/package/` | Package: spec `.spc` + body `.bdy` (`pkg_*_excel_imp` import Excel, `pkg_pa_work_flow`, `pkg_vac_manage`, `pkg_evs_process`...) | `.spc` / `.bdy` |
+| `oracle/sequences/` | Sequence (dùng cho khóa `NO`/ID khi insert) | `.seq` |
+| `oracle/trigger/` | Trigger (`hr_employee_delete`, `hr_personal_info_insert`...) — lưu ý side effect khi insert/update/delete | `.trg` |
+| `oracle/scripts/`, `oracle/script/` | Object type (`str_split`, `str2tbltype`...), script merge/migration | `.tps`/`.tpb`/`.sql` |
+
+Quy tắc sử dụng:
+- Tiền tố bảng/object khớp với module backend: `AR_` (chấm công), `PA_` (lương), `HR_` (nhân sự), `ESS_`, `EDU_`, `EVS_`, `ORG_`, `SY_`/`SYS_` (hệ thống), `INF_`, `REPORT_`...
+- Tìm nhanh: `oracle/tables/<ten_bang>.tab`; tìm cột/đối tượng dùng Grep trong `oracle/` (vd. tìm procedure nào ghi vào bảng X, sequence nào của bảng X).
+- Ưu tiên **tái sử dụng function/procedure/view/package có sẵn** trong DB (vd. `CONVERTTOUNSIGN`, `GET_*` lấy tên, procedure tính công/lương) thay vì viết lại logic trong Java/SQL. Gọi procedure từ MyBatis bằng `statementType="CALLABLE"`.
+- Khi insert bảng có trigger, kiểm tra file `.trg` tương ứng để tránh ghi trùng/sai dữ liệu.
+- `oracle/` là **bản tham chiếu, chỉ đọc** — không chỉnh sửa để "đổi schema". Thay đổi DB mới (tạo/alter bảng, dữ liệu mẫu) viết script trong `src/main/resources/sql/`.
+
 ## 5. Frontend Angular — quy ước
 
 ### 5.1 Cấu trúc 1 trang mới (`frontend-ng/src/app/<ten-trang>/`)
@@ -107,9 +129,11 @@ frontend-ng/                   Source Angular
 - Dữ liệu dạng bảng dùng **`nz-table`**; số dòng/trang dùng `PAGE_SIZE_OPTIONS` từ `shared/table.constants.ts`.
 - Định dạng ngày: `DD/MM/YYYY` hoặc `DD/MM/YYYY HH24:MI` (HH:mm) tùy ngữ cảnh.
 - Export Excel luôn ra **.xlsx**: phía client dùng `XLSX` (SheetJS) như `contract-info-list`; export theo mẫu/khối lượng lớn dùng POI ở backend (template trong `resources/templates/`, tiện ích `ExcelJxForEachUtil`, `ExcelServiceImpl`).
+- Mẫu Excel của dự án cũ Hanwha_HTSV đã chuyển sẵn sang .xlsx (giữ markup jXLS 1.0): `templates/report/<SQL_SEQ>.xlsx` (báo cáo), `templates/HTSV/` (mẫu import theo công ty), `templates/common/`. Điền dữ liệu bằng `LegacyJxlsTransformer` / `LegacyExcelTemplateService.render(...)` (thay `ExcelTemplateUtil.transformXLS`); tải mẫu import có sheet `TemplateCode` qua `GET /sy/excel/api/legacyTemplate?file=<tên file gốc>` (thay `/pa/excelExport/downloadExcelXxx`); báo cáo AutoExcel `IS_SPECIAL='Y'` tự xuất theo mẫu, dữ liệu bổ sung qua bean `AutoExcelSpecialDataProvider`.
 - CSRF: Angular tự gắn header `X-XSRF-TOKEN` từ cookie `XSRF-TOKEN` (cấu hình ở `app.config.ts`) — không cần code thủ công.
 
 ## 6. Quy trình khi tạo chức năng mới
+Trước khi code: tra cấu trúc bảng/view/procedure liên quan trong `oracle/` (mục 4.5).
 Khi tạo file giao diện mới thì tạo luôn backend liên quan: **Controller, Service + ServiceImpl, Mapper (Java) + Mapper XML, DTO**, các message key (5 file properties), route Angular và (nếu có) entry `MIGRATED_ROUTES`.
 
 ## 7. Build & chạy

@@ -58,9 +58,10 @@
         <if test="empOfficeCond != null and empOfficeCond != ''">
             AND E.EMP_OFFICE = #{empOfficeCond, jdbcType=VARCHAR}
         </if>
+        AND O.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="empSearch != null and empSearch != ''">
-            AND (O.EMPID LIKE '%' || #{empSearch, jdbcType=VARCHAR} || '%'
-              OR CONVERTTOUNSIGN(UPPER(E.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empSearch, jdbcType=VARCHAR})) || '%')
+            AND (UPPER(O.EMPID) LIKE '%' || UPPER(#{empSearch, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(E.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empSearch, jdbcType=VARCHAR})) || '%')
         </if>
     </sql>
 
@@ -169,6 +170,27 @@
             UPDATE_DATE  = SYSDATE
         WHERE PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR}
           AND EMPID            = #{empId,         jdbcType=VARCHAR}
+    </update>
+
+    <!-- ACTIVITY theo khóa chính (null nếu chưa có) - dùng cho upload danh sách -->
+    <select id="selectActivityByKey" resultType="java.lang.Integer">
+        SELECT MAX(ACTIVITY)
+        FROM PA_PAY_OBJECT
+        WHERE PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR}
+          AND EMPID            = #{empId,         jdbcType=VARCHAR}
+    </select>
+
+    <!-- Kích hoạt lại bản ghi đã xóa mềm khi upload lại nhân viên đó -->
+    <update id="reactivate" parameterType="com.ait.pa.workManagement.dto.PaPayObjDto">
+        UPDATE PA_PAY_OBJECT
+        SET ACTIVITY     = 1,
+            INCLUDE_TYPE = #{includeType, jdbcType=NUMERIC},
+            UPDATED_BY   = #{adminID,     jdbcType=VARCHAR},
+            UPDATED_IP   = #{adminIP,     jdbcType=VARCHAR},
+            UPDATE_DATE  = SYSDATE
+        WHERE PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR}
+          AND EMPID            = #{empId,         jdbcType=VARCHAR}
+          AND ACTIVITY         = 0
     </update>
 
     <!-- Xóa mềm (ACTIVITY=0) theo khóa chính -->

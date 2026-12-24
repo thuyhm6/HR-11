@@ -16,6 +16,9 @@ import com.ait.ess.viewDept.dto.ArPersonalSelfDto;
 import com.ait.ess.viewDept.dto.EssEntryInfoListDto;
 import com.ait.ess.viewDept.dto.ManageCountInfoEmpDto;
 import com.ait.ess.viewDept.dto.ManageCountInfoSummaryDto;
+import com.ait.ess.viewDept.dto.MonthCountInfoDto;
+import com.ait.ess.viewDept.dto.MonthCountInfoEmpDto;
+import com.ait.exception.ValidationException;
 import com.ait.ess.viewDept.dto.ManageEvsResultEmpDto;
 import com.ait.ess.viewDept.dto.ManageEmpPositionInfoDto;
 import com.ait.ess.viewDept.dto.ManageEmpPositionInsideDto;
@@ -30,6 +33,7 @@ import com.ait.ess.viewDept.service.ArPersonalListService;
 import com.ait.ess.viewDept.service.ArPersonalSelfService;
 import com.ait.ess.viewDept.service.EssEntryInfoListService;
 import com.ait.ess.viewDept.service.ManageCountInfoService;
+import com.ait.ess.viewDept.service.MonthCountInfoService;
 import com.ait.ess.viewDept.service.ManageEvsResultEmpService;
 import com.ait.ess.viewDept.service.ManageEmpPositionInfoService;
 import com.ait.ess.viewDept.service.OtApplyPersonalListService;
@@ -127,6 +131,9 @@ public class EssViewDeptController {
 
     @Autowired
     private WeeklyHrReportService weeklyHrReportService;
+
+    @Autowired
+    private MonthCountInfoService monthCountInfoService;
 
     @Autowired
     private HrContractService hrContractService;
@@ -392,12 +399,14 @@ public class EssViewDeptController {
     @GetMapping("/api/manageCountInfo/summary")
     @ResponseBody
     public ResponseEntity<ManageCountInfoSummaryDto> getManageCountInfoSummary(ManageCountInfoEmpDto params) {
+        params.setAllCompany(false); // ESS: luôn giới hạn theo phòng ban quản lý, không nhận allCompany từ request
         return ResponseEntity.ok(manageCountInfoService.getSummary(params));
     }
 
     @GetMapping("/api/manageCountInfo/list")
     @ResponseBody
     public ResponseEntity<List<ManageCountInfoEmpDto>> getManageCountInfoList(ManageCountInfoEmpDto params) {
+        params.setAllCompany(false); // ESS: luôn giới hạn theo phòng ban quản lý, không nhận allCompany từ request
         return ResponseEntity.ok(manageCountInfoService.getList(params));
     }
 
@@ -406,6 +415,35 @@ public class EssViewDeptController {
             @RequestParam(required = false) String asOfDate,
             HttpServletResponse response) throws IOException {
         weeklyHrReportService.exportWeeklyReport(asOfDate, response);
+    }
+
+    // ===== Thống kê vào làm / nghỉ việc theo tháng (Angular: /month-count-info-list) =====
+    // Phạm vi dữ liệu luôn giới hạn theo phòng ban adminID phụ trách (xem MonthCountInfoMapper.xml).
+
+    @GetMapping("/api/monthCountInfo/summary")
+    @ResponseBody
+    public ResponseEntity<?> getMonthCountInfoSummary(MonthCountInfoDto params) {
+        try {
+            return ResponseEntity.ok(monthCountInfoService.getMonthSummary(params));
+        } catch (ValidationException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getUserMessage()));
+        } catch (Exception e) {
+            log.error("Lỗi API monthCountInfo/summary: {}", e.getMessage(), e);
+            return ResponseEntity.internalServerError().body(Map.of("error", "Lỗi khi tải thống kê theo tháng"));
+        }
+    }
+
+    @GetMapping("/api/monthCountInfo/list")
+    @ResponseBody
+    public ResponseEntity<?> getMonthCountInfoEmpList(MonthCountInfoEmpDto params) {
+        try {
+            return ResponseEntity.ok(monthCountInfoService.getEmpList(params));
+        } catch (ValidationException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getUserMessage()));
+        } catch (Exception e) {
+            log.error("Lỗi API monthCountInfo/list: {}", e.getMessage(), e);
+            return ResponseEntity.internalServerError().body(Map.of("error", "Lỗi khi tải danh sách nhân viên"));
+        }
     }
 
     // Trang view đã migrate sang Angular (/view-entry-info-list) - xem MIGRATED_ROUTES trong

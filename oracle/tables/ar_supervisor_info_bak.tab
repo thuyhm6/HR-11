@@ -1,0 +1,14 @@
+﻿create table AR_SUPERVISOR_INFO_BAK
+(
+  ar_supervisor_no NUMBER not null,
+  person_id        VARCHAR2(30),
+  deptno           VARCHAR2(50),
+  create_date      DATE,
+  created_by       VARCHAR2(20),
+  update_date      DATE,
+  updated_by       VARCHAR2(20),
+  activity         NUMBER(1),
+  orderno          NUMBER(10)
+)
+;
+

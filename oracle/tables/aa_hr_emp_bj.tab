@@ -1,0 +1,87 @@
+﻿create table AA_HR_EMP_BJ
+(
+  person_id           VARCHAR2(100),
+  local_name          VARCHAR2(100),
+  empid               VARCHAR2(100),
+  parent_dept_name    VARCHAR2(100),
+  dept_name           VARCHAR2(100),
+  dept_leader         VARCHAR2(100),
+  post_grade_no       VARCHAR2(30),
+  post_family         VARCHAR2(100),
+  position            VARCHAR2(50),
+  duty_no             VARCHAR2(500),
+  position_no         VARCHAR2(500),
+  employee_owned      VARCHAR2(50),
+  emp_office          VARCHAR2(20),
+  emp_type_code       VARCHAR2(30),
+  date_started        VARCHAR2(50),
+  end_probation_date  VARCHAR2(50),
+  cost_statistics     VARCHAR2(10),
+  idcard_no           VARCHAR2(200),
+  dob                 VARCHAR2(30),
+  sexcode             VARCHAR2(30),
+  nationality_code    VARCHAR2(30),
+  nation_code         VARCHAR2(30),
+  safe_type_code      VARCHAR2(30),
+  safe_address_code   VARCHAR2(100),
+  marital_status_code VARCHAR2(30),
+  children_code       VARCHAR2(30),
+  home_address        VARCHAR2(200),
+  reg_place           VARCHAR2(100),
+  cellphone           VARCHAR2(200),
+  home_phone          VARCHAR2(200),
+  filenumber          VARCHAR2(50),
+  deptno              VARCHAR2(50)
+)
+;
+comment on column AA_HR_EMP_BJ.post_grade_no
+  is '职级NO(ParentCodeNo400001)';
+comment on column AA_HR_EMP_BJ.post_family
+  is '职群';
+comment on column AA_HR_EMP_BJ.position
+  is '职种';
+comment on column AA_HR_EMP_BJ.duty_no
+  is '岗位NO';
+comment on column AA_HR_EMP_BJ.position_no
+  is '职责NO(ParentCodeNo13813)';
+comment on column AA_HR_EMP_BJ.employee_owned
+  is '员工所属';
+comment on column AA_HR_EMP_BJ.emp_office
+  is '在离职区分';
+comment on column AA_HR_EMP_BJ.emp_type_code
+  is '员工类型';
+comment on column AA_HR_EMP_BJ.date_started
+  is '入职日期';
+comment on column AA_HR_EMP_BJ.end_probation_date
+  is '试用期结束日期';
+comment on column AA_HR_EMP_BJ.cost_statistics
+  is '成本分别统计';
+comment on column AA_HR_EMP_BJ.idcard_no
+  is '证件号（身份证、护照）';
+comment on column AA_HR_EMP_BJ.dob
+  is '生日';
+comment on column AA_HR_EMP_BJ.sexcode
+  is '性别';
+comment on column AA_HR_EMP_BJ.nationality_code
+  is '国籍';
+comment on column AA_HR_EMP_BJ.nation_code
+  is '民族';
+comment on column AA_HR_EMP_BJ.safe_type_code
+  is '保险类型(parentno:14015313)';
+comment on column AA_HR_EMP_BJ.safe_address_code
+  is '保险缴纳地';
+comment on column AA_HR_EMP_BJ.marital_status_code
+  is '结婚状态';
+comment on column AA_HR_EMP_BJ.children_code
+  is '子女情况';
+comment on column AA_HR_EMP_BJ.home_address
+  is '现住址(邮编)';
+comment on column AA_HR_EMP_BJ.reg_place
+  is '户口所在地(邮编)';
+comment on column AA_HR_EMP_BJ.cellphone
+  is '手机';
+comment on column AA_HR_EMP_BJ.home_phone
+  is '家庭电话';
+comment on column AA_HR_EMP_BJ.filenumber
+  is '档案编号';
+

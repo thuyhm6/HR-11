@@ -1,0 +1,48 @@
+﻿create table ATT_ID_CARD_RAW
+(
+  subsd_cd     VARCHAR2(8) not null,
+  org_id       VARCHAR2(20) not null,
+  id_card_no   VARCHAR2(10) not null,
+  in_out_dtime DATE not null,
+  empno        VARCHAR2(30),
+  err_cd       VARCHAR2(100),
+  trans_yn     VARCHAR2(1),
+  rgst_dtime   DATE default SYSDATE,
+  machine_no   VARCHAR2(100),
+  updated_ip   VARCHAR2(100),
+  created_ip   VARCHAR2(100),
+  created_by   VARCHAR2(20),
+  update_date  DATE,
+  updated_by   VARCHAR2(20),
+  activity     NUMBER,
+  machine_type VARCHAR2(100),
+  created_date DATE
+)
+;
+comment on table ATT_ID_CARD_RAW
+  is 'IDENTIFICATION_CARD_RAW';
+comment on column ATT_ID_CARD_RAW.subsd_cd
+  is '法人CODE';
+comment on column ATT_ID_CARD_RAW.org_id
+  is 'ORGANIZATION_IDENTIFICATION';
+comment on column ATT_ID_CARD_RAW.id_card_no
+  is '卡号';
+comment on column ATT_ID_CARD_RAW.in_out_dtime
+  is 'IN/OUT详细时间';
+comment on column ATT_ID_CARD_RAW.empno
+  is '员工工号';
+comment on column ATT_ID_CARD_RAW.err_cd
+  is 'ERROR_CODE';
+comment on column ATT_ID_CARD_RAW.trans_yn
+  is '是否读取过';
+comment on column ATT_ID_CARD_RAW.rgst_dtime
+  is 'REGISTRATION_DATE_TIME';
+comment on column ATT_ID_CARD_RAW.machine_no
+  is '考勤机编号';
+create index ATT_ID_CARD_RAW_FK01 on ATT_ID_CARD_RAW (SUBSD_CD, EMPNO, IN_OUT_DTIME);
+create index ATT_ID_CARD_RAW_FK02 on ATT_ID_CARD_RAW (SUBSD_CD, IN_OUT_DTIME);
+create index ATT_ID_CARD_RAW_N02 on ATT_ID_CARD_RAW (SUBSD_CD, TRANS_YN, ERR_CD);
+create index ATT_ID_CARD_RAW_N03 on ATT_ID_CARD_RAW (TRANS_YN, RGST_DTIME);
+alter table ATT_ID_CARD_RAW
+  add constraint PK_ATT_ID_CARD_RAW primary key (SUBSD_CD, ID_CARD_NO, IN_OUT_DTIME);
+

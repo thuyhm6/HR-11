@@ -25,7 +25,9 @@ import {
   compareSalaryDetail,
 } from './detail-month-count-info.model';
 import { PaSalaryDetailService } from './detail-month-count-info.service';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   ...SALARY_DETAIL_COLUMNS.map((c) => c.key),
   'hr.viewContractByInsert.title.EMPIDANDLOCALNAME', 'ess.empInfo.pay_plan', 'ess.infoApply.DEPT',
@@ -43,7 +45,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-detail-month-count-info',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzCardModule, NzInputModule, NzSelectModule, NzTreeSelectModule, NzButtonModule,
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, CommonModule, FormsModule, NzCardModule, NzInputModule, NzSelectModule, NzTreeSelectModule, NzButtonModule,
     NzTableModule, NzAlertModule, TranslatePipe, PaSalaryDetailItemsComponent],
   templateUrl: './detail-month-count-info.component.html',
   styleUrl: './detail-month-count-info.component.css',

@@ -1,5 +1,7 @@
 package com.ait.ess.infoApply.controller;
 
+import com.ait.ar.attendanceMintenance.dto.ArOvertimeManagentDto;
+import com.ait.cleverse.service.CleverseApprovalService;
 import com.ait.ess.infoApply.dto.EssCwaAbnormalDto;
 import com.ait.ess.infoApply.dto.EssCoordApplyOtInfoDto;
 import com.ait.ess.infoApply.dto.EssDeptOtApplyInfoDto;
@@ -18,7 +20,9 @@ import com.ait.ess.infoApply.service.EssPersonOtInfoService;
 import com.ait.sy.sys.dto.DataTablesResponse;
 import com.ait.sy.syAffirm.dto.SyAffirmEmailDto;
 import com.ait.sy.syAffirm.service.SyAffirmEmailService;
+import com.ait.util.I18nUtil;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,6 +64,9 @@ public class EssInfoApplyController {
 
     @Autowired
     private EssOtMonthLimitService essOtMonthLimitService;
+
+    @Autowired
+    private CleverseApprovalService cleverseApprovalService;
 
     // Trang Thymeleaf viewSSTOtApplyInfo.html đã được thay bằng Angular route /sst-ot-apply-info
     // (xem frontend-ng/src/app/sst-ot-apply-info/ và MIGRATED_ROUTES trong app-shell.component.ts) -
@@ -116,6 +123,34 @@ public class EssInfoApplyController {
             response.put("success", false);
             response.put("error", e.getMessage() == null || e.getMessage().isBlank()
                     ? "Hủy bỏ thất bại." : e.getMessage());
+        }
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Sửa đơn tăng ca đã gửi (chưa ai duyệt) từ trang Chi tiết tăng ca: xóa đơn cũ (dto.applyNo), tạo đơn mới
+     * thay thế rồi đồng bộ sang Cleverse sau khi commit (giống /ar/attendanceMintenance/api/overtime/save).
+     */
+    @PostMapping("/api/myOtApply/resubmit")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> resubmitMyOtApply(@RequestBody ArOvertimeManagentDto dto, HttpSession session) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            Object adminId = session.getAttribute("adminID");
+            if (adminId != null) {
+                dto.setPersonId(adminId.toString());
+            }
+            essOtApplyService.resubmitMyOtApply(dto);
+            response.put("success", true);
+            response.put("message", I18nUtil.getMessage("ess.applyEdit.resubmitSuccess"));
+        } catch (Exception e) {
+            log.error("Failed to resubmit OT application applyNo={}", dto != null ? dto.getApplyNo() : null, e);
+            response.put("success", false);
+            response.put("error", e.getMessage() == null || e.getMessage().isBlank()
+                    ? I18nUtil.getMessage("alert.message.add_fail") : e.getMessage());
+        }
+        if (Boolean.TRUE.equals(response.get("success"))) {
+            cleverseApprovalService.sendAffirmInfoEmailApproval();
         }
         return ResponseEntity.ok(response);
     }
@@ -178,6 +213,16 @@ public class EssInfoApplyController {
             }
             // Chỉ dùng applyNo / applyType / flag / ý kiến từ client; cấp duyệt, APPLY_FLAG lấy từ DB theo người đăng nhập
             String errors = syAffirmEmailService.executeAffirmForCurrentUser(items);
+            // Sau khi duyệt đã commit: đơn đã gửi Cleverse thì hủy văn bản cũ và gửi lại các cấp còn lại
+            // (đơn lỗi / chưa gửi Cleverse tự bỏ qua). Lỗi đồng bộ không ảnh hưởng kết quả duyệt.
+            try {
+                List<String> applyNos = items.stream()
+                        .map(i -> i.get("applyNo") == null ? null : String.valueOf(i.get("applyNo")))
+                        .toList();
+                cleverseApprovalService.resyncAfterHrAffirm(applyNos);
+            } catch (Exception e) {
+                log.error("Failed to resync Cleverse after approval: {}", e.getMessage(), e);
+            }
             if (errors.isEmpty()) {
                 response.put("success", true);
             } else {

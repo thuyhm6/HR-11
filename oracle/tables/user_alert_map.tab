@@ -1,0 +1,16 @@
+﻿create table USER_ALERT_MAP
+(
+  user_id        NUMBER(10) not null,
+  alert_id       NUMBER(10),
+  alert_limit    NUMBER(10),
+  alert_operator VARCHAR2(255),
+  map_id         NUMBER(10) not null,
+  report_id      NUMBER(10)
+)
+;
+alter table USER_ALERT_MAP
+  add primary key (USER_ID, MAP_ID);
+alter table USER_ALERT_MAP
+  add constraint FKD83C845E4B42987 foreign key (USER_ID)
+  references REPORT_USER (REPORTUSER_ID);
+

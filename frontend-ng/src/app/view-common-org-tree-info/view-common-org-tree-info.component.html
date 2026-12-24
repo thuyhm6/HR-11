@@ -1,0 +1,58 @@
+<div class="row g-3">
+  <div class="col-md-4 col-xl-3">
+    <nz-card [nzBodyStyle]="{ padding: '12px' }">
+      <label class="form-label" for="vcoti_resumeNo">{{ 'org.title.VERSION_NAME' | translate:'Tên phiên bản' }}</label>
+      <nz-select class="w-100 mb-2" nzId="vcoti_resumeNo" nzShowSearch [ngModel]="resumeNo()"
+                 (ngModelChange)="onResumeChange($event)"
+                 [nzPlaceHolder]="'common.selectOne' | translate:'Lựa chọn'">
+        @for (r of resumes(); track r.no) {
+          <nz-option [nzValue]="r.no" [nzLabel]="r.no + '   ' + (r.resumeName || '')"></nz-option>
+        }
+      </nz-select>
+
+      <label class="form-label" for="vcoti_deptName">{{ 'org.title.dept' | translate:'Phòng ban' }}</label>
+      <form class="d-flex gap-2 mb-2" (ngSubmit)="searchDept()">
+        <input nz-input id="vcoti_deptName" name="vcoti_deptName" autocomplete="off" [(ngModel)]="searchText">
+        <button nz-button type="submit" id="vcoti_btnSearch">
+          <i class="bx bx-search"></i> {{ 'org.title.SELECT' | translate:'Tra cứu' }}
+        </button>
+      </form>
+
+      <div class="d-flex gap-2 mb-2">
+        <button nz-button nzSize="small" type="button" id="vcoti_btnOpenAll" (click)="expandAll(true)">
+          {{ 'org.title.OPEN_ALL' | translate:'Mở tất cả' }}
+        </button>
+        <button nz-button nzSize="small" type="button" id="vcoti_btnCloseAll" (click)="expandAll(false)">
+          {{ 'org.title.CLOSE_ALL' | translate:'Đóng tất cả' }}
+        </button>
+      </div>
+
+      <nz-spin [nzSpinning]="loadingTree()">
+        <div class="vcoti-tree">
+          <nz-tree [nzData]="treeNodes()" [nzSearchValue]="searchValue()" [nzExpandedKeys]="expandedKeys()"
+                   [nzSelectedKeys]="selectedKeys()" (nzClick)="onTreeClick($event)"
+                   (nzExpandChange)="onExpandChange($event)"></nz-tree>
+          @if (!loadingTree() && depts().length === 0) {
+            <div class="text-muted fst-italic p-2">{{ 'orgCompose.msg.noOrgData' | translate:'Không có dữ liệu tổ chức' }}</div>
+          }
+        </div>
+      </nz-spin>
+    </nz-card>
+  </div>
+
+  <div class="col-md-8 col-xl-9">
+    <nz-card [nzTitle]="title[0] | translate:title[1]">
+      @switch (targetRel) {
+        @case ('viewBusinessManagerInfo') {
+          <app-org-tree-business-panel [resumeNo]="resumeNo()" [deptNo]="deptNo()" [deptName]="deptName()" />
+        }
+        @case ('viewOrgChangePanel') {
+          <app-org-tree-list-panel mode="history" [resumeNo]="resumeNo()" [deptNo]="deptNo()" />
+        }
+        @default {
+          <app-org-tree-list-panel mode="change" [resumeNo]="resumeNo()" [deptNo]="deptNo()" />
+        }
+      }
+    </nz-card>
+  </div>
+</div>

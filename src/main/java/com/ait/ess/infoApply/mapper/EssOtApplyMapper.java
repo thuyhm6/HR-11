@@ -23,4 +23,7 @@ public interface EssOtApplyMapper {
     int countLockedOtApply(@Param("applyNos") List<String> applyNos);
 
     int cancelMyOtApplyList(@Param("applyNos") List<String> applyNos);
+
+    /** Đơn tăng ca của chính người đăng nhập, còn hoạt động và đang ở trạng thái Gửi (chưa ai duyệt) - mới được sửa. */
+    int countMyEditableOtApply(@Param("applyNo") String applyNo);
 }

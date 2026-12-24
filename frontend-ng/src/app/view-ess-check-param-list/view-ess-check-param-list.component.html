@@ -1,0 +1,95 @@
+<div class="row">
+  <div class="col-12">
+    <nz-card class="mb-3">
+      <form class="row g-3" (ngSubmit)="sync()">
+        <div class="col-md-6">
+          <label class="form-label" for="vecplMisDocId">{{ 'sys.essCheckParam.label.misDocId' | translate:'MISDOCID' }}</label>
+          <input nz-input id="vecplMisDocId" name="vecplMisDocId" class="vecpl-mono" [(ngModel)]="misDocId"
+                 autocomplete="off" [disabled]="syncing()"
+                 [placeholder]="'sys.essCheckParam.placeholder.misDocId' | translate:'Nhập MISDOCID (có hoặc không có tiền tố VISION_VHR_001_)'">
+        </div>
+        <div class="col-md-6 d-flex align-items-end gap-2 flex-wrap">
+          <button nz-button nzType="primary" type="submit" [nzLoading]="syncing()">
+            <i class="bx bx-sync"></i> {{ 'sys.essCheckParam.btn.sync' | translate:'Đồng bộ' }}
+          </button>
+          <button nz-button type="button" [disabled]="!result()" (click)="copyLog()">
+            <i class="bx bx-copy"></i> {{ 'sys.essCheckParam.btn.copy' | translate:'Sao chép nhật ký' }}
+          </button>
+        </div>
+      </form>
+      <nz-alert nzType="info" nzShowIcon class="mt-3"
+                [nzMessage]="'sys.essCheckParam.info' | translate:'Nhập MISDOCID của văn bản phê duyệt rồi bấm Đồng bộ: hệ thống chạy đầy đủ quy trình như scheduler cho riêng văn bản đó (gửi lại nếu đơn chưa gửi, lấy trạng thái trên Cleverse, cập nhật kết quả duyệt vào VHR, báo bảo vệ, hủy / gửi lại văn bản khi cấp duyệt đã xử lý trên VHR) và hiển thị kết quả từng bước.'"></nz-alert>
+    </nz-card>
+
+    @if (errorMessage()) {
+      <nz-alert nzType="error" nzShowIcon class="mb-3" [nzMessage]="errorMessage() ?? ''"></nz-alert>
+    }
+
+    @if (result(); as res) {
+      <nz-card [nzTitle]="'sys.essCheckParam.result.title' | translate:'Kết quả đồng bộ'">
+        <nz-alert nzShowIcon class="mb-3" [nzType]="alertType(res.overallStatus)" [nzMessage]="res.summary"></nz-alert>
+        <div class="vecpl-summary mb-3">
+          <span><b>{{ 'sys.essCheckParam.result.applyNo' | translate:'Số đơn (APPLY_NO)' }}:</b> {{ res.applyNo || '-' }}</span>
+          <span><b>{{ 'sys.essCheckParam.result.cleverseMisDocId' | translate:'MISDOCID trên Cleverse' }}:</b>
+            <span class="vecpl-mono">{{ res.cleverseMisDocId || '-' }}</span></span>
+          <span><b>{{ 'sys.essCheckParam.result.startedAt' | translate:'Thời điểm chạy' }}:</b> {{ res.startedAt }}</span>
+          <span><b>{{ 'sys.essCheckParam.result.duration' | translate:'Thời gian xử lý' }}:</b> {{ res.durationMs }} ms</span>
+        </div>
+
+        <nz-timeline>
+          @for (step of res.steps; track step.no) {
+            <nz-timeline-item [nzColor]="dotColor(step.status)">
+              <div [class]="'vecpl-step vecpl-step-' + step.status">
+                <div class="vecpl-step-head">
+                  <span class="vecpl-step-no">{{ step.no }}.</span>
+                  <span class="vecpl-step-title">{{ step.title }}</span>
+                  <nz-tag [nzColor]="tagColor(step.status)">{{ statusLabel(step.status) }}</nz-tag>
+                  <span class="vecpl-step-time">{{ step.durationMs }} ms</span>
+                </div>
+                <div class="vecpl-step-msg">{{ step.message }}</div>
+
+                @if (step.details?.length) {
+                  <ul class="vecpl-details">
+                    @for (line of step.details; track $index) {
+                      <li [class]="detailClass(line)">{{ line }}</li>
+                    }
+                  </ul>
+                }
+
+                @for (t of step.tables; track $index) {
+                  <div class="vecpl-table-title">{{ t.title }}</div>
+                  <nz-table noQuickFilter #vecplTbl [nzData]="t.rows" [nzShowPagination]="false" nzSize="small"
+                            [nzBordered]="true" [nzScroll]="{ x: 'max-content' }" class="mb-2">
+                    <thead>
+                      <tr>
+                        @for (k of columnKeys(t); track k) {
+                          <th>{{ t.columns[k] }}</th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (r of vecplTbl.data; track $index) {
+                        <tr>
+                          @for (k of columnKeys(t); track k) {
+                            <td>{{ cell(r, k) }}</td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </nz-table>
+                }
+
+                @if (step.errorDetail) {
+                  <div class="vecpl-table-title vecpl-detail-error">
+                    {{ 'sys.essCheckParam.step.errorDetail' | translate:'Chi tiết lỗi kỹ thuật' }}
+                  </div>
+                  <pre class="vecpl-error">{{ step.errorDetail }}</pre>
+                }
+              </div>
+            </nz-timeline-item>
+          }
+        </nz-timeline>
+      </nz-card>
+    }
+  </div>
+</div>

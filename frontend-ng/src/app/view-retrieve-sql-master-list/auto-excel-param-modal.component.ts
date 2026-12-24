@@ -14,6 +14,7 @@ import { CodeItem } from '../manage-emp-position-info/manage-emp-position-info.m
 import { AutoExcelMaster, AutoExcelParam } from './view-retrieve-sql-master-list.model';
 import { ViewRetrieveSqlMasterListService } from './view-retrieve-sql-master-list.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Tham số cố định: bản gốc khóa không cho sửa (textarea readonly với CPNY_ID) - backend cũng bỏ qua khi lưu. */
 const FIXED_PARAMS = new Set(['CPNY_ID', 'PERSON_ID', 'CPNY']);
 
@@ -24,7 +25,7 @@ const FIXED_PARAMS = new Set(['CPNY_ID', 'PERSON_ID', 'CPNY']);
 @Component({
   selector: 'app-auto-excel-param-modal',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzModalModule,

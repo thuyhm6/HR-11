@@ -1,0 +1,26 @@
+﻿create table EVS_ITEM_PROBATION
+(
+  seq          NUMBER not null,
+  resume_seq   NUMBER,
+  item_content VARCHAR2(4000),
+  item_score   NUMBER,
+  create_date  DATE,
+  created_by   VARCHAR2(20),
+  created_ip   VARCHAR2(30),
+  update_date  DATE,
+  updated_by   VARCHAR2(20),
+  updated_ip   VARCHAR2(30),
+  activity     NUMBER
+)
+;
+comment on table EVS_ITEM_PROBATION
+  is '试用期考核  能力评价';
+comment on column EVS_ITEM_PROBATION.seq
+  is 'SEQ';
+comment on column EVS_ITEM_PROBATION.item_content
+  is '目标';
+comment on column EVS_ITEM_PROBATION.item_score
+  is '比率';
+alter table EVS_ITEM_PROBATION
+  add constraint PK_EVS_ITEM_PROBATION primary key (SEQ);
+

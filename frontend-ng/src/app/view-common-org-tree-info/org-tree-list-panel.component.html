@@ -1,0 +1,37 @@
+<nz-tabs [nzSelectedIndex]="tabIndex()" (nzSelectedIndexChange)="tabIndex.set($event)">
+  @for (t of tabs(); track t.api) {
+    <nz-tab [nzTitle]="t.key | translate:t.label"></nz-tab>
+  }
+</nz-tabs>
+
+@if (tab().exportName) {
+  <div class="mb-2 text-end">
+    <button nz-button type="button" id="vcoti_btnExport" (click)="exportExcel()">
+      <i class="bx bx-export"></i> {{ 'org.title.exportLOtImportExcel' | translate:'Xuất Excel' }}
+    </button>
+  </div>
+}
+
+<nz-table [nzData]="rows()" [nzLoading]="loading()" [nzPageSize]="20" [nzShowSizeChanger]="true"
+          [nzPageSizeOptions]="pageSizeOptions" [nzShowTotal]="vcotiTotalTpl" [nzScroll]="{ x: '900px' }"
+          class="table-nowrap" #vcotiTable>
+  <thead>
+    <tr>
+      <th class="text-center" nzWidth="60px">{{ 'common.stt' | translate:'STT' }}</th>
+      @for (c of tab().columns; track c.field) {
+        <th [nzWidth]="c.width">{{ c.key | translate:c.label }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of vcotiTable.data; track $index) {
+      <tr>
+        <td class="text-center">{{ (vcotiTable.nzPageIndex - 1) * vcotiTable.nzPageSize + $index + 1 }}</td>
+        @for (c of tab().columns; track c.field) {
+          <td [attr.title]="row[c.field] || null">{{ row[c.field] }}</td>
+        }
+      </tr>
+    }
+  </tbody>
+</nz-table>
+<ng-template #vcotiTotalTpl let-total>{{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}</ng-template>

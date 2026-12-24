@@ -287,9 +287,8 @@
                    AND TO_CHAR((SELECT PSS.AR_END_DATE FROM PA_PAY_SCHEDULE PSS
                                  WHERE PSS.PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR}), 'YYYY.MM.DD')
         <if test="empSearch != null and empSearch != ''">
-           AND (HE.EMPID LIKE '%' || #{empSearch, jdbcType=VARCHAR} || '%'
-                OR CONVERTTOUNSIGN(UPPER(HE.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empSearch, jdbcType=VARCHAR})) || '%'
-                OR HE.ENGLISH_NAME LIKE '%' || #{empSearch, jdbcType=VARCHAR} || '%')
+           AND (UPPER(HE.EMPID) LIKE '%' || UPPER(#{empSearch, jdbcType=VARCHAR}) || '%'
+                OR CONVERTTOUNSIGN(UPPER(HE.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empSearch, jdbcType=VARCHAR})) || '%')
         </if>
          ORDER BY HE.EMPID, HEI.START_DATE
     </select>

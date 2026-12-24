@@ -218,7 +218,6 @@ export class EduPlanManagerComponent implements OnInit {
       next: (list) => this.deptNodes.set(buildDeptTree(list ?? []).nodes),
       error: () => this.deptNodes.set([]),
     });
-    this.search();
   }
 
   // ==================== Tìm kiếm ====================

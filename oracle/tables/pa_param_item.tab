@@ -1,0 +1,39 @@
+﻿create table PA_PARAM_ITEM
+(
+  param_item_no VARCHAR2(30) not null,
+  param_item_id VARCHAR2(50),
+  data_type     VARCHAR2(50),
+  descr         VARCHAR2(200),
+  order_no      NUMBER,
+  map_code      VARCHAR2(20),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  activity      NUMBER,
+  item_type     NUMBER,
+  created_ip    VARCHAR2(20),
+  updated_ip    VARCHAR2(20)
+)
+;
+comment on table PA_PARAM_ITEM
+  is '输入项目表';
+comment on column PA_PARAM_ITEM.param_item_no
+  is '输入项目序号';
+comment on column PA_PARAM_ITEM.param_item_id
+  is '输入项目ID';
+comment on column PA_PARAM_ITEM.data_type
+  is 'DATA_TYPE';
+comment on column PA_PARAM_ITEM.descr
+  is 'DESCR';
+comment on column PA_PARAM_ITEM.order_no
+  is 'ORDER_NO';
+comment on column PA_PARAM_ITEM.map_code
+  is '与CHRS1.0对应的工资代码';
+comment on column PA_PARAM_ITEM.item_type
+  is '1标准项目2支付调整项目3支付例外项目4扣除调整项目5扣除例外项目6保险标准项目7保险补缴8保险补扣9保险例外项目10手工上传统计项目';
+alter table PA_PARAM_ITEM
+  add constraint PK_PA_PARAM_ITEM primary key (PARAM_ITEM_NO);
+alter table PA_PARAM_ITEM
+  add constraint UK_PA_PARAM_ITEM unique (PARAM_ITEM_ID);
+

@@ -52,6 +52,7 @@
           FROM AR_MAC_RECORDS_HTSV_EAT A
           LEFT JOIN HR_EMPLOYEE B ON A.EMPID = B.EMPID
          WHERE 1 = 1
+        AND NVL(A.EMPID, ' ') NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="keyword != null and keyword != ''">
            AND (
                UPPER(A.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'

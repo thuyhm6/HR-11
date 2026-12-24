@@ -1,76 +1,30 @@
 package com.ait.hrm.empinfo.service;
 
+import com.ait.hrm.empinfo.dto.HrSpecialMatterSearch;
 import com.ait.hrm.empinfo.model.HrSpecialMatter;
-import com.ait.sy.sys.dto.DataTablesRequest;
 import com.ait.sy.sys.dto.DataTablesResponse;
 
 import java.util.List;
 
-/**
- * Service interface cho HrSpecialMatter
- */
+/** Hạng mục đặc biệt (HR_SPECIAL_MATTER): thai kỳ, thai sản, nuôi con nhỏ... */
 public interface HrSpecialMatterService {
 
-    /**
-     * Lấy danh sách tất cả nhân viên nữ
-     */
-    List<HrSpecialMatter> getAllFemaleEmployees();
+    DataTablesResponse<HrSpecialMatter> getPage(HrSpecialMatterSearch search);
+
+    List<HrSpecialMatter> getByPersonId(String personId);
 
     /**
-     * Lấy danh sách nhân viên nữ với phân trang
+     * Thêm mới (personId = PERSON_ID, không phải mã nhân viên).
+     * @return SPECIAL_NO vừa tạo, null nếu nhân viên không thuộc công ty hiện tại
      */
-    List<HrSpecialMatter> getFemaleEmployeesWithPagination(int page, int size);
+    String insertSpecialMatter(HrSpecialMatter matter);
 
-    /**
-     * Đếm tổng số nhân viên nữ
-     */
-    int countFemaleEmployees();
+    /** Sửa đúng 1 bản ghi theo specialNo + personId. otFlag = null thì giữ nguyên giá trị cũ. */
+    boolean updateSpecialMatter(HrSpecialMatter matter);
 
-    /**
-     * Tìm kiếm nhân viên nữ theo từ khóa
-     */
-    List<HrSpecialMatter> searchFemaleEmployees(String keyword);
+    /** Xóa mềm nhiều bản ghi; personId = null: không giới hạn theo nhân viên. @return số dòng đã xóa */
+    int deleteSpecialMatters(String personId, List<String> specialNos);
 
-    /**
-     * Lấy thông tin chi tiết của một nhân viên nữ
-     */
-    HrSpecialMatter getSpecialMatterById(String specialNo);
-
-    /**
-     * Lấy danh sách nhân viên nữ với phân trang và tìm kiếm
-     */
-    List<HrSpecialMatter> getFemaleEmployeesWithSearchAndPagination(String keyword, int page, int size);
-
-    /**
-     * Tìm kiếm nhân viên nữ với nhiều điều kiện (cho export)
-     */
-    List<HrSpecialMatter> searchFemaleEmployeesWithConditions(
-            String localName, String empId, String deptNo, String position,
-            String createDateFrom, String createDateTo, String activity, String otFlag);
-
-    /**
-     * Tìm kiếm nhân viên nữ với DataTablesRequest (generic search)
-     */
-    List<HrSpecialMatter> searchFemaleEmployeesWithDataTablesRequest(DataTablesRequest request);
-
-    /**
-     * Cập nhật thông tin nhân viên nữ
-     */
-    boolean updateSpecialMatter(HrSpecialMatter employee);
-
-    /**
-     * Thêm mới nhân viên nữ
-     */
-    boolean addSpecialMatter(HrSpecialMatter employee);
-
-    /**
-     * Xóa nhân viên nữ
-     */
-    boolean deleteSpecialMatter(String specialNo);
-
-    /**
-     * DataTables server-side processing - Lấy dữ liệu cho DataTables (optimized
-     * with generic search)
-     */
-    DataTablesResponse<HrSpecialMatter> getFemaleEmployeesForDataTables(DataTablesRequest request);
+    /** Dùng cho ess/viewDept. @return true nếu thêm thành công */
+    boolean addSpecialMatter(HrSpecialMatter matter);
 }

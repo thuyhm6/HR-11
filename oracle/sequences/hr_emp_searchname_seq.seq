@@ -1,0 +1,7 @@
+﻿create sequence HR_EMP_SEARCHNAME_SEQ
+minvalue 1
+maxvalue 9999999999999999999999999999
+start with 8944
+increment by 1
+cache 20;
+

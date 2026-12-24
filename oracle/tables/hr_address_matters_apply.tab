@@ -1,0 +1,48 @@
+﻿create table HR_ADDRESS_MATTERS_APPLY
+(
+  address_no           NUMBER(10) not null,
+  person_id            VARCHAR2(30) not null,
+  address_type         VARCHAR2(30),
+  effective_start_date DATE,
+  address_content      VARCHAR2(100),
+  activity             NUMBER,
+  nationality          VARCHAR2(20),
+  apply_type           NUMBER,
+  created_by           VARCHAR2(20),
+  update_by            VARCHAR2(20),
+  update_date          DATE,
+  create_date          DATE,
+  update_address_no    NUMBER,
+  created_ip           VARCHAR2(20),
+  updated_ip           VARCHAR2(20),
+  ess_type_code        VARCHAR2(20) default 14013918,
+  callback             VARCHAR2(100),
+  earror               VARCHAR2(100),
+  apply_no             VARCHAR2(20)
+)
+;
+comment on table HR_ADDRESS_MATTERS_APPLY
+  is '人事模块-地址事项表';
+comment on column HR_ADDRESS_MATTERS_APPLY.person_id
+  is '员工号';
+comment on column HR_ADDRESS_MATTERS_APPLY.address_type
+  is '地址类型';
+comment on column HR_ADDRESS_MATTERS_APPLY.effective_start_date
+  is '有效开始日期';
+comment on column HR_ADDRESS_MATTERS_APPLY.address_content
+  is '地址内容';
+comment on column HR_ADDRESS_MATTERS_APPLY.nationality
+  is '国家';
+comment on column HR_ADDRESS_MATTERS_APPLY.apply_type
+  is '申请类型 1添加 2修改';
+comment on column HR_ADDRESS_MATTERS_APPLY.update_address_no
+  is '修改 对应主表 标识';
+comment on column HR_ADDRESS_MATTERS_APPLY.ess_type_code
+  is '申请类型地址信息';
+comment on column HR_ADDRESS_MATTERS_APPLY.callback
+  is '审批回复信息';
+comment on column HR_ADDRESS_MATTERS_APPLY.earror
+  is '审批回复错误内容';
+alter table HR_ADDRESS_MATTERS_APPLY
+  add constraint PK_HR_ADDRESS_MATTERS_APPLY primary key (ADDRESS_NO, PERSON_ID);
+

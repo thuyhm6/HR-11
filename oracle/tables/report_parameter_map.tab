@@ -1,0 +1,13 @@
+﻿create table REPORT_PARAMETER_MAP
+(
+  report_id    NUMBER(10) not null,
+  parameter_id NUMBER(10),
+  required     NUMBER(1),
+  sort_order   NUMBER(10),
+  step         NUMBER(10),
+  map_id       NUMBER(10) not null
+)
+;
+alter table REPORT_PARAMETER_MAP
+  add primary key (REPORT_ID, MAP_ID);
+

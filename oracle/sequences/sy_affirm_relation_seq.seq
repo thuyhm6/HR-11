@@ -1,0 +1,7 @@
+﻿create sequence SY_AFFIRM_RELATION_SEQ
+minvalue 1
+maxvalue 999999999999999999999999999
+start with 43812743
+increment by 1
+nocache;
+

@@ -27,11 +27,63 @@ public class CleverseApprovalApplyDto {
     private String otTotalMonth;
     private String remark;
     private String misDocId;
+    /** Trạng thái duyệt của đơn (14014306 Gửi, 14014307 Đang duyệt, 14014308/09/10 đã kết thúc) */
+    private String affirmFlag;
     /** 1: đơn nghỉ bắt đầu sau giờ vào ca (cần báo bảo vệ) - chỉ dùng khi đồng bộ trạng thái */
     private String timeFlag;
+    /** Nguồn đơn: LEAVE / OT / CARD (nghỉ bất thường) / TRAINING - selectWaitSendApplyList */
+    private String applySource;
+
+    /** Tên loại đơn tiếng Anh - dùng cho tiêu đề văn bản Cleverse */
+    private String applyTypeNameEn;
+    /** Ngày làm việc của đơn (ngày tăng ca / ngày bắt đầu nghỉ) DD/MM/YYYY */
+    private String workDate;
+    /** Tên trạng thái duyệt tiếng Hàn (cột 결재상태) */
+    private String affirmFlagNameKo;
+    /** Tổng giờ tăng ca lũy kế năm (cột 금년누적시간) - chỉ đơn tăng ca */
+    private String otTotalYear;
+    /** 1: người xin tick "Bảo cơm / Nghỉ ngơi (30')" - DEDUCT_YN (cột 식사여부) */
+    private String mealYn;
+
+    /** Song ngữ Việt/Hàn trên văn bản Cleverse: tên phòng ban / chức vụ tiếng Hàn, trạng thái duyệt tiếng Việt */
+    private String deptNameKo;
+    private String positionNameKo;
+    private String affirmFlagNameVi;
+
+    /** Thông tin phép năm (giống bảng "Thông tin nghỉ phép năm" trên HR) - chỉ đơn nghỉ phép năm (LEAVE_TYPE_CODE = '26') */
+    private String vacTotal;
+    private String vacUsed;
+    private String vacRemain;
+
+    public String getVacTotal() { return vacTotal; }
+    public void setVacTotal(String vacTotal) { this.vacTotal = vacTotal; }
+    public String getVacUsed() { return vacUsed; }
+    public void setVacUsed(String vacUsed) { this.vacUsed = vacUsed; }
+    public String getVacRemain() { return vacRemain; }
+    public void setVacRemain(String vacRemain) { this.vacRemain = vacRemain; }
+
+    public String getDeptNameKo() { return deptNameKo; }
+    public void setDeptNameKo(String deptNameKo) { this.deptNameKo = deptNameKo; }
+    public String getPositionNameKo() { return positionNameKo; }
+    public void setPositionNameKo(String positionNameKo) { this.positionNameKo = positionNameKo; }
+    public String getAffirmFlagNameVi() { return affirmFlagNameVi; }
+    public void setAffirmFlagNameVi(String affirmFlagNameVi) { this.affirmFlagNameVi = affirmFlagNameVi; }
+
+    public String getApplyTypeNameEn() { return applyTypeNameEn; }
+    public void setApplyTypeNameEn(String applyTypeNameEn) { this.applyTypeNameEn = applyTypeNameEn; }
+    public String getWorkDate() { return workDate; }
+    public void setWorkDate(String workDate) { this.workDate = workDate; }
+    public String getAffirmFlagNameKo() { return affirmFlagNameKo; }
+    public void setAffirmFlagNameKo(String affirmFlagNameKo) { this.affirmFlagNameKo = affirmFlagNameKo; }
+    public String getOtTotalYear() { return otTotalYear; }
+    public void setOtTotalYear(String otTotalYear) { this.otTotalYear = otTotalYear; }
+    public String getMealYn() { return mealYn; }
+    public void setMealYn(String mealYn) { this.mealYn = mealYn; }
 
     public String getTimeFlag() { return timeFlag; }
     public void setTimeFlag(String timeFlag) { this.timeFlag = timeFlag; }
+    public String getApplySource() { return applySource; }
+    public void setApplySource(String applySource) { this.applySource = applySource; }
 
     public String getApplyNo() { return applyNo; }
     public void setApplyNo(String applyNo) { this.applyNo = applyNo; }
@@ -95,4 +147,7 @@ public class CleverseApprovalApplyDto {
 
     public String getMisDocId() { return misDocId; }
     public void setMisDocId(String misDocId) { this.misDocId = misDocId; }
+
+    public String getAffirmFlag() { return affirmFlag; }
+    public void setAffirmFlag(String affirmFlag) { this.affirmFlag = affirmFlag; }
 }

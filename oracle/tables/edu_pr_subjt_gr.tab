@@ -1,0 +1,30 @@
+﻿create table EDU_PR_SUBJT_GR
+(
+  subsd_cd    VARCHAR2(8) not null,
+  subjt_gr_id VARCHAR2(10) not null,
+  subjt_gr_nm VARCHAR2(100),
+  rgst_dtime  DATE default SYSDATE,
+  updt_dtime  DATE default SYSDATE,
+  updt_user   VARCHAR2(10),
+  use_yn      VARCHAR2(1) default 'Y'
+)
+;
+comment on table EDU_PR_SUBJT_GR
+  is 'PROMOTER SUBJECT GROUP';
+comment on column EDU_PR_SUBJT_GR.subsd_cd
+  is 'SUBSIDIARY_CODE';
+comment on column EDU_PR_SUBJT_GR.subjt_gr_id
+  is 'SUBJECT_GROUP_IDENTIFICATION';
+comment on column EDU_PR_SUBJT_GR.subjt_gr_nm
+  is 'SUBJECT_GROUP_NAME';
+comment on column EDU_PR_SUBJT_GR.rgst_dtime
+  is 'REGISTRATION_DATE_TIME';
+comment on column EDU_PR_SUBJT_GR.updt_dtime
+  is 'UPDATE_DATE_TIME';
+comment on column EDU_PR_SUBJT_GR.updt_user
+  is 'UPDATE_USER';
+comment on column EDU_PR_SUBJT_GR.use_yn
+  is 'USE_YES_OR_NO';
+alter table EDU_PR_SUBJT_GR
+  add primary key (SUBSD_CD, SUBJT_GR_ID);
+

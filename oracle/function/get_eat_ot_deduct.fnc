@@ -1,0 +1,273 @@
+﻿CREATE OR REPLACE FUNCTION "GET_EAT_OT_DEDUCT" (
+                                             IN_SELECT_STIME  varchar2,--选择开始时间
+                                            IN_SELECT_TIME  varchar2,--选择开结束时间
+                                           IN_OUTTIME varchar2,--当天班次下班小时时间
+                                           IN_SHIFTNO  VARCHAR2 ,--班次号
+                                           IN_FROM_TIME VARCHAR2,--班次开始时间
+                                           IN_TO_TIME VARCHAR2,--班次结束时间
+                                           IN_AR_DATE_STR VARCHAR2--考勤日期
+                                           )
+  RETURN NUMBER IS
+  VAR_DEDUCT           NUMBER :=0;
+  VAR_DATE_TYPE        VARCHAR2(50);
+  VAR_SELECT_DATE      DATE:=TO_DATE(IN_TO_TIME,'YYYY/MM/DD HH24:MI:SS');
+  VAR_SELECT_SDATE      DATE:=TO_DATE(IN_FROM_TIME,'YYYY/MM/DD HH24:MI:SS');
+  
+  VAR_SELECT_DATE_B      DATE:=TO_DATE(IN_TO_TIME,'YYYY/MM/DD HH24:MI:SS');
+  VAR_SELECT_SDATE_B      DATE:=TO_DATE(IN_FROM_TIME,'YYYY/MM/DD HH24:MI:SS');
+  VAR_OT_LENGTH NUMBER:=0;
+  VAR_REMAINDER NUMBER:=0;
+  VAR_DEOCDE_MIN NUMBER:=0;
+  VAR_IN_INTIME VARCHAR2(50);--当天班次上班小时时间
+
+
+
+  /*
+  根据进出门时间 和申请时间的交集 判断          平日加班 用餐的时间（分钟）  生产法人用 roby
+  */
+BEGIN
+
+
+       --查询此班次对用的日期类型
+       SELECT T.DATATYPE INTO VAR_DATE_TYPE FROM AR_SHIFT010 T WHERE T.SHIFT_NO=  IN_SHIFTNO;
+
+       --进门时间
+       
+        SELECT SUBSTR(IN_FROM_TIME,12,5) INTO VAR_IN_INTIME FROM  DUAL;
+       
+
+       --查询出扣除时间，可能是多条数据
+       DECLARE
+       CURSOR DEOCDE_TIME IS
+       SELECT TT.BEGIN_DAY_OFFSET +
+              to_date(IN_AR_DATE_STR || ' ' || TT.BREAK_START_TIME,
+                      'YYYY/MM/DD HH24:MI') FROM_TIME,
+              TT.BEGIN_DAY_OFFSET,
+              TT.END_DAY_OFFSET +
+              to_date(IN_AR_DATE_STR || ' ' || TT.BREAK_END_TIME,
+                      'YYYY/MM/DD HH24:MI') TO_TIME,
+              TT.END_DAY_OFFSET
+         FROM ar_shift_break_time TT
+        WHERE TT.SHIFT_NO = IN_SHIFTNO
+          AND TT.DATE_TYPE = VAR_DATE_TYPE
+          ORDER BY TT.ORDERNO;
+       DATE_ROW DEOCDE_TIME%ROWTYPE;
+       BEGIN
+       OPEN DEOCDE_TIME;
+       LOOP
+      FETCH DEOCDE_TIME
+        INTO DATE_ROW;
+
+      EXIT WHEN DEOCDE_TIME%NOTFOUND;
+      --计算出选择结束小时所在天
+      IF VAR_DATE_TYPE = '1440' THEN--平日
+        --判断是否跨天
+       IF DATE_ROW.BEGIN_DAY_OFFSET != 1 AND DATE_ROW.END_DAY_OFFSET != 1  THEN 
+          --不跨天
+         IF TO_DATE(IN_SELECT_TIME,'HH24:MI') <= TO_DATE(IN_SELECT_STIME,'HH24:MI')THEN
+            VAR_SELECT_DATE := TO_DATE(IN_AR_DATE_STR || IN_SELECT_TIME,'YYYY/MM/DD HH24:MI')+1;
+         ELSIF TO_DATE(IN_SELECT_TIME,'HH24:MI') > 
+         TO_DATE(IN_OUTTIME,'HH24:MI') THEN
+            VAR_SELECT_DATE := TO_DATE(IN_AR_DATE_STR || IN_SELECT_TIME,'YYYY/MM/DD HH24:MI');
+         ELSE
+            VAR_SELECT_DATE := TO_DATE(IN_AR_DATE_STR || IN_OUTTIME,'YYYY/MM/DD HH24:MI');
+         END IF;
+        ELSE 
+          --跨天
+         IF TO_DATE(IN_SELECT_TIME,'HH24:MI') > TO_DATE(IN_OUTTIME,'HH24:MI') THEN
+            VAR_SELECT_DATE := TO_DATE(IN_AR_DATE_STR || IN_SELECT_TIME,'YYYY/MM/DD HH24:MI')+1;
+         ELSE
+            VAR_SELECT_DATE := TO_DATE(IN_AR_DATE_STR || IN_OUTTIME,'YYYY/MM/DD HH24:MI')+1;
+         END IF;
+        END IF;
+       ELSE--非平日
+            --判断是否跨天
+         IF DATE_ROW.BEGIN_DAY_OFFSET != 1 AND DATE_ROW.END_DAY_OFFSET != 1  THEN 
+           --不跨天
+            IF TO_DATE(IN_SELECT_TIME,'HH24:MI') < TO_DATE(IN_SELECT_STIME,'HH24:MI')THEN
+              VAR_SELECT_DATE := TO_DATE(IN_AR_DATE_STR || IN_SELECT_TIME,'YYYY/MM/DD HH24:MI')+1;
+            ELSIF TO_DATE(IN_SELECT_TIME,'HH24:MI') > TO_DATE(SUBSTR(IN_FROM_TIME,12,5),'HH24:MI') THEN
+              VAR_SELECT_DATE := TO_DATE(IN_AR_DATE_STR || IN_SELECT_TIME,'YYYY/MM/DD HH24:MI');
+            ELSE
+              VAR_SELECT_DATE := TO_DATE(IN_AR_DATE_STR || IN_SELECT_TIME,'YYYY/MM/DD HH24:MI');
+            END IF;
+         ELSE
+             --跨天
+            --IF TO_DATE(IN_AR_DATE_STR || IN_SELECT_TIME,'YYYY/MM/DD HH24:MI')+1 >  TO_DATE(SUBSTR(IN_FROM_TIME,0,10) || SUBSTR(IN_FROM_TIME,12,5),'YYYY/MM/DD HH24:MI') THEN
+            IF TO_DATE(IN_SELECT_TIME,'HH24:MI') <  TO_DATE(SUBSTR(IN_FROM_TIME,12,5),'HH24:MI') THEN
+              IF TO_DATE(IN_AR_DATE_STR || IN_SELECT_TIME,'YYYY/MM/DD HH24:MI') < DATE_ROW.FROM_TIME THEN 
+                VAR_SELECT_DATE := TO_DATE(IN_AR_DATE_STR || IN_SELECT_TIME,'YYYY/MM/DD HH24:MI')+1;
+              ELSE
+                 VAR_SELECT_DATE := TO_DATE(IN_AR_DATE_STR || IN_SELECT_TIME,'YYYY/MM/DD HH24:MI');
+              END IF;
+            ELSE
+                VAR_SELECT_DATE := TO_DATE(IN_AR_DATE_STR || IN_SELECT_TIME,'YYYY/MM/DD HH24:MI');
+            END IF;
+         END IF;
+       END IF;
+       
+        --计算出选择开始小时所在天
+      IF VAR_DATE_TYPE = '1440' THEN--平日
+       IF DATE_ROW.BEGIN_DAY_OFFSET != 1 AND DATE_ROW.END_DAY_OFFSET != 1  THEN 
+          --不跨天
+          IF TO_DATE(IN_SELECT_STIME,'HH24:MI') < TO_DATE(VAR_IN_INTIME,'HH24:MI') THEN
+            VAR_SELECT_SDATE_B := TO_DATE(IN_AR_DATE_STR || IN_SELECT_STIME,'YYYY/MM/DD HH24:MI');
+          ELSE
+            VAR_SELECT_SDATE_B := TO_DATE(IN_AR_DATE_STR || VAR_IN_INTIME,'YYYY/MM/DD HH24:MI');
+          END IF;
+         ELSE
+           --跨天
+          IF TO_DATE(IN_SELECT_STIME,'HH24:MI') < TO_DATE(VAR_IN_INTIME,'HH24:MI') THEN
+            VAR_SELECT_SDATE_B := TO_DATE(IN_AR_DATE_STR || IN_SELECT_STIME,'YYYY/MM/DD HH24:MI');
+          ELSE
+            VAR_SELECT_SDATE_B := TO_DATE(IN_AR_DATE_STR || VAR_IN_INTIME,'YYYY/MM/DD HH24:MI');
+          END IF;
+         END IF;
+       END IF;
+
+      --如果是平日的话，
+      IF VAR_DATE_TYPE = '1440' THEN
+         --判断是否跨天
+       IF DATE_ROW.BEGIN_DAY_OFFSET != 1 AND DATE_ROW.END_DAY_OFFSET != 1  THEN 
+          --不跨天
+             VAR_SELECT_SDATE:= TO_DATE(IN_TO_TIME,'YYYY/MM/DD HH24:MI:SS');
+             VAR_SELECT_DATE_B := TO_DATE(IN_FROM_TIME,'YYYY/MM/DD HH24:MI:SS');
+             /*判断选择时间于扣除时间是否存在交际
+             --1.如果选择时间大于等于扣除结束时间，则，扣除小时数 为 扣除的开始与结束之间的小时数
+             --2.如果选择时间小于等于扣除结束时间，则，扣除小时数 为 选择时间与下班时间之间的小时数*/--跳出循环
+             --1:
+       ELSE
+             --跨天
+             VAR_SELECT_SDATE:= TO_DATE(IN_TO_TIME,'YYYY/MM/DD HH24:MI:SS');
+             VAR_SELECT_DATE_B := TO_DATE(IN_FROM_TIME,'YYYY/MM/DD HH24:MI:SS');
+       END IF;
+         IF VAR_SELECT_DATE >= DATE_ROW.TO_TIME THEN
+
+         VAR_DEDUCT:= VAR_DEDUCT + (DATE_ROW.TO_TIME- DATE_ROW.FROM_TIME) *24;
+
+         elsif   VAR_SELECT_DATE < DATE_ROW.TO_TIME AND VAR_SELECT_DATE < DATE_ROW.FROM_TIME THEN
+
+         VAR_DEDUCT:= VAR_DEDUCT + 0;
+
+         elsif VAR_SELECT_DATE >= DATE_ROW.FROM_TIME then--选择结束时间是否大于扣除开始时间
+               --计算出选择结束时间与扣除时间之间的分钟数
+              VAR_DEOCDE_MIN := ( VAR_SELECT_DATE - DATE_ROW.FROM_TIME)*24 *60;
+
+         END IF;
+         
+         
+      ELSE
+         IF DATE_ROW.BEGIN_DAY_OFFSET != 1 AND DATE_ROW.END_DAY_OFFSET != 1  THEN 
+           --不跨天
+            VAR_SELECT_SDATE:=  TO_DATE(IN_AR_DATE_STR || IN_SELECT_STIME,'YYYY/MM/DD HH24:MI');
+         ELSE
+           --跨天
+            VAR_SELECT_SDATE:=  TO_DATE(IN_AR_DATE_STR || IN_SELECT_STIME,'YYYY/MM/DD HH24:MI');
+         END IF;
+      --不是平日
+      /*
+      周末与节假日 开始月结束时间都能选择
+      1：选择开始时间 小于 扣除开始时间，并且选择结束时间大于等于扣除结束时间 ，则: 扣除小时数 为 扣除的开始与结束之间的小时数
+      2：选择开始时间 小于 扣除开始时间，并且选择结束时间小于扣除结束时间 ，则: 扣除小时数 为 选择的开始与结束之间的小时数 ---跳出循环
+      3： 选择开始时间大于等于 扣除开始时间，并且择结束时间小于扣除结束时间
+      */
+      VAR_SELECT_SDATE:=TO_DATE(IN_AR_DATE_STR || IN_SELECT_STIME,'YYYY/MM/DD HH24:MI');
+
+        IF  VAR_SELECT_SDATE <= DATE_ROW.FROM_TIME AND VAR_SELECT_DATE >= DATE_ROW.TO_TIME THEN
+             VAR_DEDUCT:= VAR_DEDUCT + (DATE_ROW.TO_TIME- DATE_ROW.FROM_TIME) *24;
+        ELSIF  VAR_SELECT_SDATE <= DATE_ROW.FROM_TIME AND VAR_SELECT_DATE <= DATE_ROW.TO_TIME AND VAR_SELECT_DATE  >= DATE_ROW.FROM_TIME THEN
+
+                VAR_DEOCDE_MIN:=  ( VAR_SELECT_DATE - DATE_ROW.FROM_TIME ) *24 * 60;
+
+        ELSIF VAR_SELECT_SDATE >= DATE_ROW.FROM_TIME AND VAR_SELECT_SDATE < DATE_ROW.TO_TIME  AND VAR_SELECT_DATE >=  DATE_ROW.TO_TIME THEN
+               VAR_DEOCDE_MIN:=  ( DATE_ROW.TO_TIME -VAR_SELECT_SDATE ) *24 * 60;
+        ELSIF VAR_SELECT_SDATE  > DATE_ROW.FROM_TIME and VAR_SELECT_DATE  > DATE_ROW.FROM_TIME THEN
+              VAR_DEDUCT := VAR_DEDUCT +0;
+        END IF;
+
+
+      END IF ;
+
+END LOOP;
+
+
+    CLOSE DEOCDE_TIME;
+  END;
+ -- DBMS_OUTPUT.PUT_LINE('选择开始时间 '|| to_char(VAR_SELECT_SDATE,'YYYY/MM/DD HH24:MI:SS'));
+ --DBMS_OUTPUT.PUT_LINE('选择结束时间 '|| to_char(VAR_SELECT_DATE,'YYYY/MM/DD HH24:MI:SS'));
+    --取2个时间点之间的分钟
+   select  ROUND (mod (( VAR_SELECT_DATE - VAR_SELECT_SDATE)*24 *60+(VAR_SELECT_DATE_B - VAR_SELECT_SDATE_B)*24 *60 - VAR_DEOCDE_MIN ,60),0) into  VAR_REMAINDER from dual;
+     -- DBMS_OUTPUT.put_line ('VAR_REMAINDER:====>'||VAR_REMAINDER);
+      --平日,不需要扣除 
+IF VAR_DATE_TYPE = '1440' THEN
+   if VAR_REMAINDER > 30 then
+      --VAR_REMAINDER := VAR_REMAINDER -30;
+       if  VAR_REMAINDER -30 >=15 then
+          VAR_OT_LENGTH:= TRUNC(( VAR_SELECT_DATE - VAR_SELECT_SDATE)*24+(VAR_SELECT_DATE_B - VAR_SELECT_SDATE_B)*24 - VAR_DEOCDE_MIN/60) +0.5;
+        ELSE
+         VAR_OT_LENGTH:= TRUNC(( VAR_SELECT_DATE - VAR_SELECT_SDATE)*24+(VAR_SELECT_DATE_B - VAR_SELECT_SDATE_B)*24 - VAR_DEOCDE_MIN/60) + 0.5;
+       end if;
+   ELSIF VAR_REMAINDER = 30 then
+          VAR_OT_LENGTH:= TRUNC(( VAR_SELECT_DATE - VAR_SELECT_SDATE)*24+(VAR_SELECT_DATE_B - VAR_SELECT_SDATE_B)*24 - VAR_DEOCDE_MIN/60) + 0.5;
+   ELSIF VAR_REMAINDER < 30 then
+        if  VAR_REMAINDER -15 >=0 then
+          VAR_OT_LENGTH:= TRUNC(( VAR_SELECT_DATE - VAR_SELECT_SDATE)*24+(VAR_SELECT_DATE_B - VAR_SELECT_SDATE_B)*24 - VAR_DEOCDE_MIN/60);
+        ELSE
+         VAR_OT_LENGTH:= TRUNC(( VAR_SELECT_DATE - VAR_SELECT_SDATE)*24+(VAR_SELECT_DATE_B - VAR_SELECT_SDATE_B)*24 - VAR_DEOCDE_MIN/60) ;
+       end if;
+   end if;
+ELSE
+     --非平日
+       if VAR_REMAINDER > 30 then
+      --VAR_REMAINDER := VAR_REMAINDER -30;
+       if  VAR_REMAINDER -30 >=15 then
+          VAR_OT_LENGTH:= TRUNC(( VAR_SELECT_DATE - VAR_SELECT_SDATE)*24 - VAR_DEOCDE_MIN/60) +0.5;
+        ELSE
+         VAR_OT_LENGTH:= TRUNC(( VAR_SELECT_DATE - VAR_SELECT_SDATE)*24 - VAR_DEOCDE_MIN/60) + 0.5;
+       end if;
+   ELSIF VAR_REMAINDER = 30 then
+          VAR_OT_LENGTH:= TRUNC(( VAR_SELECT_DATE - VAR_SELECT_SDATE)*24 - VAR_DEOCDE_MIN/60) + 0.5;
+   ELSIF VAR_REMAINDER < 30 then
+        if  VAR_REMAINDER -15 >=0 then
+          VAR_OT_LENGTH:= TRUNC(( VAR_SELECT_DATE - VAR_SELECT_SDATE)*24 - VAR_DEOCDE_MIN/60);
+        ELSE
+         VAR_OT_LENGTH:= TRUNC(( VAR_SELECT_DATE - VAR_SELECT_SDATE)*24 - VAR_DEOCDE_MIN/60) ;
+       end if;
+   end if;
+END IF;
+   --平日,不需要扣除 
+IF VAR_DATE_TYPE = '1440' THEN
+  IF IN_SHIFTNO IN ('14013820','147745','14014439','147746','147746','14013827','14013835','14013819','14013819','14013819')THEN
+    IF TO_DATE(IN_SELECT_TIME,'HH24:MI') > TO_DATE('00:00','HH24:MI') AND TO_DATE(IN_SELECT_TIME,'HH24:MI') < TO_DATE(IN_OUTTIME,'HH24:MI') THEN
+      select  ROUND (mod ( TO_DATE(IN_SELECT_TIME,'HH24:MI') - TO_DATE('00:00','HH24:MI'),0)*24 *60,0) into  VAR_REMAINDER from dual;
+      --DBMS_OUTPUT.put_line ('VAR_REMAINDER:====>'||VAR_REMAINDER);
+      IF VAR_REMAINDER >= 30 AND VAR_REMAINDER < 60 THEN
+        VAR_OT_LENGTH:=   VAR_OT_LENGTH - 0.5;
+      ELSIF VAR_REMAINDER >= 60 THEN
+        VAR_OT_LENGTH:=   VAR_OT_LENGTH - 1;    
+      END IF;
+    END IF;
+  ELSIF IN_SHIFTNO IN ('14013824','14013832','14013826','14013834','14013834','14013825','14013833')THEN
+    IF TO_DATE(IN_SELECT_TIME,'HH24:MI') > TO_DATE('12:00','HH24:MI') AND TO_DATE(IN_SELECT_TIME,'HH24:MI') < TO_DATE(IN_SELECT_STIME,'HH24:MI') THEN
+      select  ROUND (mod ( TO_DATE(IN_SELECT_TIME,'HH24:MI') - TO_DATE('12:00','HH24:MI'),0)*24 *60,0) into  VAR_REMAINDER from dual;
+      --DBMS_OUTPUT.put_line ('VAR_REMAINDER:====>'||VAR_REMAINDER);
+      IF VAR_REMAINDER >= 30 AND VAR_REMAINDER < 60 THEN
+        VAR_OT_LENGTH:=   VAR_OT_LENGTH - 0.5;
+      ELSIF VAR_REMAINDER >= 60 THEN
+        VAR_OT_LENGTH:=   VAR_OT_LENGTH - 1;    
+      END IF;
+    END IF;
+  END IF;
+  --VAR_OT_LENGTH:=   VAR_OT_LENGTH;
+ELSE
+  VAR_OT_LENGTH:=   VAR_OT_LENGTH - VAR_DEDUCT ;
+END IF;
+  --正常班(哺乳假B),如果选择加班的结束时间比班次的结束时间大，说明有加班
+  IF IN_SHIFTNO ='14013820' AND TO_DATE(IN_SELECT_TIME,'HH24:MI') >TO_DATE(IN_OUTTIME,'HH24:MI') THEN 
+   RETURN VAR_OT_LENGTH-1;
+  ELSE 
+   RETURN VAR_OT_LENGTH;
+  END IF;
+END;
+/
+

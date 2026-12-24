@@ -1,0 +1,35 @@
+﻿create table AR_VAC_EMP_TEMP
+(
+  vacation_no      NUMBER(10) not null,
+  person_id        VARCHAR2(30),
+  cpny_id          VARCHAR2(30),
+  vac_tp           VARCHAR2(20) not null,
+  vac_id           VARCHAR2(20) not null,
+  strt_date        DATE,
+  end_date         DATE,
+  tot_vac_cnt      NUMBER(5,2),
+  last_year_vac    NUMBER(5,2),
+  add_vac          NUMBER(5,2),
+  next_vac         NUMBER(5,2),
+  itemno           NUMBER(10),
+  use_vac_cnt      NUMBER(5,2),
+  liquidation      NUMBER(5,2),
+  del_vac          NUMBER(5,2),
+  liquidation_last NUMBER(5,2),
+  leave_total      NUMBER(5,2),
+  create_date      DATE,
+  created_by       VARCHAR2(20),
+  update_date      DATE,
+  updated_by       VARCHAR2(20),
+  activity         NUMBER(1),
+  vac_adjust_cnt   NUMBER(5,2),
+  last_vac_total   NUMBER(5,2),
+  created_ip       VARCHAR2(100),
+  updated_ip       VARCHAR2(100),
+  locked_flag      NUMBER,
+  remark           VARCHAR2(1000),
+  tot_vac_create   NUMBER(5,2),
+  work_month       NUMBER
+)
+;
+

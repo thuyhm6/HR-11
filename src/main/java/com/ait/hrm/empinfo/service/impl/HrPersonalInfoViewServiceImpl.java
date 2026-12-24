@@ -2,6 +2,7 @@ package com.ait.hrm.empinfo.service.impl;
 
 import com.ait.hrm.empinfo.dto.PersonalInfoViewDto;
 import com.ait.hrm.empinfo.mapper.HrPersonalInfoViewMapper;
+import com.ait.hrm.empinfo.service.HrPersonalInfoAccess;
 import com.ait.hrm.empinfo.service.HrPersonalInfoViewService;
 
 import org.slf4j.Logger;
@@ -26,11 +27,19 @@ public class HrPersonalInfoViewServiceImpl implements HrPersonalInfoViewService 
     @Autowired
     private HrPersonalInfoViewMapper mapper;
 
+    @Autowired
+    private HrPersonalInfoAccess access;
+
     @Override
     public PersonalInfoViewDto.Info getInfo(String personId) {
         log.info("Lấy thông tin tổng hợp nhân viên personId={}", personId);
+        access.requireView(personId);
         try {
-            return mapper.selectInfo(personId);
+            PersonalInfoViewDto.Info info = mapper.selectInfo(personId);
+            if (info != null) {
+                info.setCanEdit(access.canEdit(personId));
+            }
+            return info;
         } catch (Exception e) {
             log.error("Lỗi lấy thông tin tổng hợp nhân viên personId={}: {}", personId, e.getMessage(), e);
             throw new IllegalStateException("Lỗi lấy thông tin nhân viên", e);
@@ -40,6 +49,7 @@ public class HrPersonalInfoViewServiceImpl implements HrPersonalInfoViewService 
     @Override
     public Map<String, Object> getTabData(String personId, String tab) {
         log.info("Lấy dữ liệu tab={} personId={}", tab, personId);
+        access.requireView(personId);
         Map<String, Object> data = new LinkedHashMap<>();
         try {
             switch (tab) {

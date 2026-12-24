@@ -1,0 +1,36 @@
+﻿create table PA_TEMP_SELLER_PROGRESS
+(
+  pa_month            VARCHAR2(6) not null,
+  pay_area_cd         VARCHAR2(6) not null,
+  affirm_flag         CHAR(1),
+  send_flag           CHAR(1),
+  affirm_flag_accrual CHAR(1),
+  send_flag_accrual   CHAR(1),
+  calc_flag           CHAR(1),
+  create_date         DATE,
+  created_by          VARCHAR2(20),
+  update_date         DATE,
+  updated_by          VARCHAR2(20),
+  orderno             NUMBER,
+  activity            NUMBER
+)
+;
+comment on table PA_TEMP_SELLER_PROGRESS
+  is '临促工资裁决、传送状态表';
+comment on column PA_TEMP_SELLER_PROGRESS.pa_month
+  is '工资月';
+comment on column PA_TEMP_SELLER_PROGRESS.pay_area_cd
+  is '大区';
+comment on column PA_TEMP_SELLER_PROGRESS.affirm_flag
+  is '裁决标示：1、通过（可以传送财务）；2、否决；3、未裁决；0、初始状态';
+comment on column PA_TEMP_SELLER_PROGRESS.send_flag
+  is '发送财务标示：1、已发送（不可以再次传送和汇总）；0、未发送';
+comment on column PA_TEMP_SELLER_PROGRESS.affirm_flag_accrual
+  is '预提裁决标示：1、通过（可以传送财务）；2、否决；3、未裁决；0、初始状态';
+comment on column PA_TEMP_SELLER_PROGRESS.send_flag_accrual
+  is '预提发送财务标示：1、已发送（不可以再次传送和汇总）；0、未发送';
+comment on column PA_TEMP_SELLER_PROGRESS.calc_flag
+  is '临促工资汇总标示：1、已计算（可以发送大区担当确认）；0、未计算';
+alter table PA_TEMP_SELLER_PROGRESS
+  add constraint PA_TEMP_SELLER_PROGRESS primary key (PA_MONTH, PAY_AREA_CD);
+

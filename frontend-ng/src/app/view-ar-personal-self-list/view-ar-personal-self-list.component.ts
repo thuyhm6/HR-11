@@ -18,7 +18,9 @@ import {
 } from './view-ar-personal-self-list.model';
 import { ViewArPersonalSelfListService } from './view-ar-personal-self-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này (toàn bộ tái sử dụng namespace apsl, common đã có
  *  sẵn - không thêm key mới) - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
@@ -46,7 +48,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-ar-personal-self-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -85,7 +87,7 @@ export class ViewArPersonalSelfListComponent implements OnInit {
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
     this.setDefaultDateRange();
-    this.loadItemsThenSearch();
+    this.loadItems();
   }
 
   search(): void {
@@ -165,7 +167,7 @@ export class ViewArPersonalSelfListComponent implements OnInit {
     ];
     const dataRows = rows.map((r, i) => [
       i + 1,
-      r.empId,
+      empIdCell(r.empId),
       r.localName,
       r.deptName,
       this.fmtQty(r.total),
@@ -196,15 +198,14 @@ export class ViewArPersonalSelfListComponent implements OnInit {
     return order.map((pid) => map.get(pid)!);
   }
 
-  private loadItemsThenSearch(): void {
+  /** Chỉ tải danh sách item (cột động) - không tự tìm kiếm, chờ người dùng bấm Tìm kiếm. */
+  private loadItems(): void {
     this.api.getItems().subscribe({
       next: (list) => {
         this.items.set(list ?? []);
-        this.search();
       },
       error: () => {
         this.items.set([]);
-        this.search();
       },
     });
   }

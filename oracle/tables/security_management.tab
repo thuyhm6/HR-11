@@ -1,0 +1,16 @@
+﻿create table SECURITY_MANAGEMENT
+(
+  menu_id       VARCHAR2(15),
+  menu_name     VARCHAR2(100) not null,
+  cpny_id       VARCHAR2(10) not null,
+  pwd           VARCHAR2(50),
+  ssn           VARCHAR2(30),
+  tel_no        VARCHAR2(20),
+  expns_bank_cd VARCHAR2(10),
+  bank_acct_no  VARCHAR2(100),
+  create_date   DATE,
+  create_user   VARCHAR2(15),
+  use_yn        VARCHAR2(1) default 'Y'
+)
+;
+

@@ -1,0 +1,18 @@
+﻿create table SY_HUB_IP
+(
+  ip_address   VARCHAR2(20),
+  cpny_id      VARCHAR2(20),
+  create_date  DATE,
+  created_by   VARCHAR2(20),
+  created_ip   VARCHAR2(20),
+  activity     NUMBER,
+  sy_hub_ip_no NUMBER
+)
+;
+comment on table SY_HUB_IP
+  is '可以访问Hub系统的IP地址';
+comment on column SY_HUB_IP.ip_address
+  is '可以访问Hub系统的IP地址';
+comment on column SY_HUB_IP.cpny_id
+  is '公司ID';
+

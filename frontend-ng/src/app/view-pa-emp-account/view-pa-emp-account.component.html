@@ -5,8 +5,8 @@
       <form class="row g-3" (ngSubmit)="search()">
         <div class="col-md-3">
           <label class="form-label">{{ 'pa.empAccount.empSearch' | translate:'Mã nhân viên / Họ tên' }}</label>
-          <input nz-input [(ngModel)]="empSearch" name="vpeaEmpSearch"
-                 [placeholder]="'pa.empAccount.empSearch' | translate:'Mã nhân viên / Họ tên'">
+          <app-emp-keyword-input [(ngModel)]="empSearch" name="vpeaEmpSearch"
+                 [placeholder]="'pa.empAccount.empSearch' | translate:'Mã nhân viên / Họ tên'"></app-emp-keyword-input>
         </div>
         <div class="col-md-3">
           <label class="form-label">{{ 'pa.empAccount.bank' | translate:'Ngân hàng' }}</label>
@@ -61,7 +61,7 @@
       <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
 
       <!-- nzWidth khai báo cho từng cột để đồng bộ độ rộng header/body khi dùng nzScroll. -->
-      <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+      <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
                 [nzTotal]="recordsFiltered()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
                 [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzShowTotal]="vpeaTotalTpl"
                 (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
@@ -93,7 +93,7 @@
           <tr *ngIf="!loading() && rows().length === 0">
             <td colspan="16" class="text-center text-muted">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
           </tr>
-          <tr *ngFor="let row of rows(); let i = index" class="vpea-row-clickable" (click)="openEditModal(row)">
+          <tr *ngFor="let row of qfTbl1.data; let i = index" class="vpea-row-clickable" (click)="openEditModal(row)">
             <td class="text-center">
               <label nz-checkbox [ngModel]="isChecked(row)" [ngModelOptions]="{ standalone: true }"
                      (click)="$event.stopPropagation()"

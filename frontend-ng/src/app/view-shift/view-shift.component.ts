@@ -26,6 +26,7 @@ import {
 import { ViewShiftService } from './view-shift.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - dùng lại nguyên namespace shift.* đã chuẩn bị sẵn
  *  cho đúng trang này (trước đó chỉ có ở bản tiếng Việt và bản mặc định, đã bổ sung đủ en/ko/zh - xem
  *  messages_vi_VN.properties), kết hợp common.* và ar.viewshift.title.start/end đã có sẵn cho "Giờ bắt
@@ -110,7 +111,7 @@ const EMPTY_DETAIL_FORM: Omit<ShiftDetailForm, 'shiftNo'> = {
 @Component({
   selector: 'app-view-shift',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

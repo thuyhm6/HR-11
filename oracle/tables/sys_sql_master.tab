@@ -1,0 +1,50 @@
+﻿create table SYS_SQL_MASTER
+(
+  sql_seq         VARCHAR2(10) not null,
+  cpny_id         VARCHAR2(20),
+  pgm_nm          VARCHAR2(100),
+  sql_nm          VARCHAR2(100),
+  sql_stmt        CLOB,
+  sql_from_stmt   VARCHAR2(200),
+  sql_order_by_id VARCHAR2(10),
+  sql_desc        VARCHAR2(500),
+  sql_stat        VARCHAR2(1),
+  rgst_dtime      DATE default SYSDATE,
+  updt_dtime      DATE default SYSDATE,
+  updt_user       VARCHAR2(10),
+  use_yn          VARCHAR2(1) default 'Y',
+  is_special      VARCHAR2(30)
+)
+;
+comment on table SYS_SQL_MASTER
+  is 'SQL_MASTER';
+comment on column SYS_SQL_MASTER.sql_seq
+  is 'SQL_SEQUENCE';
+comment on column SYS_SQL_MASTER.cpny_id
+  is 'SUBSIDIARY_CODE';
+comment on column SYS_SQL_MASTER.pgm_nm
+  is 'PROGRAM_NAME';
+comment on column SYS_SQL_MASTER.sql_nm
+  is 'SQL_NAME';
+comment on column SYS_SQL_MASTER.sql_stmt
+  is 'USE_YES_OR_NO';
+comment on column SYS_SQL_MASTER.sql_from_stmt
+  is 'SQL_FROM_STATEMENT';
+comment on column SYS_SQL_MASTER.sql_order_by_id
+  is 'SQL_ORDER_BY_IDENTIFICATION';
+comment on column SYS_SQL_MASTER.sql_desc
+  is 'SQL_DESCRIPTION';
+comment on column SYS_SQL_MASTER.sql_stat
+  is 'SQL_STATUS';
+comment on column SYS_SQL_MASTER.rgst_dtime
+  is 'REGISTRATION_DATE_TIME';
+comment on column SYS_SQL_MASTER.updt_dtime
+  is 'UPDATE_DATE_TIME';
+comment on column SYS_SQL_MASTER.updt_user
+  is 'UPDATE_USER';
+comment on column SYS_SQL_MASTER.use_yn
+  is 'SQL_STATEMENT';
+create index SYS_SQL_MASTER_FK01 on SYS_SQL_MASTER (CPNY_ID);
+alter table SYS_SQL_MASTER
+  add primary key (SQL_SEQ);
+

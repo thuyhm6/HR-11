@@ -1,0 +1,41 @@
+﻿create table SY_AFFIRM_RELATION_REPLACE
+(
+  replace_no         NUMBER,
+  affirm_relation_no NUMBER,
+  cpny_id            VARCHAR2(20),
+  affirmor_id        VARCHAR2(30),
+  affirm_type_id     VARCHAR2(50) not null,
+  affirm_level       NUMBER not null,
+  affirm_object      VARCHAR2(30) not null,
+  affirm_flag        NUMBER,
+  appoint            VARCHAR2(20),
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_by         VARCHAR2(20),
+  orderno            NUMBER,
+  activity           NUMBER,
+  table_name         VARCHAR2(10)
+)
+;
+comment on table SY_AFFIRM_RELATION_REPLACE
+  is '决裁者替换与终止存储替换明细临时表';
+comment on column SY_AFFIRM_RELATION_REPLACE.replace_no
+  is '主键no';
+comment on column SY_AFFIRM_RELATION_REPLACE.affirm_relation_no
+  is '申请';
+comment on column SY_AFFIRM_RELATION_REPLACE.cpny_id
+  is '法人id';
+comment on column SY_AFFIRM_RELATION_REPLACE.affirmor_id
+  is '决裁者工号';
+comment on column SY_AFFIRM_RELATION_REPLACE.affirm_type_id
+  is '决裁类型';
+comment on column SY_AFFIRM_RELATION_REPLACE.affirm_level
+  is '决裁级别';
+comment on column SY_AFFIRM_RELATION_REPLACE.affirm_object
+  is '决裁对象';
+comment on column SY_AFFIRM_RELATION_REPLACE.affirm_flag
+  is '决裁标示';
+comment on column SY_AFFIRM_RELATION_REPLACE.table_name
+  is '终止或替换';
+

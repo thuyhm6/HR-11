@@ -6,6 +6,7 @@
         <id property="rewardNo" column="REWARD_NO"/>
         <result property="personId" column="PERSON_ID"/>
         <result property="rewardType" column="REWARD_TYPE"/>
+        <result property="rewardTypeName" column="REWARD_TYPE_NAME"/>
         <result property="rewardDate" column="REWARD_DATE"/>
         <result property="rewardCnpy" column="REWARD_CNPY"/>
         <result property="reward" column="REWARD"/>
@@ -34,6 +35,8 @@
     <select id="searchReward" resultMap="HrRewardResultMap">
         SELECT 
             t1.*,
+            <!-- dữ liệu cũ có dòng lưu thẳng tên thay vì mã SY_CODE -->
+            NVL(GET_GLOBAL_NAME(t1.REWARD_TYPE, #{lang, jdbcType=VARCHAR}), t1.REWARD_TYPE) AS REWARD_TYPE_NAME,
             t2.EMPID,
             t2.LOCAL_NAME,
             t3.ORG_NAME_LOCAL AS DEPT_NAME
@@ -42,14 +45,17 @@
         LEFT JOIN HR_DEPARTMENT t3 ON t2.DEPTNO = t3.DEPTNO
         WHERE 1=1 AND (t1.ACTIVITY = 1 OR t1.ACTIVITY IS NULL) 
         <!-- Note: checking ACTIVITY NULL just in case legacy data -->
+        AND t2.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="empId != null and empId != ''">
-            AND t2.EMPID LIKE '%' || #{empId} || '%'
+            <!-- empId = từ khóa "Mã nhân viên/Họ tên" (ô tìm kiếm dùng chung app-emp-keyword-input) -->
+            AND (UPPER(t2.EMPID) LIKE '%' || UPPER(#{empId, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(t2.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empId, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="localName != null and localName != ''">
             AND CONVERTTOUNSIGN(UPPER(t2.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{localName})) || '%'
         </if>
         <if test="rewardType != null and rewardType != ''">
-            AND t1.REWARD_TYPE LIKE '%' || #{rewardType} || '%'
+            AND t1.REWARD_TYPE = #{rewardType, jdbcType=VARCHAR}
         </if>
         ORDER BY t1.REWARD_DATE DESC
     </select>
@@ -66,6 +72,8 @@
     <select id="getById" resultMap="HrRewardResultMap">
         SELECT 
             t1.*,
+            <!-- dữ liệu cũ có dòng lưu thẳng tên thay vì mã SY_CODE -->
+            NVL(GET_GLOBAL_NAME(t1.REWARD_TYPE, #{lang, jdbcType=VARCHAR}), t1.REWARD_TYPE) AS REWARD_TYPE_NAME,
             t2.EMPID,
             t2.LOCAL_NAME,
             t3.ORG_NAME_LOCAL AS DEPT_NAME

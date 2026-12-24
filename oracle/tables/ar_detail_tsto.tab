@@ -1,0 +1,32 @@
+﻿create table AR_DETAIL_TSTO
+(
+  pk_no        NUMBER not null,
+  person_id    VARCHAR2(30),
+  from_time    DATE,
+  to_time      DATE,
+  ar_date_str  VARCHAR2(10),
+  ar_month_str VARCHAR2(6),
+  quantity     NUMBER(6,2),
+  lock_yn      VARCHAR2(1),
+  date_type    NUMBER,
+  unit         VARCHAR2(20),
+  item_no      VARCHAR2(30),
+  shift_no     VARCHAR2(30),
+  status_code  VARCHAR2(30),
+  status_name  VARCHAR2(30),
+  remark       VARCHAR2(50),
+  create_date  DATE,
+  created_by   VARCHAR2(20),
+  update_date  DATE,
+  updated_by   VARCHAR2(20),
+  orderno      NUMBER,
+  activity     NUMBER
+)
+;
+create index AR_DETAIL_TSTO_IDX1 on AR_DETAIL_TSTO (PERSON_ID, AR_DATE_STR, STATUS_NAME, ITEM_NO);
+create index AR_DETAIL_TSTO_IDX2 on AR_DETAIL_TSTO (AR_MONTH_STR, PERSON_ID, AR_DATE_STR);
+create index AR_DETAIL_TSTO_IDX3 on AR_DETAIL_TSTO (PERSON_ID, AR_DATE_STR, DATE_TYPE);
+create index AR_DETAIL_TSTO_IDX4 on AR_DETAIL_TSTO (AR_DATE_STR, PERSON_ID);
+alter table AR_DETAIL_TSTO
+  add constraint PK_PK_NO_TSTO primary key (PK_NO);
+

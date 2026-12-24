@@ -8,8 +8,8 @@
           <i class="bx bx-user-plus"></i> {{ 'arSupervisor.btn.addNew' | translate:'Thêm mới' }}
         </button>
       </div>
-      <input nz-input class="mb-3" [ngModel]="searchKeyword()" (ngModelChange)="searchKeyword.set($event)"
-             [placeholder]="'arSupervisor.placeholder.search' | translate:'Tìm kiếm nhân viên...'">
+      <app-emp-keyword-input class="mb-3" [ngModel]="searchKeyword()" (ngModelChange)="searchKeyword.set($event)"
+             [placeholder]="'arSupervisor.placeholder.search' | translate:'Tìm kiếm nhân viên...'"></app-emp-keyword-input>
 
       <div class="vak-list-scroll">
         <div *ngIf="!loadingList() && filteredSupervisors().length === 0" class="text-muted p-2 text-center mt-3">

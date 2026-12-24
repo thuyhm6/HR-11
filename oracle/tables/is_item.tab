@@ -1,0 +1,32 @@
+﻿create table IS_ITEM
+(
+  item_no     VARCHAR2(30) not null,
+  item_id     VARCHAR2(50),
+  descr       VARCHAR2(4000),
+  datatype    VARCHAR2(20),
+  map_code    VARCHAR2(20),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER(10),
+  activity    NUMBER(1)
+)
+;
+comment on table IS_ITEM
+  is '保险项目';
+comment on column IS_ITEM.item_no
+  is '项目序号';
+comment on column IS_ITEM.item_id
+  is '项目ID';
+comment on column IS_ITEM.descr
+  is '描述';
+comment on column IS_ITEM.datatype
+  is '数据类型';
+comment on column IS_ITEM.map_code
+  is '与CHRS1.0对应的工资代码';
+alter table IS_ITEM
+  add constraint PK_IS_ITEM primary key (ITEM_NO);
+alter table IS_ITEM
+  add constraint UK_IS_ITEM unique (ITEM_ID);
+

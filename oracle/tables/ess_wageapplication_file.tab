@@ -1,0 +1,16 @@
+﻿create table ESS_WAGEAPPLICATION_FILE
+(
+  id          NUMBER(30) not null,
+  wageno      VARCHAR2(30),
+  created_by  VARCHAR2(20),
+  create_date DATE,
+  updated_by  VARCHAR2(20),
+  update_date DATE,
+  activity    NUMBER(1),
+  orderno     NUMBER(20),
+  fileurl     VARCHAR2(200),
+  filename    VARCHAR2(100),
+  newname     VARCHAR2(50)
+)
+;
+

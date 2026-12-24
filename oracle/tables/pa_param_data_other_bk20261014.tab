@@ -1,0 +1,24 @@
+﻿create table PA_PARAM_DATA_OTHER_BK20261014
+(
+  param_data_no NUMBER not null,
+  param_no      VARCHAR2(30),
+  field1_value  VARCHAR2(50),
+  return_value  VARCHAR2(200),
+  field2_value  VARCHAR2(50),
+  cpny_id       VARCHAR2(30),
+  start_month   VARCHAR2(30),
+  end_month     VARCHAR2(30),
+  remark        VARCHAR2(200),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  orderno       NUMBER,
+  activity      NUMBER(1),
+  created_ip    VARCHAR2(20),
+  updated_ip    VARCHAR2(20),
+  start_date    DATE,
+  end_date      DATE
+)
+;
+

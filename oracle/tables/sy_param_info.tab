@@ -1,0 +1,19 @@
+﻿create table SY_PARAM_INFO
+(
+  param_no    VARCHAR2(30) not null,
+  module      VARCHAR2(30),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER,
+  activity    NUMBER
+)
+;
+comment on column SY_PARAM_INFO.param_no
+  is '参数NO';
+comment on column SY_PARAM_INFO.module
+  is '模块区分';
+alter table SY_PARAM_INFO
+  add constraint PK_SY_PARAM_INFO primary key (PARAM_NO);
+

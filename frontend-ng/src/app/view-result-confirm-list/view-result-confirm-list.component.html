@@ -195,7 +195,7 @@
 <ng-template #vrclDifTpl let-tabId>
   <div class="row g-3" *ngIf="difState(tabId) as st">
     <div class="col-xl-5">
-      <nz-table [attr.id]="'vrclDifTable_' + tabId" [nzData]="st.groups" [nzLoading]="st.loading" nzSize="small" nzBordered
+      <nz-table noQuickFilter [attr.id]="'vrclDifTable_' + tabId" [nzData]="st.groups" [nzLoading]="st.loading" nzSize="small" nzBordered
                 [nzFrontPagination]="false" [nzShowPagination]="false" [nzScroll]="{ x: '760px', y: 'calc(100vh - 470px)' }">
         <thead>
           <tr>

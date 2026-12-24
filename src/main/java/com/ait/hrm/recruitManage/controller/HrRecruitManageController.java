@@ -284,6 +284,13 @@ public class HrRecruitManageController {
         }
     }
 
+    /** Nút "Lưu" bản gốc (addRecruitBatchInfo): lưu tất cả dòng đã sửa trên lưới. */
+    @PostMapping("/api/rblBatch/saveAll")
+    @ResponseBody
+    public Map<String, Object> saveRblBatchItems(@RequestBody List<HrRecruitBatchDto> list) {
+        return service.saveRblBatchItems(list);
+    }
+
     @PostMapping("/api/rblBatch/delete")
     @ResponseBody
     public Map<String, Object> deleteRblBatchItem(@RequestParam("seq") String seq) {

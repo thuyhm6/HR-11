@@ -1,60 +1,234 @@
-<div class="py-3">
-  <nz-alert nzType="info" nzMessage="Chào mừng đến với hệ thống HR!" class="mb-3"></nz-alert>
+<div class="dsb-page">
+  <!-- Bộ chọn vai trò (thay cho chọn role group trên header bản gốc) - chỉ hiện khi user có > 1 vai trò -->
+  @if (roles().length > 1) {
+    <div class="dsb-role-bar">
+      <nz-radio-group [ngModel]="role()" (ngModelChange)="onRoleChange($event)" nzButtonStyle="solid" nzSize="small">
+        @for (r of roles(); track r) {
+          <label nz-radio-button [nzValue]="r">{{ roleLabel(r) }}</label>
+        }
+      </nz-radio-group>
+    </div>
+  }
 
-  <div class="row">
-    <div class="col-xxl-4">
-      <div class="d-flex justify-content-end mb-2">
-        <nz-range-picker [ngModel]="dateRange()" (ngModelChange)="onDateRangeChange($event)"
-                          nzFormat="dd/MM/yyyy"></nz-range-picker>
+  <nz-spin [nzSpinning]="loading()">
+    <div class="dsb-details">
+      <!-- ============================== index_top ============================== -->
+      <div class="row g-4 dsb-top">
+        <div class="col-lg-6 col-sm-6">
+          <div class="dsb-banner h-100">
+            <img src="/assets/images/Cameras_BannerPC.png" alt="Banner" />
+          </div>
+        </div>
+
+        <!-- Attendance Status -->
+        <div class="col-lg-3 col-sm-6">
+          <div class="dsb-card dsb-news h-100">
+            <div class="dsb-head dsb-head-line">
+              <i><img src="/assets/images/dashboard/index_bt1.png" alt="" /></i>
+              <h3>{{ 'ess.dashboard.attendanceStatus' | translate:'Tình trạng chấm công' }}</h3>
+              @if (role() !== 'Management') {
+                <a class="dsb-more-arrow" href="javascript:void(0)" (click)="openAttendanceStatusMore()"></a>
+              }
+            </div>
+            <ul class="dsb-news-list">
+              @for (item of attendanceStatus(); track $index) {
+                <li (click)="onAttendanceStatusClick(item)">
+                  <span>{{ item.arDateStr }}</span>
+                  <a href="javascript:void(0)">{{ attendanceText(item) }}</a>
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+
+        <!-- announcement -->
+        <div class="col-lg-3 col-sm-6">
+          <div class="dsb-card dsb-notice h-100">
+            <div class="dsb-head">
+              <i><img src="/assets/images/dashboard/index_bt3.png" alt="" /></i>
+              <h3>{{ 'ess.dashboard.announcement' | translate:'Thông báo' }}</h3>
+            </div>
+            <ul class="dsb-notice-list">
+              @for (n of noticePreview(); track n.id) {
+                <li (click)="openNotice(n)" [title]="n.title ?? ''">{{ shortTitle(n.title) }}</li>
+              } @empty {
+                <li class="dsb-notice-empty">{{ 'ess.infoApply.NOINFO' | translate:'Không' }}</li>
+              }
+              <p>
+                <a href="javascript:void(0)" (click)="openNoticeList()">{{ 'ess.login.GENGDUO.Z' | translate:'Xem thêm' }}&gt;&gt;</a>
+              </p>
+            </ul>
+          </div>
+        </div>
       </div>
-      <nz-table [nzShowPagination]="false" nzSize="small">
-        <thead>
-          <tr>
-            <th>Tên</th>
-            <th style="width: 20%">Số lượng</th>
-            <th style="width: 20%">Trạng thái</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><a href="javascript:void(0)" (click)="openApplyAttendanceInfoListTab()">Đơn nghỉ phép tháng này</a></td>
-            <td>{{ leaveCount() === null ? '-' : (leaveCount() === 'error' ? '?' : leaveCount()) }}</td>
-            <td>
-              <nz-tag *ngIf="isPositive(leaveCount())" nzColor="blue">Đã đăng ký</nz-tag>
-              <nz-tag *ngIf="leaveCount() === 0" nzColor="success">Ổn định</nz-tag>
-            </td>
-          </tr>
-          <tr>
-            <td><a href="javascript:void(0)" (click)="openOtApplyInfoListTab()">Đơn tăng ca tháng này</a></td>
-            <td>{{ otCount() === null ? '-' : (otCount() === 'error' ? '?' : otCount()) }}</td>
-            <td>
-              <nz-tag *ngIf="isPositive(otCount())" nzColor="blue">Đã đăng ký</nz-tag>
-              <nz-tag *ngIf="otCount() === 0" nzColor="success">Ổn định</nz-tag>
-            </td>
-          </tr>
-          <tr>
-            <td><a href="javascript:void(0)" (click)="openCwaAbnormalApplyTab()">Nghỉ bất thường tháng này</a></td>
-            <td>{{ abnormalCount() === null ? '-' : (abnormalCount() === 'error' ? '?' : abnormalCount()) }}</td>
-            <td>
-              <nz-tag *ngIf="isPositive(abnormalCount())" nzColor="warning">Cần xử lý</nz-tag>
-              <nz-tag *ngIf="abnormalCount() === 0" nzColor="success">Ổn định</nz-tag>
-            </td>
-          </tr>
-        </tbody>
-      </nz-table>
-    </div>
 
-    <div class="col-xxl-8">
-      <nz-card nzTitle="Biểu đồ chấm công & Tăng ca" class="h-100">
-        <div #chartEl></div>
-      </nz-card>
-    </div>
-  </div>
+      <!-- ============================== index_center ============================== -->
+      <div class="row g-4 dsb-center">
+        <!-- Attendance (link nhanh) -->
+        <div class="col-lg-3 col-sm-6">
+          <div class="dsb-card dsb-record h-100">
+            <div class="dsb-head">
+              <i><img src="/assets/images/dashboard/index_bt2.png" alt="" /></i>
+              <h3>{{ 'ess.dashboard.attendance' | translate:'Chấm công' }}</h3>
+            </div>
+            <ul class="dsb-record-list">
+              @if (role() === 'MyHome') {
+                <li (click)="openSstLeave()">
+                  <span>{{ 'ess.infoApply.attendance_applicated' | translate:'Xin nghỉ phép' }}</span><i></i>
+                </li>
+                <li (click)="openSstOt()">
+                  <span>{{ 'ess.infoApply.title.overtimeApply' | translate:'Xin tăng ca' }}</span><i></i>
+                </li>
+              }
+              @if (role() === 'Coordinator') {
+                <li (click)="openBatchLeave()">
+                  <span>{{ 'ess.viewApplyAttenanceBatchInfoList.ApplyAttenanceBatch.b' | translate:'Xin nghỉ phép' }}</span><i></i>
+                </li>
+                <li (click)="openBatchOt()">
+                  <span>{{ 'ess.viewPiciOtAffirmLBatchList.ApplyOTBatch.b' | translate:'Xin tăng ca' }}</span><i></i>
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
 
-  <div class="row mt-3">
-    <div class="col-12 text-center">
-      <img src="/assets/images/Cameras_BannerPC.png" alt="Banner" class="img-fluid rounded"
-           style="max-width: 80%; box-shadow: 0 8px 24px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.10);">
+        <!-- Approval Status -->
+        <div class="col-lg-9 col-sm-6">
+          <div class="dsb-card dsb-system h-100">
+            <div class="dsb-head dsb-head-line dsb-head-system">
+              <i><img src="/assets/images/dashboard/index_bt4.png" alt="" /></i>
+              <h3>{{ 'ess.dashboard.approvalStatus' | translate:'Tình trạng phê duyệt' }}</h3>
+              @if (role() === 'Management') {
+                <a class="dsb-more-arrow" href="javascript:void(0)" (click)="openApprovalEmail()"></a>
+              }
+              @if (role() === 'MyHome') {
+                <span class="dsb-more-link" (click)="openAbnormalList()">{{ 'ess.dashboard.abnormal' | translate:'Bất thường' }}</span>
+                <span class="dsb-more-link" (click)="openLeaveList()">{{ 'ess.dashboard.attMore' | translate:'Nghỉ phép' }}</span>
+                <span class="dsb-more-link" (click)="openOtList()">{{ 'ess.dashboard.otMore' | translate:'Tăng ca' }}</span>
+              }
+            </div>
+
+            <div class="dsb-approval">
+              @if (role() === 'Management') {
+                @for (a of approvalManage(); track a.applyNo) {
+                  <ul (click)="openApprovalEmail()">
+                    <li class="dsb-left" style="width: 60%">{{ a.title }}</li>
+                    <li class="dsb-left" style="width: 30%">{{ a.applyPersonInfo }}</li>
+                    <li class="dsb-left" style="width: 10%">{{ a.applyAffirmFlag }}</li>
+                  </ul>
+                }
+              } @else {
+                @for (a of approvalStatus(); track a.applyNo) {
+                  <ul [class.dsb-no-click]="role() === 'Coordinator' && a.typeNo === '218197'" (click)="onApplyClick(a)">
+                    @if (role() === 'Coordinator') {
+                      <li style="width: 10%">{{ a.empid }}</li>
+                      <li style="width: 15%">{{ a.localName }}</li>
+                      <li style="width: 20%">{{ a.typeCodeName }}</li>
+                      <li style="width: 26%">{{ a.fromTime }} ~ {{ a.toTime }}</li>
+                      <li style="width: 14%">
+                        @if (a.typeNo === '21') { {{ leaveLengthText(a) }} }
+                        @if (a.typeNo === '31') { {{ a.applyLength }} {{ 'ar.viewitemparameter.title.xiaoshi' | translate:'Tiếng' }} }
+                      </li>
+                      <li style="width: 15%">
+                        {{ a.affirmFlagName }}
+                        @if (a.typeNo !== '31') { &nbsp;{{ confirmText(a) }} }
+                      </li>
+                    } @else {
+                      <li style="width: 20%">{{ a.typeCodeName }}</li>
+                      <li style="width: 40%">{{ a.fromTime }} ~ {{ a.toTime }}</li>
+                      <li style="width: 20%">
+                        @if (a.typeNo === '21') { {{ leaveLengthText(a) }} }
+                        @if (a.typeNo === '31') { {{ a.applyLength }} {{ 'ar.viewitemparameter.title.xiaoshi' | translate:'Tiếng' }} }
+                      </li>
+                      <li style="width: 20%">
+                        {{ a.affirmFlagName }}
+                        @if (a.typeNo !== '31') { &nbsp;{{ confirmText(a) }} }
+                      </li>
+                    }
+                  </ul>
+                }
+              }
+            </div>
+            <div class="dsb-system-foot"></div>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+  </nz-spin>
 </div>
+
+<!-- Popup xem 1 thông báo (thay dialog /sys/notice/viewNotice) -->
+<nz-modal [nzVisible]="noticeVisible()" (nzOnCancel)="noticeVisible.set(false)" [nzWidth]="600"
+          [nzTitle]="'ess.infoApply.gonggao' | translate:'Thông báo'" [nzFooter]="null">
+  <ng-container *nzModalContent>
+    @if (noticeSelected(); as n) {
+      <h5 class="dsb-notice-title">{{ n.title }}</h5>
+      <div class="dsb-notice-period">{{ n.fromDate }} ~ {{ n.toDate }}</div>
+      <div class="dsb-notice-content" [innerHTML]="n.content ?? ''"></div>
+    }
+  </ng-container>
+</nz-modal>
+
+<!-- Popup "Xem thêm" toàn bộ thông báo -->
+<nz-modal [nzVisible]="noticeListVisible()" (nzOnCancel)="noticeListVisible.set(false)" [nzWidth]="760"
+          [nzTitle]="'ess.dashboard.noticeList' | translate:'Danh sách thông báo'" [nzFooter]="null">
+  <ng-container *nzModalContent>
+    <nz-table #noticeTable [nzData]="notices()" nzSize="small" [nzPageSize]="10"
+              [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger nzBordered>
+      <thead>
+        <tr>
+          <th nzWidth="60px" nzAlign="center">{{ 'common.stt' | translate:'STT' }}</th>
+          <th>{{ 'common.title' | translate:'Tiêu đề' }}</th>
+          <th nzWidth="200px" nzAlign="center">{{ 'common.period' | translate:'Thời gian' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (n of noticeTable.data; track n.id; let i = $index) {
+          <tr>
+            <td nzAlign="center">{{ (noticeTable.nzPageIndex - 1) * noticeTable.nzPageSize + i + 1 }}</td>
+            <td><a href="javascript:void(0)" (click)="openNotice(n)">{{ n.title }}</a></td>
+            <td nzAlign="center">{{ n.fromDate }} ~ {{ n.toDate }}</td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </ng-container>
+</nz-modal>
+
+<!-- Popup chi tiết (Management) - thay dialog /ess/infoApply/viewAbnormalDetailInfo -->
+<nz-modal [nzVisible]="detailVisible()" (nzOnCancel)="detailVisible.set(false)" [nzWidth]="1000"
+          [nzTitle]="'ess.trans.title.viewInfo' | translate:'Xem thông tin'" [nzFooter]="null">
+  <ng-container *nzModalContent>
+    <nz-table #detailTable [nzData]="detailRows()" [nzLoading]="detailLoading()" nzSize="small" [nzPageSize]="10"
+              [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger nzBordered [nzScroll]="{ x: '900px' }">
+      <thead>
+        <tr>
+          <th nzWidth="50px" nzAlign="center">{{ 'common.stt' | translate:'STT' }}</th>
+          <th nzWidth="90px">{{ 'common.empId' | translate:'Mã nhân viên' }}</th>
+          <th nzWidth="150px">{{ 'common.empName' | translate:'Họ tên' }}</th>
+          <th>{{ 'common.deptName' | translate:'Phòng ban' }}</th>
+          <th nzWidth="95px" nzAlign="center">{{ 'common.date' | translate:'Ngày' }}</th>
+          <th>{{ 'ess.dashboard.item' | translate:'Hạng mục' }}</th>
+          <th nzWidth="70px" nzAlign="right">{{ 'ess.dashboard.quantity' | translate:'Số lượng' }}</th>
+          <th nzWidth="80px" nzAlign="center">{{ 'ess.dashboard.inTime' | translate:'Giờ vào' }}</th>
+          <th nzWidth="80px" nzAlign="center">{{ 'ess.dashboard.outTime' | translate:'Giờ ra' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of detailTable.data; track $index; let i = $index) {
+          <tr>
+            <td nzAlign="center">{{ (detailTable.nzPageIndex - 1) * detailTable.nzPageSize + i + 1 }}</td>
+            <td>{{ d.empid }}</td>
+            <td>{{ d.localName }}</td>
+            <td>{{ d.deptName }}</td>
+            <td nzAlign="center">{{ d.arDateStr }}</td>
+            <td>{{ d.itemName }}</td>
+            <td nzAlign="right">{{ d.quantity }}</td>
+            <td nzAlign="center">{{ d.indoorTime }}</td>
+            <td nzAlign="center">{{ d.outdoorTime }}</td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </ng-container>
+</nz-modal>

@@ -1,0 +1,7 @@
+﻿create sequence SY_GLOBAL_NO_SEQ
+minvalue 1
+maxvalue 999999999999999999999999999
+start with 90000588
+increment by 1
+nocache;
+

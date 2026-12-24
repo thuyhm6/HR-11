@@ -1,0 +1,45 @@
+﻿create table HR_LANGUAGE_LEVEL
+(
+  language_no    NUMBER(10) not null,
+  person_id      VARCHAR2(30) not null,
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  activity       NUMBER(1) default 1,
+  created_ip     VARCHAR2(30),
+  updated_ip     VARCHAR2(30),
+  language_type  VARCHAR2(30),
+  combined       VARCHAR2(30),
+  say            VARCHAR2(30),
+  read           VARCHAR2(30),
+  write          VARCHAR2(30),
+  remark         VARCHAR2(1000),
+  basic_language VARCHAR2(1) default 'N',
+  language_level VARCHAR2(30),
+  listen         VARCHAR2(30)
+)
+;
+comment on table HR_LANGUAGE_LEVEL
+  is '外国语';
+comment on column HR_LANGUAGE_LEVEL.language_type
+  is '语言种类';
+comment on column HR_LANGUAGE_LEVEL.combined
+  is '综合';
+comment on column HR_LANGUAGE_LEVEL.say
+  is '说';
+comment on column HR_LANGUAGE_LEVEL.read
+  is '读';
+comment on column HR_LANGUAGE_LEVEL.write
+  is '写';
+comment on column HR_LANGUAGE_LEVEL.remark
+  is '备注';
+comment on column HR_LANGUAGE_LEVEL.basic_language
+  is '基本语言与否(是:Y, 否:N)';
+comment on column HR_LANGUAGE_LEVEL.language_level
+  is '语言等级';
+comment on column HR_LANGUAGE_LEVEL.listen
+  is '听';
+alter table HR_LANGUAGE_LEVEL
+  add constraint PK_HR_LANGUAGE_LEVEL primary key (PERSON_ID, LANGUAGE_NO);
+

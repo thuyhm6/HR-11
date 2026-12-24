@@ -26,6 +26,10 @@ const POLL_INTERVAL_MS = 3 * 60 * 1000;
 export class NotificationService {
   readonly counts = signal<PendingCounts>({ total: 0, leave: 0, ot: 0, anomaly: 0, personalChange: 0 });
 
+  /** Yêu cầu mở trang từ dropdown thông báo - trang đích (đã bỏ tự tải dữ liệu ở ngOnInit) tiêu thụ yêu
+   *  cầu này để tự tra cứu ngay khi được mở/được chuyển tới từ thông báo (xem consumeOpenRequest). */
+  readonly openRequest = signal<{ path: string; seq: number } | null>(null);
+
   private mode: NotificationMode = 'ess';
   private pollHandle: ReturnType<typeof setInterval> | null = null;
 
@@ -57,6 +61,20 @@ export class NotificationService {
     this.refresh();
     this.stopPolling();
     this.pollHandle = setInterval(() => this.refresh(), POLL_INTERVAL_MS);
+  }
+
+  /** Ghi nhận yêu cầu mở trang `path` (đúng key tab, gồm cả query string) từ dropdown thông báo. */
+  requestOpen(path: string): void {
+    this.openRequest.set({ path, seq: (this.openRequest()?.seq ?? 0) + 1 });
+  }
+
+  /** Trang đích gọi trong effect(): trả true (và xóa yêu cầu) nếu đang có yêu cầu mở đúng `path` -
+   *  xóa ngay để lần mở lại trang từ menu sau này không bị tự tra cứu ngoài ý muốn. */
+  consumeOpenRequest(path: string): boolean {
+    const req = this.openRequest();
+    if (!req || req.path !== path) return false;
+    this.openRequest.set(null);
+    return true;
   }
 
   stopPolling(): void {

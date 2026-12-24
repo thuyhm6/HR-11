@@ -1,0 +1,16 @@
+﻿create table ESS_OT_TIME
+(
+  cpny_id  VARCHAR2(10),
+  ot_time  VARCHAR2(10),
+  activity NUMBER
+)
+;
+comment on table ESS_OT_TIME
+  is '加班时间显示';
+comment on column ESS_OT_TIME.cpny_id
+  is '法人';
+comment on column ESS_OT_TIME.ot_time
+  is '时间   （小时，分钟）';
+comment on column ESS_OT_TIME.activity
+  is '区分（0小时   1是分钟）';
+

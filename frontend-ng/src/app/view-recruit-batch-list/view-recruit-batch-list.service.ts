@@ -15,6 +15,11 @@ import {
 const API_BASE = '/hrm/recruitManage/api';
 /** File mẫu import (ExcelController.buildNewEmpTemplate - có sẵn danh mục mã để chọn). */
 const TEMPLATE_NAME = 'NewEmp_add_Template';
+/**
+ * File mẫu gốc dự án Hanwha_HTSV (templates/HTSV/MassNewAction_Hire.xlsx, có sheet TemplateCode + dropdown danh mục).
+ * Import vẫn gọi endpoint cũ - backend tự nhận dạng file theo mẫu gốc hoặc mẫu NewEmp_add_Template.
+ */
+const LEGACY_TEMPLATE_URL = '/sy/excel/api/legacyTemplate?file=MassNewAction_Hire';
 
 /** API Nhận việc hàng loạt ở HrRecruitManageController (bản gốc /hrm/recruitManage/viewRecruitBatchList). */
 @Injectable({ providedIn: 'root' })
@@ -48,6 +53,11 @@ export class ViewRecruitBatchListService {
     return this.http.post<RecruitBatchActionResult>(`${API_BASE}/rblBatch/update`, dto, { withCredentials: true });
   }
 
+  /** Nút "Lưu" bản gốc (addRecruitBatchInfo): lưu các dòng đã sửa trên lưới trong 1 lần. */
+  saveBatchItems(list: RecruitBatchItem[]): Observable<RecruitBatchActionResult> {
+    return this.http.post<RecruitBatchActionResult>(`${API_BASE}/rblBatch/saveAll`, list, { withCredentials: true });
+  }
+
   deleteBatchItem(seq: string): Observable<RecruitBatchActionResult> {
     return this.http.post<RecruitBatchActionResult>(`${API_BASE}/rblBatch/delete`, null, {
       params: new HttpParams().set('seq', seq),
@@ -72,7 +82,7 @@ export class ViewRecruitBatchListService {
   }
 
   downloadTemplateUrl(): string {
-    return `/sy/excel/api/downloadTemplate?templateName=${TEMPLATE_NAME}`;
+    return LEGACY_TEMPLATE_URL;
   }
 
   getCodeList(parentCodeNo: string): Observable<CodeItem[]> {

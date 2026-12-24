@@ -25,6 +25,7 @@ export const HIS_MODE_CONFIGS: Record<HrmInfoSearchMode, HisModeConfig> = {
       { field: 'payYear', labelKey: 'his.payYear', fallback: 'Lương tháng', width: '120px', align: 'right' },
     ],
     exportFileName: 'tra_cuu_kinh_nghiem',
+    editable: true,
   },
   retire: {
     periodLabelKey: 'his.dateLeft',

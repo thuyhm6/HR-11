@@ -1,0 +1,24 @@
+﻿create table SY_CODE_PARAM
+(
+  code_no     VARCHAR2(30),
+  cpny_id     VARCHAR2(20),
+  param_no    VARCHAR2(30) not null,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER,
+  activity    NUMBER
+)
+;
+comment on table SY_CODE_PARAM
+  is 'code指定法人';
+comment on column SY_CODE_PARAM.code_no
+  is 'CODE序号';
+comment on column SY_CODE_PARAM.cpny_id
+  is '公司ID';
+alter table SY_CODE_PARAM
+  add constraint PK_SY_CODE_PARAM primary key (PARAM_NO);
+alter table SY_CODE_PARAM
+  add constraint UK_SY_CODE_PARAM unique (CODE_NO, CPNY_ID);
+

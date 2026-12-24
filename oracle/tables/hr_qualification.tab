@@ -1,0 +1,60 @@
+﻿create table HR_QUALIFICATION
+(
+  qual_no              NUMBER not null,
+  person_id            VARCHAR2(30) not null,
+  qual_name            VARCHAR2(100),
+  date_obtained        DATE,
+  qual_card_no         VARCHAR2(100),
+  qual_institute       VARCHAR2(100),
+  create_date          DATE,
+  created_by           VARCHAR2(20),
+  update_date          DATE,
+  updated_by           VARCHAR2(20),
+  orderno              NUMBER(10),
+  activity             NUMBER(1) default 1 not null,
+  validity_date        DATE,
+  acquisition_modes    VARCHAR2(30),
+  qual_level           VARCHAR2(30),
+  paymentallowance_y_n VARCHAR2(30),
+  qual_remark          VARCHAR2(1000),
+  created_ip           VARCHAR2(60),
+  updated_ip           VARCHAR2(30),
+  qual_grade           VARCHAR2(10),
+  qual_submit_date     VARCHAR2(30),
+  qual_name_code       VARCHAR2(30),
+  qual_grade_code      VARCHAR2(30),
+  file_name            VARCHAR2(30),
+  file_url             VARCHAR2(30)
+)
+;
+comment on table HR_QUALIFICATION
+  is '资格证书 能力';
+comment on column HR_QUALIFICATION.person_id
+  is '员工号';
+comment on column HR_QUALIFICATION.qual_name
+  is '资格证名称 ';
+comment on column HR_QUALIFICATION.date_obtained
+  is '取证日期(获奖日期)';
+comment on column HR_QUALIFICATION.qual_card_no
+  is '证件号(证书编号)';
+comment on column HR_QUALIFICATION.qual_institute
+  is '发证处(发证机关)';
+comment on column HR_QUALIFICATION.validity_date
+  is '有效期';
+comment on column HR_QUALIFICATION.acquisition_modes
+  is '取得方式';
+comment on column HR_QUALIFICATION.qual_level
+  is '证书级别(资格等级)';
+comment on column HR_QUALIFICATION.paymentallowance_y_n
+  is '支付津贴与否';
+comment on column HR_QUALIFICATION.qual_remark
+  is '备注';
+comment on column HR_QUALIFICATION.qual_submit_date
+  is '证书提交日期';
+comment on column HR_QUALIFICATION.qual_name_code
+  is 'code证书';
+comment on column HR_QUALIFICATION.qual_grade_code
+  is 'code资格等级';
+alter table HR_QUALIFICATION
+  add constraint PK_HR_QUALIFICATION primary key (PERSON_ID, QUAL_NO);
+

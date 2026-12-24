@@ -21,6 +21,8 @@ import { HrmInfoSearchService } from '../hrm-info-search/hrm-info-search.service
 import { ExperienceListCriteria, ExperienceListItem } from './view-experience-list.model';
 import { ViewExperienceListService } from './view-experience-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { exportCell } from '../shared/excel-export.util';
 
 const I18N_KEYS = [
   'common.search.empIdOrName', 'common.deptName', 'common.includeSubDept', 'common.joinDate', 'common.empType',
@@ -93,7 +95,7 @@ const COLUMNS: VelColumn[] = [
 @Component({
   selector: 'app-view-experience-list',
   standalone: true,
-  imports: [
+  imports: [EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -218,7 +220,7 @@ export class ViewExperienceListComponent implements OnInit {
 
   exportExcel(): void {
     const header = [this.t('common.stt', 'STT'), ...COLUMNS.map((c) => this.t(c.labelKey, c.fallback))];
-    const body = this.filteredRows().map((r, i) => [i + 1, ...COLUMNS.map((c) => r[c.field] ?? '')]);
+    const body = this.filteredRows().map((r, i) => [i + 1, ...COLUMNS.map((c) => exportCell(c.field, r[c.field] ?? ''))]);
     const sheet = XLSX.utils.aoa_to_sheet([header, ...body]);
     sheet['!cols'] = [{ wch: 6 }, ...COLUMNS.map((c) => ({ wch: Math.max(10, Math.round(parseInt(c.width, 10) / 7)) }))];
     const book = XLSX.utils.book_new();

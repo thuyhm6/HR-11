@@ -1,0 +1,49 @@
+﻿create table EVS_ITEM_SCORE
+(
+  seq         VARCHAR2(20) not null,
+  resume_seq  VARCHAR2(20),
+  affirm_seq  VARCHAR2(20),
+  item_seq    VARCHAR2(20),
+  evs_score   NUMBER,
+  activity    VARCHAR2(1),
+  create_date DATE,
+  created_ip  VARCHAR2(20),
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_ip  VARCHAR2(20),
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER
+)
+;
+comment on table EVS_ITEM_SCORE
+  is '力量考核  考核项目配置';
+comment on column EVS_ITEM_SCORE.seq
+  is 'SEQ';
+comment on column EVS_ITEM_SCORE.resume_seq
+  is '概要seq';
+comment on column EVS_ITEM_SCORE.affirm_seq
+  is '审批者seq';
+comment on column EVS_ITEM_SCORE.item_seq
+  is '力量项目';
+comment on column EVS_ITEM_SCORE.evs_score
+  is '自我评价分数';
+comment on column EVS_ITEM_SCORE.activity
+  is '状态';
+comment on column EVS_ITEM_SCORE.create_date
+  is '创建日期';
+comment on column EVS_ITEM_SCORE.created_ip
+  is '创建IP';
+comment on column EVS_ITEM_SCORE.created_by
+  is '创建人';
+comment on column EVS_ITEM_SCORE.update_date
+  is '更新日期';
+comment on column EVS_ITEM_SCORE.updated_ip
+  is '更新IP';
+comment on column EVS_ITEM_SCORE.updated_by
+  is '更新人';
+comment on column EVS_ITEM_SCORE.orderno
+  is '排序号';
+create index IDX_EVS_ITEM_SCORE on EVS_ITEM_SCORE (AFFIRM_SEQ);
+alter table EVS_ITEM_SCORE
+  add constraint PK_EVS_ITEM_SCORE primary key (SEQ);
+

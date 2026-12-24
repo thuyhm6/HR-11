@@ -1,5 +1,6 @@
 package com.ait.ess.infoApply.service.impl;
 
+import com.ait.cleverse.service.CleverseApprovalService;
 import com.ait.ar.attendanceMintenance.mapper.ArOvertimeManagentMapper;
 import com.ait.ar.attendanceMintenance.service.ArOvertimeManagentService;
 import com.ait.ess.empinfo.dto.EssPersonalInfoDto;
@@ -37,6 +38,10 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
 
     @Autowired
     private EssPiciOtAffirmMapper mapper;
+
+    /** Hủy văn bản trên Cleverse khi đơn đã gửi bị hủy / sửa / xin phép lại */
+    @Autowired
+    private CleverseApprovalService cleverseApprovalService;
 
     @Autowired
     private ArOvertimeManagentMapper otMapper;
@@ -200,6 +205,8 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
             throw new IllegalArgumentException(localName + ": " + clashMsg);
         }
 
+        // Hủy văn bản cũ trên Cleverse sau commit (port collectCancelMisDocId bản gốc), đơn được gửi lại với MISDOCID mới
+        cleverseApprovalService.cancelSentApprovalsAfterCommit(Collections.singletonList(applyNo), false);
         row.setMisDocId(mapper.selectNextMisDocId());
         mapper.updateOtApply(row);
 

@@ -1,0 +1,18 @@
+﻿create table HR_RECRUIT_EXECUTE
+(
+  person_id  VARCHAR2(20) not null,
+  created_by VARCHAR2(20) not null,
+  type       VARCHAR2(20) not null
+)
+;
+comment on table HR_RECRUIT_EXECUTE
+  is '招聘处理person_ID记录表';
+comment on column HR_RECRUIT_EXECUTE.person_id
+  is 'SEQ';
+comment on column HR_RECRUIT_EXECUTE.created_by
+  is 'person_id';
+comment on column HR_RECRUIT_EXECUTE.type
+  is '类型';
+alter table HR_RECRUIT_EXECUTE
+  add constraint PK_HR_RECRUIT_EXECUTE primary key (PERSON_ID, CREATED_BY, TYPE);
+

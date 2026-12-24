@@ -1,0 +1,56 @@
+﻿create table PA_PROGRESS
+(
+  pa_month_str        VARCHAR2(6) not null,
+  att_mo_flag         NUMBER,
+  att_mo_lock_flag    NUMBER,
+  pa_lock_flag        NUMBER,
+  lock_user_id        VARCHAR2(20),
+  lock_date           DATE,
+  pa_open_flag        NUMBER,
+  cpny_id             VARCHAR2(20) not null,
+  pa_open_date        DATE,
+  stat_no             VARCHAR2(30) not null,
+  ar_dept_no          VARCHAR2(30),
+  att_apply_lock_flag NUMBER default 0,
+  pa_apply_lock_flag  NUMBER default 0,
+  create_date         DATE,
+  created_by          VARCHAR2(20),
+  update_date         DATE,
+  updated_by          VARCHAR2(20),
+  orderno             NUMBER,
+  activity            NUMBER,
+  is_lock_flag        NUMBER default 0
+)
+;
+comment on table PA_PROGRESS
+  is '工资锁定信息表';
+comment on column PA_PROGRESS.pa_month_str
+  is '工资月';
+comment on column PA_PROGRESS.att_mo_flag
+  is '日考勤锁定标志';
+comment on column PA_PROGRESS.att_mo_lock_flag
+  is '考勤确认关闭标示';
+comment on column PA_PROGRESS.pa_lock_flag
+  is '工资确认关闭标示';
+comment on column PA_PROGRESS.lock_user_id
+  is '锁定用户';
+comment on column PA_PROGRESS.lock_date
+  is '锁定时间';
+comment on column PA_PROGRESS.pa_open_flag
+  is '工资开放标示';
+comment on column PA_PROGRESS.cpny_id
+  is '公司ID';
+comment on column PA_PROGRESS.pa_open_date
+  is '开放日期';
+comment on column PA_PROGRESS.stat_no
+  is '区间序号';
+comment on column PA_PROGRESS.ar_dept_no
+  is '大区号';
+comment on column PA_PROGRESS.att_apply_lock_flag
+  is '考勤申请关闭标示';
+comment on column PA_PROGRESS.pa_apply_lock_flag
+  is '工资申请关闭标示';
+comment on column PA_PROGRESS.is_lock_flag
+  is '保险锁定标示 0 未锁定 1锁定';
+create index PA_PROGRESS_IDX1 on PA_PROGRESS (CPNY_ID, PA_MONTH_STR, STAT_NO, AR_DEPT_NO);
+

@@ -22,7 +22,9 @@ import {
 } from '../pa-salary-check/pa-salary-check.model';
 import { PaSalaryCheckService } from '../pa-salary-check/pa-salary-check.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { exportCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Cột theo đúng thứ tự bản gốc detailItemCountInfo.jsp. */
 const COLUMNS: PaCheckColumn<PaSalaryCheckRow>[] = [
   { field: 'localName', key: 'ess.infoApply.NAME', fallback: 'Họ tên', width: '170px' },
@@ -51,7 +53,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-detail-item-count-info',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzCardModule, NzSelectModule, NzButtonModule, NzTableModule, NzTooltipModule,
+  imports: [TableQuickFilterDirective, CommonModule, FormsModule, NzCardModule, NzSelectModule, NzButtonModule, NzTableModule, NzTooltipModule,
     TranslatePipe],
   templateUrl: './detail-item-count-info.component.html',
   styleUrl: './detail-item-count-info.component.css',
@@ -143,7 +145,7 @@ export class DetailItemCountInfoComponent implements OnInit {
       return;
     }
     const headers = [this.i18n.t('common.stt', 'STT'), ...COLUMNS.map((c) => this.title(c))];
-    const data = rows.map((r, i) => [i + 1, ...COLUMNS.map((c) => r[c.field] ?? '')]);
+    const data = rows.map((r, i) => [i + 1, ...COLUMNS.map((c) => exportCell(c.field, r[c.field] ?? ''))]);
     writeExcel(`${this.searchedTitle}.xlsx`, headers, data);
   }
 

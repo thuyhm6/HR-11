@@ -25,7 +25,7 @@
 
       <nz-spin [nzSpinning]="loadingTree()">
         <div class="vco-tree-scroll">
-          <nz-tree [nzData]="treeNodes()" [nzSearchValue]="treeSearchValue" nzSelectMode
+          <nz-tree #vcoOrgTree [nzData]="treeNodes()" [nzSearchValue]="treeSearchValue" nzSelectMode
                    [(nzExpandedKeys)]="expandedKeys" [nzSelectedKeys]="selectedDeptKey ? [selectedDeptKey] : []"
                    (nzClick)="onTreeClick($event)"></nz-tree>
           <div *ngIf="!loadingTree() && treeNodes().length === 0" class="text-muted fst-italic p-2">

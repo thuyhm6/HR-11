@@ -1,0 +1,7 @@
+﻿create sequence AR_STATISTIC_DATE_PARAM_SEQ
+minvalue 1
+maxvalue 999999999999999999999999999
+start with 135
+increment by 1
+nocache;
+

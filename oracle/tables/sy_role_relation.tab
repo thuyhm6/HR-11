@@ -1,0 +1,36 @@
+﻿create table SY_ROLE_RELATION
+(
+  role_no     VARCHAR2(30) not null,
+  menu_no     VARCHAR2(30) not null,
+  selectr     NUMBER,
+  insertr     NUMBER,
+  updater     NUMBER,
+  deleter     NUMBER,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER(10),
+  activity    NUMBER(1)
+)
+;
+comment on table SY_ROLE_RELATION
+  is '权限明细';
+comment on column SY_ROLE_RELATION.role_no
+  is '权限组编号';
+comment on column SY_ROLE_RELATION.menu_no
+  is 'MENU序号';
+comment on column SY_ROLE_RELATION.selectr
+  is '查询权限';
+comment on column SY_ROLE_RELATION.insertr
+  is '插入权限';
+comment on column SY_ROLE_RELATION.updater
+  is '更新权限';
+comment on column SY_ROLE_RELATION.deleter
+  is '删除权限';
+alter table SY_ROLE_RELATION
+  add constraint PK_SY_SCREEN_GRANT primary key (ROLE_NO, MENU_NO);
+alter table SY_ROLE_RELATION
+  add constraint FK_SY_SCREEN_GRANT_2 foreign key (MENU_NO)
+  references SY_MENU (MENU_NO);
+

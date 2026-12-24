@@ -1,0 +1,28 @@
+﻿CREATE OR REPLACE FUNCTION "GET_NIGHT_WORK_CNT_LGEYT" (IN_PERSON_ID   VARCHAR2,
+                                     IN_CPNY_ID     VARCHAR2,
+                                     IN_AR_MONTHSTR VARCHAR2)
+/*******************************
+             获取夜班次数
+  ********************************/
+ RETURN NUMBER IS
+  VAR_NUMBER NUMBER := 0;
+
+BEGIN
+  --获取夜班次数
+  SELECT COUNT(1)
+         INTO VAR_NUMBER
+    FROM (SELECT AR_DATE_STR, SHIFT_NO, SUM(AR.QUANTITY) NUM
+            FROM AR_DETAIL_LGEYT AR
+           WHERE PERSON_ID = IN_PERSON_ID
+             AND ITEM_NO IN (141445,141446,141450,141451,141452,141453,278598,278599,141439)
+             AND AR_MONTH_STR = IN_AR_MONTHSTR
+           GROUP BY AR_DATE_STR, SHIFT_NO)
+   WHERE SHIFT_NO IN (218496, 219637)
+     AND NUM >= 4;
+   RETURN VAR_NUMBER;
+EXCEPTION
+  WHEN OTHERS THEN
+    RETURN 0;
+END GET_NIGHT_WORK_CNT_LGEYT;
+/
+

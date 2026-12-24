@@ -1,0 +1,13 @@
+﻿create table AR_EMP_MANAGEMENT_GROUP
+(
+  person_id   VARCHAR2(30) not null,
+  group_no    VARCHAR2(30) not null,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER,
+  orderno     NUMBER
+)
+;
+

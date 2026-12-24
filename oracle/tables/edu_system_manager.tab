@@ -1,0 +1,30 @@
+﻿create table EDU_SYSTEM_MANAGER
+(
+  sysmana_no      NUMBER not null,
+  train_diff_code VARCHAR2(30),
+  train_type_code VARCHAR2(30),
+  train_type_no   VARCHAR2(40),
+  remark          VARCHAR2(1000),
+  create_date     DATE,
+  created_by      VARCHAR2(30),
+  created_ip      VARCHAR2(30),
+  update_date     DATE,
+  updated_by      VARCHAR2(30),
+  updated_ip      VARCHAR2(30),
+  activity        NUMBER default 1,
+  cpny_id         VARCHAR2(30)
+)
+;
+comment on table EDU_SYSTEM_MANAGER
+  is '培训教育---------------体系管理表';
+comment on column EDU_SYSTEM_MANAGER.train_diff_code
+  is '培训区分(parentNo:14014479)';
+comment on column EDU_SYSTEM_MANAGER.train_type_code
+  is '培训类型(parentNo:14014485)';
+comment on column EDU_SYSTEM_MANAGER.train_type_no
+  is '类型编号';
+comment on column EDU_SYSTEM_MANAGER.remark
+  is '备注';
+alter table EDU_SYSTEM_MANAGER
+  add constraint PK_EDU_SYSTEMMANAGER primary key (SYSMANA_NO);
+

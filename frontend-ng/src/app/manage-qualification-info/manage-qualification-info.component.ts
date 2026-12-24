@@ -1,5 +1,6 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -13,14 +14,19 @@ import { NzAutocompleteModule } from 'ng-zorro-antd/auto-complete';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
+import { EmpHandoffService } from '../shared/emp-handoff.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { EmployeeOption, HrQualificationDto, QualificationSavePayload } from './manage-qualification-info.model';
 import { ManageQualificationInfoService } from './manage-qualification-info.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - hrm.empinfo.qual.* đã có sẵn từ trước (dành riêng
  *  cho trang này), cộng các key chung, tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
+  'common.search.empIdOrName',
   'common.stt', 'common.empId', 'common.empName', 'common.action', 'common.addNew', 'common.edit',
   'common.delete', 'common.save', 'common.close', 'common.confirm', 'common.cancel', 'common.yes', 'common.no',
   'common.saveSuccess', 'common.saveFail', 'common.deleteSuccess', 'common.deleteFail',
@@ -77,7 +83,7 @@ const EMPTY_FORM: QualificationForm = {
 @Component({
   selector: 'app-manage-qualification-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -123,6 +129,9 @@ export class ManageQualificationInfoComponent implements OnInit {
   readonly deleting = signal(false);
   private deleteTarget: HrQualificationDto | null = null;
 
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly handoff = inject(EmpHandoffService);
+
   constructor(
     private readonly api: ManageQualificationInfoService,
     private readonly i18n: I18nService,
@@ -131,7 +140,13 @@ export class ManageQualificationInfoComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
+    // Mở từ nút "Cập nhật" / "Thẻ nhân sự" của trang Tổng hợp thông tin nhân viên -> tìm sẵn nhân viên đó
+    this.handoff.receive('/manage-qualification-info').pipe(takeUntilDestroyed(this.destroyRef)).subscribe((emp) => {
+      this.searchEmpId = emp.empId;
+      this.searchLocalName = '';
+      this.searchQualName = '';
+      this.search();
+    });
   }
 
   search(): void {
@@ -309,7 +324,7 @@ export class ManageQualificationInfoComponent implements OnInit {
       this.i18n.t('hrm.empinfo.qual.colGrade', 'Xếp loại'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.qualName, r.dateObtained, r.qualCardNo, r.qualInstitute,
+      i + 1, empIdCell(r.empId), r.localName, r.qualName, r.dateObtained, r.qualCardNo, r.qualInstitute,
       r.validityDate, r.qualGrade,
     ]);
 

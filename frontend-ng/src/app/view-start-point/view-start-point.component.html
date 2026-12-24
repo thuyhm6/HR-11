@@ -4,8 +4,9 @@
     <label class="form-label mb-0 small fw-semibold" for="vspSearchKeyword">
       {{ 'hr.viewContractByInsert.title.EMPIDANDLOCALNAME' | translate:'Mã nhân viên/Họ tên' }}
     </label>
-    <input nz-input id="vspSearchKeyword" class="vsp-search-input" [(ngModel)]="searchKeyword" name="vspSearchKeyword"
-           (keyup.enter)="searchEmployee()">
+    <app-emp-keyword-input inputId="vspSearchKeyword" class="vsp-search-input" [(ngModel)]="searchKeyword" name="vspSearchKeyword"
+           (picked)="loadEmployee($event.personId)"
+           (keyup.enter)="searchEmployee()"></app-emp-keyword-input>
     <button nz-button nzType="primary" [nzLoading]="searching()" (click)="searchEmployee()">
       <i class="bx bx-search"></i> {{ 'button.search' | translate:'Tra cứu' }}
     </button>
@@ -33,7 +34,7 @@
   <div class="col-xl-5">
     <nz-card [nzBodyStyle]="{ padding: '8px' }">
       <div class="small fw-semibold mb-1">{{ 'common.total' | translate:'Tổng' }}: {{ decisions().length }}</div>
-      <nz-table [nzData]="decisions()" [nzFrontPagination]="false" [nzShowPagination]="false" [nzLoading]="loading()"
+      <nz-table #qfTbl1 [nzData]="decisions()" [nzFrontPagination]="false" [nzShowPagination]="false" [nzLoading]="loading()"
                 [nzScroll]="{ x: '900px', y: 'calc(100vh - 300px)' }" nzSize="small" class="table-nowrap">
         <thead>
           <tr>
@@ -48,7 +49,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of decisions(); let i = index" class="vsp-row"
+          <tr *ngFor="let row of qfTbl1.data; let i = index" class="vsp-row"
               [class.vsp-row-active]="row.seq === selectedSeq()" (click)="selectDecision(row)">
             <td class="text-center">{{ i + 1 }}</td>
             <td class="text-center">{{ row.startDate }}</td>
@@ -181,7 +182,7 @@
 <nz-modal [nzVisible]="empPickerVisible()" [nzTitle]="'tempEmp.pickEmp' | translate:'Chọn nhân viên'" nzWidth="760px"
           [nzFooter]="null" (nzOnCancel)="closeEmpPicker()">
   <ng-container *nzModalContent>
-    <nz-table [nzData]="empCandidates()" [nzFrontPagination]="false" [nzShowPagination]="false"
+    <nz-table #qfTbl2 [nzData]="empCandidates()" [nzFrontPagination]="false" [nzShowPagination]="false"
               [nzScroll]="{ y: '400px' }" nzSize="small">
       <thead>
         <tr>
@@ -193,7 +194,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let e of empCandidates()" class="vsp-row" (click)="pickEmployee(e)">
+        <tr *ngFor="let e of qfTbl2.data" class="vsp-row" (click)="pickEmployee(e)">
           <td>{{ e.empId }}</td>
           <td>{{ e.localName }}</td>
           <td>{{ e.deptName }}</td>

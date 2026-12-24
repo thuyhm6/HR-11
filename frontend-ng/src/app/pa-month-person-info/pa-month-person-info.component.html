@@ -81,7 +81,7 @@
         <!-- Hạng mục tiêu chuẩn - chỉ hiển thị nếu có dữ liệu (giống bản gốc). -->
         <ng-container *ngIf="stub.standardItems?.length">
           <div class="vpmpi-section-title">{{ 'pa.monthPersonInfo.standardItems' | translate:'Hạng mục tiêu chuẩn' }}</div>
-          <nz-table [nzData]="stub.standardItems" [nzShowPagination]="false" nzSize="small" class="vpmpi-detail-table">
+          <nz-table noQuickFilter [nzData]="stub.standardItems" [nzShowPagination]="false" nzSize="small" class="vpmpi-detail-table">
             <thead>
               <tr>
                 <th>{{ 'pa.monthPersonInfo.itemName' | translate:'Hạng mục' }}</th>
@@ -98,7 +98,7 @@
         </ng-container>
 
         <!-- Bảng 3 cột: Chấm công / Lương / Khoản trừ. -->
-        <nz-table [nzData]="tripleRows(stub)" [nzShowPagination]="false" nzSize="small" class="vpmpi-triple-table">
+        <nz-table noQuickFilter [nzData]="tripleRows(stub)" [nzShowPagination]="false" nzSize="small" class="vpmpi-triple-table">
           <thead>
             <tr>
               <th colspan="2" class="text-center vpmpi-att-header">■ {{ 'pa.monthPersonInfo.attendanceItems' | translate:'Chi tiết chấm công' }}</th>

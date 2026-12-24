@@ -1,0 +1,18 @@
+﻿create table HR_TEMP_EMPTYPE
+(
+  temp_emptype  VARCHAR2(30),
+  job_tp        VARCHAR2(10),
+  descrip       VARCHAR2(40),
+  cpny_name     VARCHAR2(10),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  activity      NUMBER(1),
+  orderno       NUMBER(10),
+  transfer_flag VARCHAR2(1) not null
+)
+;
+comment on column HR_TEMP_EMPTYPE.transfer_flag
+  is 'Y是传送财务，N是不传送财务， T是可以用T社号传送财务。
+';
+create index EMP_TYPE_TEMP on HR_TEMP_EMPTYPE (CPNY_NAME, JOB_TP, TRANSFER_FLAG);
+

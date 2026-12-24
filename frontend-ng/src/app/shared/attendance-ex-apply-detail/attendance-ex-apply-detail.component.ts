@@ -8,6 +8,7 @@ import { I18nService } from '../../i18n/i18n.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { AttendanceExApplyDetail, AttendanceExApprovalItem, AttendanceExInfo } from './attendance-ex-apply-detail.model';
 
+import { TableQuickFilterDirective } from '../../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key đều dùng lại từ viewAttendanceEx.jsp bản gốc - đã có đủ trong 5 file messages*.properties. */
 const I18N_KEYS = [
   'ess.infoApply.check_error_attendance', 'ess.title.Title', 'public.title.qianzhe', 'ess.infoApply.in_order',
@@ -64,7 +65,7 @@ const AED_PRINT_CSS = `
 @Component({
   selector: 'app-attendance-ex-apply-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzTableModule, NzTagModule, NzInputModule, TranslatePipe],
+  imports: [TableQuickFilterDirective, CommonModule, FormsModule, NzTableModule, NzTagModule, NzInputModule, TranslatePipe],
   templateUrl: './attendance-ex-apply-detail.component.html',
   styleUrl: './attendance-ex-apply-detail.component.css',
 })

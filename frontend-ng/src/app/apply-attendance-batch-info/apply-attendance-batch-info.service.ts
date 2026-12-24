@@ -13,6 +13,11 @@ import { LeaveApplyDetail } from '../shared/leave-apply-detail/leave-apply-detai
 
 const API_BASE = '/ar/attendanceMintenance/api/leaveApply';
 const EXCEL_TEMPLATE_NAME = 'AttendanceApply_add_Template';
+/**
+ * File mẫu gốc dự án Hanwha_HTSV (templates/HTSV/AttendanceApply_add.xlsx, có sheet TemplateCode + dropdown danh mục).
+ * Import vẫn gọi endpoint cũ - backend tự nhận dạng file theo mẫu gốc hoặc mẫu AttendanceApply_add_Template.
+ */
+const LEGACY_TEMPLATE_URL = '/sy/excel/api/legacyTemplate?file=AttendanceApply_add';
 
 /**
  * Service dùng chung cho các trang nghỉ phép (component riêng của thư mục này đã bỏ - menu chuyển sang
@@ -81,7 +86,7 @@ export class ApplyAttendanceBatchInfoService {
   }
 
   downloadTemplateUrl(): string {
-    return `/sy/excel/api/downloadTemplate?templateName=${EXCEL_TEMPLATE_NAME}`;
+    return LEGACY_TEMPLATE_URL;
   }
 
   importExcel(file: File): Observable<SaveResult & { errors?: string[] }> {

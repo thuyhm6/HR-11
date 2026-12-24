@@ -1,0 +1,21 @@
+﻿create table ESS_OT_CODE_MAPPING
+(
+  ot_type_code    VARCHAR2(50) not null,
+  apply_type_code VARCHAR2(50) not null,
+  adjust_yn       VARCHAR2(50) not null,
+  ot_place_type   VARCHAR2(50) not null,
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  activity        NUMBER,
+  orderno         NUMBER,
+  teshu_yn        VARCHAR2(20) default 0,
+  yeban_yn        VARCHAR2(20) default 0,
+  description     VARCHAR2(40)
+)
+;
+comment on table ESS_OT_CODE_MAPPING
+  is '加班类型匹配表';
+create index IND_OT_MAPPING_2 on ESS_OT_CODE_MAPPING (APPLY_TYPE_CODE, TESHU_YN, ADJUST_YN, OT_PLACE_TYPE, YEBAN_YN);
+

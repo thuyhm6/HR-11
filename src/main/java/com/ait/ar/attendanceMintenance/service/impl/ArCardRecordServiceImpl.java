@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
@@ -173,10 +172,8 @@ public class ArCardRecordServiceImpl implements ArCardRecordService {
         return result;
     }
 
-    private static final String DEVICE_DRIVER = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
-    private static final String DEVICE_URL    = "jdbc:sqlserver://10.43.7.249\\WISENETACS:1433;databaseName=WACS;encrypt=false";
-    private static final String DEVICE_USER   = "hrsystem";
-    private static final String DEVICE_PASS   = "5tkatjd!";
+    @Autowired
+    private ArDeviceDbConnector deviceDb;
 
     private static final DateTimeFormatter SWIPE_FMT   = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm");
     private static final DateTimeFormatter AR_DATE_FMT  = DateTimeFormatter.ofPattern("yyyy/MM/dd");
@@ -207,8 +204,7 @@ public class ArCardRecordServiceImpl implements ArCardRecordService {
                    + "   AND DATEADD(mi, DATEDIFF(mi, GETUTCDATE(), GETDATE()), E.OccuredDateTime) <= ?";
 
         try {
-            Class.forName(DEVICE_DRIVER);
-            try (Connection conn = DriverManager.getConnection(DEVICE_URL, DEVICE_USER, DEVICE_PASS);
+            try (Connection conn = deviceDb.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
 
                 ps.setString(1, fromDatetime);
@@ -280,10 +276,6 @@ public class ArCardRecordServiceImpl implements ArCardRecordService {
             result.put("notFound", notFound);
             result.put("message", "Hoàn tất: " + imported + " bản ghi mới, " + skipped + " bỏ qua (trùng), " + notFound + " không tìm thấy nhân viên.");
 
-        } catch (ClassNotFoundException e) {
-            log.error("[importFromDevice] Không tìm thấy driver SQL Server", e);
-            result.put("success", false);
-            result.put("message", "Không tìm thấy driver kết nối SQL Server.");
         } catch (Exception e) {
             log.error("[importFromDevice] Lỗi kết nối hoặc xử lý dữ liệu", e);
             result.put("success", false);

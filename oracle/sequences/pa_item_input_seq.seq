@@ -1,0 +1,7 @@
+﻿create sequence PA_ITEM_INPUT_SEQ
+minvalue 1
+maxvalue 9999999
+start with 11451
+increment by 1
+cache 20;
+

@@ -1,0 +1,63 @@
+﻿create table PA_GRADE_HAOFENG
+(
+  seq                 VARCHAR2(8) not null,
+  cpny_id             VARCHAR2(8) not null,
+  post_family         VARCHAR2(30),
+  post_grade_no       VARCHAR2(20) not null,
+  pay_step            VARCHAR2(20) not null,
+  start_month         VARCHAR2(6),
+  end_month           VARCHAR2(6),
+  base_pay            NUMBER(20,2),
+  base_allowance      NUMBER(20,2),
+  grade_allowance     NUMBER(20,2),
+  operating_allowance NUMBER(20,2),
+  activity            CHAR(1) default 1,
+  create_date         DATE,
+  created_ip          VARCHAR2(20),
+  created_by          VARCHAR2(20),
+  update_date         DATE,
+  updated_ip          VARCHAR2(20),
+  updated_by          VARCHAR2(20)
+)
+;
+comment on table PA_GRADE_HAOFENG
+  is '号俸管理表DL  SH  NJ   HZ';
+comment on column PA_GRADE_HAOFENG.seq
+  is 'SEQ';
+comment on column PA_GRADE_HAOFENG.cpny_id
+  is '法人';
+comment on column PA_GRADE_HAOFENG.post_family
+  is '职群  14015812';
+comment on column PA_GRADE_HAOFENG.post_grade_no
+  is '职级  14015578';
+comment on column PA_GRADE_HAOFENG.pay_step
+  is '号俸  14016325';
+comment on column PA_GRADE_HAOFENG.start_month
+  is '开始月';
+comment on column PA_GRADE_HAOFENG.end_month
+  is '结束月';
+comment on column PA_GRADE_HAOFENG.base_pay
+  is '基本工资';
+comment on column PA_GRADE_HAOFENG.base_allowance
+  is '基本津贴';
+comment on column PA_GRADE_HAOFENG.grade_allowance
+  is '级别津贴';
+comment on column PA_GRADE_HAOFENG.operating_allowance
+  is '营业津贴';
+comment on column PA_GRADE_HAOFENG.activity
+  is '1 启用  0 禁用';
+comment on column PA_GRADE_HAOFENG.create_date
+  is '创建日期';
+comment on column PA_GRADE_HAOFENG.created_ip
+  is '创建IP';
+comment on column PA_GRADE_HAOFENG.created_by
+  is '创建人';
+comment on column PA_GRADE_HAOFENG.update_date
+  is '更新日期';
+comment on column PA_GRADE_HAOFENG.updated_ip
+  is '更新IP';
+comment on column PA_GRADE_HAOFENG.updated_by
+  is '更新人';
+alter table PA_GRADE_HAOFENG
+  add constraint PK_PA_GRADE_HAOFENG_B primary key (SEQ);
+

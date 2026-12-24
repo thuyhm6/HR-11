@@ -1,0 +1,10 @@
+.vietp-file-errors {
+  max-height: 200px;
+  overflow-y: auto;
+  padding-left: 20px;
+  color: #cf1322;
+}
+
+.vietp-row-error > td {
+  background-color: #fff1f0;
+}

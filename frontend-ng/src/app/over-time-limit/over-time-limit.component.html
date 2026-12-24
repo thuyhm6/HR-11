@@ -1,0 +1,166 @@
+<div class="row">
+  <div class="col-12">
+    <!-- Điều kiện tìm kiếm -->
+    <nz-card class="mb-3 sticky-filter-card">
+      <form class="row g-3 align-items-end" (ngSubmit)="search()">
+        <div class="col-md-3">
+          <label class="form-label" for="votl-keyword">{{ 'essDept.keyword' | translate:'Mã nhân viên / Họ tên' }}</label>
+          <app-emp-keyword-input inputId="votl-keyword" [(ngModel)]="keyword" name="keyword"
+                 [placeholder]="'vdp.search.empKeyword.placeholder' | translate:'Nhập mã hoặc họ tên'"></app-emp-keyword-input>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ 'essDept.dept' | translate:'Phòng ban' }}</label>
+          <nz-tree-select class="w-100" id="votl-deptNos" [nzNodes]="deptNodes()" [(ngModel)]="deptNos" name="deptNos"
+                          nzCheckable nzShowSearch nzAllowClear
+                          [nzPlaceHolder]="'vdp.search.dept.placeholder' | translate:'Chọn phòng ban'"
+                          nzDropdownClassName="votl-dept-tree-dropdown"></nz-tree-select>
+          <div *ngIf="deptTreeErrorMessage()" class="text-danger small mt-1">{{ deptTreeErrorMessage() }}</div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'essDept.empGroup' | translate:'Nhóm nhân viên' }}</label>
+          <nz-select class="w-100" id="votl-postFamily" [(ngModel)]="postFamily" name="postFamily" nzAllowClear nzShowSearch
+                     [nzPlaceHolder]="'common.all' | translate:'Tất cả'">
+            <nz-option *ngFor="let c of postFamilyOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'ar.overTimeLimit.otLimit40' | translate:'Khóa tăng ca 40 giờ' }}</label>
+          <nz-select class="w-100" id="votl-searchOtLimit" [(ngModel)]="searchOtLimit" name="searchOtLimit">
+            <nz-option nzValue="" [nzLabel]="'common.all' | translate:'Tất cả'"></nz-option>
+            <nz-option nzValue="1" [nzLabel]="'common.yes' | translate:'Có'"></nz-option>
+            <nz-option nzValue="0" [nzLabel]="'common.no' | translate:'Không'"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'ar.overTimeLimit.otLimit300' | translate:'Khóa tăng ca 300 giờ' }}</label>
+          <nz-select class="w-100" id="votl-searchOtLimit100" [(ngModel)]="searchOtLimit100" name="searchOtLimit100">
+            <nz-option nzValue="" [nzLabel]="'common.all' | translate:'Tất cả'"></nz-option>
+            <nz-option nzValue="1" [nzLabel]="'common.yes' | translate:'Có'"></nz-option>
+            <nz-option nzValue="0" [nzLabel]="'common.no' | translate:'Không'"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'ar.overTimeLimit.otMonthGte' | translate:'Giờ tăng ca tháng này >=' }}</label>
+          <nz-input-number class="w-100" id="votl-otTotalMonth" [(ngModel)]="otTotalMonth" name="otTotalMonth"
+                           [nzMin]="0" [nzStep]="1"></nz-input-number>
+        </div>
+        <div class="col-md-10 d-flex align-items-end gap-2 flex-wrap">
+          <button nz-button nzType="primary" type="submit" id="votl-btn-search" [nzLoading]="loading()">
+            <i class="bx bx-search"></i> {{ 'essDept.search' | translate:'Tra cứu' }}
+          </button>
+          <button nz-button type="button" id="votl-btn-template" (click)="downloadTemplate()">
+            <i class="bx bx-download"></i> {{ 'common.downloadTemplate' | translate:'Tải File Mẫu' }}
+          </button>
+          <button nz-button type="button" id="votl-btn-import" [nzLoading]="importing()" (click)="votlFile.click()">
+            <i class="bx bx-import"></i> {{ 'common.importExcel' | translate:'Import Excel' }}
+          </button>
+          <input #votlFile type="file" class="d-none" accept=".xlsx,.xls" (change)="onImportFile($event)">
+          <button nz-button nzType="primary" type="button" id="votl-btn-save" [nzLoading]="saving()" (click)="save()">
+            <i class="bx bx-save"></i> {{ 'common.save' | translate:'Lưu' }}
+          </button>
+          <button nz-button type="button" class="votl-btn-export" id="votl-btn-export" (click)="exportExcel()">
+            <i class="bx bx-export"></i> {{ 'common.exportExcel' | translate:'Xuất Excel' }}
+          </button>
+        </div>
+      </form>
+    </nz-card>
+
+    <!-- Áp dụng hàng loạt cho các dòng đã tick (khung "全部反应" bản gốc) -->
+    <nz-card class="mb-3" [nzTitle]="'ar.overTimeLimit.bulkTitle' | translate:'Áp dụng cho các dòng đã chọn'" nzSize="small">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-2">
+          <label class="form-label">{{ 'ar.overTimeLimit.otLimit40' | translate:'Khóa tăng ca 40 giờ' }}</label>
+          <nz-select class="w-100" id="votl-fillOtLimit" [(ngModel)]="fillOtLimit">
+            <nz-option nzValue="" [nzLabel]="'common.all' | translate:'Tất cả'"></nz-option>
+            <nz-option nzValue="1" [nzLabel]="'common.yes' | translate:'Có'"></nz-option>
+            <nz-option nzValue="0" [nzLabel]="'common.no' | translate:'Không'"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'ar.overTimeLimit.otLimit300' | translate:'Khóa tăng ca 300 giờ' }}</label>
+          <nz-select class="w-100" id="votl-fillOtLimit100" [(ngModel)]="fillOtLimit100">
+            <nz-option nzValue="" [nzLabel]="'common.all' | translate:'Tất cả'"></nz-option>
+            <nz-option nzValue="1" [nzLabel]="'common.yes' | translate:'Có'"></nz-option>
+            <nz-option nzValue="0" [nzLabel]="'common.no' | translate:'Không'"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-2">
+          <button nz-button type="button" id="votl-btn-applyAll" (click)="applyAll()">
+            <i class="bx bx-check-double"></i> {{ 'ar.overTimeLimit.applyAll' | translate:'Áp dụng tất cả' }}
+          </button>
+        </div>
+        <div class="col-md-3 ms-auto">
+          <input nz-input id="votl-quickSearch" [ngModel]="quickSearch()" (ngModelChange)="quickSearch.set($event)"
+                 [placeholder]="'ar.overTimeLimit.quickSearch' | translate:'Lọc nhanh trên danh sách'">
+        </div>
+      </div>
+    </nz-card>
+
+    <nz-card>
+      <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
+
+      <nz-table [nzData]="filteredRows()" [nzLoading]="loading()" [nzPageSize]="50" nzShowSizeChanger
+                [nzPageSizeOptions]="pageSizeOptions" [nzShowTotal]="votlTotalTpl"
+                class="table-nowrap votl-table" #votlTable>
+        <thead>
+          <tr>
+            <th rowspan="2" class="votl-col-check" [nzChecked]="allChecked()" [nzIndeterminate]="indeterminate()"
+                (nzCheckedChange)="onAllChecked($event)"></th>
+            <th rowspan="2" class="text-center">{{ 'common.stt' | translate:'STT' }}</th>
+            <th rowspan="2" class="text-center">{{ 'common.empId' | translate:'Mã nhân viên' }}</th>
+            <th rowspan="2">{{ 'common.empName' | translate:'Họ tên' }}</th>
+            <th rowspan="2">{{ 'common.deptName' | translate:'Phòng ban' }}</th>
+            <th rowspan="2" class="text-center">{{ 'ar.overTimeLimit.otLimit40' | translate:'Khóa tăng ca 40 giờ' }}</th>
+            <th rowspan="2" class="text-center">{{ 'ar.overTimeLimit.otLimit300' | translate:'Khóa tăng ca 300 giờ' }}</th>
+            <th colspan="5" class="text-center">{{ 'ar.overTimeLimit.otAccumulated' | translate:'Tăng ca lũy kế' }}</th>
+            <th rowspan="2">{{ 'common.updater' | translate:'Người sửa' }}</th>
+            <th rowspan="2" class="text-center">{{ 'ar.overTimeLimit.updateDate' | translate:'Ngày sửa' }}</th>
+          </tr>
+          <tr>
+            <th class="text-center votl-num">{{ 'ar.overTimeLimit.thisYear' | translate:'Năm nay' }}</th>
+            <th class="text-center votl-num">{{ 'ar.overTimeLimit.thisMonth' | translate:'Tháng này' }}</th>
+            <th class="text-center votl-num">{{ 'ar.overTimeLimit.weekday' | translate:'Ngày thường' }}</th>
+            <th class="text-center votl-num">{{ 'ar.overTimeLimit.weekend' | translate:'Cuối tuần' }}</th>
+            <th class="text-center votl-num">{{ 'ar.overTimeLimit.holiday' | translate:'Ngày lễ' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="!loading() && votlTable.data.length === 0">
+            <td colspan="14" class="text-center text-muted">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
+          </tr>
+          <tr *ngFor="let row of votlTable.data; let i = index" [class.votl-row-checked]="isChecked(row)">
+            <td class="votl-col-check" [nzChecked]="isChecked(row)" (nzCheckedChange)="onItemChecked(row, $event)"></td>
+            <td class="text-center">{{ (votlTable.nzPageIndex - 1) * votlTable.nzPageSize + i + 1 }}</td>
+            <td class="text-center">{{ row.empId }}</td>
+            <td [attr.title]="row.localName || null">{{ row.localName }}</td>
+            <td [attr.title]="row.deptName || null">{{ row.deptName }}</td>
+            <td class="text-center">
+              <nz-select class="votl-flag-select" nzSize="small" [ngModel]="row.otLimit"
+                         (ngModelChange)="onLimitChange(row, 'otLimit', $event)">
+                <nz-option nzValue="1" [nzLabel]="'common.yes' | translate:'Có'"></nz-option>
+                <nz-option nzValue="0" [nzLabel]="'common.no' | translate:'Không'"></nz-option>
+              </nz-select>
+            </td>
+            <td class="text-center">
+              <nz-select class="votl-flag-select" nzSize="small" [ngModel]="row.otLimit100"
+                         (ngModelChange)="onLimitChange(row, 'otLimit100', $event)">
+                <nz-option nzValue="1" [nzLabel]="'common.yes' | translate:'Có'"></nz-option>
+                <nz-option nzValue="0" [nzLabel]="'common.no' | translate:'Không'"></nz-option>
+              </nz-select>
+            </td>
+            <td class="text-center votl-num">{{ fmtQty(row.otTotal) }}</td>
+            <td class="text-center votl-num">{{ fmtQty(row.otTotalMonth) }}</td>
+            <td class="text-center votl-num">{{ fmtQty(row.weekdayOtTotal) }}</td>
+            <td class="text-center votl-num">{{ fmtQty(row.weekendOtTotal) }}</td>
+            <td class="text-center votl-num">{{ fmtQty(row.holidayOtTotal) }}</td>
+            <td>{{ updaterText(row) }}</td>
+            <td class="text-center">{{ row.updateOtLimitDate }}</td>
+          </tr>
+        </tbody>
+        <ng-template #votlTotalTpl let-total>
+          {{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}
+        </ng-template>
+      </nz-table>
+    </nz-card>
+  </div>
+</div>

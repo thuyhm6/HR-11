@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzInputModule } from 'ng-zorro-antd/input';
@@ -7,11 +7,13 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
-import { ApproverInfo, EssBasicInfoDto, OtDateInfoMap } from './sst-ot-apply-info.model';
+import { ApproverInfo, EssBasicInfoDto, OtDateInfoMap, SstOtEditData } from './sst-ot-apply-info.model';
 import { SstOtApplyInfoService } from './sst-ot-apply-info.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService).
  *  sa.col.* tái dùng từ sst-apply-attendance (bảng người phê duyệt giống hệt cấu trúc cột). */
 const I18N_KEYS = [
@@ -27,6 +29,7 @@ const I18N_KEYS = [
   'essOt.stat.thisMonth', 'essOt.stat.weekday', 'essOt.stat.maxOt', 'essOt.stat.thisYear',
   'essOt.limited', 'essOt.unlimitedMonth', 'essOt.unlimitedYear',
   'sa.col.stt', 'sa.col.empId', 'sa.col.dept', 'sa.col.position',
+  'ess.applyEdit.resubmit', 'ess.applyEdit.confirm', 'ess.applyEdit.hint',
 ];
 
 /** otTypeCode='32' (nghỉ lễ/cuối tuần) mặc định OT tính từ giờ kết thúc ca +2h - đúng logic
@@ -46,7 +49,7 @@ const OT_LIMIT_YEAR_HOURS = 300;
 @Component({
   selector: 'app-sst-ot-apply-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -54,12 +57,19 @@ const OT_LIMIT_YEAR_HOURS = 300;
     NzButtonModule,
     NzDatePickerModule,
     NzCheckboxModule,
+    NzModalModule,
     TranslatePipe,
   ],
   templateUrl: './sst-ot-apply-info.component.html',
   styleUrl: './sst-ot-apply-info.component.css',
 })
 export class SstOtApplyInfoComponent implements OnInit {
+  /** Chế độ sửa (nhúng trong modal của trang Chi tiết tăng ca): có dữ liệu đơn cũ thì "Xin phép lại" sẽ xóa
+   *  đơn cũ và tạo đơn mới thay thế (/ess/infoApply/api/myOtApply/resubmit). */
+  readonly editData = input<SstOtEditData | null>(null);
+  /** Phát ra khi xin phép lại thành công - trang cha đóng modal và tải lại danh sách. */
+  readonly saved = output<void>();
+
   readonly basicInfo = signal<EssBasicInfoDto | null>(null);
 
   applyDate: Date | null = null;
@@ -91,16 +101,30 @@ export class SstOtApplyInfoComponent implements OnInit {
   private empId = '';
   private otTypeCode = '';
   private otLength = 0;
+  /** Giờ bắt đầu/kết thúc của đơn cũ - áp dụng 1 lần sau khi loadDateInfo() điền giờ mặc định theo ca. */
+  private pendingEditTimes: { from: Date | null; to: Date | null } | null = null;
 
   constructor(
     private readonly api: SstOtApplyInfoService,
     private readonly i18n: I18nService,
     private readonly message: NzMessageService,
+    private readonly modal: NzModalService,
   ) {}
+
+  get isEdit(): boolean {
+    return !!this.editData();
+  }
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
     this.applyDate = new Date();
+    const edit = this.editData();
+    if (edit) {
+      this.applyDate = this.parseDmy(edit.applyOtDate) ?? this.applyDate;
+      this.mealCheck = edit.deductYn === '1';
+      this.reason = edit.reason || '';
+      this.pendingEditTimes = { from: this.parseDt(edit.otFromTime), to: this.parseDt(edit.otToTime) };
+    }
     this.api.getBasicInfo().subscribe((data) => {
       this.basicInfo.set(data);
       this.personId = data?.personId || '';
@@ -137,7 +161,9 @@ export class SstOtApplyInfoComponent implements OnInit {
     const otApplyHour = this.otLength > 0 ? String(this.otLength) : '0';
     if (this.otLength <= 0) { this.message.warning(t('essOt.msg.hoursMustBePositive', 'Số giờ tăng ca phải lớn hơn 0.')); return; }
 
-    if (this.otLimitEnabled() && this.otLength + this.otTotalMonth() > OT_LIMIT_MONTH_HOURS) {
+    // Chế độ sửa: tổng giờ tháng/năm đang tính cả đơn cũ nên bỏ qua kiểm tra giới hạn ở client - backend kiểm tra
+    // lại sau khi đã xóa đơn cũ (validateOtHourLimits trong cùng transaction).
+    if (!this.isEdit && this.otLimitEnabled() && this.otLength + this.otTotalMonth() > OT_LIMIT_MONTH_HOURS) {
       this.message.warning(
         t('essOt.msg.monthLimitExceeded', 'Tổng tăng ca tháng này sẽ là {0}h, vượt quá giới hạn {1}h!')
           .replace('{0}', (this.otLength + this.otTotalMonth()).toFixed(1))
@@ -145,7 +171,7 @@ export class SstOtApplyInfoComponent implements OnInit {
       );
       return;
     }
-    if (this.otLimit100Enabled() && this.otLength + this.otTotalYear() > OT_LIMIT_YEAR_HOURS) {
+    if (!this.isEdit && this.otLimit100Enabled() && this.otLength + this.otTotalYear() > OT_LIMIT_YEAR_HOURS) {
       this.message.warning(
         t('essOt.msg.yearLimitExceeded', 'Tổng tăng ca năm nay sẽ là {0}h, vượt quá giới hạn {1}h!')
           .replace('{0}', (this.otLength + this.otTotalYear()).toFixed(1))
@@ -154,10 +180,23 @@ export class SstOtApplyInfoComponent implements OnInit {
       return;
     }
 
-    this.submitting.set(true);
-    this.api
-      .save({
-        applyNo: '',
+    const edit = this.editData();
+    if (edit) {
+      this.modal.confirm({
+        nzTitle: t('ess.applyEdit.resubmit', 'Xin phép lại'),
+        nzContent: t('ess.applyEdit.confirm', 'Đơn cũ sẽ bị xóa và thay thế bằng đơn mới này. Tiếp tục?'),
+        nzOnOk: () => this.doSubmit(otApplyHour, edit.applyNo),
+      });
+      return;
+    }
+    this.doSubmit(otApplyHour, '');
+  }
+
+  /** oldApplyNo rỗng = xin mới (/overtime/save); có giá trị = xin phép lại thay đơn cũ (/myOtApply/resubmit). */
+  private doSubmit(otApplyHour: string, oldApplyNo: string): void {
+    const t = (key: string, fallback: string) => this.i18n.t(key, fallback);
+    const payload = {
+        applyNo: oldApplyNo,
         personId: this.personId,
         localName: this.localName,
         empId: this.empId,
@@ -169,12 +208,18 @@ export class SstOtApplyInfoComponent implements OnInit {
         otApplyHour,
         applyOtRemark: this.reason,
         deductYn: this.mealCheck ? '1' : '0',
-      })
+    };
+    this.submitting.set(true);
+    (oldApplyNo ? this.api.resubmit(payload) : this.api.save(payload))
       .subscribe({
         next: (res) => {
           this.submitting.set(false);
           if (res?.success) {
             this.message.success(res.message || t('essOt.msg.submitSuccess', 'Xin tăng ca thành công!'));
+            if (oldApplyNo) {
+              this.saved.emit();
+              return;
+            }
             this.resetForm();
           } else {
             this.message.error(res?.error || t('essOt.msg.submitError', 'Lỗi khi gửi đơn!'));
@@ -234,6 +279,12 @@ export class SstOtApplyInfoComponent implements OnInit {
         } else {
           if (shiftStartDt) this.otFromTime = shiftStartDt;
           if (shiftEndDt) this.otToTime = shiftEndDt;
+        }
+        // Chế độ sửa: lần tải đầu giữ nguyên giờ của đơn cũ thay vì giờ mặc định theo ca
+        if (this.pendingEditTimes) {
+          if (this.pendingEditTimes.from) this.otFromTime = this.pendingEditTimes.from;
+          if (this.pendingEditTimes.to) this.otToTime = this.pendingEditTimes.to;
+          this.pendingEditTimes = null;
         }
 
         this.otTotalMonth.set(Number(d.OT_TOTAIL_MONTH) || 0);
@@ -323,6 +374,11 @@ export class SstOtApplyInfoComponent implements OnInit {
     if (!match) return null;
     const [, y, mo, d, h, mi] = match;
     return new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi));
+  }
+
+  private parseDmy(value: string | null | undefined): Date | null {
+    const m = (value || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    return m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])) : null;
   }
 
   private formatYmd(d: Date | null): string {

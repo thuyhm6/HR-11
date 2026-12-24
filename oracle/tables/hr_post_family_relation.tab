@@ -1,0 +1,19 @@
+﻿create table HR_POST_FAMILY_RELATION
+(
+  seq         VARCHAR2(20) not null,
+  cpny_id     VARCHAR2(20),
+  post_family VARCHAR2(20),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    CHAR(1)
+)
+;
+comment on table HR_POST_FAMILY_RELATION
+  is '法人职群关联';
+alter table HR_POST_FAMILY_RELATION
+  add constraint PK_HR_POST_FAMILY_RELATION primary key (SEQ);
+alter table HR_POST_FAMILY_RELATION
+  add constraint UQ_HR_POST_FAMILY_RELATION unique (CPNY_ID, POST_FAMILY);
+

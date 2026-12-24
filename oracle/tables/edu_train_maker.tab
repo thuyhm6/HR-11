@@ -1,0 +1,39 @@
+﻿create table EDU_TRAIN_MAKER
+(
+  maker_no         NUMBER not null,
+  apply_no         NUMBER not null,
+  maker_person_id  VARCHAR2(30) not null,
+  maker_local_name VARCHAR2(60),
+  apply_flag       NUMBER default 1,
+  create_date      DATE,
+  created_by       VARCHAR2(30),
+  created_ip       VARCHAR2(30),
+  update_date      DATE,
+  updated_by       VARCHAR2(30),
+  updated_ip       VARCHAR2(30),
+  activity         NUMBER default 1,
+  cpny_id          VARCHAR2(30),
+  vetoed_reason    NVARCHAR2(1000),
+  confirm_flag     NUMBER default 1,
+  maker_level      NUMBER
+)
+;
+comment on table EDU_TRAIN_MAKER
+  is '课程决裁表';
+comment on column EDU_TRAIN_MAKER.apply_no
+  is '课程申请表外键';
+comment on column EDU_TRAIN_MAKER.maker_person_id
+  is '决裁者personid';
+comment on column EDU_TRAIN_MAKER.maker_local_name
+  is '决裁者姓名';
+comment on column EDU_TRAIN_MAKER.apply_flag
+  is '决裁标识(未决裁:1, 决裁通过:2, 否决:0)';
+comment on column EDU_TRAIN_MAKER.vetoed_reason
+  is '否决原因';
+comment on column EDU_TRAIN_MAKER.confirm_flag
+  is '培训担当确认标识(未确认:1, 确认:2)';
+comment on column EDU_TRAIN_MAKER.maker_level
+  is '(多个决裁者, 插入最高等级的决裁者等级, 其他人都为0)';
+alter table EDU_TRAIN_MAKER
+  add constraint PK_EDU_TRAIN_MAKER primary key (MAKER_NO);
+

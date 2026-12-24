@@ -1,0 +1,61 @@
+<!-- Modal Thêm mới / Cập nhật -->
+<nz-modal [nzVisible]="modalVisible()" [nzTitle]="modalTitle()" nzWidth="700px"
+          (nzOnCancel)="close()" (nzOnOk)="save()" [nzOkLoading]="saving()"
+          [nzOkText]="'common.save' | translate:'Lưu'" [nzCancelText]="'common.close' | translate:'Đóng'">
+  <ng-container *nzModalContent>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.workexp.employee' | translate:'Nhân viên' }} <span class="text-danger">*</span></label>
+        <!-- Chỉ cho đổi nhân viên khi thêm mới - xem giải thích ở component (mapper update() không ghi PERSON_ID). -->
+        <ng-container *ngIf="isNew(); else wefEmpReadonly">
+          <input nz-input [ngModel]="empKeyword" (ngModelChange)="onEmpKeywordChange($event)"
+                 [nzAutocomplete]="wefEmpAuto" [placeholder]="'hrm.empinfo.workexp.selectEmp' | translate:'Chọn nhân viên...'">
+          <nz-autocomplete #wefEmpAuto>
+            <nz-auto-option *ngFor="let opt of empOptions()" [nzValue]="opt" [nzLabel]="opt.empId + ' - ' + opt.localName">
+              {{ opt.empId }} - {{ opt.localName }} <small class="text-muted">({{ opt.deptName }})</small>
+            </nz-auto-option>
+          </nz-autocomplete>
+        </ng-container>
+        <ng-template #wefEmpReadonly>
+          <input nz-input [ngModel]="employeeDisplay" readonly>
+        </ng-template>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.workexp.companyName' | translate:'Tên công ty' }} <span class="text-danger">*</span></label>
+        <input nz-input [(ngModel)]="form.cpnyName">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.workexp.deptName' | translate:'Bộ phận' }}</label>
+        <input nz-input [(ngModel)]="form.deptName">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.workexp.position' | translate:'Vị trí' }}</label>
+        <input nz-input [(ngModel)]="form.position">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.workexp.startDate' | translate:'Từ ngày' }}</label>
+        <input nz-input [(ngModel)]="form.startDate" placeholder="MM/YYYY" maxlength="7">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.workexp.endDate' | translate:'Đến ngày' }}</label>
+        <input nz-input [(ngModel)]="form.endDate" placeholder="MM/YYYY" maxlength="7">
+      </div>
+      <div class="col-12">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.workexp.duty' | translate:'Nhiệm vụ' }}</label>
+        <textarea nz-input [(ngModel)]="form.duty" rows="2"></textarea>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.workexp.payYear' | translate:'Mức lương' }}</label>
+        <input nz-input [(ngModel)]="form.payYear">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.workexp.resignReason' | translate:'Lý do nghỉ' }}</label>
+        <input nz-input [(ngModel)]="form.resignReason">
+      </div>
+      <div class="col-12">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.workexp.remark' | translate:'Ghi chú' }}</label>
+        <textarea nz-input [(ngModel)]="form.remark" rows="2"></textarea>
+      </div>
+    </div>
+  </ng-container>
+</nz-modal>

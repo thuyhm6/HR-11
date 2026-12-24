@@ -1,0 +1,31 @@
+﻿create table HR_EMPLOYEE_LEFT_INFO
+(
+  person_id      VARCHAR2(20),
+  date_left      VARCHAR2(20),
+  remark         VARCHAR2(3000),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  created_ip     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  updated_ip     VARCHAR2(20),
+  activity       NUMBER(1),
+  confirm_date   DATE,
+  confirm_by     VARCHAR2(20),
+  confirm_ip     VARCHAR2(30),
+  trans_resource VARCHAR2(30)
+)
+;
+comment on table HR_EMPLOYEE_LEFT_INFO
+  is '正式工离职信息（partner）';
+comment on column HR_EMPLOYEE_LEFT_INFO.person_id
+  is 'SEQ';
+comment on column HR_EMPLOYEE_LEFT_INFO.date_left
+  is '离职日期';
+comment on column HR_EMPLOYEE_LEFT_INFO.remark
+  is '备注';
+comment on column HR_EMPLOYEE_LEFT_INFO.confirm_ip
+  is '创建者的ip地址';
+comment on column HR_EMPLOYEE_LEFT_INFO.trans_resource
+  is '发令原因（公司、个人）';
+

@@ -7,6 +7,12 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { EduActionResult, EduFile, EduFileApplyType } from './edu-common.model';
 import { EduCommonService } from './edu-common.service';
 
+/** API upload/xóa file của phân hệ khác (vd hồ sơ nhân viên) - truyền qua [fileApi] để dùng lại ô đính kèm này. */
+export interface FileAttachApi {
+  uploadFiles(applyType: string, applyNo: string, files: File[]): Observable<EduActionResult>;
+  deleteFiles(applyType: string, applyNo: string, fileNos: string[]): Observable<EduActionResult>;
+}
+
 /**
  * Ô "file đính kèm" dùng chung cho Đơn vị đào tạo / Hợp đồng đào tạo / Kế hoạch đào tạo (thay uploadAttDialog_new +
  * deleteAttList* của bản JSP). File mới chọn và file cũ đánh dấu xóa chỉ được gửi lên khi form cha lưu thành công:
@@ -52,7 +58,9 @@ import { EduCommonService } from './edu-common.service';
   `],
 })
 export class EduFileAttachComponent implements OnChanges {
-  @Input({ required: true }) applyType!: EduFileApplyType;
+  @Input({ required: true }) applyType!: EduFileApplyType | string;
+  /** null = API file của module Đào tạo. */
+  @Input() fileApi: FileAttachApi | null = null;
   @Input() files: EduFile[] = [];
   @Input() readonly = false;
 
@@ -102,9 +110,10 @@ export class EduFileAttachComponent implements OnChanges {
   commit(applyNo: string): Observable<EduActionResult> {
     if (!this.hasChanges) return of({ success: true, message: '' });
     const failIfNeeded = (res: EduActionResult) => (res.success ? of(res) : throwError(() => ({ error: res })));
+    const api: FileAttachApi = this.fileApi ?? this.api;
     return concat(
-      this.api.deleteFiles(this.applyType, applyNo, Array.from(this.deletedNos())).pipe(switchMap(failIfNeeded)),
-      this.api.uploadFiles(this.applyType, applyNo, this.pending()).pipe(switchMap(failIfNeeded)),
+      api.deleteFiles(this.applyType, applyNo, Array.from(this.deletedNos())).pipe(switchMap(failIfNeeded)),
+      api.uploadFiles(this.applyType, applyNo, this.pending()).pipe(switchMap(failIfNeeded)),
     ).pipe(last());
   }
 }

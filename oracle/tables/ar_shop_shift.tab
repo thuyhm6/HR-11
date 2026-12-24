@@ -1,0 +1,135 @@
+﻿create table AR_SHOP_SHIFT
+(
+  seq                        NUMBER not null,
+  person_id                  VARCHAR2(20),
+  ar_date_str                VARCHAR2(10),
+  shift_from_time            VARCHAR2(20),
+  shift_to_time              VARCHAR2(20),
+  minus_length               VARCHAR2(20),
+  item_no                    VARCHAR2(20),
+  create_date                DATE,
+  created_by                 VARCHAR2(20),
+  created_ip                 VARCHAR2(30),
+  update_date                DATE,
+  updated_by                 VARCHAR2(20),
+  updated_ip                 VARCHAR2(30),
+  activity                   NUMBER(1) default 0,
+  confirm_date               DATE,
+  confirmd_by                VARCHAR2(20),
+  confirmd_ip                VARCHAR2(30),
+  confirm_from_time          VARCHAR2(20),
+  confirm_to_time            VARCHAR2(20),
+  confirm_minus_length       VARCHAR2(20),
+  confirm_item_no            VARCHAR2(20),
+  final_confirm_date         DATE,
+  final_confirmd_ip          VARCHAR2(30),
+  final_confirm_from_time    VARCHAR2(20),
+  final_confirm_to_time      VARCHAR2(20),
+  final_confirm_minus_length VARCHAR2(20),
+  final_confirm_item_no      VARCHAR2(20),
+  working_hour               VARCHAR2(20),
+  remark                     VARCHAR2(3000),
+  allowance                  VARCHAR2(20),
+  tengxun_ot                 VARCHAR2(20),
+  final_confirmd_by          VARCHAR2(30),
+  p_activity_fee             VARCHAR2(30),
+  p_shop_sub                 VARCHAR2(30),
+  p_health_bt                VARCHAR2(30),
+  p_pinzhi_bt                VARCHAR2(30),
+  p_zhiwu_bt                 VARCHAR2(30),
+  p_shengchan_bt             VARCHAR2(30),
+  p_spcialshop_sub           VARCHAR2(30),
+  p_multifunctional_sub      VARCHAR2(30),
+  lunch_allowance            VARCHAR2(30),
+  p_gaowen_bt                VARCHAR2(30),
+  p_lengdong_bt              VARCHAR2(30),
+  p_yebu_bt                  VARCHAR2(30)
+)
+;
+comment on table AR_SHOP_SHIFT
+  is '店铺员工排版';
+comment on column AR_SHOP_SHIFT.seq
+  is 'SEQ';
+comment on column AR_SHOP_SHIFT.person_id
+  is 'SEQ';
+comment on column AR_SHOP_SHIFT.ar_date_str
+  is '考勤日期 YYYY.MM.DD';
+comment on column AR_SHOP_SHIFT.shift_from_time
+  is '上班时间';
+comment on column AR_SHOP_SHIFT.shift_to_time
+  is '下班时间';
+comment on column AR_SHOP_SHIFT.minus_length
+  is '班次相减';
+comment on column AR_SHOP_SHIFT.item_no
+  is '考勤类型';
+comment on column AR_SHOP_SHIFT.created_ip
+  is '创建者的ip地址';
+comment on column AR_SHOP_SHIFT.updated_ip
+  is '变更者的ip地址';
+comment on column AR_SHOP_SHIFT.activity
+  is '1:已生效，0：待确认 ，2：审批中';
+comment on column AR_SHOP_SHIFT.confirm_date
+  is '确认时间';
+comment on column AR_SHOP_SHIFT.confirmd_by
+  is '确认者';
+comment on column AR_SHOP_SHIFT.confirmd_ip
+  is '确认者的ip地址';
+comment on column AR_SHOP_SHIFT.confirm_from_time
+  is '确认上班时间';
+comment on column AR_SHOP_SHIFT.confirm_to_time
+  is '确认下班时间';
+comment on column AR_SHOP_SHIFT.confirm_minus_length
+  is '确认考勤   班次相减';
+comment on column AR_SHOP_SHIFT.confirm_item_no
+  is '确认考勤';
+comment on column AR_SHOP_SHIFT.final_confirm_date
+  is '最终确认时间';
+comment on column AR_SHOP_SHIFT.final_confirmd_ip
+  is '最终确认者的ip地址';
+comment on column AR_SHOP_SHIFT.final_confirm_from_time
+  is '最终确认上班时间';
+comment on column AR_SHOP_SHIFT.final_confirm_to_time
+  is '最终确认下班时间';
+comment on column AR_SHOP_SHIFT.final_confirm_minus_length
+  is '最终确认考勤   班次相减';
+comment on column AR_SHOP_SHIFT.final_confirm_item_no
+  is '最终确认考勤';
+comment on column AR_SHOP_SHIFT.working_hour
+  is '工作时长';
+comment on column AR_SHOP_SHIFT.remark
+  is '备注';
+comment on column AR_SHOP_SHIFT.allowance
+  is '收银津贴';
+comment on column AR_SHOP_SHIFT.tengxun_ot
+  is '腾讯加班';
+comment on column AR_SHOP_SHIFT.final_confirmd_by
+  is '最终确认确认人';
+comment on column AR_SHOP_SHIFT.p_activity_fee
+  is '活动费(没用)';
+comment on column AR_SHOP_SHIFT.p_shop_sub
+  is '店铺补助(没用)';
+comment on column AR_SHOP_SHIFT.p_health_bt
+  is '卫生补贴(没用)';
+comment on column AR_SHOP_SHIFT.p_pinzhi_bt
+  is '品质津贴(没用)';
+comment on column AR_SHOP_SHIFT.p_zhiwu_bt
+  is '职务津贴(没用)';
+comment on column AR_SHOP_SHIFT.p_shengchan_bt
+  is '生产津贴(没用)';
+comment on column AR_SHOP_SHIFT.p_spcialshop_sub
+  is '"特殊店铺补助
+(没用)';
+comment on column AR_SHOP_SHIFT.p_multifunctional_sub
+  is '多功能技师补助';
+comment on column AR_SHOP_SHIFT.lunch_allowance
+  is '餐补(没用)';
+comment on column AR_SHOP_SHIFT.p_gaowen_bt
+  is '高温津贴确认(没用)';
+comment on column AR_SHOP_SHIFT.p_lengdong_bt
+  is '冷冻补贴(没用)';
+comment on column AR_SHOP_SHIFT.p_yebu_bt
+  is '夜补奖金(没用)';
+create unique index UQ_AR_SHOP_SHIFT on AR_SHOP_SHIFT (PERSON_ID, AR_DATE_STR);
+alter table AR_SHOP_SHIFT
+  add constraint PK_AR_SHOP_SHIFT primary key (SEQ);
+

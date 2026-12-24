@@ -87,7 +87,6 @@ export class EduTrainCostComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {

@@ -9,7 +9,6 @@ import com.ait.hrm.empinfo.model.HrEmergencyAddress;
 import com.ait.hrm.empinfo.model.HrFamily;
 import com.ait.hrm.empinfo.model.HrPunishment;
 import com.ait.hrm.empinfo.model.HrReward;
-import com.ait.hrm.empinfo.model.HrSpecialMatter;
 import com.ait.hrm.empinfo.service.HrAddressMattersService;
 import com.ait.hrm.empinfo.service.HrEducationService;
 import com.ait.hrm.empinfo.service.HrEmergencyAddressService;
@@ -20,13 +19,9 @@ import com.ait.hrm.empinfo.service.HrExpInsideService;
 import com.ait.hrm.empinfo.service.HrPhotoImportService;
 import com.ait.hrm.empinfo.service.HrPunishmentService;
 import com.ait.hrm.empinfo.service.HrRewardService;
-import com.ait.hrm.empinfo.service.HrSpecialMatterService;
-import com.ait.sy.sys.dto.DataTablesRequest;
-import com.ait.sy.sys.dto.DataTablesResponse;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import jakarta.servlet.http.HttpServletResponse;
-import com.ait.sy.sys.service.HrAuthenticationService.HrUserInfo;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,9 +47,6 @@ import java.util.List;
 @RequestMapping("/hrm/empinfo")
 public class HrEmpinfoController {
     private static final Logger log = LoggerFactory.getLogger(HrEmpinfoController.class);
-
-    @Autowired
-    private HrSpecialMatterService hrSpecialMatterService;
 
     @Autowired
     private HrPersonalInfoService hrPersonalInfoService;
@@ -95,91 +87,8 @@ public class HrEmpinfoController {
     // Trang hrm/empinfo/viewPersonalInfo (JSP dự án HTSV) đã được chuyển sang Angular route
     // /view-personal-info - API riêng nằm ở HrPersonalInfoViewController (/api/personalInfoView/**).
 
-    // Trang Thymeleaf viewTempEmpInfoList.html đã được thay bằng Angular route /view-temp-emp-info-list
-    // (GET /export cũ trỏ tới view hrm/empinfo/exportFemaleEmployees không tồn tại trong repo - đã bỏ,
-    // trang Angular xuất Excel client-side qua POST /female-employees, xem ViewTempEmpInfoListComponent)
-
-    /**
-     * API lấy thông tin chi tiết nhân viên theo specialNo
-     */
-    @GetMapping("/specialMatter/{specialNo}")
-    @ResponseBody
-    public ResponseEntity<?> getSpecialMatterById(@PathVariable String specialNo, HttpSession session) {
-
-        try {
-            HrSpecialMatter employee = hrSpecialMatterService.getSpecialMatterById(specialNo);
-            if (employee == null) {
-                return ResponseEntity.status(404).body("Không tìm thấy thông tin");
-            }
-            return ResponseEntity.ok(employee);
-        } catch (Exception e) {
-            return ResponseEntity.status(500).body("Loi he thong. Vui long thu lai.");
-        }
-    }
-
-    /**
-     * API cập nhật thông tin nhân viên
-     */
-    @PostMapping("/specialMatter/update")
-    @ResponseBody
-    public ResponseEntity<?> updateSpecialMatter(@RequestBody HrSpecialMatter employee, HttpSession session) {
-
-        try {
-            // Cập nhật thông tin người cập nhật (handled by Mapper)
-
-            // Gọi service để cập nhật
-            boolean success = hrSpecialMatterService.updateSpecialMatter(employee);
-
-            if (success) {
-                return ResponseEntity.ok("Cập nhật thành công");
-            } else {
-                return ResponseEntity.status(500).body("Cập nhật thất bại");
-            }
-        } catch (Exception e) {
-            return ResponseEntity.status(500).body("Loi he thong. Vui long thu lai.");
-        }
-    }
-
-    @PostMapping("/specialMatter/add")
-    @ResponseBody
-    public ResponseEntity<?> addSpecialMatter(@RequestBody HrSpecialMatter employee, HttpSession session) {
-
-        try {
-            // Set thông tin người tạo (handled by Mapper)
-
-            // Gọi service để thêm mới
-            boolean success = hrSpecialMatterService.addSpecialMatter(employee);
-
-            if (success) {
-                return ResponseEntity.ok("Thêm mới thành công");
-            } else {
-                return ResponseEntity.badRequest().body("Thêm mới thất bại");
-            }
-        } catch (Exception e) {
-            log.error("Error adding employee: ", e);
-            
-            return ResponseEntity.status(500).body("Loi he thong. Vui long thu lai.");
-        }
-    }
-
-    @DeleteMapping("/specialMatter/delete/{specialNo}")
-    @ResponseBody
-    public ResponseEntity<?> deleteSpecialMatter(@PathVariable String specialNo) {
-        try {
-            // Gọi service để xóa
-            boolean success = hrSpecialMatterService.deleteSpecialMatter(specialNo);
-
-            if (success) {
-                return ResponseEntity.ok("Xóa thành công");
-            } else {
-                return ResponseEntity.badRequest().body("Xóa thất bại - Không tìm thấy thông tin");
-            }
-        } catch (Exception e) {
-            log.error("Error deleting employee: ", e);
-            
-            return ResponseEntity.status(500).body("Loi he thong. Vui long thu lai.");
-        }
-    }
+    // Trang viewTempEmpInfoList đã được thay bằng Angular route /view-temp-emp-info-list
+    // - API riêng nằm ở HrTempEmpInfoController (/api/tempEmpInfo/**).
 
     @GetMapping("/api/employee/search")
     @ResponseBody
@@ -195,43 +104,6 @@ public class HrEmpinfoController {
         } catch (Exception e) {
             log.error("Error searching employees: ", e);
             return ResponseEntity.status(500).body("Loi he thong. Vui long thu lai.");
-        }
-    }
-
-    /**
-     * API endpoint cho DataTables server-side processing
-     * Lấy danh sách nhân viên nữ với tìm kiếm, sắp xếp và phân trang
-     */
-    @PostMapping("/female-employees")
-    public ResponseEntity<DataTablesResponse<HrSpecialMatter>> getFemaleEmployees(
-            @RequestBody DataTablesRequest request,
-            HttpSession session) {
-
-
-        // Log search parameters from form
-        if (request.getSearchParams() != null) {
-        }
-
-        // Kiểm tra authentication
-        HrUserInfo currentHrUser = (HrUserInfo) session.getAttribute("currentHrUser");
-        if (currentHrUser == null) {
-            DataTablesResponse<HrSpecialMatter> errorResponse = new DataTablesResponse<>();
-            errorResponse.setDraw(request.getDraw());
-            errorResponse.setError("Chưa đăng nhập");
-            return ResponseEntity.status(401).body(errorResponse);
-        }
-
-        try {
-            DataTablesResponse<HrSpecialMatter> response = hrSpecialMatterService
-                    .getFemaleEmployeesForDataTables(request);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            log.error("Error processing DataTables request: ", e);
-            
-            DataTablesResponse<HrSpecialMatter> errorResponse = new DataTablesResponse<>();
-            errorResponse.setDraw(request.getDraw());
-            errorResponse.setError("Loi he thong khi xu ly du lieu nhan vien.");
-            return ResponseEntity.status(500).body(errorResponse);
         }
     }
 
@@ -990,7 +862,9 @@ public class HrEmpinfoController {
         }
     }
 
-    // Trang Thymeleaf viewHTSVCardInfoList.html đã được thay bằng Angular route /hr-card-info
+    // Trang viewHTSVCardInfoList đã được thay bằng Angular route /hr-card-info - API thẻ nhân sự mới nằm ở
+    // HrCardInfoController (/hrm/empinfo/api/hrCardInfo). Endpoint /api/hrCard/detail bên dưới không còn trang
+    // nào gọi, giữ lại để tương thích.
 
     /**
      * API lấy chi tiết Thẻ nhân sự để in

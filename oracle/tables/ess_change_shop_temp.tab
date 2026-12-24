@@ -1,0 +1,17 @@
+﻿create table ESS_CHANGE_SHOP_TEMP
+(
+  empid            VARCHAR2(20),
+  local_name       VARCHAR2(20),
+  dept_name        VARCHAR2(20),
+  ar_date_str      VARCHAR2(20),
+  upload_error_msg VARCHAR2(1000),
+  line_id          NUMBER(20),
+  result_flag      VARCHAR2(1) default 'N',
+  upload_by        VARCHAR2(10),
+  upload_date      DATE,
+  cpny_id          VARCHAR2(8)
+)
+;
+comment on table ESS_CHANGE_SHOP_TEMP
+  is '员工调店安排-加盟店';
+

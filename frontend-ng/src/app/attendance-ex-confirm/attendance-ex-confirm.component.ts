@@ -1,5 +1,6 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, ViewChild, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, effect, signal, untracked } from '@angular/core';
+import { NotificationService } from '../shell/notification.service';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -19,7 +20,9 @@ import { AttendanceExConfirmUiRow } from './attendance-ex-confirm.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { AttendanceExApplyDetailComponent } from '../shared/attendance-ex-apply-detail/attendance-ex-apply-detail.component';
 import { AttendanceExApplyDetail } from '../shared/attendance-ex-apply-detail/attendance-ex-apply-detail.model';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService).
  *  Namespace "aec" đã được tạo sẵn riêng cho trang này (chỉ thiếu 4 key msg.confirm* dùng cho nội dung
  *  hộp thoại xác nhận, được thêm mới cùng lúc với trang này); "lc"/"applyAtt"/"ps"/"common"/"ck" dùng
@@ -69,7 +72,7 @@ const DEFAULT_CONFIRM_FLAG = '0';
 @Component({
   selector: 'app-attendance-ex-confirm',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -121,7 +124,14 @@ export class AttendanceExConfirmComponent implements OnInit {
     private readonly i18n: I18nService,
     private readonly message: NzMessageService,
     private readonly modal: NzModalService,
-  ) {}
+    private readonly notifications: NotificationService,
+  ) {
+    // Trang không tự tải dữ liệu khi mở (phải bấm Tra cứu) - riêng khi mở từ dropdown thông báo thì tự
+    // tra cứu ngay (kể cả khi tab đã mở sẵn) để thấy luôn các đơn đang chờ xử lý.
+    effect(() => {
+      if (this.notifications.consumeOpenRequest('/attendance-ex-confirm')) untracked(() => this.search());
+    });
+  }
 
   private showError(msg: string): void {
     this.message.error(msg, { nzDuration: 6000 });
@@ -129,7 +139,6 @@ export class AttendanceExConfirmComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {

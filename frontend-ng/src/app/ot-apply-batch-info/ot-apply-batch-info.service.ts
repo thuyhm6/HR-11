@@ -12,6 +12,11 @@ import {
 
 const API_BASE = '/ar/attendanceMintenance/api/overtime';
 const EXCEL_TEMPLATE_NAME = 'OvertimeApply_add_Template';
+/**
+ * File mẫu gốc dự án Hanwha_HTSV (templates/HTSV/OtApply_add.xlsx, có sheet TemplateCode + dropdown danh mục).
+ * Import vẫn gọi endpoint cũ - backend tự nhận dạng file theo mẫu gốc hoặc mẫu OvertimeApply_add_Template.
+ */
+const LEGACY_TEMPLATE_URL = '/sy/excel/api/legacyTemplate?file=OtApply_add';
 
 /**
  * Service dùng chung cho các trang tăng ca (component riêng của thư mục này đã bỏ - menu chuyển sang
@@ -83,7 +88,7 @@ export class OtApplyBatchInfoService {
   }
 
   downloadTemplateUrl(): string {
-    return `/sy/excel/api/downloadTemplate?templateName=${EXCEL_TEMPLATE_NAME}`;
+    return LEGACY_TEMPLATE_URL;
   }
 
   importExcel(file: File): Observable<SaveResult & { errors?: string[] }> {

@@ -1,0 +1,75 @@
+﻿create table EDU_BASIC_INFORMATION
+(
+  basic_no            NUMBER not null,
+  plan_no             NUMBER not null,
+  train_type_code     VARCHAR2(30),
+  course_name_code    VARCHAR2(1000),
+  train_form_code     VARCHAR2(30),
+  train_address       VARCHAR2(1000),
+  imple_start_date    DATE,
+  imple_end_date      DATE,
+  imple_class_hour    VARCHAR2(30),
+  imple_class_unit    VARCHAR2(30),
+  train_content       NVARCHAR2(1000),
+  com_teacher_empid   CLOB,
+  com_teacher_name    CLOB,
+  eva_teacher_empid   CLOB,
+  eva_teacher_name    CLOB,
+  plan_employee_empid CLOB,
+  plan_employee_name  CLOB,
+  create_date         DATE,
+  created_by          VARCHAR2(30),
+  created_ip          VARCHAR2(30),
+  update_date         DATE,
+  updated_by          VARCHAR2(30),
+  updated_ip          VARCHAR2(30),
+  activity            NUMBER default 1,
+  cpny_id             VARCHAR2(30),
+  period_time         VARCHAR2(30),
+  apply_end_date      DATE,
+  des_department      VARCHAR2(3000)
+)
+;
+comment on table EDU_BASIC_INFORMATION
+  is '培训信息--------------基本信息表';
+comment on column EDU_BASIC_INFORMATION.plan_no
+  is '计划管理表 外键';
+comment on column EDU_BASIC_INFORMATION.train_type_code
+  is '培训类型';
+comment on column EDU_BASIC_INFORMATION.course_name_code
+  is '课程名称';
+comment on column EDU_BASIC_INFORMATION.train_form_code
+  is '培训形式';
+comment on column EDU_BASIC_INFORMATION.train_address
+  is '培训地点';
+comment on column EDU_BASIC_INFORMATION.imple_start_date
+  is '实施开始日期';
+comment on column EDU_BASIC_INFORMATION.imple_end_date
+  is '实施结束日期';
+comment on column EDU_BASIC_INFORMATION.imple_class_hour
+  is '实施课时';
+comment on column EDU_BASIC_INFORMATION.imple_class_unit
+  is '实施课时单位';
+comment on column EDU_BASIC_INFORMATION.train_content
+  is '培训内容';
+comment on column EDU_BASIC_INFORMATION.com_teacher_empid
+  is '一般讲师empid';
+comment on column EDU_BASIC_INFORMATION.com_teacher_name
+  is '一般讲师名字';
+comment on column EDU_BASIC_INFORMATION.eva_teacher_empid
+  is '评价讲师empid';
+comment on column EDU_BASIC_INFORMATION.eva_teacher_name
+  is '评价讲师名字';
+comment on column EDU_BASIC_INFORMATION.plan_employee_empid
+  is '计划培训对象指定人员empid';
+comment on column EDU_BASIC_INFORMATION.plan_employee_name
+  is '计划培训对象指定人员名字';
+comment on column EDU_BASIC_INFORMATION.period_time
+  is '培训期次';
+comment on column EDU_BASIC_INFORMATION.apply_end_date
+  is '报名截止日期';
+comment on column EDU_BASIC_INFORMATION.des_department
+  is '指定部门';
+alter table EDU_BASIC_INFORMATION
+  add constraint PK_EDU_BASIC_INFORMATION primary key (BASIC_NO);
+

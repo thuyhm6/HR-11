@@ -27,6 +27,7 @@ import {
 import { ViewPaArSummaryManageService } from './view-pa-ar-summary-manage.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đều đã có sẵn (dùng chung với JSP gốc
  *  viewPaArSummaryForManageList.jsp: ar.viewPaArSummaryForManageList.*, ess.*, org.title.*, hr.*), chỉ thêm
  *  mới pa.arSummaryManage.msgConfirmedCannotEdit (bản gốc hardcode tiếng Trung). Các key empSearch.x /
@@ -74,7 +75,7 @@ const EXCEPTION_REPORT_SQL_SEQ = '292';
 @Component({
   selector: 'app-view-pa-ar-summary-manage',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

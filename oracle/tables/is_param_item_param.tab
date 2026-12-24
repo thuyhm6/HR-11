@@ -1,0 +1,53 @@
+﻿create table IS_PARAM_ITEM_PARAM
+(
+  param_item_no      VARCHAR2(30),
+  distinct_field     VARCHAR2(50),
+  distinct_field_2nd VARCHAR2(50),
+  pa_month_str       VARCHAR2(6),
+  generate_type_code VARCHAR2(50),
+  default_val        VARCHAR2(50),
+  param_no           VARCHAR2(30) not null,
+  apply_flag         VARCHAR2(5),
+  cpny_id            VARCHAR2(20),
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_by         VARCHAR2(20),
+  orderno            NUMBER,
+  activity           NUMBER,
+  map_code           VARCHAR2(10),
+  to_finance_flag    VARCHAR2(2)
+)
+;
+comment on table IS_PARAM_ITEM_PARAM
+  is '保险输入项目参数表';
+comment on column IS_PARAM_ITEM_PARAM.param_item_no
+  is '输入项目NO';
+comment on column IS_PARAM_ITEM_PARAM.distinct_field
+  is '区分项目1';
+comment on column IS_PARAM_ITEM_PARAM.distinct_field_2nd
+  is '区分项目2';
+comment on column IS_PARAM_ITEM_PARAM.pa_month_str
+  is '工资月';
+comment on column IS_PARAM_ITEM_PARAM.generate_type_code
+  is '参数类型';
+comment on column IS_PARAM_ITEM_PARAM.default_val
+  is '默认值';
+comment on column IS_PARAM_ITEM_PARAM.param_no
+  is '参数序号';
+comment on column IS_PARAM_ITEM_PARAM.apply_flag
+  is '是否允许申请（Y：允许；N：不允许）20130831-lufeng';
+comment on column IS_PARAM_ITEM_PARAM.cpny_id
+  is '公司ID';
+comment on column IS_PARAM_ITEM_PARAM.map_code
+  is '和老系统保险项目的mapping关系';
+comment on column IS_PARAM_ITEM_PARAM.to_finance_flag
+  is '是否财务传递y是n否';
+alter table IS_PARAM_ITEM_PARAM
+  add constraint PK_IS_PARAM_ITEM_PARAM primary key (PARAM_NO);
+alter table IS_PARAM_ITEM_PARAM
+  add constraint UK_IS_PARAM_ITEM_PARAM unique (PARAM_ITEM_NO, CPNY_ID);
+alter table IS_PARAM_ITEM_PARAM
+  add constraint FK_IS_PARAM_ITEM_PARAM_1 foreign key (PARAM_ITEM_NO)
+  references IS_PARAM_ITEM (PARAM_ITEM_NO);
+

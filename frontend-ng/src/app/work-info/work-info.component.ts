@@ -12,6 +12,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { EssBasicInfoDto, HrWorkExperience, InsideExperienceDto, WorkExperienceApplyPayload } from './work-info.model';
 import { WorkInfoService } from './work-info.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'essEmpCard.localName', 'essEmpCard.empId', 'essEmpCard.deptName', 'essEmpCard.headDept',
@@ -55,7 +56,7 @@ const EMPTY_WORK_EXP_FORM: WorkExpForm = {
 @Component({
   selector: 'app-work-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

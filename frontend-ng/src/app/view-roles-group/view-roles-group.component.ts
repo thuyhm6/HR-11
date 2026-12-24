@@ -21,6 +21,7 @@ import { RoleRelationsPayload, RoleSavePayload, SyRoleDto } from './view-roles-g
 import { ViewRolesGroupService } from './view-roles-group.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tất cả đều đã có sẵn từ bản Thymeleaf gốc (namespace
  *  sys.role.viewRolesGroup.*), chỉ thêm 2 key mới opt.hub/opt.partner cho combo Loại hệ thống (bản gốc
  *  hardcode "Hub"/"Partner" thẳng trong HTML, không qua message.properties - xem CLAUDE.md). Tải trước
@@ -88,7 +89,7 @@ const EMPTY_FORM: RoleForm = {
 @Component({
   selector: 'app-view-roles-group',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -160,7 +161,6 @@ export class ViewRolesGroupComponent implements OnInit {
       next: (list) => this.menuTreeNodes.set(this.buildMenuTree(list ?? [])),
       error: () => this.menuTreeNodes.set([]),
     });
-    this.search();
   }
 
   sysTypeLabel(sysType: string | null): string {

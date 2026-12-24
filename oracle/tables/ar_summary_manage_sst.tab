@@ -1,0 +1,42 @@
+﻿create table AR_SUMMARY_MANAGE_SST
+(
+  ar_summary_manage_no NUMBER not null,
+  pay_schedule_no      VARCHAR2(10) not null,
+  person_id            VARCHAR2(20) not null,
+  item_no              VARCHAR2(30) not null,
+  item_id              VARCHAR2(30),
+  item_name            VARCHAR2(30),
+  cal_value            NUMBER,
+  final_value          NUMBER,
+  remark               VARCHAR2(100),
+  create_date          DATE,
+  created_by           VARCHAR2(20),
+  created_ip           VARCHAR2(50),
+  update_date          DATE,
+  updated_by           VARCHAR2(20),
+  updated_ip           VARCHAR2(20)
+)
+;
+comment on table AR_SUMMARY_MANAGE_SST
+  is '考勤总计管理';
+comment on column AR_SUMMARY_MANAGE_SST.ar_summary_manage_no
+  is 'SEQ';
+comment on column AR_SUMMARY_MANAGE_SST.pay_schedule_no
+  is '工资支付计划No';
+comment on column AR_SUMMARY_MANAGE_SST.person_id
+  is '员工内部编号';
+comment on column AR_SUMMARY_MANAGE_SST.item_no
+  is '考勤汇总项目No';
+comment on column AR_SUMMARY_MANAGE_SST.item_id
+  is '考勤汇总项目ID';
+comment on column AR_SUMMARY_MANAGE_SST.item_name
+  is '考勤汇总项目名称';
+comment on column AR_SUMMARY_MANAGE_SST.cal_value
+  is '计算生成的数值';
+comment on column AR_SUMMARY_MANAGE_SST.final_value
+  is '例外的数值';
+comment on column AR_SUMMARY_MANAGE_SST.remark
+  is '备注';
+alter table AR_SUMMARY_MANAGE_SST
+  add constraint PK_AR_SUMMARY_MANAGE_SST primary key (AR_SUMMARY_MANAGE_NO);
+

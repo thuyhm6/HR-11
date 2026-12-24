@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION PA_GET_PERIOD_DATE_F(IN_MONTH   VARCHAR2, -- Tháng dạng MMYYYY (chấp nhận MM/YYYY, MM-YYYY)
+﻿CREATE OR REPLACE FUNCTION PA_GET_PERIOD_DATE_F(IN_MONTH   VARCHAR2, -- Tháng dạng MMYYYY (chấp nhận MM/YYYY, MM-YYYY)
                                                 IN_CPNY_ID VARCHAR2,
                                                 IN_TYPE    VARCHAR2) -- 'S' = ngày bắt đầu kỳ, 'E' = ngày kết thúc kỳ
   RETURN DATE IS
@@ -33,12 +33,14 @@ BEGIN
    WHERE PPS.CPNY_ID = IN_CPNY_ID
      AND PPS.ACTIVITY = 1
      --AND PPS.SALARY_DISTIN_NO = '14015882' -- Normal Salary
-     AND PPS.PAY_DATE >= V_MONTH
-     AND PPS.PAY_DATE <  ADD_MONTHS(V_MONTH, 1);
+     AND PPS.AR_END_DATE >= V_MONTH
+     AND PPS.AR_START_DATE <  V_MONTH;
 
   RETURN TRUNC(NVL(V_RESULT, CASE WHEN IN_TYPE = 'S' THEN V_MONTH ELSE LAST_DAY(V_MONTH) END));
+  --RETURN V_RESULT;
 EXCEPTION
   WHEN OTHERS THEN
     RAISE_APPLICATION_ERROR(-20102, 'PA_GET_PERIOD_DATE_F: tháng không hợp lệ [' || IN_MONTH || '] - ' || SQLERRM);
 END;
 /
+

@@ -1,0 +1,40 @@
+﻿create table SY_DISPATCH_TEMP
+(
+  pqd_no                NUMBER(36) not null,
+  pqd_faren             VARCHAR2(50) not null,
+  pqd_chengshidengji    VARCHAR2(50) not null,
+  pqd_shengfen          VARCHAR2(50) not null,
+  pqd_chengshimingcheng VARCHAR2(50) not null,
+  pqd_diqumingcheng     VARCHAR2(50) not null,
+  pqd_001               VARCHAR2(300),
+  pqd_002               VARCHAR2(30),
+  pqd_003               VARCHAR2(30),
+  pqd_004               VARCHAR2(30),
+  pqd_daoru_result      VARCHAR2(30),
+  create_date           DATE,
+  created_by            VARCHAR2(20),
+  update_date           DATE,
+  updated_by            VARCHAR2(20),
+  orderno               NUMBER(10),
+  activity              NUMBER(1)
+)
+;
+comment on table SY_DISPATCH_TEMP
+  is '派遣地管理临时表';
+comment on column SY_DISPATCH_TEMP.pqd_no
+  is '序号';
+comment on column SY_DISPATCH_TEMP.pqd_faren
+  is '所属法人';
+comment on column SY_DISPATCH_TEMP.pqd_chengshidengji
+  is '城市等级';
+comment on column SY_DISPATCH_TEMP.pqd_shengfen
+  is '省份';
+comment on column SY_DISPATCH_TEMP.pqd_chengshimingcheng
+  is '城市名称';
+comment on column SY_DISPATCH_TEMP.pqd_diqumingcheng
+  is '地区名称';
+comment on column SY_DISPATCH_TEMP.pqd_001
+  is '检查结果';
+comment on column SY_DISPATCH_TEMP.pqd_daoru_result
+  is 'N--代表正确   E--代表出错 ';
+

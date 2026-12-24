@@ -1,0 +1,21 @@
+﻿CREATE OR REPLACE FUNCTION "GET_CPNYID" (IN_EMPID VARCHAR2)
+  RETURN VARCHAR2 IS
+  VAR_CPNYID VARCHAR2(30) ;
+BEGIN
+  BEGIN
+      SELECT hd.cpny_id
+        INTO VAR_CPNYID
+        FROM HR_EMPLOYEE,hr_department hd
+       WHERE HR_EMPLOYEE.PERSON_ID = IN_EMPID
+       and hr_employee.duty_no=hd.deptno;
+   EXCEPTION
+      WHEN OTHERS
+      THEN
+         VAR_CPNYID := IN_EMPID;
+   END;
+
+   RETURN VAR_CPNYID;
+
+END GET_CPNYID;
+/
+

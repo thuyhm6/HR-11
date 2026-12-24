@@ -1,0 +1,36 @@
+﻿create table IS_COMPANY
+(
+  cp_no       NUMBER not null,
+  cpny_id     VARCHAR2(20) not null,
+  cp_name     VARCHAR2(100) not null,
+  cp_address  VARCHAR2(50) not null,
+  cost        NUMBER not null,
+  remark      VARCHAR2(200),
+  person_type VARCHAR2(30) not null,
+  create_date DATE,
+  update_date DATE,
+  create_by   VARCHAR2(30),
+  update_by   VARCHAR2(30),
+  activity    NUMBER
+)
+;
+comment on table IS_COMPANY
+  is '社保公司信息表';
+comment on column IS_COMPANY.cp_no
+  is 'IS_COMPANY_SEQ';
+comment on column IS_COMPANY.cpny_id
+  is '法人';
+comment on column IS_COMPANY.cp_name
+  is '社保公司名称';
+comment on column IS_COMPANY.cp_address
+  is '社保公司地区';
+comment on column IS_COMPANY.cost
+  is '维护费用';
+comment on column IS_COMPANY.remark
+  is '备注';
+comment on column IS_COMPANY.person_type
+  is '人员类型';
+create unique index IS_COMPANY_IDX1 on IS_COMPANY (CPNY_ID, CP_NAME);
+alter table IS_COMPANY
+  add constraint PK_IS_COMPANY_NO primary key (CP_NO);
+

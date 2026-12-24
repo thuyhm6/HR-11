@@ -1,0 +1,12 @@
+﻿create table REPORT_GROUP
+(
+  group_id    NUMBER(10) not null,
+  name        VARCHAR2(255 CHAR) not null,
+  description VARCHAR2(255 CHAR) not null
+)
+;
+alter table REPORT_GROUP
+  add primary key (GROUP_ID);
+alter table REPORT_GROUP
+  add unique (NAME);
+

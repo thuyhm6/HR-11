@@ -1,0 +1,7 @@
+﻿create sequence EVS_SCHEDULE_SEQ
+minvalue 1
+maxvalue 9999999999999999999999999999
+start with 1626
+increment by 1
+cache 20;
+

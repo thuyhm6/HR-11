@@ -13,6 +13,7 @@
         <result property="updatedIp" column="UPDATED_IP"/>
         <result property="punishDate" column="PUNISH_DATE"/>
         <result property="punishCode" column="PUNISH_CODE"/>
+        <result property="punishCodeName" column="PUNISH_CODE_NAME"/>
         <result property="punishReason" column="PUNISH_REASON"/>
         <result property="releaseDate" column="RELEASE_DATE"/>
         <result property="punishDepartment" column="PUNISH_DEPARTMENT"/>
@@ -22,6 +23,7 @@
         <result property="activity" column="ACTIVITY"/>
         <result property="personnelCardInquiry" column="PERSONNEL_CARD_INQUIRY"/>
         <result property="faultTypeCode" column="FAULT_TYPE_CODE"/>
+        <result property="faultTypeName" column="FAULT_TYPE_NAME"/>
         <result property="remarks" column="REMARKS"/>
         
         <!-- Joined fields -->
@@ -33,6 +35,8 @@
     <select id="searchPunishment" resultMap="HrPunishmentResultMap">
         SELECT 
             t1.*,
+            NVL(GET_GLOBAL_NAME(t1.PUNISH_CODE, #{lang, jdbcType=VARCHAR}), t1.PUNISH_CODE) AS PUNISH_CODE_NAME,
+            NVL(GET_GLOBAL_NAME(t1.FAULT_TYPE_CODE, #{lang, jdbcType=VARCHAR}), t1.FAULT_TYPE_CODE) AS FAULT_TYPE_NAME,
             t2.EMPID,
             t2.LOCAL_NAME,
             t3.ORG_NAME_LOCAL AS DEPT_NAME
@@ -40,14 +44,17 @@
         LEFT JOIN HR_EMPLOYEE t2 ON t1.PERSON_ID = t2.PERSON_ID
         LEFT JOIN HR_DEPARTMENT t3 ON t2.DEPTNO = t3.DEPTNO
         WHERE 1=1 AND (t1.ACTIVITY = 1 OR t1.ACTIVITY IS NULL)
+        AND t2.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="empId != null and empId != ''">
-            AND t2.EMPID LIKE '%' || #{empId} || '%'
+            <!-- empId = từ khóa "Mã nhân viên/Họ tên" (ô tìm kiếm dùng chung app-emp-keyword-input) -->
+            AND (UPPER(t2.EMPID) LIKE '%' || UPPER(#{empId, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(t2.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empId, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="localName != null and localName != ''">
             AND CONVERTTOUNSIGN(UPPER(t2.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{localName})) || '%'
         </if>
         <if test="punishCode != null and punishCode != ''">
-            AND t1.PUNISH_CODE LIKE '%' || #{punishCode} || '%'
+            AND t1.PUNISH_CODE = #{punishCode, jdbcType=VARCHAR}
         </if>
         ORDER BY t1.PUNISH_DATE DESC
     </select>
@@ -69,6 +76,8 @@
     <select id="getById" resultMap="HrPunishmentResultMap">
         SELECT 
             t1.*,
+            NVL(GET_GLOBAL_NAME(t1.PUNISH_CODE, #{lang, jdbcType=VARCHAR}), t1.PUNISH_CODE) AS PUNISH_CODE_NAME,
+            NVL(GET_GLOBAL_NAME(t1.FAULT_TYPE_CODE, #{lang, jdbcType=VARCHAR}), t1.FAULT_TYPE_CODE) AS FAULT_TYPE_NAME,
             t2.EMPID,
             t2.LOCAL_NAME,
             t3.ORG_NAME_LOCAL AS DEPT_NAME

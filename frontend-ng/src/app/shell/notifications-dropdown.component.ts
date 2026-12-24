@@ -65,22 +65,28 @@ export class NotificationsDropdownComponent implements OnInit, OnDestroy {
       '218197': this.i18n.t('topbar.notification.anomaly', 'Nghỉ bất thường'),
     };
     const title = applyTypeCode ? (titleByCode[applyTypeCode] ?? 'Thông báo') : this.i18n.t('topbar.viewAllNotification', 'Xem tất cả thông báo');
-    this.tabs.openTab(path, title, 'route');
+    this.openFromNotification(path, title);
   }
 
   openLeaveConfirm(): void {
-    this.tabs.openTab('/leave-confirm', this.i18n.t('topbar.notification.leave', 'Nghỉ phép'), 'route');
+    this.openFromNotification('/leave-confirm', this.i18n.t('topbar.notification.leave', 'Nghỉ phép'));
   }
 
   openAttendanceExConfirm(): void {
-    this.tabs.openTab('/attendance-ex-confirm', this.i18n.t('topbar.notification.anomaly', 'Nghỉ bất thường'), 'route');
+    this.openFromNotification('/attendance-ex-confirm', this.i18n.t('topbar.notification.anomaly', 'Nghỉ bất thường'));
   }
 
   openPersonalChangeApproval(): void {
-    this.tabs.openTab(
+    this.openFromNotification(
       '/hrm-approve-apply-info',
-      this.i18n.t('topbar.notification.personalChange', 'Chi tiết thay đổi thông tin'),
-      'route'
+      this.i18n.t('topbar.notification.personalChange', 'Chi tiết thay đổi thông tin')
     );
+  }
+
+  /** Các trang đích không còn tự tải dữ liệu ở ngOnInit (phải bấm Tra cứu) - khi mở từ thông báo thì
+   *  báo cho trang tự tra cứu ngay (kể cả khi tab đã mở sẵn) để thấy luôn các đơn đang chờ duyệt. */
+  private openFromNotification(path: string, title: string): void {
+    this.notifications.requestOpen(path);
+    this.tabs.openTab(path, title, 'route');
   }
 }

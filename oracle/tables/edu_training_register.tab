@@ -1,0 +1,35 @@
+﻿create table EDU_TRAINING_REGISTER
+(
+  apply_no          NUMBER(10) not null,
+  person_id         VARCHAR2(30),
+  empid             VARCHAR2(10),
+  training_content  VARCHAR2(100),
+  training_purpose  VARCHAR2(100),
+  training_type     VARCHAR2(10),
+  training_unit     VARCHAR2(100),
+  training_location VARCHAR2(100),
+  start_date        DATE,
+  end_date          DATE,
+  remark            VARCHAR2(2000),
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  created_ip        VARCHAR2(100),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  updated_ip        VARCHAR2(100),
+  activity          NUMBER,
+  train_unit        VARCHAR2(20),
+  train_price       VARCHAR2(100),
+  train_amount      VARCHAR2(100),
+  train_trainee     VARCHAR2(100),
+  train_fees_other  VARCHAR2(100),
+  train_fee         VARCHAR2(100),
+  train_fees_total  VARCHAR2(100),
+  affirm_flag       VARCHAR2(20),
+  misdocid_old      VARCHAR2(32),
+  send_email_flag   NUMBER,
+  confirm_flag      VARCHAR2(20),
+  misdocid          VARCHAR2(32)
+)
+;
+

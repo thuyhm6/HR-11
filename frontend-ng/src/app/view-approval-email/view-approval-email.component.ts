@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewChild, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, effect, signal, untracked } from '@angular/core';
+import { NotificationService } from '../shell/notification.service';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { NzTableModule } from 'ng-zorro-antd/table';
@@ -30,6 +31,7 @@ import {
 import { ViewApprovalEmailService } from './view-approval-email.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService).
  *  Toàn bộ key bên dưới đã tồn tại sẵn (namespace vae, arOtf, applyAtt, ess.infoApply) - không cần
  *  thêm key mới trong message properties. */
@@ -65,7 +67,7 @@ const APPLY_TYPE_OPTIONS: { value: string; labelKey: string; fallback: string }[
 @Component({
   selector: 'app-view-approval-email',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -122,7 +124,20 @@ export class ViewApprovalEmailComponent implements OnInit {
     private readonly i18n: I18nService,
     private readonly message: NzMessageService,
     private readonly route: ActivatedRoute,
-  ) {}
+    private readonly notifications: NotificationService,
+  ) {
+    // Trang không tự tải dữ liệu khi mở (phải bấm Tra cứu) - riêng khi mở từ dropdown thông báo thì tự
+    // tra cứu ngay (kể cả khi tab đã mở sẵn). Key so khớp đúng path tab mà NotificationsDropdownComponent
+    // đã mở (gồm cả ?applyTypeCode=...) vì mỗi loại đơn là 1 tab/instance riêng.
+    effect(() => {
+      if (this.notifications.consumeOpenRequest(this.tabPath())) untracked(() => this.loadList());
+    });
+  }
+
+  private tabPath(): string {
+    const typeCode = this.route.snapshot.queryParamMap.get('applyTypeCode');
+    return typeCode ? `/view-approval-email?applyTypeCode=${typeCode}` : '/view-approval-email';
+  }
 
   private showError(msg: string): void {
     this.message.error(msg, { nzDuration: 6000 });
@@ -133,7 +148,6 @@ export class ViewApprovalEmailComponent implements OnInit {
     // Tự lọc theo applyTypeCode từ query string khi mở từ thông báo - đúng hành vi bản gốc.
     const typeCode = this.route.snapshot.queryParamMap.get('applyTypeCode');
     if (typeCode) this.applyTypeFilter = typeCode;
-    this.loadList();
   }
 
   loadList(): void {
@@ -154,8 +168,10 @@ export class ViewApprovalEmailComponent implements OnInit {
     });
   }
 
+  /** Tra cứu: gọi lại API lấy danh sách mới nhất rồi lọc theo điều kiện (trước đây chỉ lọc trên dữ liệu
+   *  đã tải sẵn ở ngOnInit - nay ngOnInit không tự tải nên phải gọi API ở đây, nếu không bảng luôn rỗng). */
   search(): void {
-    this.applyFilter();
+    this.loadList();
   }
 
   private applyFilter(): void {

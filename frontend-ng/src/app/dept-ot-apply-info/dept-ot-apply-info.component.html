@@ -11,8 +11,8 @@
         </div>
         <div class="col-md-3">
           <label class="form-label">{{ 'essDept.keyword' | translate:'Mã nhân viên / Họ tên' }}</label>
-          <input nz-input [(ngModel)]="keyword" name="keyword"
-                 [placeholder]="'vdp.search.empKeyword.placeholder' | translate:'Nhập mã hoặc họ tên'">
+          <app-emp-keyword-input [(ngModel)]="keyword" name="keyword"
+                 [placeholder]="'vdp.search.empKeyword.placeholder' | translate:'Nhập mã hoặc họ tên'"></app-emp-keyword-input>
         </div>
         <div class="col-md-3">
           <label class="form-label">{{ 'common.deptName' | translate:'Phòng ban' }}</label>
@@ -37,7 +37,7 @@
            về 0 khi bật nzScroll. Không dùng nzScroll thì nz-table render bảng HTML thuần
            (tableLayout=auto), trình duyệt tự xử lý rowspan/colspan đúng chuẩn, không cần đồng bộ. -->
       <div class="table-scroll-wrapper">
-        <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+        <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
                   [nzTotal]="recordsTotal()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
                   [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger
                   (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
@@ -64,7 +64,7 @@
               <tr *ngIf="!loading() && rows().length === 0">
                 <td [attr.colspan]="28" class="text-center">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
               </tr>
-              <tr *ngFor="let row of rows(); let i = index">
+              <tr *ngFor="let row of qfTbl1.data; let i = index">
                 <td class="text-center">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
                 <td class="text-center" [attr.title]="row.empId || null">{{ row.empId }}</td>
                 <td [attr.title]="row.localName || null">{{ row.localName }}</td>

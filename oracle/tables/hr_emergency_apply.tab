@@ -1,0 +1,83 @@
+﻿create table HR_EMERGENCY_APPLY
+(
+  family_no            NUMBER(10) not null,
+  person_id            VARCHAR2(30) not null,
+  fam_type_code        VARCHAR2(20),
+  fam_name             VARCHAR2(40),
+  fam_borndate         DATE,
+  fam_idcard           VARCHAR2(30),
+  fam_phone            VARCHAR2(30),
+  fam_company_name     VARCHAR2(100),
+  live_yn              VARCHAR2(30),
+  emergency_contact_yn VARCHAR2(30),
+  fam_person_id        VARCHAR2(30),
+  fam_address          VARCHAR2(300),
+  fam_yinyangli        VARCHAR2(30),
+  tax_yn               VARCHAR2(30),
+  gender               VARCHAR2(10),
+  address_postal       VARCHAR2(10),
+  create_date          DATE,
+  created_by           VARCHAR2(20),
+  update_date          DATE,
+  updated_by           VARCHAR2(20),
+  orderno              NUMBER(10),
+  activity             NUMBER(1),
+  fam_email            VARCHAR2(40),
+  fam_education        VARCHAR2(30),
+  isemergencyaddress   VARCHAR2(5),
+  nationality          VARCHAR2(20),
+  mobile_phone         VARCHAR2(15),
+  work_phone           VARCHAR2(20),
+  welfare_type         VARCHAR2(20)
+)
+;
+comment on table HR_EMERGENCY_APPLY
+  is '家庭关系表';
+comment on column HR_EMERGENCY_APPLY.person_id
+  is '员工号';
+comment on column HR_EMERGENCY_APPLY.fam_type_code
+  is '关系';
+comment on column HR_EMERGENCY_APPLY.fam_name
+  is '名字';
+comment on column HR_EMERGENCY_APPLY.fam_borndate
+  is '出生日期';
+comment on column HR_EMERGENCY_APPLY.fam_idcard
+  is '身份证号';
+comment on column HR_EMERGENCY_APPLY.fam_phone
+  is '联系电话';
+comment on column HR_EMERGENCY_APPLY.fam_company_name
+  is '工作单位/职位';
+comment on column HR_EMERGENCY_APPLY.live_yn
+  is '是否一同居住';
+comment on column HR_EMERGENCY_APPLY.emergency_contact_yn
+  is '是否紧急联系人';
+comment on column HR_EMERGENCY_APPLY.fam_person_id
+  is '亲属员工号';
+comment on column HR_EMERGENCY_APPLY.fam_address
+  is '地址';
+comment on column HR_EMERGENCY_APPLY.fam_yinyangli
+  is '阴阳历区分';
+comment on column HR_EMERGENCY_APPLY.tax_yn
+  is 'Whether a person is Tax deduction or not
+';
+comment on column HR_EMERGENCY_APPLY.gender
+  is '性别';
+comment on column HR_EMERGENCY_APPLY.address_postal
+  is '邮编';
+comment on column HR_EMERGENCY_APPLY.fam_email
+  is '邮箱';
+comment on column HR_EMERGENCY_APPLY.fam_education
+  is '学历';
+comment on column HR_EMERGENCY_APPLY.isemergencyaddress
+  is '是否设置为紧急联系地址1是  否为空';
+comment on column HR_EMERGENCY_APPLY.nationality
+  is '国籍';
+comment on column HR_EMERGENCY_APPLY.mobile_phone
+  is '手机号码';
+comment on column HR_EMERGENCY_APPLY.work_phone
+  is '工作处电话';
+comment on column HR_EMERGENCY_APPLY.welfare_type
+  is '福利状态';
+alter table HR_EMERGENCY_APPLY
+  add constraint PK_HR_EMP_FAMILY_APPLY primary key (PERSON_ID, FAMILY_NO);
+

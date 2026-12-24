@@ -1,0 +1,40 @@
+﻿create table PA_ITEM
+(
+  item_no     VARCHAR2(30) not null,
+  item_id     VARCHAR2(50),
+  descr       VARCHAR2(4000),
+  datatype    VARCHAR2(20),
+  map_code    VARCHAR2(20),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER,
+  activity    NUMBER(1),
+  show_yn     VARCHAR2(20),
+  show_order  NUMBER,
+  created_ip  VARCHAR2(20),
+  updated_ip  VARCHAR2(20)
+)
+;
+comment on table PA_ITEM
+  is '计算项目表';
+comment on column PA_ITEM.item_no
+  is '项目序号';
+comment on column PA_ITEM.item_id
+  is '项目ID';
+comment on column PA_ITEM.descr
+  is '描述';
+comment on column PA_ITEM.datatype
+  is '数据类型';
+comment on column PA_ITEM.map_code
+  is '与CHRS1.0对应的工资代码';
+comment on column PA_ITEM.show_yn
+  is '是否显示';
+comment on column PA_ITEM.show_order
+  is '显示顺序';
+alter table PA_ITEM
+  add constraint PK_PA_ITEM primary key (ITEM_NO);
+alter table PA_ITEM
+  add constraint UK_PA_ITEM unique (ITEM_ID);
+

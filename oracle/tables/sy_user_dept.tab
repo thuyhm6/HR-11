@@ -1,0 +1,25 @@
+﻿create table SY_USER_DEPT
+(
+  user_no     NUMBER not null,
+  deptno      VARCHAR2(30) not null,
+  cpny_id     VARCHAR2(30),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER(10),
+  activity    NUMBER(1)
+)
+;
+comment on table SY_USER_DEPT
+  is '人事权限表';
+comment on column SY_USER_DEPT.user_no
+  is '登陆用户序号';
+comment on column SY_USER_DEPT.deptno
+  is '管理部门ID';
+comment on column SY_USER_DEPT.cpny_id
+  is '公司ID';
+create index SY_USER_DEPT on SY_USER_DEPT (USER_NO);
+alter table SY_USER_DEPT
+  add constraint PK_SY_USER_DEPT primary key (USER_NO, DEPTNO);
+

@@ -1,0 +1,49 @@
+﻿create table INF_OTGMES_OUT_GMES_V
+(
+  company        VARCHAR2(256),
+  companycode    VARCHAR2(20) not null,
+  gen            VARCHAR2(50) not null,
+  dates          VARCHAR2(8) not null,
+  starttime      VARCHAR2(13),
+  endtime        VARCHAR2(13),
+  workingtime    NUMBER(6,2),
+  overtime       NUMBER(6,2),
+  starttime2     VARCHAR2(13),
+  endtime2       VARCHAR2(13),
+  overtime2      NUMBER(6,2),
+  reason         VARCHAR2(4000),
+  lastupdate     DATE,
+  lastupdateuser VARCHAR2(32)
+)
+;
+comment on column INF_OTGMES_OUT_GMES_V.company
+  is '公司';
+comment on column INF_OTGMES_OUT_GMES_V.companycode
+  is '公司编号';
+comment on column INF_OTGMES_OUT_GMES_V.gen
+  is '社号';
+comment on column INF_OTGMES_OUT_GMES_V.dates
+  is '出勤日';
+comment on column INF_OTGMES_OUT_GMES_V.starttime
+  is '开始时间';
+comment on column INF_OTGMES_OUT_GMES_V.endtime
+  is '结束时间';
+comment on column INF_OTGMES_OUT_GMES_V.workingtime
+  is '正规作业时间';
+comment on column INF_OTGMES_OUT_GMES_V.overtime
+  is '加班时间';
+comment on column INF_OTGMES_OUT_GMES_V.starttime2
+  is '开始时间2';
+comment on column INF_OTGMES_OUT_GMES_V.endtime2
+  is '结束时间2';
+comment on column INF_OTGMES_OUT_GMES_V.overtime2
+  is '加班时间2';
+comment on column INF_OTGMES_OUT_GMES_V.reason
+  is '事由';
+comment on column INF_OTGMES_OUT_GMES_V.lastupdate
+  is '输入日时';
+comment on column INF_OTGMES_OUT_GMES_V.lastupdateuser
+  is '输入者';
+alter table INF_OTGMES_OUT_GMES_V
+  add constraint PK_INF_OTGMES_OUT_GMES_V primary key (COMPANYCODE, GEN, DATES);
+

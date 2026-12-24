@@ -1,0 +1,23 @@
+﻿create table AR_FIX_OT
+(
+  seq           VARCHAR2(50) not null,
+  person_id     VARCHAR2(50),
+  cpny_id       VARCHAR2(50),
+  start_date    VARCHAR2(50),
+  end_date      VARCHAR2(50),
+  fix_ot_length VARCHAR2(50),
+  activity      VARCHAR2(1),
+  create_date   DATE,
+  created_by    VARCHAR2(50),
+  created_ip    VARCHAR2(50),
+  update_date   DATE,
+  updated_by    VARCHAR2(50),
+  updated_ip    VARCHAR2(50),
+  remark        VARCHAR2(500)
+)
+;
+comment on table AR_FIX_OT
+  is '固定加班小时数表';
+alter table AR_FIX_OT
+  add constraint AR_FIX_OT_SEQ primary key (SEQ);
+

@@ -1,0 +1,30 @@
+﻿create table EDU_STUDENT_APPLY
+(
+  apply_no       NUMBER not null,
+  basic_no       NUMBER not null,
+  stu_person_id  VARCHAR2(30) not null,
+  stu_local_name VARCHAR2(30),
+  create_date    DATE,
+  created_by     VARCHAR2(30),
+  created_ip     VARCHAR2(30),
+  update_date    DATE,
+  updated_by     VARCHAR2(30),
+  updated_ip     VARCHAR2(30),
+  activity       NUMBER default 1,
+  cpny_id        VARCHAR2(30),
+  apply_task     NVARCHAR2(1000)
+)
+;
+comment on table EDU_STUDENT_APPLY
+  is '培训系统---------课程申请------------课程申请表';
+comment on column EDU_STUDENT_APPLY.basic_no
+  is '基本信息表外键';
+comment on column EDU_STUDENT_APPLY.stu_person_id
+  is '申请学生personid';
+comment on column EDU_STUDENT_APPLY.stu_local_name
+  is '申请学生名字';
+comment on column EDU_STUDENT_APPLY.apply_task
+  is '申请事由';
+alter table EDU_STUDENT_APPLY
+  add constraint PK_EDU_STUDENT_APPLY primary key (APPLY_NO);
+

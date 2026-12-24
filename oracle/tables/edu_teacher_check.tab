@@ -1,0 +1,49 @@
+﻿create table EDU_TEACHER_CHECK
+(
+  check_no       NUMBER not null,
+  tea_empid      VARCHAR2(30) not null,
+  tea_local_name VARCHAR2(30),
+  stu_empid      VARCHAR2(30),
+  stu_local_name VARCHAR2(30),
+  allscore       VARCHAR2(30),
+  create_date    DATE,
+  created_by     VARCHAR2(30),
+  created_ip     VARCHAR2(30),
+  update_date    DATE,
+  updated_by     VARCHAR2(30),
+  updated_ip     VARCHAR2(30),
+  activity       NUMBER default 1,
+  cpny_id        VARCHAR2(30),
+  other_advise   NVARCHAR2(1000),
+  basic_no       NUMBER not null,
+  grooming       VARCHAR2(30),
+  positive       VARCHAR2(30),
+  course_enrich  VARCHAR2(30),
+  interact       VARCHAR2(30)
+)
+;
+comment on table EDU_TEACHER_CHECK
+  is '讲师对学员考评表';
+comment on column EDU_TEACHER_CHECK.tea_empid
+  is '教师empid';
+comment on column EDU_TEACHER_CHECK.tea_local_name
+  is '教师名字';
+comment on column EDU_TEACHER_CHECK.stu_empid
+  is '学生社号';
+comment on column EDU_TEACHER_CHECK.stu_local_name
+  is '学生名字';
+comment on column EDU_TEACHER_CHECK.allscore
+  is '总分';
+comment on column EDU_TEACHER_CHECK.other_advise
+  is '建议';
+comment on column EDU_TEACHER_CHECK.basic_no
+  is '基本信息 外键';
+comment on column EDU_TEACHER_CHECK.grooming
+  is '仪容仪表';
+comment on column EDU_TEACHER_CHECK.positive
+  is '积极热情';
+comment on column EDU_TEACHER_CHECK.course_enrich
+  is '课程内容准备充实';
+comment on column EDU_TEACHER_CHECK.interact
+  is '互动性';
+

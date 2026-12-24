@@ -1,0 +1,7 @@
+﻿create sequence AR_DETAIL_CONFIRM_HTSV_SEQ
+minvalue 1
+maxvalue 9999999999999999999999999999
+start with 9253
+increment by 1
+nocache;
+

@@ -1,0 +1,46 @@
+﻿create table PA_TEMP_SELLER_EMP
+(
+  local_name    NVARCHAR2(20),
+  id_card       NVARCHAR2(20) not null,
+  bank_no       NVARCHAR2(20),
+  bank_name     NVARCHAR2(200),
+  is_black_list CHAR(1),
+  birth_date    DATE,
+  dept_name     NVARCHAR2(200),
+  evs_grade     NVARCHAR2(10),
+  cellphone     NVARCHAR2(20),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  orderno       NUMBER(10),
+  activity      NUMBER(1),
+  start_date    DATE
+)
+;
+comment on table PA_TEMP_SELLER_EMP
+  is '临促人员信息表';
+comment on column PA_TEMP_SELLER_EMP.local_name
+  is '人员名称';
+comment on column PA_TEMP_SELLER_EMP.id_card
+  is '身份证号';
+comment on column PA_TEMP_SELLER_EMP.bank_no
+  is '银行账号';
+comment on column PA_TEMP_SELLER_EMP.bank_name
+  is '开户行';
+comment on column PA_TEMP_SELLER_EMP.is_black_list
+  is '黑名单与否';
+comment on column PA_TEMP_SELLER_EMP.birth_date
+  is '出生日期';
+comment on column PA_TEMP_SELLER_EMP.dept_name
+  is '所属部门';
+comment on column PA_TEMP_SELLER_EMP.evs_grade
+  is '评级等级';
+comment on column PA_TEMP_SELLER_EMP.cellphone
+  is '联系电话';
+comment on column PA_TEMP_SELLER_EMP.start_date
+  is '第一次参加event的开始日期';
+create index PA_TEMP_SELLER_EMP_IDX1 on PA_TEMP_SELLER_EMP (DEPT_NAME);
+alter table PA_TEMP_SELLER_EMP
+  add constraint PK_PA_TEMP_SELLER_EMP primary key (ID_CARD);
+

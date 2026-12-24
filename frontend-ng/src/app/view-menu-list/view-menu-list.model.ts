@@ -3,7 +3,6 @@ export interface SyMenuDto {
   menuNo: string;
   menuParentNo: string | null;
   menuCode: string;
-  menuImg: string | null;
   depth: number | null;
   menuUrl: string | null;
   orderNo: number | null;
@@ -20,7 +19,6 @@ export interface MenuSavePayload {
   menuNo: string | null;
   menuParentNo: string | null;
   menuCode: string;
-  menuImg: string | null;
   depth: number | null;
   menuUrl: string | null;
   orderNo: number | null;

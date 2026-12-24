@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.ait.org.orgManage.mapper.OrgCommonTreeMapper">
+
+    <resultMap id="ResumeMap" type="com.ait.org.orgManage.model.OrgResumeInfo">
+        <result column="NO" property="no" jdbcType="VARCHAR" />
+        <result column="RESUME_NAME" property="resumeName" jdbcType="VARCHAR" />
+        <result column="ACTIVITY" property="activity" jdbcType="VARCHAR" />
+    </resultMap>
+
+    <resultMap id="OrgCommonTreeNodeDtoMap" type="com.ait.org.orgManage.dto.OrgCommonTreeNodeDto">
+        <result column="DEPTNO" property="deptNo" jdbcType="VARCHAR" />
+        <result column="PARENT_DEPT_NO" property="parentDeptNo" jdbcType="VARCHAR" />
+        <result column="DEPT_NAME" property="deptName" jdbcType="VARCHAR" />
+        <result column="DEPT_LEVEL" property="deptLevel" jdbcType="NUMERIC" />
+    </resultMap>
+
+    <resultMap id="OrgChangeDeptDtoMap" type="com.ait.org.orgManage.dto.OrgChangeDeptDto">
+        <result column="DEPTNO" property="deptNo" jdbcType="VARCHAR" />
+        <result column="DEPT_NAME" property="deptName" jdbcType="VARCHAR" />
+        <result column="DEPT_TYPE" property="deptType" jdbcType="VARCHAR" />
+        <result column="COST_CENTER" property="costCenter" jdbcType="VARCHAR" />
+        <result column="COST_CENTER_NAME" property="costCenterName" jdbcType="VARCHAR" />
+        <result column="HEAD_DEPARTMENT" property="headDepartment" jdbcType="VARCHAR" />
+    </resultMap>
+
+    <resultMap id="OrgChangeEmpDtoMap" type="com.ait.org.orgManage.dto.OrgChangeEmpDto">
+        <result column="DEPTNO" property="deptNo" jdbcType="VARCHAR" />
+        <result column="DEPT_NAME" property="deptName" jdbcType="VARCHAR" />
+        <result column="LOCAL_NAME" property="localName" jdbcType="VARCHAR" />
+        <result column="EMP_OFFICE_NAME" property="empOfficeName" jdbcType="VARCHAR" />
+        <result column="EMPID" property="empId" jdbcType="VARCHAR" />
+        <result column="POST_GRADE_NAME" property="postGradeName" jdbcType="VARCHAR" />
+        <result column="HEAD_DEPARTMENT" property="headDepartment" jdbcType="VARCHAR" />
+        <result column="BUSINESS_NAME" property="businessName" jdbcType="VARCHAR" />
+        <result column="COST_CENTER" property="costCenter" jdbcType="VARCHAR" />
+        <result column="COST_CENTER_NAME" property="costCenterName" jdbcType="VARCHAR" />
+    </resultMap>
+
+    <resultMap id="OrgDeptHistoryDtoMap" type="com.ait.org.orgManage.dto.OrgDeptHistoryDto">
+        <result column="CHANGE_DATE" property="changeDate" jdbcType="VARCHAR" />
+        <result column="EXPERIENCE_TYPE_NAME" property="experienceTypeName" jdbcType="VARCHAR" />
+        <result column="DEPTNO" property="deptNo" jdbcType="VARCHAR" />
+        <result column="DEPT_NAME" property="deptName" jdbcType="VARCHAR" />
+        <result column="LOCAL_NAME" property="localName" jdbcType="VARCHAR" />
+        <result column="EMPID" property="empId" jdbcType="VARCHAR" />
+        <result column="EMP_OFFICE_NAME" property="empOfficeName" jdbcType="VARCHAR" />
+    </resultMap>
+
+    <resultMap id="OrgDeptBusinessDtoMap" type="com.ait.org.orgManage.dto.OrgDeptBusinessDto">
+        <result column="SEQ" property="seq" jdbcType="VARCHAR" />
+        <result column="DEPT_NAME" property="deptName" jdbcType="VARCHAR" />
+        <result column="CODE_NO" property="codeNo" jdbcType="VARCHAR" />
+        <result column="CODE_NAME" property="codeName" jdbcType="VARCHAR" />
+        <result column="IS_DEFAULT" property="isDefault" jdbcType="VARCHAR" />
+        <result column="UPDATED_EMPID" property="updatedEmpId" jdbcType="VARCHAR" />
+        <result column="UPDATED_NAME" property="updatedName" jdbcType="VARCHAR" />
+        <result column="UPDATED_IP" property="updatedIp" jdbcType="VARCHAR" />
+        <result column="UPDATE_DATE" property="updateDate" jdbcType="VARCHAR" />
+    </resultMap>
+
+    <!-- Các phòng ban khớp phòng ban đang chọn trong phiên bản; chưa chọn thì lấy toàn bộ -->
+    <sql id="deptInResume">
+        AND A.DEPTNO IN (
+            SELECT DEPTNO
+              FROM ORG_INFO
+             WHERE RESUME_NO = #{resumeNo, jdbcType=VARCHAR}
+               AND CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+               AND DEPTNO LIKE '%' || #{deptNo, jdbcType=VARCHAR} || '%'
+        )
+    </sql>
+
+    <!-- Chưa chọn phòng ban: lấy phòng ban gốc suy ra từ mã công ty (phần sau dấu "_" cuối) như bản gốc -->
+    <sql id="deptOrRoot">
+        NVL(#{deptNo, jdbcType=VARCHAR}, SUBSTR(#{cpnyId, jdbcType=VARCHAR}, INSTR(#{cpnyId, jdbcType=VARCHAR}, '_', -1) + 1))
+    </sql>
+
+    <select id="selectResumeList" resultMap="ResumeMap">
+        SELECT NO, RESUME_NAME, ACTIVITY
+          FROM ORG_RESUME_INFO
+         WHERE CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND ACTIVITY &lt;&gt; '0'
+         ORDER BY CREATE_DATE DESC
+    </select>
+
+    <select id="selectDeptTree" resultMap="OrgCommonTreeNodeDtoMap">
+        SELECT A.DEPTNO,
+               A.PARENT_DEPT_NO,
+               NVL(GET_DEPT_NAME_RESUME(A.DEPTNO, #{lang, jdbcType=VARCHAR}, #{cpnyId, jdbcType=VARCHAR}, #{resumeNo, jdbcType=VARCHAR}),
+                   A.ORG_NAME_LOCAL) DEPT_NAME,
+               A.DEPT_LEVEL
+          FROM ORG_INFO A
+         WHERE A.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND A.RESUME_NO = #{resumeNo, jdbcType=VARCHAR}
+           AND A.ACTIVITY = 1
+         ORDER BY A.ORDERNO
+    </select>
+
+    <!-- Giữ điều kiện bản gốc: chỉ hiện phòng ban đã có trưởng phòng (khác tài khoản admin) -->
+    <select id="selectChangeDeptList" resultMap="OrgChangeDeptDtoMap">
+        SELECT A.DEPTNO,
+               GET_DEPT_NAME(A.DEPTNO, #{lang, jdbcType=VARCHAR}) DEPT_NAME,
+               GET_GLOBAL_NAME(A.DEPT_TYPE, #{lang, jdbcType=VARCHAR}) DEPT_TYPE,
+               A.COST_CENTER,
+               GET_COST_CENTER_NAME(#{cpnyId, jdbcType=VARCHAR}, A.COST_CENTER, #{lang, jdbcType=VARCHAR}) COST_CENTER_NAME,
+               GET_DEPT_MANAGER_INFO(A.DEPTNO) HEAD_DEPARTMENT
+          FROM ORG_INFO A
+          JOIN ORG_EMPLOYEE B
+            ON A.MANAGER_EMP_ID = B.PERSON_ID
+           AND A.RESUME_NO = B.RESUME_NO
+           AND A.CPNY_ID = B.CPNY_ID
+         WHERE B.PERSON_ID NOT LIKE '111111%'
+           AND A.RESUME_NO = #{resumeNo, jdbcType=VARCHAR}
+           AND A.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+        <include refid="deptInResume" />
+           AND A.ACTIVITY = 1
+         ORDER BY A.DEPTNO
+    </select>
+
+    <select id="selectChangeEmpList" resultMap="OrgChangeEmpDtoMap">
+        SELECT DISTINCT
+               A.DEPTNO,
+               GET_DEPT_NAME(A.DEPTNO, #{lang, jdbcType=VARCHAR}) DEPT_NAME,
+               A.LOCAL_NAME,
+               GET_GLOBAL_NAME(A.EMP_OFFICE, #{lang, jdbcType=VARCHAR}) EMP_OFFICE_NAME,
+               A.EMPID,
+               A.POST_GRADE_NAME,
+               GET_DEPT_MANAGER_INFO(A.DEPTNO) HEAD_DEPARTMENT,
+               GET_GLOBAL_NAME(A.BUSINESS_ID, #{lang, jdbcType=VARCHAR}) BUSINESS_NAME,
+               A.COST_CENTER,
+               GET_COST_CENTER_NAME(#{cpnyId, jdbcType=VARCHAR}, A.COST_CENTER, #{lang, jdbcType=VARCHAR}) COST_CENTER_NAME
+          FROM ORG_EXPERIRNCE_INSIDE A
+          JOIN ORG_EMPLOYEE HR
+            ON A.PERSON_ID = HR.PERSON_ID
+           AND A.RESUME_NO = HR.RESUME_NO
+         WHERE A.RESUME_NO = #{resumeNo, jdbcType=VARCHAR}
+           AND A.PERSON_ID NOT LIKE '111111%'
+           AND A.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+        <include refid="deptInResume" />
+           AND A.ACTIVITY = '1'
+         ORDER BY A.DEPTNO, A.EMPID
+    </select>
+
+    <!-- 14013947: phiên bản tổ chức đã hoàn tất -->
+    <select id="selectDeptHistoryList" resultMap="OrgDeptHistoryDtoMap">
+        SELECT B.CHANGE_DATE,
+               GET_GLOBAL_NAME(A.CHANGE_TYPE, #{lang, jdbcType=VARCHAR}) EXPERIENCE_TYPE_NAME,
+               A.DEPTNO,
+               GET_DEPT_NAME(A.DEPTNO, #{lang, jdbcType=VARCHAR}) DEPT_NAME,
+               C.LOCAL_NAME
+          FROM ORG_INFO A
+          JOIN ORG_RESUME_INFO B ON A.RESUME_NO = B.NO AND A.CPNY_ID = B.CPNY_ID
+          LEFT JOIN HR_EMPLOYEE C ON A.MANAGER_EMP_ID = C.PERSON_ID
+         WHERE A.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND A.RESUME_NO &lt;= #{resumeNo, jdbcType=VARCHAR}
+           AND A.DEPTNO = <include refid="deptOrRoot" />
+           AND B.ACTIVITY = '14013947'
+         ORDER BY B.CHANGE_DATE DESC
+    </select>
+
+    <select id="selectManagerHistoryList" resultMap="OrgDeptHistoryDtoMap">
+        SELECT B.CHANGE_DATE,
+               A.DEPTNO,
+               GET_DEPT_NAME(A.DEPTNO, #{lang, jdbcType=VARCHAR}) DEPT_NAME,
+               C.LOCAL_NAME,
+               C.EMPID,
+               GET_GLOBAL_NAME(C.EMP_OFFICE, #{lang, jdbcType=VARCHAR}) EMP_OFFICE_NAME
+          FROM ORG_INFO A
+          JOIN ORG_RESUME_INFO B ON A.RESUME_NO = B.NO AND A.CPNY_ID = B.CPNY_ID
+          JOIN HR_EMPLOYEE C ON A.MANAGER_EMP_ID = C.PERSON_ID
+         WHERE A.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND C.EMPID NOT LIKE '111111%'
+           AND A.RESUME_NO &lt;= #{resumeNo, jdbcType=VARCHAR}
+           AND A.DEPTNO = <include refid="deptOrRoot" />
+           AND B.ACTIVITY = '14013947'
+         ORDER BY B.CHANGE_DATE DESC
+    </select>
+
+    <!-- Bỏ các dòng rỗng (CODE_NO null) do nút Thêm của bản gốc để lại trong DB -->
+    <select id="selectBusinessList" resultMap="OrgDeptBusinessDtoMap">
+        SELECT A.SEQ,
+               GET_DEPT_NAME(C.DEPTNO, #{lang, jdbcType=VARCHAR}) DEPT_NAME,
+               A.CODE_NO,
+               GET_GLOBAL_NAME(A.CODE_NO, #{lang, jdbcType=VARCHAR}) CODE_NAME,
+               A.IS_DEFAULT,
+               B.EMPID UPDATED_EMPID,
+               B.LOCAL_NAME UPDATED_NAME,
+               A.UPDATED_IP,
+               TO_CHAR(A.UPDATE_DATE, 'DD/MM/YYYY HH24:MI') UPDATE_DATE
+          FROM ORG_BUSINESS_RELATION A
+          JOIN ORG_INFO C ON A.CPNY_ID = C.CPNY_ID AND A.DEPTNO = C.DEPTNO
+          LEFT JOIN HR_EMPLOYEE B ON A.UPDATED_BY = B.PERSON_ID
+         WHERE C.RESUME_NO = #{resumeNo, jdbcType=VARCHAR}
+           AND A.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND A.DEPTNO = #{deptNo, jdbcType=VARCHAR}
+           AND A.ACTIVITY &lt;&gt; '0'
+           AND A.CODE_NO IS NOT NULL
+         ORDER BY A.CREATE_DATE DESC
+    </select>
+
+    <insert id="insertBusiness">
+        INSERT INTO ORG_BUSINESS_RELATION (
+            SEQ, RESUME_NO, CPNY_ID, DEPTNO, CODE_NO, IS_DEFAULT, ACTIVITY, ORDERNO,
+            CREATE_DATE, CREATED_BY, CREATED_IP, UPDATE_DATE, UPDATED_BY, UPDATED_IP
+        ) VALUES (
+            ORG_BUSINESS_RELATION_SEQ.NEXTVAL, #{resumeNo, jdbcType=VARCHAR}, #{cpnyId, jdbcType=VARCHAR},
+            #{deptNo, jdbcType=VARCHAR}, #{codeNo, jdbcType=VARCHAR}, #{isDefault, jdbcType=VARCHAR}, '1',
+            (SELECT NVL(MAX(ORDERNO), 0) + 1
+               FROM ORG_BUSINESS_RELATION
+              WHERE CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                AND RESUME_NO = #{resumeNo, jdbcType=VARCHAR}
+                AND DEPTNO = #{deptNo, jdbcType=VARCHAR}),
+            SYSDATE, #{adminID, jdbcType=VARCHAR}, #{adminIP, jdbcType=VARCHAR},
+            SYSDATE, #{adminID, jdbcType=VARCHAR}, #{adminIP, jdbcType=VARCHAR}
+        )
+    </insert>
+
+    <update id="updateBusiness">
+        UPDATE ORG_BUSINESS_RELATION
+           SET CODE_NO = #{codeNo, jdbcType=VARCHAR},
+               IS_DEFAULT = #{isDefault, jdbcType=VARCHAR},
+               UPDATE_DATE = SYSDATE,
+               UPDATED_BY = #{adminID, jdbcType=VARCHAR},
+               UPDATED_IP = #{adminIP, jdbcType=VARCHAR}
+         WHERE SEQ = #{seq, jdbcType=VARCHAR}
+           AND CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+    </update>
+
+    <update id="deleteBusiness">
+        UPDATE ORG_BUSINESS_RELATION
+           SET ACTIVITY = '0',
+               UPDATE_DATE = SYSDATE,
+               UPDATED_BY = #{adminID, jdbcType=VARCHAR},
+               UPDATED_IP = #{adminIP, jdbcType=VARCHAR}
+         WHERE SEQ = #{seq, jdbcType=VARCHAR}
+           AND CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+    </update>
+</mapper>

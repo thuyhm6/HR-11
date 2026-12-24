@@ -68,6 +68,7 @@
             SELECT <include refid="employeeInfoColumns"/>
             FROM HR_EMPLOYEE E
             WHERE E.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+            AND E.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
             <if test="keyword != null and keyword != ''">
               AND (
                   UPPER(E.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'

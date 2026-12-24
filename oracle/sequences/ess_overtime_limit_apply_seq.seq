@@ -1,0 +1,7 @@
+﻿create sequence ESS_OVERTIME_LIMIT_APPLY_SEQ
+minvalue 1
+maxvalue 9999999999999999999999999
+start with 113881
+increment by 1
+nocache;
+

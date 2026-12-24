@@ -1,0 +1,47 @@
+﻿create table AR_OT_REPORT
+(
+  person_id                     VARCHAR2(50) not null,
+  ar_date                       DATE not null,
+  ar_date_str                   VARCHAR2(10),
+  ar_month_str                  VARCHAR2(6),
+  ar_year                       VARCHAR2(4),
+  total_ot                      NUMBER(10,2),
+  total_ot_month_cum            NUMBER(10,2),
+  total_ot_year                 NUMBER(10,2),
+  regular_150                   NUMBER(10,2),
+  regular_200                   NUMBER(10,2),
+  regular_210                   NUMBER(10,2),
+  saturday_200                  NUMBER(10,2),
+  weekend_200                   NUMBER(10,2),
+  saturday_270                  NUMBER(10,2),
+  weekend_270                   NUMBER(10,2),
+  holiday_300                   NUMBER(10,2),
+  holiday_390                   NUMBER(10,2),
+  regular_150_excess_official   NUMBER(10,2),
+  regular_200_excess_official   NUMBER(10,2),
+  regular_210_excess_official   NUMBER(10,2),
+  saturday_200_excess_official  NUMBER(10,2),
+  weekend_200_excess_official   NUMBER(10,2),
+  saturday_270_excess_official  NUMBER(10,2),
+  weekend_270_excess_official   NUMBER(10,2),
+  holiday_300_excess_official   NUMBER(10,2),
+  holiday_390_excess_official   NUMBER(10,2),
+  regular_150_excess_probation  NUMBER(10,2),
+  regular_200_excess_probation  NUMBER(10,2),
+  regular_210_excess_probation  NUMBER(10,2),
+  saturday_200_excess_probation NUMBER(10,2),
+  weekend_200_excess_probation  NUMBER(10,2),
+  saturday_270_excess_probation NUMBER(10,2),
+  weekend_270_excess_probation  NUMBER(10,2),
+  holiday_300_excess_probation  NUMBER(10,2),
+  holiday_390_excess_probation  NUMBER(10,2),
+  sync_date                     DATE default SYSDATE
+)
+;
+comment on table AR_OT_REPORT
+  is 'Báo cáo tăng ca chốt từ V_HR_OT_REPORT - 1 dòng / nhân viên / ngày';
+create index IDX_AR_OT_EX_REPORT_MONTH on AR_OT_REPORT (AR_MONTH_STR);
+create index IDX_AR_OT_REPORT_DATE on AR_OT_REPORT (AR_DATE);
+alter table AR_OT_REPORT
+  add constraint PK_AR_OT_EXCESS_REPORT primary key (PERSON_ID, AR_DATE);
+

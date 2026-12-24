@@ -1,0 +1,44 @@
+﻿create table AR_OT_REPORT_BAK_MONTH
+(
+  person_id                     VARCHAR2(30) not null,
+  ar_month_str                  VARCHAR2(10) not null,
+  ar_year                       VARCHAR2(4),
+  total_ot_month                NUMBER(9,2),
+  pre_monthly_total_qty         NUMBER(9,2),
+  total_ot_year                 NUMBER(9,2),
+  regular_150_month             NUMBER(9,2),
+  regular_200_month             NUMBER(9,2),
+  regular_210_month             NUMBER(9,2),
+  saturday_200_month            NUMBER(9,2),
+  weekend_200_month             NUMBER(9,2),
+  saturday_270_month            NUMBER(9,2),
+  weekend_270_month             NUMBER(9,2),
+  holiday_300_month             NUMBER(9,2),
+  holiday_390_month             NUMBER(9,2),
+  regular_150_excess_official   NUMBER(9,2),
+  regular_200_excess_official   NUMBER(9,2),
+  regular_210_excess_official   NUMBER(9,2),
+  saturday_200_excess_official  NUMBER(9,2),
+  weekend_200_excess_official   NUMBER(9,2),
+  saturday_270_excess_official  NUMBER(9,2),
+  weekend_270_excess_official   NUMBER(9,2),
+  holiday_300_excess_official   NUMBER(9,2),
+  holiday_390_excess_official   NUMBER(9,2),
+  regular_150_excess_probation  NUMBER(9,2),
+  regular_200_excess_probation  NUMBER(9,2),
+  regular_210_excess_probation  NUMBER(9,2),
+  saturday_200_excess_probation NUMBER(9,2),
+  weekend_200_excess_probation  NUMBER(9,2),
+  saturday_270_excess_probation NUMBER(9,2),
+  weekend_270_excess_probation  NUMBER(9,2),
+  holiday_300_excess_probation  NUMBER(9,2),
+  holiday_390_excess_probation  NUMBER(9,2),
+  refresh_date                  DATE default SYSDATE not null
+)
+;
+create index IDX_AR_OT_REPORT_MONTH on AR_OT_REPORT_BAK_MONTH (AR_MONTH_STR);
+create index IDX_AR_OT_REPORT_PERSON on AR_OT_REPORT_BAK_MONTH (PERSON_ID);
+create index IDX_AR_OT_REPORT_YEAR on AR_OT_REPORT_BAK_MONTH (AR_YEAR);
+alter table AR_OT_REPORT_BAK_MONTH
+  add constraint PK_AR_OT_REPORT primary key (PERSON_ID, AR_MONTH_STR);
+

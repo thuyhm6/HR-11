@@ -1,0 +1,71 @@
+﻿create table HR_EDUCATION_RECRUIT
+(
+  seq                     NUMBER(10) not null,
+  person_id               VARCHAR2(30) not null,
+  degree_code             VARCHAR2(20),
+  final_degree_whether    VARCHAR2(1) default 'N',
+  degrees_code            VARCHAR2(50),
+  institution_name        VARCHAR2(200),
+  subject                 VARCHAR2(100),
+  start_date              VARCHAR2(20),
+  end_date                VARCHAR2(20),
+  school_length           VARCHAR2(20),
+  thesis_name_local       VARCHAR2(50),
+  thesis_name_eng         VARCHAR2(50),
+  subject_second          VARCHAR2(100),
+  edu_deg_num             VARCHAR2(50),
+  site_country            VARCHAR2(20),
+  remark                  VARCHAR2(500),
+  create_date             DATE,
+  created_by              VARCHAR2(20),
+  created_ip              VARCHAR2(20),
+  update_date             DATE,
+  updated_by              VARCHAR2(20),
+  updated_ip              VARCHAR2(20),
+  orderno                 NUMBER(10),
+  activity                VARCHAR2(1) default '1',
+  experience_study_abroad VARCHAR2(1) default 'N',
+  address                 VARCHAR2(50)
+)
+;
+comment on table HR_EDUCATION_RECRUIT
+  is '毕业学校 (招聘)';
+comment on column HR_EDUCATION_RECRUIT.seq
+  is 'SEQ';
+comment on column HR_EDUCATION_RECRUIT.person_id
+  is '员工号';
+comment on column HR_EDUCATION_RECRUIT.degree_code
+  is '学历';
+comment on column HR_EDUCATION_RECRUIT.final_degree_whether
+  is '最终学历与否(Y,N)';
+comment on column HR_EDUCATION_RECRUIT.degrees_code
+  is '学位';
+comment on column HR_EDUCATION_RECRUIT.institution_name
+  is '学校名';
+comment on column HR_EDUCATION_RECRUIT.subject
+  is '专业';
+comment on column HR_EDUCATION_RECRUIT.start_date
+  is '开始时间';
+comment on column HR_EDUCATION_RECRUIT.end_date
+  is '结束时间';
+comment on column HR_EDUCATION_RECRUIT.school_length
+  is '学制';
+comment on column HR_EDUCATION_RECRUIT.thesis_name_local
+  is '论文名称';
+comment on column HR_EDUCATION_RECRUIT.thesis_name_eng
+  is '论文英文名称';
+comment on column HR_EDUCATION_RECRUIT.subject_second
+  is '第二专业';
+comment on column HR_EDUCATION_RECRUIT.edu_deg_num
+  is '毕业证书编号';
+comment on column HR_EDUCATION_RECRUIT.site_country
+  is '所在国家';
+comment on column HR_EDUCATION_RECRUIT.remark
+  is '备注';
+comment on column HR_EDUCATION_RECRUIT.experience_study_abroad
+  is '是否有留学历经(Y,N)';
+comment on column HR_EDUCATION_RECRUIT.address
+  is '地点';
+alter table HR_EDUCATION_RECRUIT
+  add constraint PK_HR_EDUCATION_RECRUIT primary key (SEQ);
+

@@ -1,0 +1,27 @@
+﻿create table HR_EMPID_RULE
+(
+  cpny_id     VARCHAR2(10) not null,
+  yyyy        VARCHAR2(2) not null,
+  emp_type    VARCHAR2(20) not null,
+  seq         NUMBER,
+  post_family VARCHAR2(20) default 111 not null,
+  work_area   VARCHAR2(20) default 111 not null
+)
+;
+comment on table HR_EMPID_RULE
+  is '社号编码 序列';
+comment on column HR_EMPID_RULE.cpny_id
+  is '法人';
+comment on column HR_EMPID_RULE.yyyy
+  is '年份';
+comment on column HR_EMPID_RULE.emp_type
+  is 'TEMP:临时工、小时工       NORMAL:正式员工';
+comment on column HR_EMPID_RULE.seq
+  is '序列';
+comment on column HR_EMPID_RULE.post_family
+  is '职群';
+comment on column HR_EMPID_RULE.work_area
+  is '工作地';
+alter table HR_EMPID_RULE
+  add constraint PK_HR_EMPID_RULE primary key (CPNY_ID, YYYY, EMP_TYPE, POST_FAMILY, WORK_AREA);
+

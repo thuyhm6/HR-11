@@ -22,7 +22,10 @@ import { ManageEmpPositionInfoService } from './manage-emp-position-info.service
 import { EmpPositionDetailModalComponent } from './emp-position-detail-modal.component';
 import { buildDeptTree, expandDeptSelection } from './dept-tree.util';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'essDept.keyword', 'vdp.search.empKeyword.placeholder',
@@ -50,7 +53,7 @@ const DEFAULT_EMP_OFFICE = '15119';
 @Component({
   selector: 'app-manage-emp-position-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -110,7 +113,6 @@ export class ManageEmpPositionInfoComponent implements OnInit {
     this.i18n.loadKeys(I18N_KEYS);
     this.loadDeptTree();
     this.loadCodeOptions();
-    this.search();
   }
 
   onEmpOfficeChange(): void {
@@ -188,7 +190,7 @@ export class ManageEmpPositionInfoComponent implements OnInit {
       this.i18n.t('mep.col.manager', 'Quản lý'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, r.postFamilyName, r.empTypeName, r.dutyName,
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, r.postFamilyName, r.empTypeName, r.dutyName,
       r.postGradeNo, r.positionNoName || r.positionName || '', r.nationalityName,
       r.empOfficeName, r.dateStarted, r.managerName,
     ]);

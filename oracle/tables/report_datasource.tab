@@ -1,0 +1,20 @@
+﻿create table REPORT_DATASOURCE
+(
+  datasource_id    NUMBER(10) not null,
+  name             VARCHAR2(255 CHAR) not null,
+  driver           VARCHAR2(255 CHAR),
+  url              VARCHAR2(255 CHAR) not null,
+  username         VARCHAR2(255 CHAR),
+  password         VARCHAR2(255 CHAR),
+  max_idle         NUMBER(10),
+  max_active       NUMBER(10),
+  max_wait         NUMBER(19),
+  validation_query VARCHAR2(255 CHAR),
+  jndi             NUMBER(1)
+)
+;
+alter table REPORT_DATASOURCE
+  add primary key (DATASOURCE_ID);
+alter table REPORT_DATASOURCE
+  add unique (NAME);
+

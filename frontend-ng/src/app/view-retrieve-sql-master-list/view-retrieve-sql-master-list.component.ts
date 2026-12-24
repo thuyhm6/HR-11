@@ -24,6 +24,7 @@ import { AutoExcelParamModalComponent } from './auto-excel-param-modal.component
 import { AutoExcelRunModalComponent } from './auto-excel-run-modal.component';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Key message.properties của trang này + 3 modal con - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'common.search', 'common.clearFilter', 'common.addNew', 'common.edit', 'common.delete', 'common.save',
@@ -56,7 +57,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-retrieve-sql-master-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -123,7 +124,8 @@ export class ViewRetrieveSqlMasterListComponent implements OnInit {
       this.pgmNm.set(q.get('PGM_NM') || null);
       this.pgmNmUrl.set(q.get('PGM_NMurl') || null);
       this.runOnly.set(!!q.get('POWER_FOR'));
-      this.search();
+      // Không tự tìm kiếm khi mở trang/đổi menu - xóa kết quả cũ, chỉ tìm khi người dùng bấm Tìm kiếm.
+      this.rows.set([]);
     });
   }
 

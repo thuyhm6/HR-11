@@ -23,6 +23,7 @@ import {
 import { ViewArItemParamListService } from '../view-ar-item-param-list/view-ar-item-param-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** 3 lựa chọn chiều bù trừ quẹt thẻ (cardFromRelation/cardToRelation) - xem giải thích ở
  *  ViewArItemParamListComponent (trang chị em cùng dữ liệu AR_ITEM_PARAM). */
 const RELATION_OPTIONS = [
@@ -116,7 +117,7 @@ const EMPTY_FORM: Omit<ArItemParamForm, 'itemNo'> = {
 @Component({
   selector: 'app-view-item-parameter',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

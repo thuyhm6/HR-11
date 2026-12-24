@@ -1,54 +1,29 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { DashboardAbnormalDetail, DashboardHome, DashboardRole, DashboardRolesResponse } from './dashboard.model';
 
-export interface AttendanceOtRow {
-  arDateStr: string;
-  itemNo: string;
-  itemName: string;
-  workHour: string;
-}
+const API_BASE = '/ess/dashboard';
 
-/**
- * Gọi lại nguyên 5 API JSON đã có sẵn ở backend mà login/dashboard.html (Thymeleaf) đang dùng -
- * không đổi backend, chỉ port phần gọi/hiển thị sang Angular.
- */
+/** API trang chủ ESS - xem EssDashboardController (port main_partner.jsp của Hanwha_HTSV). */
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   constructor(private readonly http: HttpClient) {}
 
-  getMyLeaveApplyList(fromDate: string, toDate: string): Observable<unknown[]> {
-    return this.http.get<unknown[]>('/ess/infoApplyAttendance/api/myLeaveApply/list', {
-      params: new HttpParams().set('fromDate', fromDate).set('toDate', toDate),
+  getRoles(): Observable<DashboardRolesResponse> {
+    return this.http.get<DashboardRolesResponse>(`${API_BASE}/api/roles`, { withCredentials: true });
+  }
+
+  getHome(role: DashboardRole): Observable<DashboardHome> {
+    return this.http.get<DashboardHome>(`${API_BASE}/api/home`, {
+      params: new HttpParams().set('role', role),
       withCredentials: true,
     });
   }
 
-  getMyOtApplyList(fromDate: string, toDate: string): Observable<unknown[]> {
-    return this.http.get<unknown[]>('/ess/infoApply/api/myOtApply/list', {
-      params: new HttpParams().set('fromDate', fromDate).set('toDate', toDate),
-      withCredentials: true,
-    });
-  }
-
-  getMyCwaAbnormalList(startDate: string, endDate: string): Observable<unknown[]> {
-    return this.http.get<unknown[]>('/ess/infoApply/api/myCwaAbnormal/list', {
-      params: new HttpParams().set('startDate', startDate).set('endDate', endDate),
-      withCredentials: true,
-    });
-  }
-
-  getAttendancePersonalList(startDate: string, endDate: string): Observable<AttendanceOtRow[]> {
-    return this.http.get<AttendanceOtRow[]>('/ess/infoApplyAttendance/api/attendancePersonal/list', {
-      params: new HttpParams().set('startDate', startDate).set('endDate', endDate),
-      withCredentials: true,
-    });
-  }
-
-  getPersonOtList(startDate: string, endDate: string): Observable<AttendanceOtRow[]> {
-    return this.http.get<AttendanceOtRow[]>('/ess/infoApply/api/personOt/list', {
-      params: new HttpParams().set('startDate', startDate).set('endDate', endDate),
-      withCredentials: true,
-    });
+  getAbnormalDetail(arDateStr: string, itemType: string, itemNo?: string): Observable<DashboardAbnormalDetail[]> {
+    let params = new HttpParams().set('arDateStr', arDateStr).set('itemType', itemType);
+    if (itemNo) params = params.set('itemNo', itemNo);
+    return this.http.get<DashboardAbnormalDetail[]>(`${API_BASE}/api/abnormalDetail`, { params, withCredentials: true });
   }
 }

@@ -70,10 +70,10 @@
 
     <!-- Điều kiện chung: tìm theo mã NV / họ tên / phòng ban (kèm phòng ban con) -->
     <sql id="empCondition">
+        AND HRE.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="key != null and key != ''">
-            AND ( HRE.EMPID LIKE '%' || #{key, jdbcType=VARCHAR} || '%'
-               OR CONVERTTOUNSIGN(UPPER(HRE.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{key, jdbcType=VARCHAR})) || '%'
-               OR UPPER(HRE.ENGLISH_NAME) LIKE '%' || UPPER(#{key, jdbcType=VARCHAR}) || '%' )
+            AND (UPPER(HRE.EMPID) LIKE '%' || UPPER(#{key, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(HRE.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{key, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="deptNo != null and deptNo != ''">
             AND EXISTS (
@@ -136,7 +136,7 @@
            AND PPS.CPNY_ID         = #{cpnyId, jdbcType=VARCHAR}
            AND ASM.PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR}
            <include refid="empCondition" />
-         ORDER BY HRE.DEPTNO, HRE.EMPID
+         ORDER BY HRE.EMPID ASC
     </select>
 
     <!-- Cập nhật giá trị ngoại lệ + ghi chú -->

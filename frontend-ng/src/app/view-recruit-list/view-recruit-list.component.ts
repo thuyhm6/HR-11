@@ -27,7 +27,9 @@ import {
   RecruitWorkExp,
 } from './view-recruit-list.model';
 import { ViewRecruitListService } from './view-recruit-list.service';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Message key dùng lại nguyên key của viewRecruitList.jsp / viewAddRecruitInfo*.jsp bản gốc (dự án HTSV). */
 const I18N_KEYS = [
   // Điều kiện + nút
@@ -154,7 +156,7 @@ function emptyEmployee(): RecruitEmployee {
 @Component({
   selector: 'app-view-recruit-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -242,7 +244,6 @@ export class ViewRecruitListComponent implements OnInit {
     this.i18n.loadKeys(I18N_KEYS);
     this.loadDeptTree();
     this.loadCodeOptions();
-    this.search();
   }
 
   private t(key: string, fallback: string): string {
@@ -343,7 +344,7 @@ export class ViewRecruitListComponent implements OnInit {
       this.t('hrm.empinfo.NATIONALITY_CODE', 'Quốc tịch'),
     ];
     const data = this.employees().map((r, i) => [
-      i + 1, r.localName, r.empId, r.dateStarted, r.endProbationDate, r.joinTypeName, r.joinDetailName, r.deptName,
+      i + 1, r.localName, empIdCell(r.empId), r.dateStarted, r.endProbationDate, r.joinTypeName, r.joinDetailName, r.deptName,
       r.empTypeName, r.idcardNo, r.sexName, r.nationalityName,
     ]);
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...data]);

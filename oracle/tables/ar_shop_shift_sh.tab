@@ -1,0 +1,107 @@
+﻿create table AR_SHOP_SHIFT_SH
+(
+  seq                        NUMBER not null,
+  person_id                  VARCHAR2(20),
+  ar_date_str                VARCHAR2(10),
+  shift_from_time            VARCHAR2(20),
+  shift_to_time              VARCHAR2(20),
+  minus_length               VARCHAR2(20),
+  item_no                    VARCHAR2(20),
+  item_len_1                 VARCHAR2(20),
+  item_no_2                  VARCHAR2(20),
+  item_len_2                 VARCHAR2(20),
+  create_date                DATE,
+  created_by                 VARCHAR2(20),
+  created_ip                 VARCHAR2(30),
+  update_date                DATE,
+  updated_by                 VARCHAR2(20),
+  updated_ip                 VARCHAR2(30),
+  activity                   NUMBER(1) default 0,
+  confirm_date               DATE,
+  confirmd_by                VARCHAR2(20),
+  confirmd_ip                VARCHAR2(30),
+  confirm_from_time          VARCHAR2(20),
+  confirm_to_time            VARCHAR2(20),
+  confirm_minus_length       VARCHAR2(20),
+  confirm_item_no            VARCHAR2(20),
+  confirm_item_len_1         VARCHAR2(20),
+  confirm_item_no_2          VARCHAR2(20),
+  confirm_item_len_2         VARCHAR2(20),
+  final_confirm_date         DATE,
+  final_confirmd_by          VARCHAR2(20),
+  final_confirmd_ip          VARCHAR2(30),
+  final_confirm_from_time    VARCHAR2(20),
+  final_confirm_to_time      VARCHAR2(20),
+  final_confirm_minus_length VARCHAR2(20),
+  final_confirm_item_no      VARCHAR2(20),
+  final_confirm_item_len_1   VARCHAR2(20),
+  final_confirm_item_no_2    VARCHAR2(20),
+  final_confirm_item_len_2   VARCHAR2(20),
+  working_hour               VARCHAR2(20),
+  confirm_working_hour       VARCHAR2(20),
+  final_confirm_working_hour VARCHAR2(20),
+  remark                     VARCHAR2(3000)
+)
+;
+comment on table AR_SHOP_SHIFT_SH
+  is '店铺员工排版';
+comment on column AR_SHOP_SHIFT_SH.seq
+  is 'SEQ';
+comment on column AR_SHOP_SHIFT_SH.person_id
+  is 'SEQ';
+comment on column AR_SHOP_SHIFT_SH.ar_date_str
+  is '考勤日期 YYYY.MM.DD';
+comment on column AR_SHOP_SHIFT_SH.shift_from_time
+  is '上班时间';
+comment on column AR_SHOP_SHIFT_SH.shift_to_time
+  is '下班时间';
+comment on column AR_SHOP_SHIFT_SH.minus_length
+  is '班次相减';
+comment on column AR_SHOP_SHIFT_SH.item_no
+  is '考勤类型';
+comment on column AR_SHOP_SHIFT_SH.item_len_1
+  is '考勤时长';
+comment on column AR_SHOP_SHIFT_SH.item_no_2
+  is '考勤类型2';
+comment on column AR_SHOP_SHIFT_SH.item_len_2
+  is '考勤时长2';
+comment on column AR_SHOP_SHIFT_SH.created_ip
+  is '创建者的ip地址';
+comment on column AR_SHOP_SHIFT_SH.updated_ip
+  is '变更者的ip地址';
+comment on column AR_SHOP_SHIFT_SH.activity
+  is '1:已生效，0：待确认';
+comment on column AR_SHOP_SHIFT_SH.confirm_date
+  is '确认时间';
+comment on column AR_SHOP_SHIFT_SH.confirmd_by
+  is '确认者';
+comment on column AR_SHOP_SHIFT_SH.confirmd_ip
+  is '确认者的ip地址';
+comment on column AR_SHOP_SHIFT_SH.confirm_from_time
+  is '确认上班时间';
+comment on column AR_SHOP_SHIFT_SH.confirm_to_time
+  is '确认下班时间';
+comment on column AR_SHOP_SHIFT_SH.confirm_minus_length
+  is '确认考勤   班次相减';
+comment on column AR_SHOP_SHIFT_SH.confirm_item_no
+  is '确认考勤';
+comment on column AR_SHOP_SHIFT_SH.final_confirm_date
+  is '最终确认时间';
+comment on column AR_SHOP_SHIFT_SH.final_confirmd_by
+  is '最终确认者';
+comment on column AR_SHOP_SHIFT_SH.final_confirmd_ip
+  is '最终确认者的ip地址';
+comment on column AR_SHOP_SHIFT_SH.final_confirm_from_time
+  is '最终确认上班时间';
+comment on column AR_SHOP_SHIFT_SH.final_confirm_to_time
+  is '最终确认下班时间';
+comment on column AR_SHOP_SHIFT_SH.final_confirm_minus_length
+  is '最终确认考勤   班次相减';
+comment on column AR_SHOP_SHIFT_SH.final_confirm_item_no
+  is '最终确认考勤';
+comment on column AR_SHOP_SHIFT_SH.remark
+  is '备注';
+create unique index UQ_AR_SHOP_SHIFT_SH on AR_SHOP_SHIFT_SH (PERSON_ID, AR_DATE_STR);
+alter table AR_SHOP_SHIFT_SH
+  add constraint PK_AR_SHOP_SHIFT_SH primary key (SEQ);
+

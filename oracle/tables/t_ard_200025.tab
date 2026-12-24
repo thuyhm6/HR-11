@@ -1,0 +1,39 @@
+﻿create table T_ARD_200025
+(
+  person_id             VARCHAR2(30) not null,
+  ar_date_str           VARCHAR2(10) not null,
+  from_time             DATE,
+  to_time               DATE,
+  shift_no              VARCHAR2(30),
+  status_name           VARCHAR2(30),
+  check_maternity_leave NUMBER,
+  normal_work           NUMBER,
+  early_leave           NUMBER,
+  annual_vacation       NUMBER,
+  workdayot_200         NUMBER,
+  child_sick_leave      NUMBER,
+  paternity_leave       NUMBER,
+  business_travel       NUMBER,
+  work_injury_leave     NUMBER,
+  workdayot_210         NUMBER,
+  funeral_leave         NUMBER,
+  weeklyot_200          NUMBER,
+  holidayot_390         NUMBER,
+  rest                  NUMBER,
+  absenteeism           NUMBER,
+  personal_leave        NUMBER,
+  longtime_sick_leave   NUMBER,
+  holidayot_300         NUMBER,
+  weeklyot_270          NUMBER,
+  self_marital_leave    NUMBER,
+  sick_leave            NUMBER,
+  maternity_leave       NUMBER,
+  lactation_leave       NUMBER,
+  workdayot_150         NUMBER,
+  late_arrive           NUMBER,
+  child_marital_leave   NUMBER
+)
+;
+alter table T_ARD_200025
+  add constraint PK_T_ARD_200025 primary key (PERSON_ID, AR_DATE_STR);
+

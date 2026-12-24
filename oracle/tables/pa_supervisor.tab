@@ -1,0 +1,17 @@
+﻿create table PA_SUPERVISOR
+(
+  person_id   VARCHAR2(30) not null,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER,
+  orderno     NUMBER
+)
+;
+comment on table PA_SUPERVISOR
+  is '薪资担当表';
+comment on column PA_SUPERVISOR.person_id
+  is '工号';
+create unique index PK_PA_SUPERVISOR on PA_SUPERVISOR (PERSON_ID);
+

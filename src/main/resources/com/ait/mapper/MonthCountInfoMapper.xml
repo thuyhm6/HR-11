@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<!--
+    Thống kê nhân viên vào làm / nghỉ việc theo từng tháng của năm - trang /ess/viewDept/monthCountInfoList.
+    Phạm vi dữ liệu: phòng ban do người đăng nhập (#{adminID}) phụ trách - cùng điều kiện với
+    ManageCountInfoMapper.filterCondition (trang /ess/viewDept/ManageCountInfoList).
+    Quy ước ngày: vào làm = DATE_STARTED thuộc kỳ; nghỉ việc = DATE_LEFT thuộc kỳ;
+    đang làm việc tại ngày X = DATE_STARTED <= X AND (DATE_LEFT IS NULL OR DATE_LEFT > X)
+    (giống ManageCountInfoMapper khi lọc theo asOfDate).
+-->
+<mapper namespace="com.ait.ess.viewDept.mapper.MonthCountInfoMapper">
+
+    <resultMap id="MonthSummaryResultMap" type="com.ait.ess.viewDept.dto.MonthCountInfoDto">
+        <result column="MON"         property="month"      jdbcType="INTEGER"/>
+        <result column="JOIN_CNT"    property="joinCount"  jdbcType="INTEGER"/>
+        <result column="LEAVE_CNT"   property="leaveCount" jdbcType="INTEGER"/>
+        <result column="START_CNT"   property="startCount" jdbcType="INTEGER"/>
+        <result column="END_CNT"     property="endCount"   jdbcType="INTEGER"/>
+    </resultMap>
+
+    <resultMap id="MonthEmpResultMap" type="com.ait.ess.viewDept.dto.MonthCountInfoEmpDto">
+        <result column="EMPID"            property="empId"          jdbcType="VARCHAR"/>
+        <result column="LOCAL_NAME"       property="localName"      jdbcType="VARCHAR"/>
+        <result column="DEPTNAME"         property="deptName"       jdbcType="VARCHAR"/>
+        <result column="POST_FAMILY_NAME" property="postFamilyName" jdbcType="VARCHAR"/>
+        <result column="POST_GRADE_NAME"  property="postGradeName"  jdbcType="VARCHAR"/>
+        <result column="EMP_TYPE_NAME"    property="empTypeName"    jdbcType="VARCHAR"/>
+        <result column="SEX_NAME"         property="sexName"        jdbcType="VARCHAR"/>
+        <result column="DATE_STARTED"     property="dateStarted"    jdbcType="VARCHAR"/>
+        <result column="DATE_LEFT"        property="dateLeft"       jdbcType="VARCHAR"/>
+        <result column="EMP_OFFICE_NAME"  property="empOfficeName"  jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- Ngày 01/01 của năm tra cứu -->
+    <sql id="yearStart">TO_DATE(TO_CHAR(#{year, jdbcType=NUMERIC}) || '0101', 'YYYYMMDD')</sql>
+
+    <!-- ===== Điều kiện lọc dùng chung (alias H = HR_EMPLOYEE, D = HR_DEPARTMENT) ===== -->
+    <sql id="filterCondition">
+        H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+        AND H.DEPTNO = D.DEPTNO(+)
+        AND H.EMPID NOT LIKE '111111%'
+        AND H.DATE_STARTED IS NOT NULL
+        AND EXISTS (
+            SELECT B1.DEPTID
+            FROM HR_DEPARTMENT B1
+            WHERE B1.DEPTNO = D.DEPTNO
+            START WITH B1.DEPTNO IN (
+                SELECT HRD.DEPTID
+                FROM HR_DEPARTMENT HRD
+                WHERE HRD.MANAGER_EMP_ID = #{adminID, jdbcType=VARCHAR}
+            )
+            CONNECT BY PRIOR B1.DEPTNO = B1.PARENT_DEPT_NO
+            UNION
+            SELECT ASI.DEPTNO
+            FROM AR_SUPERVISOR_INFO ASI
+            WHERE ASI.DEPTNO = D.DEPTNO
+              AND ASI.PERSON_ID = #{adminID, jdbcType=VARCHAR}
+        )
+        <if test="deptNos != null and deptNos != ''">
+            AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || H.DEPTNO || ',') &gt; 0
+        </if>
+        <if test="postFamily != null and postFamily != ''">
+            AND H.POST_FAMILY = #{postFamily, jdbcType=VARCHAR}
+        </if>
+        <if test="empTypeCode != null and empTypeCode != ''">
+            AND H.EMP_TYPE_CODE = #{empTypeCode, jdbcType=VARCHAR}
+        </if>
+    </sql>
+
+    <!-- ===== Tổng hợp 12 tháng =====
+         START_CNT / END_CNT trả NULL cho các tháng chưa tới (tránh hiển thị số liệu "tương lai"). -->
+    <select id="selectMonthSummary" parameterType="com.ait.ess.viewDept.dto.MonthCountInfoDto"
+            resultMap="MonthSummaryResultMap">
+        WITH M AS (
+            SELECT LEVEL AS MON,
+                   ADD_MONTHS(<include refid="yearStart"/>, LEVEL - 1) AS M_START,
+                   ADD_MONTHS(<include refid="yearStart"/>, LEVEL)     AS M_END
+            FROM DUAL
+            CONNECT BY LEVEL &lt;= 12
+        ),
+        E AS (
+            SELECT TRUNC(H.DATE_STARTED) AS DS,
+                   TRUNC(H.DATE_LEFT)    AS DL
+            FROM HR_EMPLOYEE H, HR_DEPARTMENT D
+            WHERE <include refid="filterCondition"/>
+              AND H.DATE_STARTED &lt; ADD_MONTHS(<include refid="yearStart"/>, 12)
+              AND (H.DATE_LEFT IS NULL OR H.DATE_LEFT &gt;= <include refid="yearStart"/>)
+        )
+        SELECT M.MON,
+               COUNT(CASE WHEN E.DS &gt;= M.M_START AND E.DS &lt; M.M_END THEN 1 END) AS JOIN_CNT,
+               COUNT(CASE WHEN E.DL &gt;= M.M_START AND E.DL &lt; M.M_END THEN 1 END) AS LEAVE_CNT,
+               CASE WHEN M.M_START &gt; TRUNC(SYSDATE) THEN NULL
+                    ELSE COUNT(CASE WHEN E.DS &lt; M.M_START AND (E.DL IS NULL OR E.DL &gt;= M.M_START) THEN 1 END)
+               END AS START_CNT,
+               CASE WHEN M.M_START &gt; TRUNC(SYSDATE) THEN NULL
+                    ELSE COUNT(CASE WHEN E.DS &lt; M.M_END AND (E.DL IS NULL OR E.DL &gt;= M.M_END) THEN 1 END)
+               END AS END_CNT
+        FROM M
+        LEFT JOIN E ON 1 = 1
+        GROUP BY M.MON, M.M_START, M.M_END
+        ORDER BY M.MON
+    </select>
+
+    <!-- Ngày bắt đầu kỳ: tháng được chọn, hoặc 01/01 nếu xem cả năm -->
+    <sql id="periodStart">
+        <choose>
+            <when test="month != null">ADD_MONTHS(<include refid="yearStart"/>, #{month, jdbcType=NUMERIC} - 1)</when>
+            <otherwise><include refid="yearStart"/></otherwise>
+        </choose>
+    </sql>
+
+    <!-- Ngày kết thúc kỳ (không bao gồm): đầu tháng kế tiếp, hoặc 01/01 năm sau nếu xem cả năm -->
+    <sql id="periodEnd">
+        <choose>
+            <when test="month != null">ADD_MONTHS(<include refid="yearStart"/>, #{month, jdbcType=NUMERIC})</when>
+            <otherwise>ADD_MONTHS(<include refid="yearStart"/>, 12)</otherwise>
+        </choose>
+    </sql>
+
+    <!-- ===== Danh sách nhân viên chi tiết theo loại (JOIN / LEAVE / END) ===== -->
+    <select id="selectEmpList" parameterType="com.ait.ess.viewDept.dto.MonthCountInfoEmpDto"
+            resultMap="MonthEmpResultMap">
+        SELECT
+            H.EMPID                                                      AS EMPID,
+            H.LOCAL_NAME                                                 AS LOCAL_NAME,
+            GET_DEPT_NAME(H.DEPTNO, #{lang, jdbcType=VARCHAR})           AS DEPTNAME,
+            GET_GLOBAL_NAME(H.POST_FAMILY, #{lang, jdbcType=VARCHAR})    AS POST_FAMILY_NAME,
+            GET_GLOBAL_NAME(H.POST_GRADE_NO, #{lang, jdbcType=VARCHAR})  AS POST_GRADE_NAME,
+            GET_GLOBAL_NAME(H.EMP_TYPE_CODE, #{lang, jdbcType=VARCHAR})  AS EMP_TYPE_NAME,
+            GET_GLOBAL_NAME(HP.SEXCODE, #{lang, jdbcType=VARCHAR})       AS SEX_NAME,
+            TO_CHAR(H.DATE_STARTED, 'DD/MM/YYYY')                        AS DATE_STARTED,
+            TO_CHAR(H.DATE_LEFT, 'DD/MM/YYYY')                           AS DATE_LEFT,
+            GET_GLOBAL_NAME(H.EMP_OFFICE, #{lang, jdbcType=VARCHAR})     AS EMP_OFFICE_NAME
+        FROM HR_EMPLOYEE H, HR_DEPARTMENT D, HR_PERSONAL_INFO HP
+        WHERE <include refid="filterCondition"/>
+          AND H.PERSON_ID = HP.PERSON_ID(+)
+        <choose>
+            <when test="type == 'JOIN'">
+                AND TRUNC(H.DATE_STARTED) &gt;= <include refid="periodStart"/>
+                AND TRUNC(H.DATE_STARTED) &lt; <include refid="periodEnd"/>
+            </when>
+            <when test="type == 'LEAVE'">
+                AND TRUNC(H.DATE_LEFT) &gt;= <include refid="periodStart"/>
+                AND TRUNC(H.DATE_LEFT) &lt; <include refid="periodEnd"/>
+            </when>
+            <otherwise>
+                <!-- END: đang làm việc tại ngày cuối kỳ (DATE_LEFT > ngày cuối kỳ  <=>  DATE_LEFT >= periodEnd) -->
+                AND TRUNC(H.DATE_STARTED) &lt; <include refid="periodEnd"/>
+                AND (H.DATE_LEFT IS NULL OR TRUNC(H.DATE_LEFT) &gt;= <include refid="periodEnd"/>)
+            </otherwise>
+        </choose>
+        ORDER BY
+        <choose>
+            <when test="type == 'LEAVE'">H.DATE_LEFT, H.EMPID</when>
+            <when test="type == 'JOIN'">H.DATE_STARTED, H.EMPID</when>
+            <otherwise>H.EMPID</otherwise>
+        </choose>
+    </select>
+
+</mapper>

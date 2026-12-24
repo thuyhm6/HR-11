@@ -1,0 +1,91 @@
+﻿create table AR_DETAIL_SPC_HZ_APPLY
+(
+  pk_no          NUMBER not null,
+  person_id      VARCHAR2(30),
+  from_time      DATE,
+  to_time        DATE,
+  ar_date_str    VARCHAR2(10),
+  ar_month_str   VARCHAR2(6),
+  quantity       NUMBER(6,2),
+  lock_yn        VARCHAR2(1),
+  date_type      NUMBER,
+  unit           VARCHAR2(20),
+  item_no        VARCHAR2(30),
+  shift_no       VARCHAR2(30),
+  status_code    VARCHAR2(30),
+  status_name    VARCHAR2(30),
+  remark         VARCHAR2(50),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  orderno        NUMBER,
+  activity       NUMBER,
+  group_id       VARCHAR2(50),
+  dept_no        VARCHAR2(50),
+  iweek          VARCHAR2(50),
+  reason         VARCHAR2(500),
+  reason_other   VARCHAR2(600),
+  allowance      NUMBER,
+  affirm_flag    NUMBER(10),
+  input_flag     NUMBER(3),
+  delete_flag    NUMBER(3),
+  confirm_flag   NUMBER,
+  created_ip     VARCHAR2(100),
+  updated_ip     VARCHAR2(100),
+  apply_no       NUMBER,
+  null_flag      NUMBER,
+  post_grade_no  VARCHAR2(20),
+  apply_lock     NUMBER,
+  per_apply_lock NUMBER,
+  final_date     VARCHAR2(20),
+  adjust_flag    NUMBER
+)
+;
+comment on column AR_DETAIL_SPC_HZ_APPLY.person_id
+  is 'id';
+comment on column AR_DETAIL_SPC_HZ_APPLY.from_time
+  is '开始时间';
+comment on column AR_DETAIL_SPC_HZ_APPLY.to_time
+  is '结束时间';
+comment on column AR_DETAIL_SPC_HZ_APPLY.ar_date_str
+  is '考勤日期';
+comment on column AR_DETAIL_SPC_HZ_APPLY.ar_month_str
+  is '考勤月';
+comment on column AR_DETAIL_SPC_HZ_APPLY.quantity
+  is '时长';
+comment on column AR_DETAIL_SPC_HZ_APPLY.lock_yn
+  is '是否锁定';
+comment on column AR_DETAIL_SPC_HZ_APPLY.date_type
+  is '日期类型';
+comment on column AR_DETAIL_SPC_HZ_APPLY.unit
+  is '单位';
+comment on column AR_DETAIL_SPC_HZ_APPLY.item_no
+  is '考勤项目';
+comment on column AR_DETAIL_SPC_HZ_APPLY.shift_no
+  is '班次类型';
+comment on column AR_DETAIL_SPC_HZ_APPLY.status_code
+  is '人员状态';
+comment on column AR_DETAIL_SPC_HZ_APPLY.status_name
+  is '人员状态名';
+comment on column AR_DETAIL_SPC_HZ_APPLY.remark
+  is '备注';
+comment on column AR_DETAIL_SPC_HZ_APPLY.create_date
+  is '创建时间';
+comment on column AR_DETAIL_SPC_HZ_APPLY.created_by
+  is '创建人';
+comment on column AR_DETAIL_SPC_HZ_APPLY.update_date
+  is '修改时间';
+comment on column AR_DETAIL_SPC_HZ_APPLY.updated_by
+  is '修改人';
+comment on column AR_DETAIL_SPC_HZ_APPLY.activity
+  is '状态';
+comment on column AR_DETAIL_SPC_HZ_APPLY.dept_no
+  is '部门编号';
+comment on column AR_DETAIL_SPC_HZ_APPLY.reason
+  is '原因';
+comment on column AR_DETAIL_SPC_HZ_APPLY.affirm_flag
+  is '审核状态';
+comment on column AR_DETAIL_SPC_HZ_APPLY.apply_no
+  is '申请编号';
+

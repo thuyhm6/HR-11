@@ -37,7 +37,8 @@ public class MonthDetailListDto {
     private String year;
     private String reportType;
     private String reportYear;
-    /** Kỳ dữ liệu: rỗng = 25 tháng trước -> 24 tháng này (mặc định), 25_31 = 25 -> cuối tháng này, 01_31 = 01 -> cuối tháng này. */
+    /** Kỳ dữ liệu: rỗng = 25 tháng trước -> 24 tháng này (mặc định), 25_31 = 25 -> cuối tháng này, 01_31 = 01 -> cuối tháng này,
+     *  P25_31 = 25 tháng trước -> cuối tháng này. */
     private String periodType;
 
     // Kỳ dữ liệu đã tính từ month/year + periodType (MonthDetailListServiceImpl.applyPeriod tự set, ghi đè giá trị client gửi lên)

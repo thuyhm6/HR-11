@@ -1,0 +1,35 @@
+﻿CREATE OR REPLACE FUNCTION "GET_DEPT_NAME_BY_LEVEL" (IN_DEPT_NO VARCHAR2,
+                                                     IN_CPNYID VARCHAR2,
+                                                     IN_LEVEL VARCHAR2,
+                                                     IN_LANGUAGE VARCHAR2)
+RETURN VARCHAR2 IS VAR_DEPT_NAME VARCHAR2(500);
+  /*--Select to Department name from dept_no with level
+  INPUT: IN_DEPT_NO: Department ID, IN_CPNYID: Company ID, IN_LEVEL: Level, IN_LANGUAGE: Language
+  OUTPUT: Department name with level
+  CREATEDATE: 2018/09/14 10:47
+  CREATEBY: Ha Minh Thuy
+  */
+BEGIN
+  IF IN_LEVEL IS NULL OR IN_LEVEL = '' THEN
+
+   SELECT GET_DEPT_NAME(HR.PARENT_DEPT_NO, IN_LANGUAGE)
+     INTO VAR_DEPT_NAME
+     FROM HR_DEPARTMENT HR
+   WHERE HR.DEPTNO = IN_DEPT_NO
+     AND HR.CPNY_ID = IN_CPNYID
+     AND ROWNUM = 1;
+
+   ELSE
+   SELECT GET_DEPT_NAME(HR.DEPTNO, IN_LANGUAGE)
+     INTO VAR_DEPT_NAME
+     FROM HR_DEPARTMENT HR
+   WHERE HR.DEPT_LEVEL = IN_LEVEL AND ROWNUM = 1
+     START WITH HR.DEPTNO = IN_DEPT_NO
+     CONNECT BY PRIOR HR.PARENT_DEPT_NO = HR.DEPTNO;
+
+  END IF;
+
+  RETURN VAR_DEPT_NAME;
+  END GET_DEPT_NAME_BY_LEVEL;
+/
+

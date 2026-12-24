@@ -1,0 +1,21 @@
+﻿create table IS_PARAM_DATA_TEMP
+(
+  param_no          VARCHAR2(30),
+  empid             VARCHAR2(30),
+  return_value      VARCHAR2(200),
+  cpny_id           VARCHAR2(20),
+  start_month       VARCHAR2(30),
+  end_month         VARCHAR2(30),
+  remark            VARCHAR2(200),
+  batch_import_mark NUMBER,
+  orderno           NUMBER,
+  activity          NUMBER,
+  upload_error_msg  VARCHAR2(1000),
+  line_id           NUMBER(20),
+  result_flag       VARCHAR2(1) default 'N',
+  local_name        VARCHAR2(30),
+  upload_date       DATE,
+  upload_by         VARCHAR2(20)
+)
+;
+

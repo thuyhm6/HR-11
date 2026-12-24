@@ -19,7 +19,10 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { EmpWorkingTimefoListService } from './emp-working-timefo-list.service';
 import { AuthDeptNode, EmpWorkingTimefoDayDto, EmpWorkingTimefoDto } from './emp-working-timefo-list.model';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   'common.search.empIdOrName', 'common.placeholder.enterEmpId', 'common.fromDate', 'common.toDate',
   'common.deptName', 'common.search', 'common.clearFilter', 'common.exportExcel', 'common.select',
@@ -31,19 +34,19 @@ const I18N_KEYS = [
   'ewtl.days',
 ];
 
-/** Yêu cầu nghiệp vụ: chỉ lấy chuỗi OUT liên tiếp từ 13 ngày trở lên (backend cũng ép tối thiểu 13). */
-const MIN_CONSECUTIVE_DAYS = 13;
+/** Giá trị mặc định ban đầu của ô "Số ngày OUT liên tiếp tối thiểu" - người dùng có thể nhập số khác (>= 1). */
+const DEFAULT_MIN_DAYS = 13;
 
 /**
  * Theo dõi tình trạng quẹt thẻ (URL menu cũ /ar/countAttendance/empWorkingTimefoList).
- * Liệt kê các chuỗi ngày nhân viên có dữ liệu quẹt thẻ OUT (AR_MAC_RECORDS_HTSV) liên tiếp từ 13 ngày trở lên
+ * Liệt kê các chuỗi ngày nhân viên có dữ liệu quẹt thẻ OUT (AR_MAC_RECORDS_HTSV) liên tiếp từ N ngày trở lên (N do người dùng nhập)
  * và có dữ liệu chấm công chi tiết (AR_DETAIL_HTSV) trong chuỗi đó. Click 1 dòng để xem chi tiết từng ngày.
  * Bộ lọc phòng ban / phân trang server-side bám theo ViewArCardRecordComponent.
  */
 @Component({
   selector: 'app-emp-working-timefo-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -63,7 +66,8 @@ const MIN_CONSECUTIVE_DAYS = 13;
 })
 export class EmpWorkingTimefoListComponent implements OnInit {
   readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
-  readonly minConsecutiveDays = MIN_CONSECUTIVE_DAYS;
+  /** Số ngày tối thiểu đã dùng cho lần tra cứu gần nhất (dùng cho hint + màu tag, không đổi khi đang gõ). */
+  readonly appliedMinDays = signal(DEFAULT_MIN_DAYS);
 
   readonly rows = signal<EmpWorkingTimefoDto[]>([]);
   readonly loading = signal(false);
@@ -81,7 +85,7 @@ export class EmpWorkingTimefoListComponent implements OnInit {
   deptNos: string[] = [];
   fromDate: Date | null = null;
   toDate: Date | null = null;
-  minDays = MIN_CONSECUTIVE_DAYS;
+  minDays: number | null = DEFAULT_MIN_DAYS;
 
   pageIndex = 1;
   pageSize = 25;
@@ -98,10 +102,9 @@ export class EmpWorkingTimefoListComponent implements OnInit {
     this.i18n.loadKeys(I18N_KEYS);
     this.initDefaultDateRange();
     this.loadDeptTree();
-    this.search();
   }
 
-  /** Mặc định 2 tháng gần nhất - đủ rộng để bắt chuỗi 13+ ngày vắt qua đầu tháng. */
+  /** Mặc định 2 tháng gần nhất - đủ rộng để bắt chuỗi dài vắt qua đầu tháng (muốn tìm chuỗi dài hơn thì nới khoảng ngày). */
   private initDefaultDateRange(): void {
     const today = new Date();
     const from = new Date(today);
@@ -117,6 +120,10 @@ export class EmpWorkingTimefoListComponent implements OnInit {
       this.message.warning(this.i18n.t('ewtl.msg.selectDate', 'Vui lòng chọn khoảng thời gian tra cứu'));
       return;
     }
+    // Lấy đúng số ngày người dùng nhập (số nguyên >= 1); để trống thì dùng mặc định
+    const days = Math.floor(Number(this.minDays));
+    this.minDays = Number.isFinite(days) && days >= 1 ? days : DEFAULT_MIN_DAYS;
+    this.appliedMinDays.set(this.minDays);
     this.pageIndex = 1;
     this.loadPage();
   }
@@ -124,7 +131,7 @@ export class EmpWorkingTimefoListComponent implements OnInit {
   clearSearch(): void {
     this.keyword = '';
     this.deptNos = [];
-    this.minDays = MIN_CONSECUTIVE_DAYS;
+    this.minDays = DEFAULT_MIN_DAYS;
     this.initDefaultDateRange();
     this.search();
   }
@@ -149,7 +156,7 @@ export class EmpWorkingTimefoListComponent implements OnInit {
         deptNos: this.expandDeptSelection(this.deptNos).join(','),
         fromDate: this.formatYmd(this.fromDate),
         toDate: this.formatYmd(this.toDate),
-        minDays: Math.max(this.minDays || MIN_CONSECUTIVE_DAYS, MIN_CONSECUTIVE_DAYS),
+        minDays: this.appliedMinDays(),
         draw: this.pageIndex,
         start: (this.pageIndex - 1) * this.pageSize,
         length: this.pageSize,
@@ -210,7 +217,7 @@ export class EmpWorkingTimefoListComponent implements OnInit {
     ];
     const offset = (this.pageIndex - 1) * this.pageSize;
     const dataRows = this.rows().map((r, i) => [
-      offset + i + 1, r.empId, r.localName, r.deptName, r.postGradeName,
+      offset + i + 1, empIdCell(r.empId), r.localName, r.deptName, r.postGradeName,
       r.streakFrom, r.streakTo, r.dayCount, r.detailDayCount,
     ]);
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);

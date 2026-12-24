@@ -1,116 +1,168 @@
 <div class="row">
   <div class="col-12">
-    <!-- Điều kiện tìm kiếm - đứng im khi cuộn (xem .sticky-filter-card trong styles.css) -->
+    <!-- Điều kiện tìm kiếm (searchBar JSP cũ) - đứng im khi cuộn (xem .sticky-filter-card trong styles.css) -->
     <nz-card class="mb-3 sticky-filter-card">
       <form class="row g-3" (ngSubmit)="search()">
         <div class="col-md-3">
-          <label class="form-label">{{ 'common.search.empIdOrName' | translate:'Mã nhân viên / Họ tên' }}</label>
-          <input nz-input [(ngModel)]="keyword" name="keyword" id="ve-keyword"
-                 [placeholder]="'common.placeholder.enterEmpId' | translate:'Nhập mã hoặc họ tên'">
+          <label class="form-label" for="vvel-keyword">{{ 'ess.infoApply.NAME_EMPID' | translate:'Mã nhân viên/Họ tên' }}</label>
+          <app-emp-keyword-input inputId="vvel-keyword" name="keyword" [(ngModel)]="keyword"></app-emp-keyword-input>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'pa.payear.title.payear' | translate:'Năm' }}</label>
+          <nz-select class="w-100" id="vvel-year" name="year" [(ngModel)]="year">
+            @for (y of yearOptions; track y) {
+              <nz-option [nzValue]="y" [nzLabel]="y"></nz-option>
+            }
+          </nz-select>
         </div>
         <div class="col-md-3">
-          <label class="form-label">{{ 'common.deptName' | translate:'Phòng ban' }}</label>
-          <nz-tree-select class="w-100" id="ve-deptNo" [nzNodes]="deptNodes()" [(ngModel)]="deptNos" name="deptNos"
-                           nzCheckable nzShowSearch nzAllowClear
-                           [nzPlaceHolder]="'common.select' | translate:'Chọn phòng ban'"
-                           nzDropdownClassName="ve-dept-tree-dropdown"></nz-tree-select>
-          <div *ngIf="deptTreeErrorMessage()" class="text-danger small mt-1">{{ deptTreeErrorMessage() }}</div>
+          <label class="form-label">{{ 'org.title.dept' | translate:'Phòng ban' }}</label>
+          <nz-tree-select class="w-100" id="vvel-dept" name="deptNo" [nzNodes]="deptNodes()" [(ngModel)]="deptNo"
+                          nzShowSearch nzAllowClear [nzPlaceHolder]="'common.select' | translate:'Chọn'"
+                          nzDropdownClassName="vvel-dept-dropdown"></nz-tree-select>
+          <label nz-checkbox class="mt-1" id="vvel-son-flag" name="sonFlag" [(ngModel)]="sonFlag">
+            {{ 'common.includeSubDept' | translate:'Bao gồm phòng ban con' }}
+          </label>
+          @if (deptTreeErrorMessage()) {
+            <div class="text-danger small mt-1">{{ deptTreeErrorMessage() }}</div>
+          }
         </div>
-        <div class="col-md-3">
-          <label class="form-label">{{ 'common.workStatus' | translate:'Trạng thái làm việc' }}</label>
-          <nz-select class="w-100" id="ve-empOffice" [(ngModel)]="empOffice" name="empOffice" nzAllowClear
+        <div class="col-md-2">
+          <label class="form-label">{{ 'ess.infoApply.renzhizhuangtai' | translate:'Trạng thái' }}</label>
+          <nz-select class="w-100" id="vvel-emp-office" name="empOffice" [(ngModel)]="empOffice" nzAllowClear
                      [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
-            <nz-option *ngFor="let c of empOfficeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            @for (c of empOfficeOptions(); track c.codeNo) {
+              <nz-option [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            }
           </nz-select>
         </div>
         <div class="col-md-2">
-          <label class="form-label">{{ 'vacEmp.year' | translate:'Năm phép' }}</label>
-          <input nz-input id="ve-vacId" [ngModel]="currentYear" name="vacId" disabled>
+          <label class="form-label">{{ 'sys.postManage.title.postGrade' | translate:'Chức vụ' }}</label>
+          <nz-select class="w-100" id="vvel-post-grade" name="postGradeNo" [(ngModel)]="postGradeNo" nzAllowClear
+                     nzShowSearch [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+            @for (c of postGradeOptions(); track c.codeNo) {
+              <nz-option [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            }
+          </nz-select>
         </div>
+
+        <!-- toolBar JSP cũ: Thanh toán phép năm / Tra cứu / Lưu / Xuất Excel -->
         <div class="col-12 d-flex align-items-end gap-2 flex-wrap">
-          <button nz-button nzType="primary" type="submit" id="ve-btn-search">
-            <i class="bx bx-search"></i> {{ 'common.search' | translate:'Tra cứu' }}
+          <button nz-button type="button" id="vvel-btn-clear" (click)="openClear()">
+            <i class="bx bx-calculator"></i> {{ 'ar.viewVacEmpList.NIANJIAQINGSUAN.b' | translate:'Thanh toán phép năm' }}
           </button>
-          <button nz-button type="button" id="ve-btn-clear" (click)="clearSearch()">
-            <i class="bx bx-x"></i> {{ 'common.clearFilter' | translate:'Xóa lọc' }}
+          <button nz-button nzType="primary" type="submit" id="vvel-btn-search" [nzLoading]="loading()">
+            <i class="bx bx-search"></i> {{ 'ess.infoApply.SELECT' | translate:'Tra cứu' }}
           </button>
-          <button nz-button nzType="default" type="button" class="btn-export" id="ve-btn-export" (click)="exportExcel()">
-            <i class="bx bx-export"></i> {{ 'common.exportExcel' | translate:'Xuất excel' }}
+          <button nz-button type="button" id="vvel-btn-save" [nzLoading]="saving()" (click)="save()">
+            <i class="bx bx-save"></i> {{ 'hrm.contract.save' | translate:'Lưu' }}
+          </button>
+          <button nz-button type="button" class="vvel-btn-export" id="vvel-btn-export" (click)="exportExcel()">
+            <i class="bx bx-export"></i> {{ 'ess.infoApply.export_to_Excel' | translate:'Xuất Excel' }}
+          </button>
+          <button nz-button type="button" id="vvel-btn-export-template" [nzLoading]="exportingTemplate()" (click)="exportTemplate()">
+            <i class="bx bx-spreadsheet"></i> {{ 'common.exportTemplate' | translate:'Xuất theo mẫu' }}
           </button>
         </div>
       </form>
     </nz-card>
 
     <nz-card>
-      <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
+      @if (errorMessage()) {
+        <nz-alert nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
+      }
 
-      <nz-table [nzData]="rows()" [nzLoading]="loading()" [nzPageSize]="25" [nzShowSizeChanger]="true"
-                [nzPageSizeOptions]="pageSizeOptions" [nzShowTotal]="veTotalTpl"
-                [nzScroll]="{ x: '2200px', y: 'calc(100vh - 420px)' }"
-                class="table-nowrap" #veTable>
-        <!-- nzWidth khai báo cho từng cột để đồng bộ độ rộng header/body khi dùng nzScroll. -->
+      <div class="d-flex justify-content-end mb-2">
+        <input nz-input class="vvel-quick-filter" id="vvel-quick-filter" [ngModel]="quickFilter()"
+               (ngModelChange)="quickFilter.set($event)" [placeholder]="'common.quickFilter' | translate:'Lọc nhanh'">
+      </div>
+
+      <nz-table #vvelTable [nzData]="filteredRows()" [nzLoading]="loading()" [nzPageSize]="50"
+                [nzShowSizeChanger]="true" [nzPageSizeOptions]="pageSizeOptions" [nzShowTotal]="vvelTotalTpl"
+                [nzScroll]="{ x: '2400px', y: 'calc(100vh - 430px)' }" nzSize="small" class="table-nowrap">
         <thead>
           <tr>
-            <th class="text-center" nzWidth="60px">{{ 'common.stt' | translate:'STT' }}</th>
-            <th class="text-center" nzWidth="100px">{{ 'common.empId' | translate:'Mã nhân viên' }}</th>
-            <th nzWidth="150px">{{ 'common.empName' | translate:'Họ tên' }}</th>
-            <th nzWidth="160px">{{ 'common.deptName' | translate:'Phòng ban' }}</th>
-            <th nzWidth="120px">{{ 'attSearch.position' | translate:'Chức vụ' }}</th>
-            <th class="text-end" nzWidth="90px">{{ 'vacEmp.colTotal' | translate:'Tổng phép' }}</th>
-            <th class="text-end" nzWidth="100px">{{ 'vacEmp.lastYearVac' | translate:'Phép năm trước' }}</th>
-            <th class="text-end" nzWidth="90px">{{ 'vacEmp.colUsed' | translate:'Đã dùng' }}</th>
-            <th class="text-end" nzWidth="90px">{{ 'vacEmp.colPending' | translate:'Chờ duyệt' }}</th>
-            <th class="text-end" nzWidth="70px">{{ 'vacEmp.colJan' | translate:'Tháng 1' }}</th>
-            <th class="text-end" nzWidth="70px">{{ 'vacEmp.colFeb' | translate:'Tháng 2' }}</th>
-            <th class="text-end" nzWidth="70px">{{ 'vacEmp.colMar' | translate:'Tháng 3' }}</th>
-            <th class="text-end" nzWidth="70px">{{ 'vacEmp.colApr' | translate:'Tháng 4' }}</th>
-            <th class="text-end" nzWidth="70px">{{ 'vacEmp.colMay' | translate:'Tháng 5' }}</th>
-            <th class="text-end" nzWidth="70px">{{ 'vacEmp.colJun' | translate:'Tháng 6' }}</th>
-            <th class="text-end" nzWidth="70px">{{ 'vacEmp.colJul' | translate:'Tháng 7' }}</th>
-            <th class="text-end" nzWidth="70px">{{ 'vacEmp.colAug' | translate:'Tháng 8' }}</th>
-            <th class="text-end" nzWidth="70px">{{ 'vacEmp.colSep' | translate:'Tháng 9' }}</th>
-            <th class="text-end" nzWidth="75px">{{ 'vacEmp.colOct' | translate:'Tháng 10' }}</th>
-            <th class="text-end" nzWidth="75px">{{ 'vacEmp.colNov' | translate:'Tháng 11' }}</th>
-            <th class="text-end" nzWidth="75px">{{ 'vacEmp.colDec' | translate:'Tháng 12' }}</th>
-            <th class="text-end" nzWidth="90px">{{ 'vacEmp.convert' | translate:'Quy đổi' }}</th>
-            <th class="text-end" nzWidth="110px">{{ 'vacEmp.workMonth' | translate:'Tháng công tác' }}</th>
-            <th class="text-center" nzWidth="70px">{{ 'vacEmp.locked' | translate:'Khóa' }}</th>
-            <th nzWidth="160px">{{ 'common.remark' | translate:'Ghi chú' }}</th>
+            <th nzLeft nzWidth="50px" class="text-center">No.</th>
+            <th nzLeft nzWidth="90px">{{ 'ess.infoApply.EMP_ID' | translate:'Mã nhân viên' }}</th>
+            <th nzLeft nzWidth="150px">{{ 'ess.infoApply.NAME' | translate:'Họ tên' }}</th>
+            <th nzWidth="200px">{{ 'ess.infoApply.DEPT_NAME' | translate:'Phòng ban' }}</th>
+            <th nzWidth="110px">{{ 'sys.postManage.title.postGrade' | translate:'Chức vụ' }}</th>
+            <th nzWidth="100px" class="text-center">{{ 'hrm.empinfo.DATE_STARTED' | translate:'Ngày vào làm' }}</th>
+            <th nzWidth="100px" class="text-center">{{ 'public.title.startDate' | translate:'Ngày bắt đầu' }}</th>
+            <th nzWidth="100px" class="text-center">{{ 'public.title.endDate' | translate:'Ngày kết thúc' }}</th>
+            <th nzWidth="100px" class="text-end">{{ 'ar.viewVacEmpList.SHANGNIANSHENGYUNIANJIA.b' | translate:'Còn lại năm ngoái' }}</th>
+            <th nzWidth="100px" class="text-end">{{ 'ar.viewVacEmpList.SHENGCHENGNIANJIA.b' | translate:'Tạo phép năm' }}</th>
+            <th nzWidth="110px" class="text-end vvel-editable-head">{{ 'ar.viewVacEmpList.TESHUNIANJIA.b' | translate:'Đặc biệt' }}</th>
+            <th nzWidth="100px" class="text-end">{{ 'liang.ess.infoApply.title.totalAnnualLeave' | translate:'Tổng phép năm' }}</th>
+            <th nzWidth="90px" class="text-end">{{ 'ar.viewVacEmpList.YIXIUNIANJIA.b' | translate:'Đã nghỉ' }}</th>
+            <th nzWidth="90px" class="text-end">{{ 'ar.viewVacEmpList.SHENPIGESHU.b' | translate:'Chờ duyệt' }}</th>
+            @for (m of monthColumns; track m.field) {
+              <th nzWidth="70px" class="text-end">{{ m.key | translate:m.fallback }}</th>
+            }
+            <th nzWidth="80px" class="text-end">{{ 'ess.infoApply.Remainder' | translate:'Còn lại' }}</th>
+            <th nzWidth="180px" class="vvel-editable-head">{{ 'org.title.REMARK' | translate:'Ghi chú' }}</th>
+            <th nzWidth="220px">{{ 'org.title.UPDATED_IP' | translate:'Người thay đổi' }}</th>
+            <th nzWidth="130px" class="text-center">{{ 'hrm.empinfo.UPDATE_DATE' | translate:'Thời gian thay đổi' }}</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of veTable.data; let i = index">
-            <td class="text-center">{{ i + 1 }}</td>
-            <td class="text-center" [attr.title]="row.empId || null">{{ row.empId }}</td>
-            <td [attr.title]="row.localName || null">{{ row.localName }}</td>
+          @for (row of vvelTable.data; track row.vacationNo; let i = $index) {
+          <tr [class.vvel-row-modified]="isModified(row)">
+            <td nzLeft class="text-center">{{ (vvelTable.nzPageIndex - 1) * vvelTable.nzPageSize + i + 1 }}</td>
+            <td nzLeft>{{ row.empId }}</td>
+            <td nzLeft [attr.title]="row.localName || null">{{ row.localName }}</td>
             <td [attr.title]="row.deptName || null">{{ row.deptName }}</td>
             <td [attr.title]="row.postGradeName || null">{{ row.postGradeName }}</td>
-            <td class="text-end">{{ row.totVacCnt }}</td>
-            <td class="text-end">{{ row.lastYearVac }}</td>
-            <td class="text-end">{{ row.useVac }}</td>
-            <td class="text-end">{{ row.affirmUseVac }}</td>
-            <td class="text-end">{{ row.useVac1 }}</td>
-            <td class="text-end">{{ row.useVac2 }}</td>
-            <td class="text-end">{{ row.useVac3 }}</td>
-            <td class="text-end">{{ row.useVac4 }}</td>
-            <td class="text-end">{{ row.useVac5 }}</td>
-            <td class="text-end">{{ row.useVac6 }}</td>
-            <td class="text-end">{{ row.useVac7 }}</td>
-            <td class="text-end">{{ row.useVac8 }}</td>
-            <td class="text-end">{{ row.useVac9 }}</td>
-            <td class="text-end">{{ row.useVac10 }}</td>
-            <td class="text-end">{{ row.useVac11 }}</td>
-            <td class="text-end">{{ row.useVac12 }}</td>
-            <td class="text-end">{{ row.mentVac }}</td>
-            <td class="text-end">{{ row.workMonth }}</td>
-            <td class="text-center">{{ row.isLocked }}</td>
-            <td [attr.title]="row.remark || null">{{ row.remark }}</td>
+            <td class="text-center">{{ row.dateStarted }}</td>
+            <td class="text-center">{{ row.strtDate }}</td>
+            <td class="text-center">{{ row.endDate }}</td>
+            <td class="text-end">{{ fmt(row.lastYearVac) }}</td>
+            <td class="text-end">{{ fmt(row.totVacCnt) }}</td>
+            <td class="vvel-edit-cell">
+              <nz-input-number class="w-100" nzSize="small" [nzStep]="0.5" [nzPrecision]="2"
+                               [(ngModel)]="row.addVac" (ngModelChange)="markModified(row)"></nz-input-number>
+            </td>
+            <td class="text-end">{{ totalVac(row) }}</td>
+            <td class="text-end">{{ usedVac(row) }}</td>
+            <td class="text-end">{{ fmt(row.affirmUseVac) }}</td>
+            @for (m of monthColumns; track m.field) {
+              <td class="text-end">{{ monthValue(row, m.field) }}</td>
+            }
+            <td class="text-end fw-semibold">{{ remainVac(row) }}</td>
+            <td class="vvel-edit-cell">
+              <input nz-input nzSize="small" maxlength="500" [(ngModel)]="row.remark" (ngModelChange)="markModified(row)">
+            </td>
+            <td [attr.title]="row.updatedBy || null">{{ row.updatedBy }}</td>
+            <td class="text-center">{{ row.updateDate }}</td>
           </tr>
+          }
         </tbody>
-        <ng-template #veTotalTpl let-total>
+        <ng-template #vvelTotalTpl let-total>
           {{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}
         </ng-template>
       </nz-table>
     </nz-card>
   </div>
 </div>
+
+<!-- Popup thanh toán phép năm (viewVacClearInfo JSP cũ) -->
+<nz-modal [(nzVisible)]="clearVisible" [nzTitle]="'ar.viewVacEmpList.NIANJIAQINGSUAN.b' | translate:'Thanh toán phép năm'"
+          [nzFooter]="vvelClearFooter" [nzWidth]="420" (nzOnCancel)="clearVisible = false">
+  <ng-container *nzModalContent>
+    <label class="form-label" for="vvel-pay-schedule">{{ 'ess.empInfo.pay_plan' | translate:'Kế hoạch trả lương' }}</label>
+    <nz-select class="w-100" id="vvel-pay-schedule" [(ngModel)]="clearPayScheduleNo" nzShowSearch
+               [nzPlaceHolder]="'common.select' | translate:'Chọn'">
+      @for (p of paySchedules(); track p.payScheduleNo) {
+        <nz-option [nzValue]="p.payScheduleNo" [nzLabel]="payScheduleLabel(p)"></nz-option>
+      }
+    </nz-select>
+  </ng-container>
+  <ng-template #vvelClearFooter>
+    <button nz-button nzType="primary" id="vvel-btn-clear-run" [nzLoading]="clearing" (click)="executeClear()">
+      {{ 'display.mutual.liquidation' | translate:'Tính toán' }}
+    </button>
+    <button nz-button id="vvel-btn-clear-close" (click)="clearVisible = false">
+      {{ 'ess.infoApply.close' | translate:'Đóng' }}
+    </button>
+  </ng-template>
+</nz-modal>

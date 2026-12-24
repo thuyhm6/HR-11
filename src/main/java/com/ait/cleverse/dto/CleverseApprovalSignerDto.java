@@ -22,6 +22,12 @@ public class CleverseApprovalSignerDto {
     /** userKey trên Cleverse, lấy qua NeoOrgWs.searchUserByEmpolyeeNo (không lấy từ DB) */
     private String userKey;
 
+    /** Lịch sử duyệt (selectProcessedAffirmListByApplyNo): tên người duyệt, kết quả (1 duyệt / 2 từ chối), thời gian, ý kiến */
+    private String localName;
+    private String affirmFlag;
+    private String affirmDate;
+    private String affirmContent;
+
     public String getSeq() { return seq; }
     public void setSeq(String seq) { this.seq = seq; }
 
@@ -54,4 +60,16 @@ public class CleverseApprovalSignerDto {
 
     public String getUserKey() { return userKey; }
     public void setUserKey(String userKey) { this.userKey = userKey; }
+
+    public String getLocalName() { return localName; }
+    public void setLocalName(String localName) { this.localName = localName; }
+
+    public String getAffirmFlag() { return affirmFlag; }
+    public void setAffirmFlag(String affirmFlag) { this.affirmFlag = affirmFlag; }
+
+    public String getAffirmDate() { return affirmDate; }
+    public void setAffirmDate(String affirmDate) { this.affirmDate = affirmDate; }
+
+    public String getAffirmContent() { return affirmContent; }
+    public void setAffirmContent(String affirmContent) { this.affirmContent = affirmContent; }
 }

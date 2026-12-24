@@ -21,6 +21,7 @@ import { MenuSavePayload, SyMenuDto } from './view-menu-list.model';
 import { ViewMenuListService } from './view-menu-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đều đã có sẵn (sys.basic.viewMenuList.* dành
  *  riêng cho trang này, cộng các key chung), tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
@@ -35,7 +36,7 @@ const I18N_KEYS = [
   'sys.basic.viewMenuList.label.menuCode', 'sys.basic.viewMenuList.label.parentMenuCode',
   'sys.basic.viewMenuList.label.parentMenuCode.placeholder', 'sys.basic.viewMenuList.label.nameVi',
   'sys.basic.viewMenuList.label.nameEn', 'sys.basic.viewMenuList.label.nameZh', 'sys.basic.viewMenuList.label.nameKo',
-  'sys.basic.viewMenuList.label.url', 'sys.basic.viewMenuList.label.icon', 'sys.basic.viewMenuList.label.depth',
+  'sys.basic.viewMenuList.label.url', 'sys.basic.viewMenuList.label.depth',
   'sys.basic.viewMenuList.label.orderNo', 'sys.basic.viewMenuList.label.activity',
   'sys.basic.viewMenuList.msg.addTitle', 'sys.basic.viewMenuList.msg.editTitle',
   'sys.basic.viewMenuList.msg.confirmDelete',
@@ -45,7 +46,6 @@ interface MenuForm {
   menuNo: string | null;
   menuParentNo: string | null;
   menuCode: string;
-  menuImg: string;
   menuUrl: string;
   depth: number;
   orderNo: number;
@@ -57,7 +57,7 @@ interface MenuForm {
 }
 
 const EMPTY_FORM: MenuForm = {
-  menuNo: null, menuParentNo: null, menuCode: '', menuImg: '', menuUrl: '', depth: 0, orderNo: 0, activity: true,
+  menuNo: null, menuParentNo: null, menuCode: '', menuUrl: '', depth: 0, orderNo: 0, activity: true,
   nameVi: '', nameEn: '', nameZh: '', nameKo: '',
 };
 
@@ -74,7 +74,7 @@ const EMPTY_FORM: MenuForm = {
 @Component({
   selector: 'app-view-menu-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -131,7 +131,6 @@ export class ViewMenuListComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {
@@ -201,7 +200,6 @@ export class ViewMenuListComponent implements OnInit {
       menuNo: row.menuNo,
       menuParentNo: row.menuParentNo || null,
       menuCode: row.menuCode || '',
-      menuImg: row.menuImg || '',
       menuUrl: row.menuUrl || '',
       depth: row.depth ?? 0,
       orderNo: row.orderNo ?? 0,
@@ -297,7 +295,6 @@ export class ViewMenuListComponent implements OnInit {
       menuNo: this.form.menuNo,
       menuParentNo: this.form.menuParentNo || null,
       menuCode: this.form.menuCode,
-      menuImg: this.form.menuImg || null,
       menuUrl: this.form.menuUrl || null,
       depth: this.form.depth,
       orderNo: this.form.orderNo,

@@ -17,6 +17,7 @@ import { EvsConfirmTarget1Row, EvsPersonalTargetInfo, EvsPersonalTargetItem, Evs
 import { ConfirmTarget2Service } from './confirm-target2.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService).
  *  Toàn bộ key evs.viewConfirmTarget2.* đã có sẵn (dùng chung với bản Thymeleaf cũ, không tạo mới).
  *  Riêng thông báo "không có quyền đánh giá" dùng lại key evs.viewConfirmTarget1.msg.notInEvalPeriod -
@@ -62,7 +63,7 @@ const CONFIRM_ACTIVITY = '14015365';
 @Component({
   selector: 'app-confirm-target2',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -130,7 +131,7 @@ export class ConfirmTarget2Component implements OnInit {
         this.noticeVisible.set(false);
         this.resumeOptions.set(rows);
         this.resumeSeq = rows[0].seq;
-        this.search();
+        // Không tự tìm kiếm khi mở trang - chỉ chọn mặc định, chờ người dùng bấm Tìm kiếm.
       },
       error: () => this.message.error(this.i18n.t('common.loadFail', 'Tải dữ liệu thất bại!')),
     });

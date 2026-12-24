@@ -1,0 +1,29 @@
+﻿create table ESS_FILE
+(
+  file_no     VARCHAR2(20) not null,
+  apply_no    VARCHAR2(20),
+  apply_type  VARCHAR2(30),
+  file_url    VARCHAR2(500),
+  file_name   VARCHAR2(500),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER default 1,
+  cpny_id     VARCHAR2(20)
+)
+;
+comment on table ESS_FILE
+  is '休假申请上传附件';
+comment on column ESS_FILE.file_no
+  is 'seq';
+comment on column ESS_FILE.apply_no
+  is '对应申请的apply_no';
+comment on column ESS_FILE.file_url
+  is 'url';
+comment on column ESS_FILE.file_name
+  is '附件名称';
+create index ESS_FILE_INDEX on ESS_FILE (APPLY_NO, APPLY_TYPE);
+alter table ESS_FILE
+  add constraint PK_ESS_FILE primary key (FILE_NO);
+

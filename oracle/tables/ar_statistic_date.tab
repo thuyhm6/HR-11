@@ -1,0 +1,32 @@
+﻿create table AR_STATISTIC_DATE
+(
+  stat_no            VARCHAR2(30) not null,
+  begin_month_offset NUMBER(1) default 0,
+  end_month_offset   NUMBER(1) default 0,
+  valid_date_from    DATE,
+  valid_date_to      DATE,
+  start_day          NUMBER(10),
+  end_day            NUMBER(10),
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_by         VARCHAR2(20),
+  activity           NUMBER(1),
+  orderno            NUMBER(10)
+)
+;
+comment on table AR_STATISTIC_DATE
+  is '考勤区间表';
+comment on column AR_STATISTIC_DATE.stat_no
+  is '区间序号';
+comment on column AR_STATISTIC_DATE.begin_month_offset
+  is '开始跨月数';
+comment on column AR_STATISTIC_DATE.end_month_offset
+  is '结束跨月数';
+comment on column AR_STATISTIC_DATE.start_day
+  is '开始日';
+comment on column AR_STATISTIC_DATE.end_day
+  is '结束日';
+alter table AR_STATISTIC_DATE
+  add constraint PK_AR_STATISTIC_DATE primary key (STAT_NO);
+

@@ -1,5 +1,6 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { NzTableModule } from 'ng-zorro-antd/table';
@@ -18,7 +19,6 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { forkJoin } from 'rxjs';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
-import { TabService } from '../shell/tab.service';
 import { AuthDeptNode, CodeItem, EmployeeSearchDto } from '../change-user/change-user.model';
 import { ChangeUserService } from '../change-user/change-user.service';
 import {
@@ -28,8 +28,11 @@ import {
   PaInputItemListItem,
 } from './view-pa-input-item-data.model';
 import { ViewPaInputItemDataService } from './view-pa-input-item-data.service';
+import { TabService } from '../shell/tab.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đã có sẵn đầy đủ ở namespace pa.inputItemData.*
  *  (dùng chung cho cả bản Thymeleaf gốc) cộng thêm common.*, arOtf.importResult (nhãn tab kết quả import,
  *  tái dùng đúng chuỗi "Kết quả nhập" sẵn có) và các key empSearch.x / arSupervisor.x / epi.field.position /
@@ -50,7 +53,7 @@ const I18N_KEYS = [
   'common.action', 'common.noData', 'common.totalRows', 'common.loadFail', 'common.downloadTemplate',
   'common.importExcel', 'common.selectAll', 'common.saveSuccess', 'common.saveFail', 'common.deleteSuccess',
   'common.deleteFail',
-  'arOtf.importResult',
+  'pa.inputItemData.importConfirmTitle',
   'arSupervisor.field.emp', 'arSupervisor.placeholder.selectEmp', 'arSupervisor.btn.select',
   'arSupervisor.js.empSelected',
   'empSearch.title', 'empSearch.field.keyword', 'empSearch.placeholder.keyword', 'empSearch.field.dept',
@@ -62,6 +65,8 @@ const I18N_KEYS = [
 ];
 
 const EMP_OFFICE_PARENT_CODE = '15118';
+/** Route tab Xác nhận import (ViewImportExcelTempPaParamListComponent). */
+const IMPORT_CONFIRM_ROUTE = '/view-import-excel-temp-pa-param-list';
 
 interface DataForm {
   paramDataNo: number | null;
@@ -109,10 +114,10 @@ const EMPTY_FORM: DataForm = {
  * (FIELD1_VALUE/FIELD2_VALUE) - đúng viewPaInputItemDataList.jsp bản gốc Hanwha_HTSV: bảng hiển thị
  * hạng mục phân biệt 1/2 thay cho thông tin nhân viên, thêm mới chọn giá trị từ PA_PARAM_DATA_LIST
  * (PA_PARAM_LIST_P), lọc theo hạng mục phân biệt 1, không có Import Excel/File mẫu (luồng import chỉ theo NV).
- * Import Excel giữ nguyên luồng 2 bước của bản gốc: upload trực tiếp (multipart, tham khảo
- * AddEmpShiftComponent.onExcelFileSelected) rồi mở tab kết quả /pa/salary/viewImportExcelTempPaParamList
- * (Thymeleaf, CHƯA migrate - nằm ngoài phạm vi trang này) qua TabService kiểu 'external', đúng hành vi
- * tabSystem.openTab ở bản gốc - không tự ý viết lại trang review kết quả import.
+ * Import Excel 2 bước: (1) upload multipart -> BE đọc file ghi vào PA_PARAM_DATA_TEMP; (2) mở tab
+ * Xác nhận import (ViewImportExcelTempPaParamListComponent - đúng trang gốc viewImportExcelTempPaParamList):
+ * kiểm tra temp, hiển thị dòng lỗi; bấm Xác nhận mới gọi /importTemp/save ghi bảng chính thức rồi đóng tab
+ * và báo lại trang này tải lại bảng (importConfirmed$).
  * Không có API xóa hàng loạt ở backend (chỉ có DELETE .../delete/{paramDataNo} từng bản ghi) nên xóa
  * nhiều dòng đã chọn bằng forkJoin nhiều lời gọi xóa đơn - đúng hành vi deleteNext đệ quy tuần tự ở bản
  * gốc, chỉ đổi cách gọi cho gọn.
@@ -120,7 +125,7 @@ const EMPTY_FORM: DataForm = {
 @Component({
   selector: 'app-view-pa-input-item-data',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -204,13 +209,18 @@ export class ViewPaInputItemDataComponent implements OnInit {
     private readonly api: ViewPaInputItemDataService,
     private readonly empApi: ChangeUserService,
     private readonly route: ActivatedRoute,
-    private readonly tabs: TabService,
     readonly i18n: I18nService,
     private readonly message: NzMessageService,
+    private readonly tabs: TabService,
+    private readonly destroyRef: DestroyRef,
   ) {}
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
+    // Tab Xác nhận import ghi dữ liệu thành công -> tải lại bảng nếu đang xem đúng hạng mục đó
+    this.api.importConfirmed$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((paramNo) => {
+      if (paramNo === this.currentParamNo()) this.load();
+    });
     this.empApi.getCodeList(EMP_OFFICE_PARENT_CODE).subscribe((list) => this.empOfficeOptions.set(list ?? []));
     this.loadDeptTree();
     this.route.queryParamMap.subscribe((params) => {
@@ -558,19 +568,42 @@ export class ViewPaInputItemDataComponent implements OnInit {
       return;
     }
     this.importingExcel.set(true);
+    // Bước 1: đọc file Excel -> PA_PARAM_DATA_TEMP; bước 2 (ghi bảng chính thức) chạy ở tab Xác nhận import
     this.api.importExcel(paramNo, file).subscribe({
       next: (res) => {
         this.importingExcel.set(false);
-        if (res.success) this.message.success(res.message || this.i18n.t('common.saveSuccess', 'Lưu thành công!'));
-        else this.message.warning(res.message || this.i18n.t('common.saveFail', 'Lưu thất bại!'));
-        this.tabs.openTab(this.api.importResultTabUrl(paramNo), this.i18n.t('arOtf.importResult', 'Kết quả nhập'), 'external');
-        this.load();
+        // Lỗi hệ thống (không có danh sách lỗi theo dòng) -> báo lỗi ngay, không mở tab Xác nhận
+        if (!res.success && !res.errors?.length) {
+          this.message.error(res.message || this.i18n.t('common.saveFail', 'Lưu thất bại!'));
+          return;
+        }
+        this.openImportConfirmTab(paramNo, res.errors ?? []);
       },
       error: (err) => {
         this.importingExcel.set(false);
-        this.message.error(err?.error?.message || this.i18n.t('common.loadFail', 'Tải dữ liệu thất bại!'));
+        this.message.error(err?.error?.message || this.i18n.t('common.saveFail', 'Lưu thất bại!'));
       },
     });
+  }
+
+  /** Mở tab Xác nhận import (ViewImportExcelTempPaParamListComponent - tương ứng trang gốc
+   *  viewImportExcelTempPaParamList). Đóng tab Xác nhận cũ (nếu còn) để mỗi lần upload chỉ có 1 tab;
+   *  tham số t đổi mỗi lần để component (được TabRouteReuseStrategy giữ lại) tải lại dữ liệu mới. */
+  private openImportConfirmTab(paramNo: string, fileErrors: string[]): void {
+    this.api.importContext.set({
+      paramNo,
+      paramName: this.currentParamName() ?? '',
+      fileErrors,
+      sourceTabPath: this.tabs.activePath(),
+    });
+    this.tabs.tabs()
+      .filter((t) => t.path.startsWith(IMPORT_CONFIRM_ROUTE))
+      .forEach((t) => this.tabs.closeTab(t.path));
+    this.tabs.openTab(
+      `${IMPORT_CONFIRM_ROUTE}?paramNo=${encodeURIComponent(paramNo)}&t=${Date.now()}`,
+      this.i18n.t('pa.inputItemData.importConfirmTitle', 'Xác nhận dữ liệu import'),
+      'route',
+    );
   }
 
   // ==================== Popup tìm kiếm nhân viên ====================

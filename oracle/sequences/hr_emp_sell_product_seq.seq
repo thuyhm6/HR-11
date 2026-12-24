@@ -1,0 +1,8 @@
+﻿create sequence HR_EMP_SELL_PRODUCT_SEQ
+minvalue 1
+maxvalue 9999999999999999999999999999
+start with 3061
+increment by 1
+cache 20
+order;
+

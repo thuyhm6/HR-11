@@ -47,8 +47,11 @@
         INNER JOIN HR_EMPLOYEE e ON q.PERSON_ID = e.PERSON_ID
         WHERE q.ACTIVITY = 1
           AND e.ACTIVITY = 1
+        AND e.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="empId != null and empId != ''">
-            AND e.EMPID LIKE '%' || #{empId} || '%'
+            <!-- empId = từ khóa "Mã nhân viên/Họ tên" (ô tìm kiếm dùng chung app-emp-keyword-input) -->
+            AND (UPPER(e.EMPID) LIKE '%' || UPPER(#{empId, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(e.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empId, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="localName != null and localName != ''">
             AND CONVERTTOUNSIGN(UPPER(e.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{localName})) || '%'

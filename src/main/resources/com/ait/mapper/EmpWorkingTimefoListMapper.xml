@@ -3,7 +3,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <!-- Theo dõi tình trạng quẹt thẻ (empWorkingTimefoList): nhân viên có dữ liệu OUT ở AR_MAC_RECORDS_HTSV
-     liên tiếp từ #{minDays} (>= 13) ngày trở lên, đồng thời có dữ liệu ở AR_DETAIL_HTSV trong chuỗi ngày đó. -->
+     liên tiếp từ #{minDays} (người dùng nhập) ngày trở lên, đồng thời có dữ liệu ở AR_DETAIL_HTSV trong chuỗi ngày đó. -->
 <mapper namespace="com.ait.ar.countAttendance.mapper.EmpWorkingTimefoListMapper">
 
     <resultMap id="StreakResultMap" type="com.ait.ar.countAttendance.dto.EmpWorkingTimefoDto">
@@ -94,6 +94,7 @@
          INNER JOIN HR_EMPLOYEE HE ON HE.PERSON_ID = SD.PERSON_ID
          WHERE SD.DETAIL_DAY_COUNT &gt; 0
            AND HE.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+        AND HE.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="keyword != null and keyword != ''">
            AND (
                UPPER(HE.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'

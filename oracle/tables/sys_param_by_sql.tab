@@ -1,0 +1,48 @@
+﻿create table SYS_PARAM_BY_SQL
+(
+  sql_seq           VARCHAR2(10) not null,
+  sql_param_no      VARCHAR2(10) not null,
+  param             VARCHAR2(200),
+  en_sql_param_desc VARCHAR2(500),
+  cn_sql_param_desc VARCHAR2(500),
+  sql_param_tp      VARCHAR2(20),
+  sql_param_tp_desc VARCHAR2(3000),
+  default_val       VARCHAR2(100),
+  sort_cd           VARCHAR2(10),
+  rgst_dtime        DATE default SYSDATE,
+  updt_dtime        DATE default SYSDATE,
+  updt_user         VARCHAR2(10),
+  use_yn            VARCHAR2(1) default 'Y'
+)
+;
+comment on table SYS_PARAM_BY_SQL
+  is 'PARAMETER_BY_SQL';
+comment on column SYS_PARAM_BY_SQL.sql_seq
+  is 'SQL_SEQUENCE';
+comment on column SYS_PARAM_BY_SQL.sql_param_no
+  is 'SQL_PARAMETER_NUMBER';
+comment on column SYS_PARAM_BY_SQL.param
+  is 'PARAMETER';
+comment on column SYS_PARAM_BY_SQL.en_sql_param_desc
+  is 'ENGLISH_SQL_PARAMETER_DESCRIPTION';
+comment on column SYS_PARAM_BY_SQL.cn_sql_param_desc
+  is 'CHINESE_SQL_PARAMETER_DESCRIPTION';
+comment on column SYS_PARAM_BY_SQL.sql_param_tp
+  is 'SQL_PARAMETER_TYPE';
+comment on column SYS_PARAM_BY_SQL.sql_param_tp_desc
+  is 'SQL_PARAMETER_TYPE_DESCRIPTION';
+comment on column SYS_PARAM_BY_SQL.default_val
+  is 'DEFAULT_VALUE';
+comment on column SYS_PARAM_BY_SQL.sort_cd
+  is 'SORT_CODE';
+comment on column SYS_PARAM_BY_SQL.rgst_dtime
+  is 'REGISTRATION_DATE_TIME';
+comment on column SYS_PARAM_BY_SQL.updt_dtime
+  is 'UPDATE_DATE_TIME';
+comment on column SYS_PARAM_BY_SQL.updt_user
+  is 'UPDATE_USER';
+comment on column SYS_PARAM_BY_SQL.use_yn
+  is 'USE_YES_OR_NO';
+alter table SYS_PARAM_BY_SQL
+  add primary key (SQL_SEQ, SQL_PARAM_NO);
+

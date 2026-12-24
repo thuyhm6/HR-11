@@ -126,9 +126,8 @@
           AND GET_AR_SHIFTNO(EL.PERSON_ID, TO_CHAR(EL.APPLY_TIME, 'YYYY/MM/DD'), EL.CPNY_ID) = #{shiftNo, jdbcType=VARCHAR}
         </if>
         <if test="keyword != null and keyword != ''">
-          AND (HR.EMPID LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
-               OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
-               OR UPPER(HR.ENGLISH_NAME) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%')
+          AND (UPPER(HR.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+               OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="searchLeaveTypeCode != null and searchLeaveTypeCode != ''">
           AND TO_CHAR(EL.LEAVE_TYPE_CODE) = #{searchLeaveTypeCode, jdbcType=VARCHAR}

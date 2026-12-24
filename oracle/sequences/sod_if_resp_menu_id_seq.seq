@@ -1,0 +1,7 @@
+﻿create sequence SOD_IF_RESP_MENU_ID_SEQ
+minvalue 1
+maxvalue 999999999999999999999999999
+start with 3341
+increment by 1
+cache 20;
+

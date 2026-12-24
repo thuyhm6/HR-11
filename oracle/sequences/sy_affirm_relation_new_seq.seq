@@ -1,0 +1,7 @@
+﻿create sequence SY_AFFIRM_RELATION_NEW_SEQ
+minvalue 1
+maxvalue 999999999999999999999999
+start with 216066561
+increment by 1
+cache 20;
+

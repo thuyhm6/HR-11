@@ -1,0 +1,40 @@
+﻿create table ORG_BUSINESS_RELATION
+(
+  seq         VARCHAR2(20) not null,
+  resume_no   VARCHAR2(20),
+  cpny_id     VARCHAR2(20),
+  deptno      VARCHAR2(20),
+  code_no     VARCHAR2(20),
+  is_default  VARCHAR2(1) default '0',
+  activity    VARCHAR2(20) default '1',
+  orderno     NUMBER,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  created_ip  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  updated_ip  VARCHAR2(20)
+)
+;
+comment on table ORG_BUSINESS_RELATION
+  is '部门业务';
+comment on column ORG_BUSINESS_RELATION.seq
+  is 'SEQ';
+comment on column ORG_BUSINESS_RELATION.resume_no
+  is '改编概要';
+comment on column ORG_BUSINESS_RELATION.cpny_id
+  is '法人区分';
+comment on column ORG_BUSINESS_RELATION.deptno
+  is '部门ID';
+comment on column ORG_BUSINESS_RELATION.code_no
+  is '业务code_no';
+comment on column ORG_BUSINESS_RELATION.is_default
+  is '是否默认';
+comment on column ORG_BUSINESS_RELATION.activity
+  is '状态1:生效   0:删除';
+comment on column ORG_BUSINESS_RELATION.orderno
+  is '排序号';
+create index INDEX_ORG_BUSINESS_RELATION on ORG_BUSINESS_RELATION (RESUME_NO, CPNY_ID, DEPTNO);
+alter table ORG_BUSINESS_RELATION
+  add constraint PK_ORG_BUSINESS_RELATION primary key (SEQ);
+

@@ -1,0 +1,55 @@
+﻿CREATE OR REPLACE PROCEDURE "AR_SHIFT_CHANGE_DATA_CLEAN" IS
+
+BEGIN
+  --删除结束日期小于开始日期的数据
+  --DELETE FROM AR_SHIFT_CHANGE A WHERE A.DATE_STR > A.END_DATE_STR;
+  --更改 结束日期小于开始日期的数据
+  UPDATE AR_SHIFT_CHANGE A
+  SET A.END_DATE_STR = A.DATE_STR
+  WHERE A.DATE_STR > A.END_DATE_STR AND A.ACTIVITY = 0;
+  --把结束日期为空的更新为 开始日期
+  UPDATE AR_SHIFT_CHANGE A
+     SET A.END_DATE_STR = A.DATE_STR
+   WHERE A.ACTIVITY = 0
+     AND A.END_DATE_STR IS NULL;
+
+  --删除完全重复的数据
+  /*DELETE FROM AR_SHIFT_CHANGE WHERE  ACTIVITY = 0 AND ROWID NOT IN
+(SELECT MIN(ROWID) FROM AR_SHIFT_CHANGE WHERE  ACTIVITY = 0 GROUP BY PERSON_ID ,
+  DATE_STR ,END_DATE_STR ,ACTIVITY);*/
+ /* DELETE FROM AR_SHIFT_CHANGE A
+         WHERE A.NO IN (
+               SELECT B.NO FROM AR_SHIFT_CHANGE B
+               WHERE A.PERSON_ID = B.PERSON_ID
+               AND A.DATE_STR = B.DATE_STR
+               AND A.END_DATE_STR = B.END_DATE_STR
+               AND A.NO <> B.NO
+               AND B.ACTIVITY = 0
+               AND ROWNUM = 1
+         )
+         AND A.ACTIVITY = 0;
+   */
+  --删除时间段重复的数据
+  /*DELETE FROM AR_SHIFT_CHANGE A
+         WHERE A.NO IN (
+               SELECT B.NO FROM
+               AR_SHIFT_CHANGE B
+               WHERE A.PERSON_ID = B.PERSON_ID
+               AND (
+               B.DATE_STR BETWEEN A.DATE_STR AND A.END_DATE_STR
+               OR B.END_DATE_STR BETWEEN A.DATE_STR AND A.END_DATE_STR
+               )
+               --AND A.DATE_STR >= B.DATE_STR
+               --AND A.END_DATE_STR <= B.END_DATE_STR
+               --AND (A.DATE_STR <> B.DATE_STR
+               --    OR A.END_DATE_STR <> B.END_DATE_STR)
+               AND A.NO <> B.NO
+               AND B.ACTIVITY = 0
+               AND ROWNUM = 1
+         )
+         AND A.ACTIVITY = 0;*/
+
+  COMMIT;
+END AR_SHIFT_CHANGE_DATA_CLEAN;
+/
+

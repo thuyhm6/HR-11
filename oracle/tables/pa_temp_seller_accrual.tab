@@ -1,0 +1,43 @@
+﻿create table PA_TEMP_SELLER_ACCRUAL
+(
+  event_id       VARCHAR2(20) not null,
+  pay_area_cd    VARCHAR2(20),
+  branch_cd      VARCHAR2(20),
+  prod_tp        VARCHAR2(20),
+  pa_month       VARCHAR2(10),
+  common_empid   VARCHAR2(20),
+  total_pay      NUMBER,
+  batch_event_id VARCHAR2(20),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  orderno        NUMBER(10),
+  activity       NUMBER(1)
+)
+;
+comment on table PA_TEMP_SELLER_ACCRUAL
+  is '临促工资预提表';
+comment on column PA_TEMP_SELLER_ACCRUAL.event_id
+  is 'SEQ';
+comment on column PA_TEMP_SELLER_ACCRUAL.pay_area_cd
+  is '大区';
+comment on column PA_TEMP_SELLER_ACCRUAL.branch_cd
+  is '支社';
+comment on column PA_TEMP_SELLER_ACCRUAL.prod_tp
+  is '产品类型';
+comment on column PA_TEMP_SELLER_ACCRUAL.pa_month
+  is '支付月份';
+comment on column PA_TEMP_SELLER_ACCRUAL.common_empid
+  is '对应共同社编';
+comment on column PA_TEMP_SELLER_ACCRUAL.total_pay
+  is '工资';
+comment on column PA_TEMP_SELLER_ACCRUAL.batch_event_id
+  is '批次号';
+comment on column PA_TEMP_SELLER_ACCRUAL.activity
+  is '1：生效；0：删除';
+alter table PA_TEMP_SELLER_ACCRUAL
+  add constraint PK_PA_TEMP_SELLER_ACCRUAL primary key (EVENT_ID);
+alter table PA_TEMP_SELLER_ACCRUAL
+  add constraint UQ_PA_TEMP_SELLER_ACCRUAL unique (BRANCH_CD, PA_MONTH, PROD_TP, BATCH_EVENT_ID);
+

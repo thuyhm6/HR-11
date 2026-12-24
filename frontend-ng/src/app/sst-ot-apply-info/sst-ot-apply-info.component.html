@@ -1,8 +1,13 @@
 <div class="row">
   <div class="col-12">
 
+    <!-- Chế độ sửa (nhúng trong modal của Chi tiết tăng ca): ẩn card thông tin NV, hiện ghi chú -->
+    <div *ngIf="isEdit" class="alert alert-info py-2 small mb-3">
+      <i class="bx bx-info-circle me-1"></i>{{ 'ess.applyEdit.hint' | translate:'Chỉ sửa được đơn ở trạng thái Gửi (chưa có người duyệt). Khi xin phép lại, đơn cũ sẽ bị xóa và thay bằng đơn mới (file đính kèm cũ được giữ lại).' }}
+    </div>
+
     <!-- ===== Thông tin nhân viên (tương đương fragments/essEmpInfoCard.html) ===== -->
-    <div class="card mb-3" *ngIf="basicInfo() as info">
+    <div class="card mb-3" *ngIf="!isEdit && basicInfo() as info">
       <div class="card-body p-0">
         <table class="table table-bordered table-sm align-middle mb-0" style="table-layout:fixed;">
           <colgroup>
@@ -158,7 +163,8 @@
     <!-- ===== Nút xin phép ===== -->
     <div class="text-end mb-3">
       <button nz-button nzType="primary" [nzLoading]="submitting()" (click)="submit()">
-        {{ 'essOt.submit' | translate:'Xin phép' }}
+        <ng-container *ngIf="isEdit; else soaApplyLabel">{{ 'ess.applyEdit.resubmit' | translate:'Xin phép lại' }}</ng-container>
+        <ng-template #soaApplyLabel>{{ 'essOt.submit' | translate:'Xin phép' }}</ng-template>
       </button>
     </div>
 

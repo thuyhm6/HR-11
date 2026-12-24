@@ -1,0 +1,35 @@
+﻿create table IS_CALC_OBJECT_TEMP
+(
+  cpny_id       VARCHAR2(20),
+  pa_month      VARCHAR2(6),
+  person_id     VARCHAR2(30),
+  local_name    VARCHAR2(40),
+  dept_name     VARCHAR2(300),
+  calc_flag     VARCHAR2(4),
+  remark        VARCHAR2(30),
+  check_flag    NUMBER,
+  check_error   VARCHAR2(500),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  activity      NUMBER,
+  calc_gjj_flag VARCHAR2(4)
+)
+;
+comment on table IS_CALC_OBJECT_TEMP
+  is '社保对象表';
+comment on column IS_CALC_OBJECT_TEMP.cpny_id
+  is '法人ID';
+comment on column IS_CALC_OBJECT_TEMP.pa_month
+  is '社保月';
+comment on column IS_CALC_OBJECT_TEMP.person_id
+  is '工号';
+comment on column IS_CALC_OBJECT_TEMP.calc_flag
+  is '社保计算标识';
+comment on column IS_CALC_OBJECT_TEMP.remark
+  is '备注';
+comment on column IS_CALC_OBJECT_TEMP.calc_gjj_flag
+  is '公积金计算标识';
+create index IS_CALC_OBJ_TMP_IDX1 on IS_CALC_OBJECT_TEMP (PA_MONTH, PERSON_ID, CPNY_ID, CREATED_BY);
+

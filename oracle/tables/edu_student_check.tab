@@ -1,0 +1,48 @@
+﻿create table EDU_STUDENT_CHECK
+(
+  check_no       NUMBER not null,
+  stu_empid      VARCHAR2(30) not null,
+  stu_local_name VARCHAR2(30),
+  atten_rates    VARCHAR2(30),
+  enthusiasm     VARCHAR2(30),
+  course_crol    VARCHAR2(30),
+  allscore       VARCHAR2(30),
+  create_date    DATE,
+  created_by     VARCHAR2(30),
+  created_ip     VARCHAR2(30),
+  update_date    DATE,
+  updated_by     VARCHAR2(30),
+  updated_ip     VARCHAR2(30),
+  activity       NUMBER default 1,
+  cpny_id        VARCHAR2(30),
+  tea_person_id  VARCHAR2(30) not null,
+  tea_local_name VARCHAR2(30),
+  other_advise   NVARCHAR2(1000),
+  basic_no       NUMBER not null
+)
+;
+comment on table EDU_STUDENT_CHECK
+  is '讲师对学员考评表';
+comment on column EDU_STUDENT_CHECK.stu_empid
+  is '学生社号';
+comment on column EDU_STUDENT_CHECK.stu_local_name
+  is '学生名字';
+comment on column EDU_STUDENT_CHECK.atten_rates
+  is '出勤率';
+comment on column EDU_STUDENT_CHECK.enthusiasm
+  is '积极性';
+comment on column EDU_STUDENT_CHECK.course_crol
+  is '课堂掌握';
+comment on column EDU_STUDENT_CHECK.allscore
+  is '总分';
+comment on column EDU_STUDENT_CHECK.tea_person_id
+  is '教师person_id';
+comment on column EDU_STUDENT_CHECK.tea_local_name
+  is '教师名字';
+comment on column EDU_STUDENT_CHECK.other_advise
+  is '其它建议';
+comment on column EDU_STUDENT_CHECK.basic_no
+  is '基本信息表 外键';
+alter table EDU_STUDENT_CHECK
+  add constraint PK_EDU_STUDENT_CHECK primary key (CHECK_NO);
+

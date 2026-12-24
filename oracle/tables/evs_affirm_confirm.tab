@@ -1,0 +1,37 @@
+﻿create table EVS_AFFIRM_CONFIRM
+(
+  seq             NUMBER not null,
+  resume_seq      NUMBER,
+  evs_object_seq  NUMBER,
+  confirm_flag    VARCHAR2(20),
+  affirm_flag     NUMBER,
+  affirm_level    NUMBER,
+  affirmor_id     VARCHAR2(20),
+  affirm_content  VARCHAR2(2000),
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  created_ip      VARCHAR2(30),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  updated_ip      VARCHAR2(30),
+  activity        NUMBER(1),
+  evs_point       NUMBER,
+  evs_grade       VARCHAR2(1),
+  empid           VARCHAR2(20),
+  local_name      VARCHAR2(50),
+  post_grade_no   VARCHAR2(20),
+  post_grade_name VARCHAR2(50),
+  deptno          VARCHAR2(20),
+  deptname        VARCHAR2(100),
+  affirm_content2 VARCHAR2(2000),
+  affirm_type     VARCHAR2(1),
+  affirm_rat      NUMBER
+)
+;
+comment on table EVS_AFFIRM_CONFIRM
+  is '评价决裁确认';
+create index IDX2_EVS_AFFIRM_CONFIRM on EVS_AFFIRM_CONFIRM (EVS_OBJECT_SEQ);
+create index IDX_EVS_AFFIRM_CONFIRM on EVS_AFFIRM_CONFIRM (RESUME_SEQ);
+alter table EVS_AFFIRM_CONFIRM
+  add constraint PK_EVS_AFFIRM_CONFIRM primary key (SEQ);
+

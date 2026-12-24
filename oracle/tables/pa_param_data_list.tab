@@ -1,0 +1,25 @@
+﻿create table PA_PARAM_DATA_LIST
+(
+  field_id     VARCHAR2(100),
+  field_value  VARCHAR2(100),
+  cpny_id      VARCHAR2(20),
+  return_value VARCHAR2(50),
+  create_date  DATE,
+  created_by   VARCHAR2(20),
+  update_date  DATE,
+  updated_by   VARCHAR2(20),
+  activity     NUMBER,
+  orderno      NUMBER
+)
+;
+comment on table PA_PARAM_DATA_LIST
+  is '工资输入项目数据临时表';
+comment on column PA_PARAM_DATA_LIST.field_id
+  is '字段1';
+comment on column PA_PARAM_DATA_LIST.field_value
+  is '字段2';
+comment on column PA_PARAM_DATA_LIST.cpny_id
+  is '公司ID';
+comment on column PA_PARAM_DATA_LIST.return_value
+  is '返回值';
+

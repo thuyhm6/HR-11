@@ -1,0 +1,60 @@
+﻿create table SY_AFFIRM_REPLACE
+(
+  affirm_replace_no          NUMBER not null,
+  replace_type               VARCHAR2(10),
+  oldcheck_personid          VARCHAR2(20),
+  newcheck_personid          VARCHAR2(20),
+  create_date                DATE,
+  create_by                  VARCHAR2(20),
+  update_date                DATE,
+  update_by                  VARCHAR2(20),
+  activity                   NUMBER(1),
+  orderno                    NUMBER,
+  cpny_id                    VARCHAR2(20),
+  replace_deptid             VARCHAR2(300),
+  hr_affirm_no               VARCHAR2(300),
+  ess_affirm_no              VARCHAR2(300),
+  final_affirm_relation_no   VARCHAR2(200),
+  special_affirm_relation_no VARCHAR2(200),
+  table_name                 VARCHAR2(10)
+)
+;
+comment on table SY_AFFIRM_REPLACE
+  is '决裁者替换与终止记录表';
+comment on column SY_AFFIRM_REPLACE.affirm_replace_no
+  is '主键id';
+comment on column SY_AFFIRM_REPLACE.replace_type
+  is '替换/终止';
+comment on column SY_AFFIRM_REPLACE.oldcheck_personid
+  is '被替换者';
+comment on column SY_AFFIRM_REPLACE.newcheck_personid
+  is '替换者';
+comment on column SY_AFFIRM_REPLACE.create_date
+  is '创建时间';
+comment on column SY_AFFIRM_REPLACE.create_by
+  is '创建人';
+comment on column SY_AFFIRM_REPLACE.update_date
+  is '更新时间';
+comment on column SY_AFFIRM_REPLACE.update_by
+  is '更新人';
+comment on column SY_AFFIRM_REPLACE.activity
+  is '开关';
+comment on column SY_AFFIRM_REPLACE.orderno
+  is '排序号';
+comment on column SY_AFFIRM_REPLACE.cpny_id
+  is '法人id';
+comment on column SY_AFFIRM_REPLACE.replace_deptid
+  is '替换者部门号';
+comment on column SY_AFFIRM_REPLACE.hr_affirm_no
+  is '人事申请单号';
+comment on column SY_AFFIRM_REPLACE.ess_affirm_no
+  is '考勤申请单号';
+comment on column SY_AFFIRM_REPLACE.final_affirm_relation_no
+  is '最终决裁线号';
+comment on column SY_AFFIRM_REPLACE.special_affirm_relation_no
+  is '特殊决裁线号';
+comment on column SY_AFFIRM_REPLACE.table_name
+  is '表名';
+alter table SY_AFFIRM_REPLACE
+  add constraint AFFIRM_REPLACE_PK1 primary key (AFFIRM_REPLACE_NO);
+

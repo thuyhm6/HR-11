@@ -1,0 +1,65 @@
+﻿create table HR_EVALUATE_INFO
+(
+  evaluate_no      VARCHAR2(10) not null,
+  person_id        VARCHAR2(30),
+  create_date      DATE,
+  created_by       VARCHAR2(20),
+  update_date      DATE,
+  updated_by       VARCHAR2(20),
+  activity         NUMBER default 1,
+  created_ip       VARCHAR2(30),
+  updated_ip       VARCHAR2(30),
+  evaluate_year    VARCHAR2(50),
+  evaluate_month   VARCHAR2(30),
+  evaluate_content VARCHAR2(100),
+  remarks          VARCHAR2(200),
+  january          VARCHAR2(50),
+  february         VARCHAR2(50),
+  march            VARCHAR2(50),
+  april            VARCHAR2(50),
+  may              VARCHAR2(50),
+  june             VARCHAR2(50),
+  july             VARCHAR2(50),
+  august           VARCHAR2(50),
+  september        VARCHAR2(50),
+  october          VARCHAR2(50),
+  november         VARCHAR2(50),
+  december         VARCHAR2(50)
+)
+;
+comment on column HR_EVALUATE_INFO.evaluate_year
+  is '评价年度';
+comment on column HR_EVALUATE_INFO.evaluate_month
+  is '评价月份';
+comment on column HR_EVALUATE_INFO.evaluate_content
+  is '评价内容';
+comment on column HR_EVALUATE_INFO.remarks
+  is '备注';
+comment on column HR_EVALUATE_INFO.january
+  is '一月';
+comment on column HR_EVALUATE_INFO.february
+  is '二月';
+comment on column HR_EVALUATE_INFO.march
+  is '三月';
+comment on column HR_EVALUATE_INFO.april
+  is '四月';
+comment on column HR_EVALUATE_INFO.may
+  is '五月';
+comment on column HR_EVALUATE_INFO.june
+  is '六月';
+comment on column HR_EVALUATE_INFO.july
+  is '七月';
+comment on column HR_EVALUATE_INFO.august
+  is '八月';
+comment on column HR_EVALUATE_INFO.september
+  is '九月';
+comment on column HR_EVALUATE_INFO.october
+  is '十月';
+comment on column HR_EVALUATE_INFO.november
+  is '十一月';
+comment on column HR_EVALUATE_INFO.december
+  is '十二月';
+create unique index BIN$Dx3K5SCCSj+1tvT4eO8sIA==$0 on HR_EVALUATE_INFO (EVALUATE_NO);
+alter table HR_EVALUATE_INFO
+  add constraint BIN$G2ciuBmkTL2mEz3DKnEfwg==$0 primary key (EVALUATE_NO);
+

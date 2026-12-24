@@ -1,0 +1,48 @@
+﻿create table PA_TEMP_SELLER_INFO
+(
+  seq         NUMBER(10) not null,
+  pa_month    VARCHAR2(20),
+  deptno      VARCHAR2(100),
+  local_name  VARCHAR2(20),
+  idcard_no   VARCHAR2(30),
+  cellphone   VARCHAR2(30),
+  net_salary  NUMBER,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  created_ip  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  updated_ip  VARCHAR2(20),
+  activity    NUMBER(1),
+  remark      VARCHAR2(3000),
+  cpny_id     VARCHAR2(20),
+  line_id     VARCHAR2(20),
+  empid       VARCHAR2(20)
+)
+;
+comment on table PA_TEMP_SELLER_INFO
+  is '临时工人员工资明细表';
+comment on column PA_TEMP_SELLER_INFO.seq
+  is '信息编号 自动增长';
+comment on column PA_TEMP_SELLER_INFO.pa_month
+  is '工资支付月份';
+comment on column PA_TEMP_SELLER_INFO.deptno
+  is '所属单位';
+comment on column PA_TEMP_SELLER_INFO.local_name
+  is '人员姓名';
+comment on column PA_TEMP_SELLER_INFO.idcard_no
+  is '身份证号码';
+comment on column PA_TEMP_SELLER_INFO.cellphone
+  is '联系电话';
+comment on column PA_TEMP_SELLER_INFO.net_salary
+  is 'EVENT工资';
+comment on column PA_TEMP_SELLER_INFO.remark
+  is '备注';
+comment on column PA_TEMP_SELLER_INFO.cpny_id
+  is '法人';
+comment on column PA_TEMP_SELLER_INFO.empid
+  is '社号';
+create index IDX_PA_TEMP_SELLER_INFO on PA_TEMP_SELLER_INFO (PA_MONTH);
+alter table PA_TEMP_SELLER_INFO
+  add constraint PK_PA_TEMP_SELLER_INFO primary key (SEQ);
+

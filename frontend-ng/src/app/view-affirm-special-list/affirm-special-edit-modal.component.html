@@ -56,7 +56,7 @@
           </nz-auto-option>
         </nz-autocomplete>
 
-        <nz-table class="mt-2" [nzData]="affirmors()" [nzLoading]="loadingAffirmors()" nzSize="small"
+        <nz-table #qfTbl1 class="mt-2" [nzData]="affirmors()" [nzLoading]="loadingAffirmors()" nzSize="small"
                   [nzShowPagination]="false" [nzFrontPagination]="false"
                   [nzNoResult]="'vasl.msg.noAffirmor' | translate:'Chưa có người duyệt'">
           <thead>
@@ -69,7 +69,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let a of affirmors(); let i = index; let first = first; let last = last">
+            <tr *ngFor="let a of qfTbl1.data; let i = index; let first = first; let last = last">
               <td class="text-center">{{ i + 1 }}</td>
               <td class="text-center">{{ a.empId }}</td>
               <td>{{ a.localName }}</td>
@@ -105,7 +105,7 @@
             </nz-auto-option>
           </nz-autocomplete>
 
-          <nz-table class="mt-2" [nzData]="objectPersons()" nzSize="small"
+          <nz-table #qfTbl2 class="mt-2" [nzData]="objectPersons()" nzSize="small"
                     [nzShowPagination]="false" [nzFrontPagination]="false"
                     [nzNoResult]="'common.noData' | translate:'Không có dữ liệu'">
             <thead>
@@ -117,7 +117,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let p of objectPersons(); let i = index">
+              <tr *ngFor="let p of qfTbl2.data; let i = index">
                 <td class="text-center">{{ p.empId }}</td>
                 <td>{{ p.localName }}</td>
                 <td>{{ p.deptName }}</td>

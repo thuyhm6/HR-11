@@ -12,6 +12,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import com.ait.util.LegacyExcelImportLayout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,11 @@ import java.util.Map;
 
 @Service
 public class ExcelServiceImpl implements ExcelService {
+    /** Bố cục file mẫu import của dự án Hanwha_HTSV (tải qua /sy/excel/api/legacyTemplate?file=...). */
+    private static final String LEGACY_OT = "HTSV/OtApply_add";
+    private static final String LEGACY_ATTENDANCE = "HTSV/AttendanceApply_add";
+    private static final String LEGACY_SCHEDULE = "HTSV/EmpCalendar_Temp";
+
 
     private static final Logger log = LoggerFactory.getLogger(ExcelServiceImpl.class);
 
@@ -103,17 +109,34 @@ public class ExcelServiceImpl implements ExcelService {
                 sheet = wb.getSheetAt(0);
             }
 
-            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+            // Mẫu cũ EmpCalendar_Temp (importEmpCalendarExcel bản gốc): A mã NV, C ngày, E mã loại ngày, H mã ca
+            // (E/H là công thức VLOOKUP từ sheet TemplateCode), L ghi chú.
+            LegacyExcelImportLayout legacy = LegacyExcelImportLayout.of(LEGACY_SCHEDULE);
+            int legacyHeader = legacy.findHeaderRow(sheet);
+            for (int i = legacyHeader >= 0 ? legacyHeader + 1 : 1; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
-                if (row == null) {
+                if (row == null || (legacyHeader >= 0 && legacy.isSampleRow(row))) {
                     continue;
                 }
 
-                String empId = getCellStr(row.getCell(0));
-                String date = getCellStr(row.getCell(2));
-                String typeCodeRaw = getCellStr(row.getCell(4));
-                String shiftCode = getCellStr(row.getCell(6));
-                String remark = getCellStr(row.getCell(7));
+                String empId;
+                String date;
+                String typeCodeRaw;
+                String shiftCode;
+                String remark;
+                if (legacyHeader >= 0) {
+                    empId = LegacyExcelImportLayout.text(row.getCell(0));
+                    date = toDdMmYyyy(LegacyExcelImportLayout.text(row.getCell(2)));
+                    typeCodeRaw = LegacyExcelImportLayout.text(row.getCell(4));
+                    shiftCode = LegacyExcelImportLayout.text(row.getCell(7));
+                    remark = LegacyExcelImportLayout.text(row.getCell(11));
+                } else {
+                    empId = getCellStr(row.getCell(0));
+                    date = getCellStr(row.getCell(2));
+                    typeCodeRaw = getCellStr(row.getCell(4));
+                    shiftCode = getCellStr(row.getCell(6));
+                    remark = getCellStr(row.getCell(7));
+                }
 
                 if (empId.isBlank() && date.isBlank()) {
                     continue;
@@ -128,7 +151,7 @@ public class ExcelServiceImpl implements ExcelService {
                     continue;
                 }
                 if (shiftCode.isBlank()) {
-                    errors.add("Dong " + (i + 1) + ": Thieu Shift Code (cot G)");
+                    errors.add("Dong " + (i + 1) + ": Thieu Shift Code (cot " + (legacyHeader >= 0 ? "H" : "G") + ")");
                     continue;
                 }
 
@@ -177,23 +200,28 @@ public class ExcelServiceImpl implements ExcelService {
                 sheet = wb.getSheetAt(0);
             }
             DataFormatter formatter = new DataFormatter();
+            // Mẫu cũ AttendanceApply_add (importApplyAttenance bản gốc): A mã NV, B họ tên, C loại công,
+            // D mã loại công (VLOOKUP), E/F từ ngày/giờ, G/H đến ngày/giờ, I lý do.
+            LegacyExcelImportLayout legacy = LegacyExcelImportLayout.of(LEGACY_ATTENDANCE);
+            int legacyHeader = legacy.findHeaderRow(sheet);
 
-            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+            for (int i = legacyHeader >= 0 ? legacyHeader + 1 : 1; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
-                if (row == null) {
+                if (row == null || (legacyHeader >= 0 && legacy.isSampleRow(row))) {
                     continue;
                 }
 
+                boolean old = legacyHeader >= 0;
                 String empId = getCellText(row.getCell(0), formatter);
                 String applyName = getCellText(row.getCell(1), formatter);
-                String attendanceDate = normalizeDateCell(row.getCell(2), formatter);
+                String attendanceDate = old ? "" : normalizeDateCell(row.getCell(2), formatter);
                 String affirmFlag = "14014308";
-                String leaveTypeCode = getCellStr(row.getCell(4));
-                String leaveFromDate = normalizeDateCell(row.getCell(5), formatter);
-                String leaveFromTime = normalizeTimeCell(row.getCell(6), formatter);
-                String leaveToDate = normalizeDateCell(row.getCell(7), formatter);
-                String leaveToTime = normalizeTimeCell(row.getCell(8), formatter);
-                String leaveReason = getCellText(row.getCell(9), formatter);
+                String leaveTypeCode = old ? LegacyExcelImportLayout.text(row.getCell(3)) : getCellStr(row.getCell(4));
+                String leaveFromDate = normalizeDateCell(row.getCell(old ? 4 : 5), formatter);
+                String leaveFromTime = normalizeTimeCell(row.getCell(old ? 5 : 6), formatter);
+                String leaveToDate = normalizeDateCell(row.getCell(old ? 6 : 7), formatter);
+                String leaveToTime = normalizeTimeCell(row.getCell(old ? 7 : 8), formatter);
+                String leaveReason = getCellText(row.getCell(old ? 8 : 9), formatter);
 
                 if (leaveFromDate.isBlank()) {
                     leaveFromDate = attendanceDate;
@@ -258,23 +286,29 @@ public class ExcelServiceImpl implements ExcelService {
                 sheet = wb.getSheetAt(0);
             }
             DataFormatter formatter = new DataFormatter();
+            // Mẫu cũ OtApply_add (importApplyOt bản gốc): A mã NV, B họ tên, C ngày tăng ca, D/E giờ bắt đầu/kết
+            // thúc, F ăn/nghỉ (DEDUCT_YN), G qua ngày (OFFSET_YN - PKG_ESS_OT_EXCEL_IMP bỏ kiểm tra thời lượng khi
+            // OFFSET_YN = 1), H ghi chú.
+            LegacyExcelImportLayout legacy = LegacyExcelImportLayout.of(LEGACY_OT);
+            int legacyHeader = legacy.findHeaderRow(sheet);
+            boolean old = legacyHeader >= 0;
 
-            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+            for (int i = old ? legacyHeader + 1 : 1; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
-                if (row == null) {
+                if (row == null || (old && legacy.isSampleRow(row))) {
                     continue;
                 }
 
                 String empId = getCellText(row.getCell(0), formatter);
                 String applyName = getCellText(row.getCell(1), formatter);
                 String applyOtDate = normalizeDateCell(row.getCell(2), formatter);
-                String otFromDate = normalizeDateCell(row.getCell(3), formatter);
-                String otFromTime = normalizeTimeCell(row.getCell(4), formatter);
-                String otToDate = normalizeDateCell(row.getCell(5), formatter);
-                String otToTime = normalizeTimeCell(row.getCell(6), formatter);
-                String deductYn = normalizeFlagCell(row.getCell(7), formatter);
-                String acrossDayYn = normalizeFlagCell(row.getCell(8), formatter);
-                String applyOtRemark = getCellText(row.getCell(9), formatter);
+                String otFromDate = old ? "" : normalizeDateCell(row.getCell(3), formatter);
+                String otFromTime = normalizeTimeCell(row.getCell(old ? 3 : 4), formatter);
+                String otToDate = old ? "" : normalizeDateCell(row.getCell(5), formatter);
+                String otToTime = normalizeTimeCell(row.getCell(old ? 4 : 6), formatter);
+                String deductYn = normalizeFlagCell(row.getCell(old ? 5 : 7), formatter);
+                String acrossDayYn = normalizeFlagCell(row.getCell(old ? 6 : 8), formatter);
+                String applyOtRemark = getCellText(row.getCell(old ? 7 : 9), formatter);
 
                 if (otFromDate.isBlank()) {
                     otFromDate = applyOtDate;
@@ -308,8 +342,9 @@ public class ExcelServiceImpl implements ExcelService {
                 rowData.put("resultFlag", "N");
                 rowData.put("otTypeCode", null);
                 rowData.put("adjustYn", "0");
-                rowData.put("specialYn", acrossDayYn.isBlank() ? "0" : acrossDayYn);
-                rowData.put("offsetYn", "0");
+                String acrossDay = acrossDayYn.isBlank() ? "0" : acrossDayYn;
+                rowData.put("specialYn", old ? "0" : acrossDay);
+                rowData.put("offsetYn", old ? acrossDay : "0");
                 rowData.put("deductYn", deductYn.isBlank() ? "0" : deductYn);
 
                 try {
@@ -473,6 +508,14 @@ public class ExcelServiceImpl implements ExcelService {
         return value;
     }
 
+    /** yyyy-MM-dd (LegacyExcelImportLayout.text của ô ngày) -> dd/MM/yyyy cho formatDateStr; dạng khác giữ nguyên. */
+    private String toDdMmYyyy(String value) {
+        if (value != null && value.matches("\\d{4}-\\d{2}-\\d{2}( .*)?")) {
+            return value.substring(8, 10) + "/" + value.substring(5, 7) + "/" + value.substring(0, 4);
+        }
+        return value == null ? "" : value;
+    }
+
     private String pad2(String raw) {
         String value = raw == null ? "" : raw.trim();
         if (value.length() >= 2) {
@@ -562,9 +605,13 @@ public class ExcelServiceImpl implements ExcelService {
         // index 10 → cols W,X   (22,23)
         // index 11 → cols Y,Z   (24,25)
         // index 12 → cols AA,AB (26,27)
-        int[] startCols = { 0, 2, 4, 6, 8, 10, 12, 14, 18, 20, 22, 24, 26 };
+        ClassPathResource resource = new ClassPathResource("templates/" + templateName + ".xlsx");
+        if (!resource.exists()) {
+            // Không có file thiết kế sẵn → tự sinh file mẫu khớp cột import nhận việc hàng loạt
+            log.info("Không có templates/{}.xlsx, tự sinh file mẫu nhận việc hàng loạt", templateName);
+            return buildDefaultNewEmpTemplate(groups);
+        }
         try {
-            ClassPathResource resource = new ClassPathResource("templates/" + templateName + ".xlsx");
             XSSFWorkbook wb = new XSSFWorkbook(resource.getInputStream());
             XSSFSheet codeSheet = wb.getSheet("TemplateCode");
             if (codeSheet != null) {
@@ -572,30 +619,141 @@ public class ExcelServiceImpl implements ExcelService {
                     Row row = codeSheet.getRow(i);
                     if (row != null) codeSheet.removeRow(row);
                 }
-                int maxRows = groups.stream().mapToInt(List::size).max().orElse(0);
-                for (int i = 0; i < maxRows; i++) {
-                    Row row = codeSheet.getRow(i + 1);
-                    if (row == null) row = codeSheet.createRow(i + 1);
-                    for (int g = 0; g < groups.size() && g < startCols.length; g++) {
-                        List<String[]> group = groups.get(g);
-                        if (i < group.size()) {
-                            int col = startCols[g];
-                            row.createCell(col).setCellValue(group.get(i)[0]);
-                            row.createCell(col + 1).setCellValue(group.get(i)[1]);
-                            // Phòng ban lặp lại ở cột Q,R (index 7)
-                            if (g == 7) {
-                                row.createCell(16).setCellValue(group.get(i)[0]);
-                                row.createCell(17).setCellValue(group.get(i)[1]);
-                            }
-                        }
-                    }
-                }
+                fillNewEmpCodeSheet(codeSheet, groups);
             }
             return wb;
         } catch (IOException e) {
             log.error("Failed to load template from classpath templateName={}", templateName, e);
             throw new RuntimeException("Không thể đọc file mẫu " + templateName + ".xlsx.", e);
         }
+    }
+
+    /** Cột bắt đầu (name, code) của từng nhóm danh mục trên sheet TemplateCode (xem chú thích buildNewEmpTemplate). */
+    private static final int[] NEW_EMP_CODE_START_COLS = { 0, 2, 4, 6, 8, 10, 12, 14, 18, 20, 22, 24, 26 };
+
+    /** Ghi các cặp (tên, mã) vào sheet TemplateCode từ dòng 2; phòng ban (nhóm 7) lặp lại ở cột Q,R. */
+    private void fillNewEmpCodeSheet(Sheet codeSheet, List<List<String[]>> groups) {
+        int maxRows = groups.stream().mapToInt(List::size).max().orElse(0);
+        for (int i = 0; i < maxRows; i++) {
+            Row row = codeSheet.getRow(i + 1);
+            if (row == null) row = codeSheet.createRow(i + 1);
+            for (int g = 0; g < groups.size() && g < NEW_EMP_CODE_START_COLS.length; g++) {
+                List<String[]> group = groups.get(g);
+                if (i < group.size()) {
+                    int col = NEW_EMP_CODE_START_COLS[g];
+                    row.createCell(col).setCellValue(group.get(i)[0]);
+                    row.createCell(col + 1).setCellValue(group.get(i)[1]);
+                    if (g == 7) {
+                        row.createCell(16).setCellValue(group.get(i)[0]);
+                        row.createCell(17).setCellValue(group.get(i)[1]);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Sinh file mẫu nhận việc hàng loạt khớp đúng thứ tự cột HrRecruitManageServiceImpl.importRblBatchExcel
+     * (dòng 1 là tiêu đề, dữ liệu từ dòng 2). Cột tên danh mục có dropdown lấy từ sheet TemplateCode,
+     * cột mã bên cạnh tự VLOOKUP ra mã (import đọc giá trị mã).
+     */
+    private Workbook buildDefaultNewEmpTemplate(List<List<String[]>> groups) {
+        final int dataRows = 500;
+        XSSFWorkbook wb = new XSSFWorkbook();
+        XSSFSheet sheet = wb.createSheet("Template");
+        XSSFSheet codeSheet = wb.createSheet("TemplateCode");
+
+        // ── Sheet TemplateCode ──
+        String[] codeHeaders = {
+            "Hình thức nhận việc", "Mã", "Chi tiết nhận việc", "Mã", "Nhóm nhân viên", "Mã", "Chức vụ", "Mã",
+            "Chức danh", "Mã", "Loại nhân viên", "Mã", "Công việc", "Mã", "Phòng ban", "Mã", "Mã chi phí", "Mã",
+            "Trình độ học vấn", "Mã", "Giới tính", "Mã", "Quốc tịch", "Mã", "Dân tộc", "Mã", "Tình trạng hôn nhân", "Mã"
+        };
+        Row codeHeaderRow = codeSheet.createRow(0);
+        for (int i = 0; i < codeHeaders.length; i++) {
+            codeHeaderRow.createCell(i).setCellValue(codeHeaders[i]);
+            codeSheet.setColumnWidth(i, i % 2 == 0 ? 8000 : 3500);
+        }
+        fillNewEmpCodeSheet(codeSheet, groups);
+
+        // ── Style ──
+        org.apache.poi.ss.usermodel.CellStyle headerStyle = wb.createCellStyle();
+        org.apache.poi.ss.usermodel.Font headerFont = wb.createFont();
+        headerFont.setBold(true);
+        headerStyle.setFont(headerFont);
+        headerStyle.setFillForegroundColor(org.apache.poi.ss.usermodel.IndexedColors.GREY_25_PERCENT.getIndex());
+        headerStyle.setFillPattern(org.apache.poi.ss.usermodel.FillPatternType.SOLID_FOREGROUND);
+        headerStyle.setWrapText(true);
+        org.apache.poi.ss.usermodel.CellStyle codeHeaderStyle = wb.createCellStyle();
+        codeHeaderStyle.cloneStyleFrom(headerStyle);
+        org.apache.poi.ss.usermodel.Font codeFont = wb.createFont();
+        codeFont.setBold(true);
+        codeFont.setColor(org.apache.poi.ss.usermodel.IndexedColors.BLUE.getIndex());
+        codeHeaderStyle.setFont(codeFont);
+        org.apache.poi.ss.usermodel.CellStyle textStyle = wb.createCellStyle();
+        textStyle.setDataFormat(wb.createDataFormat().getFormat("@"));
+
+        // ── Tiêu đề sheet Template (A..AS = cột 0..44, đúng thứ tự import) ──
+        String[] headers = {
+            "Mã nhân viên *", "Họ tên *", "Tên tiếng Anh", "Ngày sinh (YYYY/MM/DD)", "Ngày vào làm (YYYY/MM/DD)",
+            "Ngày kết thúc thử việc (YYYY/MM/DD)", "Hình thức nhận việc", "Mã hình thức nhận việc",
+            "Chi tiết nhận việc", "Mã chi tiết nhận việc", "Phòng ban", "Mã phòng ban", "Chức vụ", "Mã chức vụ",
+            "Công việc", "Mã công việc", "Nhóm nhân viên", "Mã nhóm nhân viên", "Loại nhân viên", "Mã loại nhân viên",
+            "Chức danh", "Mã chức danh", "Mã chi phí", "Mã mã chi phí", "Trình độ học vấn", "Mã trình độ học vấn",
+            "Ngày tốt nghiệp (MM/YYYY)", "Trường tốt nghiệp", "Chuyên ngành", "Số CMND/CCCD",
+            "Ngày cấp (YYYY/MM/DD)", "Nơi cấp", "Giới tính", "Mã giới tính", "Quốc tịch", "Mã quốc tịch",
+            "Dân tộc", "Mã dân tộc", "Tình trạng hôn nhân", "Mã tình trạng hôn nhân", "Email cá nhân",
+            "Điện thoại gia đình", "Điện thoại", "Địa chỉ tạm trú", "Hộ khẩu"
+        };
+        // {cột tên trên Template, cột tên trên TemplateCode}; cột mã = cột tên + 1 ở cả 2 sheet
+        int[][] lookups = {
+            {6, 0}, {8, 2}, {10, 14}, {12, 6}, {14, 12}, {16, 4}, {18, 10}, {20, 8}, {22, 16},
+            {24, 18}, {32, 20}, {34, 22}, {36, 24}, {38, 26}
+        };
+        java.util.Set<Integer> codeCols = new java.util.HashSet<>();
+        for (int[] lk : lookups) codeCols.add(lk[0] + 1);
+        // Cột nhập dạng text: mã NV, ngày, CMND, điện thoại (tránh Excel tự đổi kiểu)
+        int[] textCols = {0, 3, 4, 5, 26, 29, 30, 41, 42};
+
+        Row headerRow = sheet.createRow(0);
+        headerRow.setHeightInPoints(32);
+        for (int i = 0; i < headers.length; i++) {
+            Cell c = headerRow.createCell(i);
+            c.setCellValue(headers[i]);
+            c.setCellStyle(codeCols.contains(i) ? codeHeaderStyle : headerStyle);
+            sheet.setColumnWidth(i, codeCols.contains(i) ? 3500 : 5500);
+        }
+        for (int col : textCols) sheet.setDefaultColumnStyle(col, textStyle);
+        sheet.createFreezePane(2, 1);
+
+        // ── Dropdown cột tên + công thức VLOOKUP cột mã ──
+        org.apache.poi.ss.usermodel.DataValidationHelper dvHelper = sheet.getDataValidationHelper();
+        for (int[] lk : lookups) {
+            int tplCol = lk[0];
+            int codeCol = lk[1];
+            String nameColLetter = org.apache.poi.ss.util.CellReference.convertNumToColString(codeCol);
+            String codeColLetter = org.apache.poi.ss.util.CellReference.convertNumToColString(codeCol + 1);
+            int groupIdx = codeCol == 16 ? 7 : java.util.Arrays.binarySearch(NEW_EMP_CODE_START_COLS, codeCol);
+            int groupSize = groupIdx >= 0 && groupIdx < groups.size() ? Math.max(groups.get(groupIdx).size(), 1) : 1;
+            String listRef = "TemplateCode!$" + nameColLetter + "$2:$" + nameColLetter + "$" + (groupSize + 1);
+            org.apache.poi.ss.usermodel.DataValidation dv = dvHelper.createValidation(
+                dvHelper.createFormulaListConstraint(listRef),
+                new org.apache.poi.ss.util.CellRangeAddressList(1, dataRows, tplCol, tplCol));
+            dv.setShowErrorBox(false);
+            sheet.addValidationData(dv);
+
+            String tplNameLetter = org.apache.poi.ss.util.CellReference.convertNumToColString(tplCol);
+            for (int r = 1; r <= dataRows; r++) {
+                Row row = sheet.getRow(r);
+                if (row == null) row = sheet.createRow(r);
+                row.createCell(tplCol + 1).setCellFormula(
+                    "IF(" + tplNameLetter + (r + 1) + "=\"\",\"\",IFERROR(VLOOKUP(" + tplNameLetter + (r + 1)
+                        + ",TemplateCode!$" + nameColLetter + ":$" + codeColLetter + ",2,FALSE),\"\"))");
+            }
+        }
+        wb.setForceFormulaRecalculation(true);
+        wb.setActiveSheet(0);
+        return wb;
     }
 
     @Override

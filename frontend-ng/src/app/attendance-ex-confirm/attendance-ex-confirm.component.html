@@ -5,8 +5,8 @@
       <form class="row g-3" (ngSubmit)="search()">
         <div class="col-md-2">
           <label class="form-label">{{ 'common.search.empIdOrName' | translate:'Mã nhân viên / Họ tên' }}</label>
-          <input nz-input [(ngModel)]="searchEmpId" name="searchEmpId"
-                 [placeholder]="'common.placeholder.empId' | translate:'Nhập mã hoặc họ tên'">
+          <app-emp-keyword-input [(ngModel)]="searchEmpId" name="searchEmpId"
+                 [placeholder]="'common.placeholder.empId' | translate:'Nhập mã hoặc họ tên'"></app-emp-keyword-input>
         </div>
         <div class="col-md-2">
           <label class="form-label">{{ 'common.fromDate' | translate:'Từ ngày' }}</label>
@@ -46,7 +46,7 @@
       <!-- nzFrontPagination=false vì backend phân trang server-side (DataTablesResponse) - rows() chỉ
            chứa đúng 1 trang dữ liệu tại 1 thời điểm, nên "Chọn tất cả"/hàng loạt chỉ áp dụng cho trang
            đang xem (xem giải thích ở docblock component). -->
-      <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+      <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
                 [nzTotal]="recordsTotal()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
                 [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzShowTotal]="aecTotalTpl"
                 (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
@@ -77,7 +77,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of rows(); let i = index" [class.table-warning]="row.selected">
+          <tr *ngFor="let row of qfTbl1.data; let i = index" [class.table-warning]="row.selected">
             <td class="text-center">
               <label nz-checkbox [(ngModel)]="row.selected" [ngModelOptions]="{ standalone: true }"></label>
             </td>

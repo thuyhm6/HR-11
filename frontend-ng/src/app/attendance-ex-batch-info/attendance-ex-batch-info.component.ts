@@ -19,7 +19,10 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { AttendanceExBatchInfoService } from './attendance-ex-batch-info.service';
 import { ApplyPayloadRow, AttendanceExApiRow, AttendanceExRow, AuthDeptNode } from './attendance-ex-batch-info.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ là key gốc của viewAttendanceExForBatchInfoList.jsp, đã có đủ 5 file messages*.properties. */
 const I18N_KEYS = [
   'hrm.empinfo.nameAndEmpid', 'hr.viewPersonalInfo.title.DEPTNAME', 'org.title.DATE', 'ess.infoApply.yichangleixing',
@@ -60,7 +63,7 @@ const FIRST_LOAD_MAX_ROWS = 2000;
 @Component({
   selector: 'app-attendance-ex-batch-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -120,7 +123,6 @@ export class AttendanceExBatchInfoComponent implements OnInit {
     this.fromDate = new Date(now.getFullYear(), now.getMonth(), 1);
     this.toDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
     this.loadDeptTree();
-    this.search();
   }
 
   private t(key: string, fallback: string): string {
@@ -320,7 +322,7 @@ export class AttendanceExBatchInfoComponent implements OnInit {
       this.t('ess.infoApply.Reason', 'Lý do'), this.t('hrm.contractInfo.APPROVAL_PERSON', 'Người duyệt'),
     ];
     const data = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, this.displayDate(r.arDateStr), r.itemNoName,
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, this.displayDate(r.arDateStr), r.itemNoName,
       `${inLabel}${r.inDoorTime || ''} ${outLabel}${r.outDoorTime || ''}`, r.remark || '',
       (r.affirmStr || '').replace(/&nbsp;/g, ' ').replace(/<br\s*\/?>/gi, '\n').trim(),
     ]);

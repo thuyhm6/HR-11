@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -15,6 +15,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
+import { LEGACY_TEMPLATE_EXPORT_I18N_KEYS, LegacyTemplateExportService } from '../shared/legacy-template-export.service';
 import {
   ArPersonalSingleRow,
   ArPersonalStatItemKey,
@@ -23,6 +24,8 @@ import {
   CodeItem,
 } from './view-ar-personal-list.model';
 import { ViewArPersonalListService } from './view-ar-personal-list.service';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
 /** Số dòng/trang giống DataTables bản gốc (lengthMenu 50/100/200/500). */
 const VAPL_PAGE_SIZE_OPTIONS = [50, 100, 200, 500];
@@ -92,7 +95,7 @@ const ITEM_COLUMNS: VaplItemColumn[] = [
 @Component({
   selector: 'app-view-ar-personal-list',
   standalone: true,
-  imports: [
+  imports: [EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -149,6 +152,9 @@ export class ViewArPersonalListComponent implements OnInit {
 
   private deptChildrenMap = new Map<string, string[]>();
 
+  private readonly templateExport = inject(LegacyTemplateExportService);
+  readonly exportingTemplate = signal(false);
+
   constructor(
     private readonly api: ViewArPersonalListService,
     private readonly i18n: I18nService,
@@ -156,14 +162,13 @@ export class ViewArPersonalListComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.i18n.loadKeys(I18N_KEYS);
+    this.i18n.loadKeys([...I18N_KEYS, ...LEGACY_TEMPLATE_EXPORT_I18N_KEYS]);
     this.initDefaultDateRange();
     this.loadDeptTree();
     this.api.getCodeList(EMP_TYPE_PARENT_CODE).subscribe({
       next: (list) => this.empTypeOptions.set(list ?? []),
       error: () => this.empTypeOptions.set([]),
     });
-    this.search();
   }
 
   /** Bản gốc: mặc định từ ngày 1 tháng hiện tại đến hôm nay. */
@@ -179,13 +184,7 @@ export class ViewArPersonalListComponent implements OnInit {
     this.searchedStart = this.formatDmy(this.startDate);
     this.searchedEnd = this.formatDmy(this.endDate);
     this.api
-      .getStatList({
-        keyword: this.keyword.trim(),
-        deptNos: this.expandDeptSelection(this.deptNos).join(','),
-        empTypeCode: this.empTypeCode ?? '',
-        startDate: this.searchedStart,
-        endDate: this.searchedEnd,
-      })
+      .getStatList(this.listFilter())
       .subscribe({
         next: (list) => {
           this.rows.set(list ?? []);
@@ -239,6 +238,29 @@ export class ViewArPersonalListComponent implements OnInit {
 
   // ==================== Xuất Excel (.xlsx phía client) ====================
 
+  /** Bộ lọc hiện tại - dùng chung cho API list và nút "Xuất theo mẫu" (cùng tên field với tham số API list). */
+  private listFilter() {
+    return {
+      keyword: this.keyword.trim(),
+      deptNos: this.expandDeptSelection(this.deptNos).join(','),
+      empTypeCode: this.empTypeCode ?? '',
+      startDate: this.formatDmy(this.startDate),
+      endDate: this.formatDmy(this.endDate),
+    };
+  }
+
+  /**
+   * Xuất Excel theo file mẫu gốc Hanwha_HTSV templates/report/146.xlsx (bản gốc: SQL_SEQMEAN=146) - toàn bộ dữ liệu
+   * theo bộ lọc hiện tại, backend chạy lại query của màn hình (ScreenListReportDataProvider).
+   */
+  exportTemplate(): void {
+    this.exportingTemplate.set(true);
+    this.templateExport.export('146', this.listFilter()).subscribe({
+      next: () => this.exportingTemplate.set(false),
+      error: () => this.exportingTemplate.set(false),
+    });
+  }
+
   exportExcel(): void {
     const t = (key: string, fallback: string) => this.i18n.t(key, fallback);
     const data = this.filteredRows();
@@ -254,7 +276,7 @@ export class ViewArPersonalListComponent implements OnInit {
       ...this.itemColumns.map((c) => this.columnLabel(c)),
     ];
     const body = data.map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName ?? '', r.postGradeName ?? '',
+      i + 1, empIdCell(r.empId), r.localName, r.deptName ?? '', r.postGradeName ?? '',
       Number(r.heji ?? 0), Number(r.hejiLateEarlyGoOut ?? 0),
       ...this.itemColumns.map((c) => this.itemValue(r, c)),
     ]);

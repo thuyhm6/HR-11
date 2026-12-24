@@ -1,0 +1,37 @@
+﻿create table EDU_TEACHER_INFORMATION
+(
+  teach_infor_no    NUMBER not null,
+  person_id         VARCHAR2(30) not null,
+  teach_status_code VARCHAR2(30),
+  teach_level_code  VARCHAR2(30),
+  start_date        DATE,
+  end_date          DATE,
+  activity          NUMBER default 1,
+  create_date       DATE,
+  created_by        VARCHAR2(30),
+  created_ip        VARCHAR2(30),
+  update_date       DATE,
+  updated_by        VARCHAR2(30),
+  updated_ip        VARCHAR2(30),
+  cpny_id           VARCHAR2(30),
+  teacher_name      VARCHAR2(30) not null,
+  teacher_no        VARCHAR2(30) not null
+)
+;
+comment on table EDU_TEACHER_INFORMATION
+  is '培训教育---------培训设置-----------讲师管理 (讲师信息表)';
+comment on column EDU_TEACHER_INFORMATION.teach_status_code
+  is '状态';
+comment on column EDU_TEACHER_INFORMATION.teach_level_code
+  is '讲师级别';
+comment on column EDU_TEACHER_INFORMATION.start_date
+  is '开始时间';
+comment on column EDU_TEACHER_INFORMATION.end_date
+  is '结束时间';
+comment on column EDU_TEACHER_INFORMATION.teacher_name
+  is '讲师姓名';
+comment on column EDU_TEACHER_INFORMATION.teacher_no
+  is '讲师管理表主键';
+alter table EDU_TEACHER_INFORMATION
+  add constraint PK_EDU_TEACHER_INFORMATION primary key (TEACH_INFOR_NO);
+

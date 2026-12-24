@@ -1,0 +1,29 @@
+﻿create table SY_ROLE
+(
+  role_no     VARCHAR2(30) not null,
+  role_id     VARCHAR2(100),
+  cpny_id     VARCHAR2(20),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER(10),
+  activity    NUMBER(1),
+  sys_type    NUMBER default 0
+)
+;
+comment on table SY_ROLE
+  is '权限表';
+comment on column SY_ROLE.role_no
+  is '权限编号';
+comment on column SY_ROLE.role_id
+  is '权限ID';
+comment on column SY_ROLE.cpny_id
+  is '公司ID';
+comment on column SY_ROLE.sys_type
+  is '系统类型0:Hub,1:Partner';
+alter table SY_ROLE
+  add constraint PK_SY_LOGIN_SCREEN primary key (ROLE_NO);
+alter table SY_ROLE
+  add constraint UK_SY_LOGIN_SCREEN unique (ROLE_ID, CPNY_ID);
+

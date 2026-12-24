@@ -22,6 +22,8 @@ public class HrInfoSearchResultDto {
     private String dateStarted;
 
     // ── experienceSearch (HR_WORK_EXPERIENCE) ──
+    private Long workExpNo;
+    /** Dạng MM/YYYY. */
     private String expStartDate;
     private String expEndDate;
     private String companyName;

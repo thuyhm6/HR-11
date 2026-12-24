@@ -486,10 +486,10 @@ BEGIN
   ----------------------------------------------------------  输入项目计算 ---------------------------------------------------------
   --人事信息中如果是无试用工资 则把当月的试用期比例变成1
   IF IN_CPNY_ID = 'HTSV' THEN
-
+     
      /*HTSV法人 职级为Worker的员工 基本工资、交通补贴、工龄补助、满勤奖 自动根据PA_WORKER_SALARY_TABLE获取*/
      PA_WORKER_SALARY_TABLE_HTSV_P(IN_PAY_SCHEDULE_NO,VAR_PAY_DATE,VAR_DATE_START); -- VAR_DATE_END
-
+  
     INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH
                                           ,CPNY_ID,CREATE_DATE,CREATED_BY,ACTIVITY)
       SELECT PA_PARAM_DATA_SEQ.NEXTVAL,
@@ -526,12 +526,12 @@ BEGIN
                  AND TTT.ACTIVITY = 1
            );
   END IF ;
-
+  
   --职责津贴初始化
   IF IN_CPNY_ID = 'HAE'THEN
     PA_POSITION_SUB_INIT_P(IN_PAY_SCHEDULE_NO,VAR_PAY_DATE,IN_CPNY_ID);
   END IF;
-
+  
   IF IN_OUTPUT_TYPE IN ('ALL') THEN
      DBMS_OUTPUT.PUT_LINE(CHR(13) ||
                        ' ----------    THIS IS THE CALCULATE PARAM DATA STRING ----------');
@@ -541,15 +541,15 @@ BEGIN
       V_PSTR := 'UPDATE ' || V_TABLE_NAME || ' T SET T.' ||
               PAR_VAL.PARAM_ITEM_ID || ' = NVL(' ||
               ' (SELECT MAX(NVL(p.return_value,0)) ' ||
-
+              
               -- [XỬ LÝ ƯU TIÊN CHO MAX] --
-              (CASE
+              (CASE 
                 WHEN VAR_SALARY_DISTIN_NO = '14015083' AND PAR_VAL.DISTINCT_FIELD = 'PERSON_ID' THEN
                  ' KEEP (DENSE_RANK FIRST ORDER BY CASE WHEN P.REMARK = ''Employee Resign'' THEN 1 ELSE 2 END ASC) '
-                ELSE
-                 ''
+                ELSE 
+                 '' 
               END) ||
-
+              
               ' FROM ' ||
               (CASE PAR_VAL.DISTINCT_FIELD
                 WHEN 'PERSON_ID' THEN
@@ -557,16 +557,16 @@ BEGIN
                 ELSE
                  'PA_PARAM_DATA_OTHER'
               END) || ' P WHERE CPNY_ID = ''' || IN_CPNY_ID || ''' ' ||
-
+              
               -- [THẦY THỦY THÊM MỚI TẠI ĐÂY - LỌC IS_APPLY = 'N'] --
-              (CASE
+              (CASE 
                 WHEN VAR_SALARY_DISTIN_NO = '14015083' AND PAR_VAL.DISTINCT_FIELD = 'PERSON_ID' THEN
                  ' AND NVL(P.IS_APPLY, ''Y'') <> ''N'' '
-                ELSE
-                 ''
+                ELSE 
+                 '' 
               END) ||
               -- [KẾT THÚC LỌC IS_APPLY] --
-
+              
               ' AND T.' || PAR_VAL.DISTINCT_FIELD || (CASE PAR_VAL.DISTINCT_FIELD
                 WHEN 'PERSON_ID' THEN
                  ' = P.PERSON_ID'
@@ -584,15 +584,15 @@ BEGIN
       V_PSTR := 'UPDATE ' || V_TABLE_NAME || ' T SET T.' ||
               PAR_VAL.PARAM_ITEM_ID || ' = NVL(' ||
               ' (SELECT SUM(NVL(p.return_value,0)) ' ||
-
+              
               -- [XỬ LÝ ƯU TIÊN CHO SUM] --
-              (CASE
+              (CASE 
                 WHEN VAR_SALARY_DISTIN_NO = '14015083' AND PAR_VAL.DISTINCT_FIELD = 'PERSON_ID' THEN
                  ' KEEP (DENSE_RANK FIRST ORDER BY CASE WHEN P.REMARK = ''Employee Resign'' THEN 1 ELSE 2 END ASC) '
-                ELSE
-                 ''
+                ELSE 
+                 '' 
               END) ||
-
+              
               ' FROM ' ||
               (CASE PAR_VAL.DISTINCT_FIELD
                 WHEN 'PERSON_ID' THEN
@@ -600,16 +600,16 @@ BEGIN
                 ELSE
                  'PA_PARAM_DATA_OTHER'
               END) || ' P WHERE CPNY_ID = ''' || IN_CPNY_ID || ''' ' ||
-
+              
               -- [THẦY THỦY THÊM MỚI TẠI ĐÂY - LỌC IS_APPLY = 'N'] --
-              (CASE
+              (CASE 
                 WHEN VAR_SALARY_DISTIN_NO = '14015083' AND PAR_VAL.DISTINCT_FIELD = 'PERSON_ID' THEN
                  ' AND NVL(P.IS_APPLY, ''Y'') <> ''N'' '
-                ELSE
-                 ''
+                ELSE 
+                 '' 
               END) ||
               -- [KẾT THÚC LỌC IS_APPLY] --
-
+              
               ' AND T.' || PAR_VAL.DISTINCT_FIELD || (CASE PAR_VAL.DISTINCT_FIELD
                 WHEN 'PERSON_ID' THEN
                  ' = P.PERSON_ID'
@@ -953,3 +953,4 @@ BEGIN
 
 END;
 /
+

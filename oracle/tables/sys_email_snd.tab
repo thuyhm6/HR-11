@@ -1,0 +1,46 @@
+﻿create table SYS_EMAIL_SND
+(
+  email_snd_seq   VARCHAR2(10) not null,
+  biz_tp          VARCHAR2(1),
+  pgm_id          VARCHAR2(10),
+  email_title     VARCHAR2(50),
+  email_contnt    VARCHAR2(4000),
+  email_tp        VARCHAR2(1),
+  rcvr_email_addr VARCHAR2(50),
+  snd_stat        VARCHAR2(1),
+  rgst_dtime      DATE default SYSDATE,
+  updt_dtime      DATE default SYSDATE,
+  updt_user       VARCHAR2(10),
+  use_yn          VARCHAR2(1) default 'Y'
+)
+;
+comment on table SYS_EMAIL_SND
+  is 'EMAIL_SEND';
+comment on column SYS_EMAIL_SND.email_snd_seq
+  is 'EMAIL_SEND_SEQUENCE';
+comment on column SYS_EMAIL_SND.biz_tp
+  is 'BUSINESS_TYPE';
+comment on column SYS_EMAIL_SND.pgm_id
+  is 'PROGRAM_IDENTIFICATION';
+comment on column SYS_EMAIL_SND.email_title
+  is 'EMAIL_TITLE';
+comment on column SYS_EMAIL_SND.email_contnt
+  is 'EMAIL_CONTENTS';
+comment on column SYS_EMAIL_SND.email_tp
+  is 'EMAIL_TYPE';
+comment on column SYS_EMAIL_SND.rcvr_email_addr
+  is 'RECEIVER_EMAIL_ADDRESS';
+comment on column SYS_EMAIL_SND.snd_stat
+  is 'SEND_STATUS';
+comment on column SYS_EMAIL_SND.rgst_dtime
+  is 'REGISTRATION_DATE_TIME';
+comment on column SYS_EMAIL_SND.updt_dtime
+  is 'UPDATE_DATE_TIME';
+comment on column SYS_EMAIL_SND.updt_user
+  is 'UPDATE_USER';
+comment on column SYS_EMAIL_SND.use_yn
+  is 'USE_YES_OR_NO';
+create index SYS_EMAIL_SND_IDX1 on SYS_EMAIL_SND (SND_STAT);
+alter table SYS_EMAIL_SND
+  add primary key (EMAIL_SND_SEQ);
+

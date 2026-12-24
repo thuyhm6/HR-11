@@ -1,0 +1,38 @@
+﻿create table HR_PREGNANT_MANAGE
+(
+  hr_pregnant_manage_no NUMBER not null,
+  person_id             VARCHAR2(20) not null,
+  fetation_date         DATE,
+  expected_birth_date   DATE,
+  childbirth_date       DATE,
+  start_babycare_date   DATE,
+  end_babycare_date     DATE,
+  remark                VARCHAR2(200),
+  create_date           DATE,
+  created_by            VARCHAR2(20),
+  created_ip            VARCHAR2(60),
+  update_date           DATE,
+  updated_by            VARCHAR2(20),
+  updated_ip            VARCHAR2(20),
+  activity              NUMBER default 1
+)
+;
+comment on table HR_PREGNANT_MANAGE
+  is '员工生育信息';
+comment on column HR_PREGNANT_MANAGE.person_id
+  is '员工号';
+comment on column HR_PREGNANT_MANAGE.fetation_date
+  is '怀孕日期';
+comment on column HR_PREGNANT_MANAGE.expected_birth_date
+  is '预产期';
+comment on column HR_PREGNANT_MANAGE.childbirth_date
+  is '生育日期';
+comment on column HR_PREGNANT_MANAGE.start_babycare_date
+  is '哺乳期开始日期';
+comment on column HR_PREGNANT_MANAGE.end_babycare_date
+  is '哺乳期结束日期';
+comment on column HR_PREGNANT_MANAGE.remark
+  is '备注';
+alter table HR_PREGNANT_MANAGE
+  add constraint HR_PREGNANT_MANAGE_PK primary key (HR_PREGNANT_MANAGE_NO);
+

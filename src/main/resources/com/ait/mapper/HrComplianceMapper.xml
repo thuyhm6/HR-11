@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- Cam kết tuân thủ (HR_COMPLIANCE) - trang /compliance-info. Bảng tạo bằng sql/create_hr_compliance.sql -->
+<mapper namespace="com.ait.hrm.empinfo.mapper.HrComplianceMapper">
+
+    <resultMap id="HrComplianceResultMap" type="com.ait.hrm.empinfo.model.HrCompliance">
+        <id     property="complianceNo"      column="COMPLIANCE_NO"      jdbcType="NUMERIC"/>
+        <result property="personId"          column="PERSON_ID"          jdbcType="VARCHAR"/>
+        <result property="complianceContent" column="COMPLIANCE_CONTENT" jdbcType="VARCHAR"/>
+        <result property="signedDate"        column="SIGNED_DATE"        jdbcType="DATE"/>
+        <result property="remarks"           column="REMARKS"            jdbcType="VARCHAR"/>
+        <result property="empId"             column="EMPID"              jdbcType="VARCHAR"/>
+        <result property="localName"         column="LOCAL_NAME"         jdbcType="VARCHAR"/>
+        <result property="deptName"          column="DEPT_NAME"          jdbcType="VARCHAR"/>
+        <result property="postGradeName"     column="POST_GRADE_NAME"    jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="searchCompliance" resultMap="HrComplianceResultMap">
+        SELECT C.COMPLIANCE_NO,
+               C.PERSON_ID,
+               C.COMPLIANCE_CONTENT,
+               C.SIGNED_DATE,
+               C.REMARKS,
+               H.EMPID,
+               H.LOCAL_NAME,
+               GET_DEPT_NAME(H.DEPTNO, #{lang, jdbcType=VARCHAR})          AS DEPT_NAME,
+               GET_GLOBAL_NAME(H.POST_GRADE_NO, #{lang, jdbcType=VARCHAR}) AS POST_GRADE_NAME
+          FROM HR_COMPLIANCE C, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = C.PERSON_ID
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND C.ACTIVITY = 1
+           AND H.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
+        <if test="keyword != null and keyword != ''">
+           AND (UPPER(H.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                OR CONVERTTOUNSIGN(UPPER(H.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
+        </if>
+        <if test="complianceContent != null and complianceContent != ''">
+           AND CONVERTTOUNSIGN(UPPER(C.COMPLIANCE_CONTENT)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{complianceContent, jdbcType=VARCHAR})) || '%'
+        </if>
+        <if test="year != null and year != ''">
+           AND TO_CHAR(C.SIGNED_DATE, 'YYYY') = #{year, jdbcType=VARCHAR}
+        </if>
+         ORDER BY C.SIGNED_DATE DESC, C.COMPLIANCE_NO DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO HR_COMPLIANCE (
+            COMPLIANCE_NO, PERSON_ID, COMPLIANCE_CONTENT, SIGNED_DATE, REMARKS, ACTIVITY,
+            CREATE_DATE, CREATED_BY, CREATED_IP
+        ) VALUES (
+            HR_COMPLIANCE_SEQ.NEXTVAL,
+            #{personId, jdbcType=VARCHAR},
+            #{complianceContent, jdbcType=VARCHAR},
+            #{signedDate, jdbcType=DATE},
+            #{remarks, jdbcType=VARCHAR},
+            1,
+            SYSDATE, #{adminID, jdbcType=VARCHAR}, #{adminIP, jdbcType=VARCHAR}
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE HR_COMPLIANCE
+           SET PERSON_ID          = #{personId, jdbcType=VARCHAR},
+               COMPLIANCE_CONTENT = #{complianceContent, jdbcType=VARCHAR},
+               SIGNED_DATE        = #{signedDate, jdbcType=DATE},
+               REMARKS            = #{remarks, jdbcType=VARCHAR},
+               UPDATE_DATE        = SYSDATE,
+               UPDATED_BY         = #{adminID, jdbcType=VARCHAR},
+               UPDATED_IP         = #{adminIP, jdbcType=VARCHAR}
+         WHERE COMPLIANCE_NO = #{complianceNo, jdbcType=NUMERIC}
+           AND ACTIVITY = 1
+    </update>
+
+    <!-- Xóa mềm -->
+    <update id="delete">
+        UPDATE HR_COMPLIANCE
+           SET ACTIVITY    = 0,
+               UPDATE_DATE = SYSDATE,
+               UPDATED_BY  = #{adminID, jdbcType=VARCHAR},
+               UPDATED_IP  = #{adminIP, jdbcType=VARCHAR}
+         WHERE COMPLIANCE_NO = #{complianceNo, jdbcType=NUMERIC}
+           AND ACTIVITY = 1
+    </update>
+
+</mapper>

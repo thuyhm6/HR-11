@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<!--
+  Giới hạn tăng ca (/ar/attendanceMintenance/viewOverTimeLimit).
+  Bản gốc Hanwha_HTSV: hrm.empinfo.getEmpInfoList (OT_LIMIT_PARAM=1), hrm.empinfo.updateHrEmployee,
+  pa.excelUtil.insertOTLimit (import qua bảng tạm ESS_OVERTIME_LIMIT_APPLY_TEMP - bản mới cập nhật trực tiếp theo EMPID).
+  #{cpnyId}, #{adminID}, #{adminIP}, #{lang} do LanguageParameterInterceptor tự inject.
+-->
+<mapper namespace="com.ait.ar.attendanceMintenance.mapper.ArOverTimeLimitMapper">
+
+    <resultMap id="ArOverTimeLimitResultMap" type="com.ait.ar.attendanceMintenance.dto.ArOverTimeLimitDto">
+        <id     column="PERSON_ID"                property="personId"             jdbcType="VARCHAR" />
+        <result column="EMPID"                    property="empId"                jdbcType="VARCHAR" />
+        <result column="LOCAL_NAME"               property="localName"            jdbcType="VARCHAR" />
+        <result column="DEPT_NAME"                property="deptName"             jdbcType="VARCHAR" />
+        <result column="OT_LIMIT"                 property="otLimit"              jdbcType="VARCHAR" />
+        <result column="OT_LIMIT_100"             property="otLimit100"           jdbcType="VARCHAR" />
+        <result column="OT_TOTAIL"                property="otTotal"              jdbcType="DECIMAL" />
+        <result column="OT_TOTAIL_MONTH"          property="otTotalMonth"         jdbcType="DECIMAL" />
+        <result column="WEEKDAY_OT_TOTAIL"        property="weekdayOtTotal"       jdbcType="DECIMAL" />
+        <result column="WEEKEND_OT_TOTAIL"        property="weekendOtTotal"       jdbcType="DECIMAL" />
+        <result column="HOILDAY_OT_TOTAIL"        property="holidayOtTotal"       jdbcType="DECIMAL" />
+        <result column="UPDATED_OT_LIMIT_BY_ID"   property="updatedOtLimitById"   jdbcType="VARCHAR" />
+        <result column="UPDATED_OT_LIMIT_BY_NAME" property="updatedOtLimitByName" jdbcType="VARCHAR" />
+        <result column="UPDATE_OT_LIMIT_DATE"     property="updateOtLimitDate"    jdbcType="VARCHAR" />
+    </resultMap>
+
+    <!-- Các cột GET_AR_OT_TOTAIL tính theo ngày hiện tại (giống bản gốc). -->
+    <sql id="otTotalMonthExpr">
+        GET_AR_OT_TOTAIL(TO_CHAR(SYSDATE, 'YYYY/MM/DD'), #{cpnyId, jdbcType=VARCHAR}, HR.PERSON_ID, '30')
+    </sql>
+
+    <select id="selectOverTimeLimitList" parameterType="com.ait.ar.attendanceMintenance.dto.ArOverTimeLimitSearchDto"
+            resultMap="ArOverTimeLimitResultMap">
+        SELECT HR.PERSON_ID,
+               HR.EMPID,
+               HR.LOCAL_NAME,
+               GET_DEPT_NAME(HR.DEPTNO, #{lang, jdbcType=VARCHAR}) AS DEPT_NAME,
+               TO_CHAR(HR.OT_LIMIT) AS OT_LIMIT,
+               TO_CHAR(HR.OT_LIMIT_100) AS OT_LIMIT_100,
+               GET_AR_OT_TOTAIL(TO_CHAR(SYSDATE, 'YYYY/MM/DD'), #{cpnyId, jdbcType=VARCHAR}, HR.PERSON_ID, '200') AS OT_TOTAIL,
+               <include refid="otTotalMonthExpr"/> AS OT_TOTAIL_MONTH,
+               GET_AR_OT_TOTAIL(TO_CHAR(SYSDATE, 'YYYY/MM/DD'), #{cpnyId, jdbcType=VARCHAR}, HR.PERSON_ID, '141444') AS WEEKDAY_OT_TOTAIL,
+               GET_AR_OT_TOTAIL(TO_CHAR(SYSDATE, 'YYYY/MM/DD'), #{cpnyId, jdbcType=VARCHAR}, HR.PERSON_ID, '141445') AS WEEKEND_OT_TOTAIL,
+               GET_AR_OT_TOTAIL(TO_CHAR(SYSDATE, 'YYYY/MM/DD'), #{cpnyId, jdbcType=VARCHAR}, HR.PERSON_ID, '141446') AS HOILDAY_OT_TOTAIL,
+               GET_EMPID(HR.UPDATED_OT_LIMIT_BY) AS UPDATED_OT_LIMIT_BY_ID,
+               GET_LOCAL_NAME_BY_PERSONID(HR.UPDATED_OT_LIMIT_BY, #{cpnyId, jdbcType=VARCHAR}) AS UPDATED_OT_LIMIT_BY_NAME,
+               TO_CHAR(HR.UPDATE_OT_LIMIT_DATE, 'DD/MM/YYYY HH24:MI') AS UPDATE_OT_LIMIT_DATE
+          FROM HR_EMPLOYEE HR
+         WHERE HR.ACTIVITY = '1'
+           AND HR.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND HR.PERSON_ID NOT LIKE '111111%'
+           AND HR.EMP_OFFICE = '15119'
+           AND HR.EMP_TYPE_CODE &lt;&gt; '10418'
+        <if test="otLimit != null and otLimit != ''">
+           AND HR.OT_LIMIT = #{otLimit, jdbcType=VARCHAR}
+        </if>
+        <if test="otLimit100 != null and otLimit100 != ''">
+           AND HR.OT_LIMIT_100 = #{otLimit100, jdbcType=VARCHAR}
+        </if>
+        <if test="postFamily != null and postFamily != ''">
+           AND HR.POST_FAMILY = #{postFamily, jdbcType=VARCHAR}
+        </if>
+        <if test="otTotalMonth != null">
+           AND <include refid="otTotalMonthExpr"/> &gt;= #{otTotalMonth, jdbcType=NUMERIC}
+        </if>
+        <if test="keyword != null and keyword != ''">
+           AND (UPPER(HR.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
+        </if>
+        <if test="deptNos != null and deptNos != ''">
+           AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || HR.DEPTNO || ',') &gt; 0
+        </if>
+         ORDER BY HR.EMPID ASC
+    </select>
+
+    <sql id="setOtLimitColumns">
+        SET H.UPDATED_OT_LIMIT_BY = #{adminID, jdbcType=VARCHAR},
+            H.UPDATE_OT_LIMIT_DATE = SYSDATE,
+            H.UPDATED_IP = #{adminIP, jdbcType=VARCHAR}
+        <if test="otLimit != null and otLimit != ''">
+            , H.OT_LIMIT = #{otLimit, jdbcType=VARCHAR}
+        </if>
+        <if test="otLimit100 != null and otLimit100 != ''">
+            , H.OT_LIMIT_100 = #{otLimit100, jdbcType=VARCHAR}
+        </if>
+    </sql>
+
+    <update id="updateOverTimeLimitByPersonId" parameterType="com.ait.ar.attendanceMintenance.dto.ArOverTimeLimitSaveDto">
+        UPDATE HR_EMPLOYEE H
+        <include refid="setOtLimitColumns"/>
+         WHERE H.PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+    </update>
+
+    <update id="updateOverTimeLimitByEmpId" parameterType="com.ait.ar.attendanceMintenance.dto.ArOverTimeLimitSaveDto">
+        UPDATE HR_EMPLOYEE H
+        <include refid="setOtLimitColumns"/>
+         WHERE H.EMPID = TRIM(#{empId, jdbcType=VARCHAR})
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+    </update>
+
+</mapper>

@@ -1,0 +1,66 @@
+﻿create table ESS_LEAVE_APPLY_PARAM
+(
+  apply_param_no          NUMBER not null,
+  referencn_flag          NUMBER(1),
+  referencn_from_flag     NUMBER(1),
+  referencn_from_offset   NUMBER(3),
+  referencn_from_relation VARCHAR2(10),
+  referencn_to_flag       NUMBER(1),
+  referencn_to_offset     NUMBER(5),
+  referencn_to_relation   VARCHAR2(10),
+  apply_type              VARCHAR2(50),
+  deptno                  VARCHAR2(20),
+  cpny_id                 VARCHAR2(20) not null,
+  duty_no                 VARCHAR2(30),
+  affirm_level            VARCHAR2(10),
+  low_level               VARCHAR2(50),
+  high_level              VARCHAR2(50),
+  type                    VARCHAR2(5),
+  create_date             DATE,
+  created_by              VARCHAR2(20),
+  update_date             DATE,
+  updated_by              VARCHAR2(20),
+  orderno                 NUMBER,
+  activity                NUMBER(1),
+  emp_type                CHAR(1) default 'Q'
+)
+;
+comment on table ESS_LEAVE_APPLY_PARAM
+  is '考勤决裁流程';
+comment on column ESS_LEAVE_APPLY_PARAM.apply_param_no
+  is 'SEQ(ESS_LEAVE_APPLY_PARAM_SEQ)';
+comment on column ESS_LEAVE_APPLY_PARAM.referencn_flag
+  is '是否参考';
+comment on column ESS_LEAVE_APPLY_PARAM.referencn_from_flag
+  is '开始标志';
+comment on column ESS_LEAVE_APPLY_PARAM.referencn_from_offset
+  is '开始长度(小时)';
+comment on column ESS_LEAVE_APPLY_PARAM.referencn_from_relation
+  is '开始偏移方向(>,<......)';
+comment on column ESS_LEAVE_APPLY_PARAM.referencn_to_flag
+  is '结束标志';
+comment on column ESS_LEAVE_APPLY_PARAM.referencn_to_offset
+  is '结束长度(小时)';
+comment on column ESS_LEAVE_APPLY_PARAM.referencn_to_relation
+  is '结束偏移方向(>,<......)';
+comment on column ESS_LEAVE_APPLY_PARAM.apply_type
+  is '申请类型CODE';
+comment on column ESS_LEAVE_APPLY_PARAM.cpny_id
+  is '公司ID';
+comment on column ESS_LEAVE_APPLY_PARAM.duty_no
+  is '职责NO';
+comment on column ESS_LEAVE_APPLY_PARAM.affirm_level
+  is '裁决线的等级长度';
+comment on column ESS_LEAVE_APPLY_PARAM.low_level
+  is '最低审批级别';
+comment on column ESS_LEAVE_APPLY_PARAM.high_level
+  is '最高审批级别';
+comment on column ESS_LEAVE_APPLY_PARAM.type
+  is 'pa表示除了考勤以外的其他项目，ar表示考勤项目';
+comment on column ESS_LEAVE_APPLY_PARAM.activity
+  is '活跃状态';
+comment on column ESS_LEAVE_APPLY_PARAM.emp_type
+  is 'Q:全部     G：管理职    O：其他';
+alter table ESS_LEAVE_APPLY_PARAM
+  add constraint PK_ESS_LEAVE_APPLY_PARAM primary key (APPLY_PARAM_NO, CPNY_ID);
+

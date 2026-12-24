@@ -20,6 +20,7 @@ import { PaSalaryCheckService } from '../pa-salary-check/pa-salary-check.service
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { ViewPaPayStubService } from '../view-pa-pay-stub/view-pa-pay-stub.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   'hr.viewContractByInsert.title.EMPIDANDLOCALNAME', 'ess.empInfo.pay_plan', 'ess.infoApply.DEPT', 'pa.result.deptPlaceholder',
   'pa.result.msgSelectPaySchedule', 'mep.msg.loadDeptFailed', 'ess.infoApply.EMP_ID', 'ess.infoApply.NAME',
@@ -37,7 +38,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-detail-person-count-info-left',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzCardModule, NzInputModule, NzSelectModule, NzTreeSelectModule, NzButtonModule,
+  imports: [TableQuickFilterDirective, CommonModule, FormsModule, NzCardModule, NzInputModule, NzSelectModule, NzTreeSelectModule, NzButtonModule,
     NzTableModule, TranslatePipe, PaPersonSalaryItemsComponent],
   templateUrl: './detail-person-count-info-left.component.html',
   styleUrl: './detail-person-count-info-left.component.css',

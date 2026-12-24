@@ -1,0 +1,99 @@
+﻿create table EDU_PLAN_MANAGER
+(
+  plan_no             NUMBER not null,
+  train_diff_code     VARCHAR2(30) not null,
+  train_type_code     VARCHAR2(30) not null,
+  course_name_code    VARCHAR2(1000) not null,
+  plan_startdate      DATE,
+  plan_enddate        DATE,
+  class_hour          VARCHAR2(30),
+  class_unit          VARCHAR2(30),
+  period_time         VARCHAR2(30),
+  train_form_code     VARCHAR2(30),
+  isnot_test          VARCHAR2(3),
+  isnot_apply         VARCHAR2(3),
+  des_employee        CLOB,
+  budget              VARCHAR2(30),
+  budget_show         VARCHAR2(3),
+  depart_mana_code    VARCHAR2(1000),
+  create_date         DATE,
+  created_by          VARCHAR2(30),
+  created_ip          VARCHAR2(30),
+  update_date         DATE,
+  updated_by          VARCHAR2(30),
+  updated_ip          VARCHAR2(30),
+  activity            NUMBER default 1,
+  cpny_id             VARCHAR2(30),
+  course_number       VARCHAR2(40),
+  des_department      VARCHAR2(3000),
+  des_employee_name   CLOB,
+  teacher_name        CLOB,
+  teacher_name_empid  CLOB,
+  train_address       VARCHAR2(1000),
+  train_person_count  VARCHAR2(30),
+  isnot_evaluate      VARCHAR2(30),
+  isnot_report        VARCHAR2(3),
+  isnot_agreement     VARCHAR2(3),
+  course_no           NUMBER not null,
+  train_person_remark VARCHAR2(500)
+)
+;
+comment on table EDU_PLAN_MANAGER
+  is '培训教育-------------计划管理表';
+comment on column EDU_PLAN_MANAGER.train_diff_code
+  is '培训区分';
+comment on column EDU_PLAN_MANAGER.train_type_code
+  is '培训类型';
+comment on column EDU_PLAN_MANAGER.course_name_code
+  is '课程名称';
+comment on column EDU_PLAN_MANAGER.plan_startdate
+  is '计划开始时间';
+comment on column EDU_PLAN_MANAGER.plan_enddate
+  is '计划结束时间';
+comment on column EDU_PLAN_MANAGER.class_hour
+  is '培训课时';
+comment on column EDU_PLAN_MANAGER.class_unit
+  is '培训课时单位(月:0,天:1,小时:2)';
+comment on column EDU_PLAN_MANAGER.period_time
+  is '培训期次';
+comment on column EDU_PLAN_MANAGER.train_form_code
+  is '培训形式';
+comment on column EDU_PLAN_MANAGER.isnot_test
+  is '是否需要考试(是:Y,否;N)';
+comment on column EDU_PLAN_MANAGER.isnot_apply
+  is '是否需要申请(是:Y,否;N)';
+comment on column EDU_PLAN_MANAGER.des_employee
+  is '指定人员empid';
+comment on column EDU_PLAN_MANAGER.budget
+  is '预算费用';
+comment on column EDU_PLAN_MANAGER.budget_show
+  is '是否显示(是:Y,否;N)';
+comment on column EDU_PLAN_MANAGER.depart_mana_code
+  is '主管部门';
+comment on column EDU_PLAN_MANAGER.course_number
+  is '课程编号';
+comment on column EDU_PLAN_MANAGER.des_department
+  is '指定部门';
+comment on column EDU_PLAN_MANAGER.des_employee_name
+  is '指定人员名字';
+comment on column EDU_PLAN_MANAGER.teacher_name
+  is '讲师empid';
+comment on column EDU_PLAN_MANAGER.teacher_name_empid
+  is '讲师名字';
+comment on column EDU_PLAN_MANAGER.train_address
+  is '培训地点';
+comment on column EDU_PLAN_MANAGER.train_person_count
+  is '培训人数';
+comment on column EDU_PLAN_MANAGER.isnot_evaluate
+  is '是否需要评价(否:0,学员评价:1,讲师评价:2,培训评价:3)';
+comment on column EDU_PLAN_MANAGER.isnot_report
+  is '是否需要培训报告(是:Y,否:N)';
+comment on column EDU_PLAN_MANAGER.isnot_agreement
+  is '是否需要培训协议(是:Y,否:N)';
+comment on column EDU_PLAN_MANAGER.course_no
+  is '课程管理表 外键';
+comment on column EDU_PLAN_MANAGER.train_person_remark
+  is '培训备注';
+alter table EDU_PLAN_MANAGER
+  add constraint PK_EDU_PLAN_MANAGER primary key (PLAN_NO);
+

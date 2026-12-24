@@ -125,7 +125,7 @@ BEGIN
     FROM PA_PAY_SCHEDULE PPS
    WHERE PPS.PAY_SCHEDULE_NO = IN_PAY_SCHEDULE_NO
      AND PPS.PA_LOCK_FLAG = 1;
-
+  
   IF VAR_PA_LOCK != VAR_PA_LOCK THEN --1
     BEGIN
       --错误: 当月工资已经确认,不能再进行工资计算
@@ -133,7 +133,7 @@ BEGIN
       RETURN;
     END;
   END IF;
-
+  
   --2.验证是否生成工资对象
   SELECT COUNT(PPO.PAY_SCHEDULE_NO)
     INTO VAR_OBJ_LOCK
@@ -141,7 +141,7 @@ BEGIN
    WHERE PPO.PAY_SCHEDULE_NO = IN_PAY_SCHEDULE_NO
      AND PPO.ACTIVITY = 1
      AND PPO.INCLUDE_TYPE = 1 ;
-
+  
   IF VAR_OBJ_LOCK != VAR_OBJ_LOCK THEN --0
     BEGIN
       --错误: 当月工资对象还未生成,不能进行工资计算.
@@ -370,7 +370,7 @@ BEGIN
                          ||' SET (T.DEPTNO,T.DEPT_NAME,T.EMP_TYPE_NAME,T.POSITION_NO,T.POSITION_NAME,T.POST_GRADE_NO,T.POST_GRADE,T.POST_FAMILY_NO,T.POST_FAMILY)= '
                          ||' ( SELECT TT.DEPTNO,TT.DEPT_NAME,TT.EMP_TYPE_NAME,TT.POSITION_NO,TT.POSITION_NAME,TT.POST_GRADE_NO,TT.POST_GRADE,TT.POST_FAMILY_NO,TT.POST_FAMILY FROM AR_SUMMARY_'||IN_CPNY_ID
                          ||' TT WHERE TT.PAY_SCHEDULE_NO='''||IN_PAY_SCHEDULE_NO
-                         ||''' AND TT.PERSON_ID = ''' || IN_PERSON_ID
+                         ||''' AND TT.PERSON_ID = ''' || IN_PERSON_ID 
                          ||''' AND TT.PERSON_ID = T.PERSON_ID ) ';
 
   IF IN_OUTPUT_TYPE IN ('ALL') THEN
@@ -408,10 +408,10 @@ BEGIN
   ----------------------------------------------------------  输入项目计算 ---------------------------------------------------------
   --人事信息中如果是无试用工资 则把当月的试用期比例变成1
   IF IN_CPNY_ID = 'HTSV' THEN
-
+     
      /*HTSV法人 职级为Worker的员工 基本工资、交通补贴、工龄补助、满勤奖 自动根据PA_WORKER_SALARY_TABLE获取*/
-     PA_WORKER_SALARY_TABLE_EMP_P(IN_PAY_SCHEDULE_NO,IN_PERSON_ID,VAR_PAY_DATE,VAR_DATE_START); -- VAR_DATE_END
-
+     PA_WORKER_SALARY_TABLE_HTSV_EMP_P(IN_PAY_SCHEDULE_NO,IN_PERSON_ID,VAR_PAY_DATE,VAR_DATE_START); -- VAR_DATE_END
+  
     INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH
                                           ,CPNY_ID,CREATE_DATE,CREATED_BY,ACTIVITY)
       SELECT PA_PARAM_DATA_SEQ.NEXTVAL,
@@ -448,12 +448,12 @@ BEGIN
                  AND TTT.ACTIVITY = 1
            );
   END IF ;
-
+  
   --职责津贴初始化
   IF IN_CPNY_ID = 'HAE'THEN
     PA_POSITION_SUB_INIT_P(IN_PAY_SCHEDULE_NO,VAR_PAY_DATE,IN_CPNY_ID);
   END IF;
-
+  
   IF IN_OUTPUT_TYPE IN ('ALL') THEN
      DBMS_OUTPUT.PUT_LINE(CHR(13) ||
                        ' ----------    THIS IS THE CALCULATE PARAM DATA STRING ----------');
@@ -463,15 +463,15 @@ BEGIN
       V_PSTR := 'UPDATE ' || V_TABLE_NAME || ' T SET T.' ||
               PAR_VAL.PARAM_ITEM_ID || ' = NVL(' ||
               ' (SELECT MAX(NVL(p.return_value,0)) ' ||
-
+              
               -- [XỬ LÝ ƯU TIÊN CHO MAX] --
-              (CASE
+              (CASE 
                 WHEN VAR_SALARY_DISTIN_NO = '14015083' AND PAR_VAL.DISTINCT_FIELD = 'PERSON_ID' THEN
                  ' KEEP (DENSE_RANK FIRST ORDER BY CASE WHEN P.REMARK = ''Employee Resign'' THEN 1 ELSE 2 END ASC) '
-                ELSE
-                 ''
+                ELSE 
+                 '' 
               END) ||
-
+              
               ' FROM ' ||
               (CASE PAR_VAL.DISTINCT_FIELD
                 WHEN 'PERSON_ID' THEN
@@ -479,16 +479,16 @@ BEGIN
                 ELSE
                  'PA_PARAM_DATA_OTHER'
               END) || ' P WHERE CPNY_ID = ''' || IN_CPNY_ID || ''' ' ||
-
+              
               -- [THẦY THỦY THÊM MỚI TẠI ĐÂY - LỌC IS_APPLY = 'N'] --
-              (CASE
+              (CASE 
                 WHEN VAR_SALARY_DISTIN_NO = '14015083' AND PAR_VAL.DISTINCT_FIELD = 'PERSON_ID' THEN
                  ' AND NVL(P.IS_APPLY, ''Y'') <> ''N'' '
-                ELSE
-                 ''
+                ELSE 
+                 '' 
               END) ||
               -- [KẾT THÚC LỌC IS_APPLY] --
-
+              
               ' AND T.' || PAR_VAL.DISTINCT_FIELD || (CASE PAR_VAL.DISTINCT_FIELD
                 WHEN 'PERSON_ID' THEN
                  ' = P.PERSON_ID'
@@ -506,15 +506,15 @@ BEGIN
       V_PSTR := 'UPDATE ' || V_TABLE_NAME || ' T SET T.' ||
               PAR_VAL.PARAM_ITEM_ID || ' = NVL(' ||
               ' (SELECT SUM(NVL(p.return_value,0)) ' ||
-
+              
               -- [XỬ LÝ ƯU TIÊN CHO SUM] --
-              (CASE
+              (CASE 
                 WHEN VAR_SALARY_DISTIN_NO = '14015083' AND PAR_VAL.DISTINCT_FIELD = 'PERSON_ID' THEN
                  ' KEEP (DENSE_RANK FIRST ORDER BY CASE WHEN P.REMARK = ''Employee Resign'' THEN 1 ELSE 2 END ASC) '
-                ELSE
-                 ''
+                ELSE 
+                 '' 
               END) ||
-
+              
               ' FROM ' ||
               (CASE PAR_VAL.DISTINCT_FIELD
                 WHEN 'PERSON_ID' THEN
@@ -522,16 +522,16 @@ BEGIN
                 ELSE
                  'PA_PARAM_DATA_OTHER'
               END) || ' P WHERE CPNY_ID = ''' || IN_CPNY_ID || ''' ' ||
-
+              
               -- [THẦY THỦY THÊM MỚI TẠI ĐÂY - LỌC IS_APPLY = 'N'] --
-              (CASE
+              (CASE 
                 WHEN VAR_SALARY_DISTIN_NO = '14015083' AND PAR_VAL.DISTINCT_FIELD = 'PERSON_ID' THEN
                  ' AND NVL(P.IS_APPLY, ''Y'') <> ''N'' '
-                ELSE
-                 ''
+                ELSE 
+                 '' 
               END) ||
               -- [KẾT THÚC LỌC IS_APPLY] --
-
+              
               ' AND T.' || PAR_VAL.DISTINCT_FIELD || (CASE PAR_VAL.DISTINCT_FIELD
                 WHEN 'PERSON_ID' THEN
                  ' = P.PERSON_ID'
@@ -859,3 +859,4 @@ BEGIN
 
 END;
 /
+

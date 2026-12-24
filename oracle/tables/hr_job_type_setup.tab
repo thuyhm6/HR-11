@@ -1,0 +1,18 @@
+﻿create table HR_JOB_TYPE_SETUP
+(
+  job_type_setup_no VARCHAR2(20) not null,
+  jobtype_no        VARCHAR2(30) not null,
+  cpny_id           VARCHAR2(30) not null,
+  jobtype_group_no  VARCHAR2(30) not null,
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  activity          NUMBER,
+  orderno           NUMBER
+)
+;
+create index JOB_TY_SETUP_IDX1 on HR_JOB_TYPE_SETUP (CPNY_ID, JOBTYPE_GROUP_NO, JOBTYPE_NO);
+alter table HR_JOB_TYPE_SETUP
+  add constraint PK_JOB_TYPE_SETUP_NO primary key (JOB_TYPE_SETUP_NO);
+

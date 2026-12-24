@@ -1,0 +1,33 @@
+﻿create table ESS_APPLY_OT_BATCH_TEMP
+(
+  apply_no           NUMBER(10),
+  person_id          VARCHAR2(30) not null,
+  apply_ot_type_code VARCHAR2(20),
+  apply_ot_date      DATE,
+  apply_ot_remark    VARCHAR2(2000),
+  batch_apply_no     VARCHAR2(40),
+  begin_day_offset   NUMBER(1),
+  ot_deduct_time     NUMBER(10,1),
+  end_day_offset     NUMBER(10),
+  ot_from_time       DATE,
+  ot_to_time         DATE,
+  current_affirm_id  VARCHAR2(30),
+  ot_type_no         VARCHAR2(40),
+  ot_type_code       VARCHAR2(40),
+  ot_apply_hour      NUMBER(10,1),
+  ot_apply_minute    NUMBER(10,1),
+  affirm_flag        NUMBER(1),
+  adjust_yn          NUMBER,
+  ot_time_type       VARCHAR2(10),
+  apply_type         VARCHAR2(20),
+  ot_place_type      VARCHAR2(20),
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_by         VARCHAR2(20),
+  orderno            NUMBER(10),
+  activity           NUMBER(1),
+  if_zs              VARCHAR2(20)
+)
+;
+

@@ -22,6 +22,7 @@ import { CompanyOption, MenuParamPayload, SyMenuParamDto } from './view-menu-par
 import { ViewMenuParamListService } from './view-menu-param-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - riêng cho trang này dùng namespace
  *  sys.basic.viewMenuParamList.* (tạo mới, xem CLAUDE.md), các cột/label trùng với ViewMenuListComponent
  *  (mã menu, tên TV/TA, thứ tự, trạng thái) dùng lại đúng key sys.basic.viewMenuList.* đã có sẵn thay vì
@@ -78,7 +79,7 @@ const EMPTY_EDIT_FORM: ParamEditForm = { menuNo: '', orderNo: 0, activity: true,
 @Component({
   selector: 'app-view-menu-param-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

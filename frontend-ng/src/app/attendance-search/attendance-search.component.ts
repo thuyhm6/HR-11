@@ -24,7 +24,10 @@ import {
 } from './attendance-search.model';
 import { AttendanceSearchService } from './attendance-search.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'common.search.empIdOrName', 'common.placeholder.enterEmpId', 'common.deptName', 'common.select',
@@ -52,7 +55,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-attendance-search',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -110,7 +113,6 @@ export class AttendanceSearchComponent implements OnInit {
     this.initDefaultDateRange();
     this.loadDeptTree();
     this.loadCodeOptions();
-    this.search();
   }
 
   search(): void {
@@ -167,7 +169,7 @@ export class AttendanceSearchComponent implements OnInit {
       this.i18n.t('attSearch.unit', 'Đơn vị'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.arDateStr, r.empId, r.localName, r.deptName, r.postGradeName,
+      i + 1, r.arDateStr, empIdCell(r.empId), r.localName, r.deptName, r.postGradeName,
       r.shiftName, r.itemName, r.fromTime, r.toTime, r.quantity, r.unit,
     ]);
 

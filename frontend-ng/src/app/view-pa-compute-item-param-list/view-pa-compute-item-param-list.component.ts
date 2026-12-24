@@ -23,6 +23,7 @@ import {
 import { ViewPaComputeItemParamListService } from './view-pa-compute-item-param-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đã có sẵn đầy đủ ở namespace pa.computeItemParam.*
  *  (dùng chung cho cả bản Thymeleaf gốc) và common.*. Tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
@@ -77,7 +78,7 @@ const EMPTY_EDIT_FORM: EditForm = {
 @Component({
   selector: 'app-view-pa-compute-item-param-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -136,7 +137,6 @@ export class ViewPaComputeItemParamListComponent implements OnInit {
       next: (list) => this.applyTypeOptions.set(list ?? []),
       error: () => this.applyTypeOptions.set([]),
     });
-    this.search();
   }
 
   // ==================== Tìm kiếm + phân trang server-side ====================

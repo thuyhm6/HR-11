@@ -1,0 +1,154 @@
+﻿CREATE OR REPLACE PROCEDURE "SY_SYNC_ALLOWANCE_INFO" IS
+
+  V_RET   INT := 0;
+  OUT_STR VARCHAR2(50);
+
+begin
+
+  OUT_STR := '操作成功';
+  SELECT COUNT(1)
+    INTO V_RET
+    FROM XGINF_ALLOWANCE_IF
+   WHERE NVL(TRANSFER_FLAG, 'N') = 'N';
+
+  IF V_RET < 1 THEN
+    OUT_STR := '没有需要更新的信息';
+    RETURN;
+  END IF;
+
+  BEGIN
+    UPDATE XGINF_ALLOWANCE_IF
+       SET TRANSFER_FLAG = '0'
+     WHERE NVL(TRANSFER_FLAG, 'N') = 'N';
+
+		/* 部分临时职人员不需要更新 */
+	UPDATE XGINF_ALLOWANCE_IF A
+     SET TRANSFER_FLAG = 'Y',
+		     TRANSFER_DATE = SYSDATE
+   WHERE TRANSFER_FLAG = '0'
+	   AND EXISTS
+		     (SELECT 'X'
+				    FROM TEMP_EMP_EXTRA
+					 WHERE CPNY_ID = A.SUBSIDIARY_CODE
+					   AND EMPID = A.EMPLOYEE_NUMBER);
+
+  EXCEPTION
+    WHEN OTHERS THEN
+      ROLLBACK;
+      OUT_STR := '操作失败';
+  END;
+
+  BEGIN
+    --修改津贴
+    UPDATE HR_ALLOWANCE HRE
+       SET (UPDATE_DATE,
+            UPDATED_BY,
+            CHANGE_DATE,
+            POSITION_ALLOWANCE,
+            JOB_ALLOWANCE,
+            LICENSE_ALLOWANCE,
+            TITLE_ALLOWANCE,
+            FAMILY_ALLOWANCE) =
+           (SELECT SYSDATE,
+                   'INTERFACE',
+                   TO_DATE(TO_CHAR(CHANGE_DATE, 'YYYY-MM-DD'), 'YYYY-MM-DD'),
+                   POSITION_ALLOWANCE,
+                   JOB_ALLOWANCE,
+                   LICENSE_ALLOWANCE,
+                   TITLE_ALLOWANCE,
+                   FAMILY_ALLOWANCE
+              FROM XGINF_ALLOWANCE_IF XX, HR_EMPLOYEE HR
+             WHERE XX.SUBSIDIARY_CODE = HR.CPNY_ID
+               AND XX.EMPLOYEE_NUMBER = HR.EMPID
+               AND HR.PERSON_ID = HRE.PERSON_ID
+               AND XX.CHANGE_DATE = HRE.CHANGE_DATE)
+     WHERE (HRE.PERSON_ID) IN (SELECT HR.PERSON_ID
+                                 FROM XGINF_ALLOWANCE_IF XX, HR_EMPLOYEE HR
+                                WHERE XX.SUBSIDIARY_CODE = HR.CPNY_ID
+                                  AND XX.EMPLOYEE_NUMBER = HR.EMPID
+                                  AND XX.CHANGE_DATE = HRE.CHANGE_DATE
+                                  AND XX.TRANSFER_FLAG = '0'
+                                  AND XX.HEADER = 'U');
+
+  EXCEPTION
+    WHEN OTHERS THEN
+      ROLLBACK;
+      OUT_STR := '操作失败';
+  END;
+
+  BEGIN
+    /*新增津贴信息*/
+    INSERT INTO HR_ALLOWANCE A
+      (ALLOWANCE_ID,
+       PERSON_ID,
+       CREATE_DATE,
+       CREATED_BY,
+       ACTIVITY,
+       CHANGE_DATE,
+       POSITION_ALLOWANCE,
+       JOB_ALLOWANCE,
+       LICENSE_ALLOWANCE,
+       TITLE_ALLOWANCE,
+       FAMILY_ALLOWANCE,
+       START_DATE,
+       PERCENT_ALLOWANCE,
+       VALID_MONTH)
+      select HR_ALLOWANCE_SEQ.NEXTVAL,
+             HR.PERSON_ID,
+             SYSDATE,
+             'INTERFACE',
+             1,
+             TO_DATE(TO_CHAR(CHANGE_DATE, 'YYYY-MM-DD'), 'YYYY-MM-DD'),
+             POSITION_ALLOWANCE,
+             JOB_ALLOWANCE,
+             LICENSE_ALLOWANCE,
+             TITLE_ALLOWANCE,
+             FAMILY_ALLOWANCE,
+             TO_CHAR(CHANGE_DATE, 'YYYY-MM-DD'),
+             DECODE(XX.SUBSIDIARY_CODE, 'LGECH', 100),
+             DECODE(XX.SUBSIDIARY_CODE, 'LGECH', 3)
+        FROM XGINF_ALLOWANCE_IF XX, HR_EMPLOYEE HR
+       WHERE XX.SUBSIDIARY_CODE = HR.CPNY_ID
+         AND XX.EMPLOYEE_NUMBER = HR.EMPID
+         AND XX.TRANSFER_FLAG = '0'
+         AND XX.HEADER IN ('I', 'U')
+         AND (XX.SUBSIDIARY_CODE, XX.EMPLOYEE_NUMBER, XX.CHANGE_DATE) NOT IN
+             (SELECT HRE2.CPNY_ID, HRE2.EMPID, HRE.CHANGE_DATE
+                FROM HR_ALLOWANCE HRE, HR_EMPLOYEE HRE2
+               WHERE HRE.PERSON_ID = HRE2.PERSON_ID);
+
+  EXCEPTION
+    WHEN OTHERS THEN
+      ROLLBACK;
+      OUT_STR := '操作失败';
+  END;
+
+  /* 删除津贴 */
+  BEGIN
+    UPDATE HR_ALLOWANCE A
+       SET ACTIVITY      = 0,
+           A.UPDATE_DATE = SYSDATE,
+           A.UPDATED_BY  = 'INTERFACE'
+     WHERE A.PERSON_ID IN
+           (SELECT HR.PERSON_ID
+              FROM XGINF_ALLOWANCE_IF XX, HR_EMPLOYEE HR
+             WHERE XX.SUBSIDIARY_CODE = HR.CPNY_ID
+               AND XX.EMPLOYEE_NUMBER = HR.EMPID
+               AND XX.HEADER = 'D'
+               AND XX.TRANSFER_FLAG = '0'
+               AND XX.CHANGE_DATE = A.CHANGE_DATE);
+  EXCEPTION
+    WHEN OTHERS THEN
+      ROLLBACK;
+      OUT_STR := '操作失败';
+  END;
+
+  IF OUT_STR = '操作成功' THEN
+    UPDATE XGINF_ALLOWANCE_IF
+       SET TRANSFER_FLAG = 'Y', TRANSFER_DATE = SYSDATE
+     WHERE TRANSFER_FLAG = '0';
+    COMMIT;
+  END IF;
+end SY_SYNC_ALLOWANCE_INFO;
+/
+

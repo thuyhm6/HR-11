@@ -18,6 +18,7 @@ import { ArStaItemParamDto, ArStaItemParamSavePayload, AvailableItemOption } fro
 import { ViewSummaryParamItemService } from './view-summary-param-item.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** 4 đơn vị cố định (UNIT) của bảng AR_STA_ITEM_PARAM (mã nghiệp vụ, không phải danh mục chung nên
  *  giữ hardcode đúng như bản gốc) - nhãn hiển thị dùng key staParamItem.unitDay/unitHour/unitMinute/unitCount. */
 const UNIT_OPTIONS = [
@@ -82,7 +83,7 @@ const EMPTY_FORM: StaItemParamForm = {
 @Component({
   selector: 'app-view-summary-param-item',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -134,7 +135,6 @@ export class ViewSummaryParamItemComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   itemLabel(opt: AvailableItemOption): string {

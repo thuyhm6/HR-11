@@ -1,0 +1,126 @@
+<div class="row">
+  <div class="col-12">
+    <!-- Điều kiện tìm kiếm -->
+    <nz-card class="mb-3 sticky-filter-card">
+      <form class="row g-3" (ngSubmit)="search()">
+        <div class="col-md-3">
+          <label class="form-label">{{ 'common.keyword' | translate:'Từ khóa' }}</label>
+          <app-emp-keyword-input [(ngModel)]="keyword" name="keyword"
+                 [placeholder]="'vdp.search.empKeyword.placeholder' | translate:'Nhập mã hoặc họ tên'"></app-emp-keyword-input>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ 'common.deptName' | translate:'Phòng ban' }}</label>
+          <nz-tree-select class="w-100" [nzNodes]="deptNodes()" [(ngModel)]="deptNos" name="deptNos"
+                          nzCheckable nzShowSearch nzAllowClear [nzMaxTagCount]="2"
+                          [nzPlaceHolder]="'vdp.search.dept.placeholder' | translate:'Chọn phòng ban'"
+                          nzDropdownClassName="hmcl-dept-tree-dropdown"></nz-tree-select>
+          <div *ngIf="deptTreeError()" class="text-danger small mt-1">{{ deptTreeError() }}</div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ 'common.status' | translate:'Trạng thái' }}</label>
+          <nz-select class="w-100" [(ngModel)]="empOffice" name="empOffice" nzAllowClear
+                     [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+            <nz-option *ngFor="let c of empOfficeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ 'common.empType' | translate:'Loại nhân viên' }}</label>
+          <nz-select class="w-100" [(ngModel)]="empTypeCode" name="empTypeCode" nzAllowClear
+                     [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+            <nz-option *ngFor="let c of empTypeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ 'hmcl.filter.dateStarted' | translate:'Ngày vào công ty' }}</label>
+          <nz-range-picker class="w-100" [(ngModel)]="dateStartedRange" name="dateStartedRange"
+                           nzFormat="dd/MM/yyyy"></nz-range-picker>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ 'hmcl.filter.dateLeft' | translate:'Ngày nghỉ việc' }}</label>
+          <nz-range-picker class="w-100" [(ngModel)]="dateLeftRange" name="dateLeftRange"
+                           nzFormat="dd/MM/yyyy"></nz-range-picker>
+        </div>
+        <div class="col-md-6 d-flex align-items-end gap-2 flex-wrap">
+          <button nz-button nzType="primary" type="submit">
+            <i class="bx bx-search"></i> {{ 'common.search' | translate:'Tìm kiếm' }}
+          </button>
+          <button nz-button type="button" (click)="clearSearch()">
+            <i class="bx bx-x"></i> {{ 'common.clearFilter' | translate:'Xóa lọc' }}
+          </button>
+          <button nz-button type="button" (click)="openColumnModal()">
+            <i class="bx bx-columns"></i> {{ 'hmcl.btn.chooseColumns' | translate:'Chọn thêm cột hiển thị' }}
+            <nz-badge *ngIf="extraColumns().length" nzStandalone [nzCount]="extraColumns().length"
+                      class="ms-1 hmcl-col-badge"></nz-badge>
+          </button>
+          <button nz-button type="button" class="hmcl-btn-export" [nzLoading]="exporting()" (click)="exportExcel()">
+            <i class="bx bx-export"></i> {{ 'common.exportExcel' | translate:'Xuất Excel' }}
+          </button>
+        </div>
+      </form>
+    </nz-card>
+
+    <!-- Danh sách nhân viên -->
+    <nz-card>
+      <nz-table #hmclTable [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+                [nzTotal]="recordsTotal()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
+                [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzShowTotal]="hmclTotalTpl"
+                (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
+                nzBordered nzSize="small" [nzNoResult]="'common.noData' | translate:'Không có dữ liệu'"
+                [nzScroll]="{ x: scrollX(), y: 'calc(100vh - 420px)' }">
+        <thead>
+          <tr>
+            <th class="text-center" nzWidth="60px" nzLeft>{{ 'common.stt' | translate:'STT' }}</th>
+            <th *ngFor="let col of visibleColumns(); let i = index" [nzWidth]="col.width"
+                [nzLeft]="i < 2" [class.text-center]="col.align === 'center'" [class.text-end]="col.align === 'right'">
+              {{ col.labelKey | translate:col.fallback }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of hmclTable.data; let i = index">
+            <td class="text-center" nzLeft>{{ rowNo(i) }}</td>
+            <td *ngFor="let col of visibleColumns(); let ci = index" [nzLeft]="ci < 2"
+                [class.text-center]="col.align === 'center'" [class.text-end]="col.align === 'right'"
+                class="hmcl-cell" [title]="row[col.field] ?? ''">{{ row[col.field] }}</td>
+          </tr>
+        </tbody>
+      </nz-table>
+      <ng-template #hmclTotalTpl let-total>{{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}</ng-template>
+    </nz-card>
+  </div>
+</div>
+
+<!-- Modal chọn thêm cột hiển thị -->
+<nz-modal [nzVisible]="columnModalVisible()" (nzOnCancel)="columnModalVisible.set(false)" (nzOnOk)="applyColumns()"
+          [nzTitle]="'hmcl.modal.title' | translate:'Chọn thêm cột hiển thị'" nzWidth="860px"
+          [nzOkText]="'common.confirm' | translate:'Xác nhận'" [nzCancelText]="'common.cancel' | translate:'Hủy'">
+  <ng-container *nzModalContent>
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <button nz-button nzSize="small" (click)="selectAllDraft(true)">
+        <i class="bx bx-check-double"></i> {{ 'hmcl.modal.selectAll' | translate:'Chọn tất cả' }}
+      </button>
+      <button nz-button nzSize="small" (click)="selectAllDraft(false)">
+        <i class="bx bx-reset"></i> {{ 'hmcl.modal.clearAll' | translate:'Bỏ chọn tất cả' }}
+      </button>
+      <span class="ms-auto text-muted small">
+        {{ 'hmcl.modal.selected' | translate:'Đã chọn' }}: {{ draftExtraColumns().size }}
+      </span>
+    </div>
+    <div class="hmcl-col-groups">
+      <div class="hmcl-col-group" *ngFor="let g of extraGroups">
+        <label nz-checkbox class="hmcl-col-group-title"
+               [ngModel]="groupState(g.columns) === true" [nzIndeterminate]="groupState(g.columns) === null"
+               (ngModelChange)="toggleGroup(g.columns, $event)">
+          {{ g.labelKey | translate:g.fallback }}
+        </label>
+        <div class="row g-1 mt-1">
+          <div class="col-md-4 col-sm-6" *ngFor="let c of g.columns">
+            <label nz-checkbox [ngModel]="isDraftChecked(c.field)" (ngModelChange)="toggleDraft(c.field, $event)">
+              {{ c.labelKey | translate:c.fallback }}
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</nz-modal>

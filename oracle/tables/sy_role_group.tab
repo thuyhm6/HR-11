@@ -1,0 +1,32 @@
+﻿create table SY_ROLE_GROUP
+(
+  role_group_no VARCHAR2(30) not null,
+  role_group_id VARCHAR2(30),
+  join_default  NUMBER(1) default 0,
+  cpny_id       VARCHAR2(20),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  orderno       NUMBER(10),
+  activity      NUMBER(1),
+  sys_type      NUMBER(1) default 0
+)
+;
+comment on table SY_ROLE_GROUP
+  is '权限组';
+comment on column SY_ROLE_GROUP.role_group_no
+  is '权限组号';
+comment on column SY_ROLE_GROUP.role_group_id
+  is '权限组ID';
+comment on column SY_ROLE_GROUP.join_default
+  is '入职的时候是否添加为默认权限组,1是0否';
+comment on column SY_ROLE_GROUP.cpny_id
+  is '公司ID';
+comment on column SY_ROLE_GROUP.sys_type
+  is '系统类型0:Hub,1:Partner';
+alter table SY_ROLE_GROUP
+  add constraint PK_SY_ROLE_GROUP primary key (ROLE_GROUP_NO);
+alter table SY_ROLE_GROUP
+  add constraint UK_SY_ROLE_GROUP_O unique (ROLE_GROUP_ID, CPNY_ID, ROLE_GROUP_NO);
+

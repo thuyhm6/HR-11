@@ -1,0 +1,7 @@
+﻿create sequence PA_CAL_FORMULAR_HTSV_SEQ
+minvalue 1
+maxvalue 9999999999999
+start with 34565386
+increment by 1
+cache 20;
+

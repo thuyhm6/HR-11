@@ -15,6 +15,8 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { ViewUseOfAnnualLeaveListService } from './view-use-of-annual-leave-list.service';
 import { AuthDeptNode, CodeItem, UseOfAnnualLeaveDto } from './view-use-of-annual-leave-list.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
 /** Mã cha danh mục Loại nhân viên - đúng parentNo="13864" của JSP cũ (ait:SelectSyCodeByCpnyID). */
 const EMP_TYPE_PARENT_CODE = '13864';
@@ -48,7 +50,7 @@ const YEAR_RANGE = 10;
 @Component({
   selector: 'app-view-use-of-annual-leave-list',
   standalone: true,
-  imports: [
+  imports: [EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -106,7 +108,6 @@ export class ViewUseOfAnnualLeaveListComponent implements OnInit {
     this.loadDeptTree();
     this.api.getCodeList(EMP_TYPE_PARENT_CODE).subscribe((list) => this.empTypeOptions.set(list ?? []));
     this.api.getCodeList(EMP_OFFICE_PARENT_CODE).subscribe((list) => this.empOfficeOptions.set(list ?? []));
-    this.search();
   }
 
   search(): void {
@@ -159,7 +160,7 @@ export class ViewUseOfAnnualLeaveListComponent implements OnInit {
     ];
     const num = (v: string) => (v === null || v === undefined || v === '' ? '' : Number(v));
     const dataRows = this.filteredRows().map((r, i) => [
-      i + 1, r.deptName, r.empId, r.localName, r.dateStarted, r.vacId, r.strtDate, r.endDate,
+      i + 1, r.deptName, empIdCell(r.empId), r.localName, r.dateStarted, r.vacId, r.strtDate, r.endDate,
       num(r.totalVac), num(r.totVacCnt), num(r.addVac), num(r.lastYearVac), num(r.usedVac), num(r.remainVac),
     ]);
 

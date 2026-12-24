@@ -1,0 +1,106 @@
+﻿create table HR_RESIGNATION
+(
+  resign_no         NUMBER not null,
+  exp_inside_no     NUMBER,
+  person_id         VARCHAR2(30) not null,
+  cpny_id           VARCHAR2(20) not null,
+  empid             VARCHAR2(20),
+  trans_no          VARCHAR2(40),
+  trans_code        VARCHAR2(30),
+  emp_office        VARCHAR2(20),
+  status_code       VARCHAR2(30),
+  deptno            VARCHAR2(50),
+  resign_type_code  VARCHAR2(20),
+  resign_date       DATE not null,
+  resign_reason     VARCHAR2(100),
+  settlement_date   DATE,
+  blacklist_yn      VARCHAR2(30),
+  blacklist_reason  VARCHAR2(200),
+  remark            VARCHAR2(200),
+  state             VARCHAR2(20) default 10,
+  activity          NUMBER(1),
+  req_date          DATE,
+  req_by            VARCHAR2(20),
+  current_affirm_id VARCHAR2(30),
+  current_check_id  VARCHAR2(30),
+  last_card_date    DATE,
+  submit_status     NUMBER(1),
+  affirm_flag       NUMBER(1),
+  del_flag          VARCHAR2(1) default 'N',
+  ref_resign_no     NUMBER,
+  ref_state         VARCHAR2(20),
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  attribute1        VARCHAR2(100),
+  attribute2        VARCHAR2(100),
+  attribute3        VARCHAR2(100),
+  attribute4        VARCHAR2(100),
+  attribute5        VARCHAR2(100),
+  revoke_type       VARCHAR2(10)
+)
+;
+comment on table HR_RESIGNATION
+  is '离职表';
+comment on column HR_RESIGNATION.resign_no
+  is '离职号';
+comment on column HR_RESIGNATION.exp_inside_no
+  is '申请号';
+comment on column HR_RESIGNATION.person_id
+  is '员工ID';
+comment on column HR_RESIGNATION.cpny_id
+  is '法人';
+comment on column HR_RESIGNATION.empid
+  is '社编';
+comment on column HR_RESIGNATION.trans_no
+  is '人事令号';
+comment on column HR_RESIGNATION.trans_code
+  is '调令类型';
+comment on column HR_RESIGNATION.emp_office
+  is '在职区分';
+comment on column HR_RESIGNATION.status_code
+  is '员工状态';
+comment on column HR_RESIGNATION.deptno
+  is '部门NO';
+comment on column HR_RESIGNATION.resign_type_code
+  is '离职类型';
+comment on column HR_RESIGNATION.resign_date
+  is '离职日期';
+comment on column HR_RESIGNATION.resign_reason
+  is '离职事由';
+comment on column HR_RESIGNATION.settlement_date
+  is '工资结算日';
+comment on column HR_RESIGNATION.blacklist_yn
+  is '是否黑名单';
+comment on column HR_RESIGNATION.blacklist_reason
+  is '黑名单理由';
+comment on column HR_RESIGNATION.remark
+  is '备注';
+comment on column HR_RESIGNATION.state
+  is '20-保存30-提交40-审批中50-通过60-拒绝70-撤销中80-已生效90-已撤销';
+comment on column HR_RESIGNATION.activity
+  is '0未生效1已生效';
+comment on column HR_RESIGNATION.req_date
+  is '申请日期';
+comment on column HR_RESIGNATION.req_by
+  is '申请人';
+comment on column HR_RESIGNATION.current_affirm_id
+  is '当前决裁者';
+comment on column HR_RESIGNATION.last_card_date
+  is '最后一次打卡时间';
+comment on column HR_RESIGNATION.del_flag
+  is 'Y-已删除';
+comment on column HR_RESIGNATION.ref_resign_no
+  is '撤销的离职号';
+comment on column HR_RESIGNATION.ref_state
+  is '撤销的离职号状态';
+comment on column HR_RESIGNATION.attribute1
+  is '同一批excel上传时会生成时间戳';
+comment on column HR_RESIGNATION.revoke_type
+  is '撤销类型';
+create index HR_RESIGN_IDX1 on HR_RESIGNATION (PERSON_ID, TRANS_CODE, STATE, TRANS_NO, DEL_FLAG, RESIGN_DATE);
+create index HR_RESIGN_IDX2 on HR_RESIGNATION (CPNY_ID, RESIGN_DATE);
+alter table HR_RESIGNATION
+  add constraint PK_HR_RESIGNATION primary key (RESIGN_NO);
+

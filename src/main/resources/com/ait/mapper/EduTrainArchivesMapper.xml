@@ -122,8 +122,9 @@
                ) A
          WHERE A.START_D &gt;= TO_DATE(#{startDate, jdbcType=VARCHAR}, 'DD/MM/YYYY')
            AND A.END_D &lt;= TO_DATE(#{endDate, jdbcType=VARCHAR}, 'DD/MM/YYYY')
+        AND A.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="keyword != null">
-           AND (A.EMPID = #{keyword, jdbcType=VARCHAR}
+           AND (UPPER(A.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
                 OR CONVERTTOUNSIGN(UPPER(A.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="deptNo != null">

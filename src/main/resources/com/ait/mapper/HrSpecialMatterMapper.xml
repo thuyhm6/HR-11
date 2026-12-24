@@ -1,351 +1,191 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    Hạng mục đặc biệt (HR_SPECIAL_MATTER) - chuyển từ viewSpecialMatter / insertSpecialMatter / editSpecialMatter /
+    deleteSpecialMatterList (sqlEmpInfo.xml dự án HTSV). Dùng cho trang /view-temp-emp-info-list, hồ sơ nhân viên
+    /view-personal-info và ess/viewDept.
+-->
 <mapper namespace="com.ait.hrm.empinfo.mapper.HrSpecialMatterMapper">
 
-    <!-- Result Map -->
     <resultMap id="HrSpecialMatterResultMap" type="com.ait.hrm.empinfo.model.HrSpecialMatter">
-        <id property="specialNo" column="SPECIAL_NO"/>
-        <result property="personId" column="PERSON_ID"/>
-        <result property="createDate" column="CREATE_DATE"/>
-        <result property="createdBy" column="CREATED_BY"/>
-        <result property="createdIp" column="CREATED_IP"/>
-        <result property="updateDate" column="UPDATE_DATE"/>
-        <result property="updatedBy" column="UPDATED_BY"/>
-        <result property="updatedIp" column="UPDATED_IP"/>
-        <result property="activity" column="ACTIVITY"/>
-        <result property="registrationDate" column="REGISTRATION_DATE"/>
-        <result property="inforDisCode" column="INFOR_DIS_CODE"/>
-        <result property="generationTitle" column="GENERATION_TITLE"/>
-        <result property="specialContent" column="SPECIAL_CONTENT"/>
-        <result property="startDate" column="START_DATE"/>
-        <result property="endDate" column="END_DATE"/>
-        <result property="otFlag" column="OT_FLAG"/>
-        <result property="localName" column="LOCAL_NAME"/>
-        <result property="empId" column="EMPID"/>
-        <result property="deptNo" column="DEPTNO"/>
-        <result property="position" column="POSITION"/>
+        <id     property="specialNo"        column="SPECIAL_NO"        jdbcType="VARCHAR"/>
+        <result property="personId"         column="PERSON_ID"         jdbcType="VARCHAR"/>
+        <result property="createDate"       column="CREATE_DATE"       jdbcType="TIMESTAMP"/>
+        <result property="createdBy"        column="CREATED_BY"        jdbcType="VARCHAR"/>
+        <result property="createdIp"        column="CREATED_IP"        jdbcType="VARCHAR"/>
+        <result property="updateDate"       column="UPDATE_DATE"       jdbcType="TIMESTAMP"/>
+        <result property="updatedBy"        column="UPDATED_BY"        jdbcType="VARCHAR"/>
+        <result property="updatedIp"        column="UPDATED_IP"        jdbcType="VARCHAR"/>
+        <result property="activity"         column="ACTIVITY"          jdbcType="NUMERIC"/>
+        <result property="registrationDate" column="REGISTRATION_DATE" jdbcType="TIMESTAMP"/>
+        <result property="inforDisCode"     column="INFOR_DIS_CODE"    jdbcType="VARCHAR"/>
+        <result property="inforDisName"     column="INFOR_DIS_NAME"    jdbcType="VARCHAR"/>
+        <result property="generationTitle"  column="GENERATION_TITLE"  jdbcType="VARCHAR"/>
+        <result property="specialContent"   column="SPECIAL_CONTENT"   jdbcType="VARCHAR"/>
+        <result property="startDate"        column="START_DATE"        jdbcType="DATE"/>
+        <result property="endDate"          column="END_DATE"          jdbcType="DATE"/>
+        <result property="noOtDate"         column="NO_OT_DATE"        jdbcType="DATE"/>
+        <result property="otFlag"           column="OT_FLAG"           jdbcType="NUMERIC"/>
+        <result property="localName"        column="LOCAL_NAME"        jdbcType="VARCHAR"/>
+        <result property="empId"            column="EMPID"             jdbcType="VARCHAR"/>
+        <result property="deptNo"           column="DEPTNO"            jdbcType="VARCHAR"/>
+        <result property="deptName"         column="DEPT_NAME"         jdbcType="VARCHAR"/>
+        <result property="position"         column="POSITION"          jdbcType="VARCHAR"/>
+        <result property="postGradeName"    column="POST_GRADE_NAME"   jdbcType="VARCHAR"/>
+        <result property="updatedByName"    column="UPDATED_BY_NAME"   jdbcType="VARCHAR"/>
     </resultMap>
 
-    <!-- ============================================ -->
-    <!-- SQL FRAGMENTS - Tái sử dụng -->
-    <!-- ============================================ -->
-
-    <!-- Fragment 1: Base columns SELECT từ HR_SPECIAL_MATTER -->
-    <sql id="baseColumns">
-        hsm.SPECIAL_NO,
-        hsm.PERSON_ID,
-        hsm.CREATE_DATE,
-        hsm.CREATED_BY,
-        hsm.CREATED_IP,
-        hsm.UPDATE_DATE,
-        hsm.UPDATED_BY,
-        hsm.UPDATED_IP,
-        hsm.ACTIVITY,
-        hsm.REGISTRATION_DATE,
-        hsm.INFOR_DIS_CODE,
-        hsm.GENERATION_TITLE,
-        hsm.SPECIAL_CONTENT,
-        hsm.START_DATE,
-        hsm.END_DATE,
-        hsm.OT_FLAG
+    <!-- NO_OT_DATE (ngày bắt đầu không tăng ca): Kỳ mang thai = ngày kết thúc - 100; Kỳ nuôi con nhỏ = ngày bắt đầu -->
+    <sql id="selectColumns">
+        S.SPECIAL_NO,
+        S.PERSON_ID,
+        S.CREATE_DATE,
+        S.CREATED_BY,
+        S.CREATED_IP,
+        S.UPDATE_DATE,
+        S.UPDATED_BY,
+        S.UPDATED_IP,
+        S.ACTIVITY,
+        S.REGISTRATION_DATE,
+        S.INFOR_DIS_CODE,
+        GET_GLOBAL_NAME(S.INFOR_DIS_CODE, #{lang, jdbcType=VARCHAR}) AS INFOR_DIS_NAME,
+        S.GENERATION_TITLE,
+        S.SPECIAL_CONTENT,
+        S.START_DATE,
+        S.END_DATE,
+        CASE WHEN S.INFOR_DIS_CODE = '14014362' THEN S.END_DATE - 100
+             WHEN S.INFOR_DIS_CODE = '14014364' THEN S.START_DATE
+        END                                                          AS NO_OT_DATE,
+        S.OT_FLAG,
+        H.EMPID,
+        H.LOCAL_NAME,
+        H.DEPTNO,
+        GET_DEPT_NAME(H.DEPTNO, #{lang, jdbcType=VARCHAR})           AS DEPT_NAME,
+        H.POSITION,
+        GET_GLOBAL_NAME(H.POST_GRADE_NO, #{lang, jdbcType=VARCHAR})  AS POST_GRADE_NAME,
+        (SELECT E.LOCAL_NAME FROM HR_EMPLOYEE E WHERE E.PERSON_ID = S.UPDATED_BY) AS UPDATED_BY_NAME
     </sql>
 
-    <!-- Fragment 2: Employee columns -->
-    <sql id="employeeColumns">
-        he.EMPID,
-        he.LOCAL_NAME,
-        he.DEPTNO,
-        he.POSITION
-    </sql>
-
-    <!-- Fragment 3: Base FROM clause with INNER JOIN -->
-    <sql id="baseFromClause">
-        FROM HR_SPECIAL_MATTER hsm
-        INNER JOIN hr_employee he ON hsm.PERSON_ID = he.PERSON_ID
-    </sql>
-
-    <!-- Fragment 4: Base WHERE clause -->
-    <sql id="baseWhereClause">
-        WHERE 1 = 1
-    </sql>
-
-    <!-- Fragment 5: Keyword search conditions -->
-    <sql id="keywordSearchConditions">
-        <if test="searchValue != null and searchValue != ''">
-            AND (
-                CONVERTTOUNSIGN(UPPER(he.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{searchValue})) || '%'
-                OR he.EMPID LIKE '%' || #{searchValue} || '%'
-                OR hsm.SPECIAL_NO LIKE '%' || #{searchValue} || '%'
-                OR he.DEPTNO LIKE '%' || #{searchValue} || '%'
-                OR he.POSITION LIKE '%' || #{searchValue} || '%'
-                OR hsm.ACTIVITY LIKE '%' || #{searchValue} || '%'
-            )
-        </if>
-    </sql>
-
-    <!-- Fragment 6: Advanced search conditions -->
-    <sql id="advancedSearchConditions">
-        <if test="localName != null and localName != ''">
-            AND CONVERTTOUNSIGN(UPPER(he.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{localName})) || '%'
-        </if>
-        <if test="empId != null and empId != ''">
-            AND he.EMPID LIKE '%' || #{empId} || '%'
+    <!-- Điều kiện trang /view-temp-emp-info-list: khoảng ngày lọc theo NGÀY KẾT THÚC, bộ phận gồm cả bộ phận con -->
+    <sql id="pageWhere">
+          FROM HR_SPECIAL_MATTER S, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = S.PERSON_ID
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND S.ACTIVITY = 1
+           AND NVL(H.EMPID, ' ') NOT LIKE '111111%' <!-- loại tài khoản admin -->
+        <if test="keyword != null and keyword != ''">
+           AND (UPPER(H.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                OR CONVERTTOUNSIGN(UPPER(H.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
+                OR CONVERTTOUNSIGN(UPPER(H.ENGLISH_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="deptNo != null and deptNo != ''">
-            AND he.DEPTNO LIKE '%' || #{deptNo} || '%'
+           AND H.DEPTNO IN (SELECT D.DEPTNO
+                              FROM HR_DEPARTMENT D
+                             START WITH D.DEPTNO = #{deptNo, jdbcType=VARCHAR}
+                           CONNECT BY NOCYCLE PRIOR D.DEPTNO = D.PARENT_DEPT_NO)
         </if>
-        <if test="position != null and position != ''">
-            AND he.POSITION LIKE '%' || #{position} || '%'
+        <if test="inforDisCode != null and inforDisCode != ''">
+           AND S.INFOR_DIS_CODE = #{inforDisCode, jdbcType=VARCHAR}
         </if>
-        <if test="createDateFrom != null and createDateFrom != ''">
-            AND TRUNC(hsm.CREATE_DATE) &gt;= TO_DATE(#{createDateFrom}, 'YYYY-MM-DD')
+        <if test="endDateFrom != null">
+           AND S.END_DATE &gt;= #{endDateFrom, jdbcType=DATE}
         </if>
-        <if test="createDateTo != null and createDateTo != ''">
-            AND TRUNC(hsm.CREATE_DATE) &lt;= TO_DATE(#{createDateTo}, 'YYYY-MM-DD')
-        </if>
-        <if test="activity != null and activity != ''">
-            AND hsm.ACTIVITY = #{activity}
-        </if>
-        <if test="otFlag != null and otFlag != ''">
-            AND hsm.OT_FLAG = #{otFlag}
+        <if test="endDateTo != null">
+           AND S.END_DATE &lt; #{endDateTo, jdbcType=DATE} + 1
         </if>
     </sql>
 
-    <!-- Fragment 7: Dynamic ORDER BY clause -->
-    <sql id="dynamicOrderBy">
-        <choose>
-            <when test="orderColumn != null and orderColumn != ''">
-                <choose>
-                    <when test="orderColumn == 'empId'">he.EMPID</when>
-                    <when test="orderColumn == 'localName'">he.LOCAL_NAME</when>
-                    <when test="orderColumn == 'deptNo'">he.DEPTNO</when>
-                    <when test="orderColumn == 'position'">he.POSITION</when>
-                    <when test="orderColumn == 'specialNo'">hsm.SPECIAL_NO</when>
-                    <when test="orderColumn == 'activity'">hsm.ACTIVITY</when>
-                    <when test="orderColumn == 'createDate'">hsm.CREATE_DATE</when>
-                    <when test="orderColumn == 'startDate'">hsm.START_DATE</when>
-                    <when test="orderColumn == 'endDate'">hsm.END_DATE</when>
-                    <when test="orderColumn == 'otFlag'">hsm.OT_FLAG</when>
-                    <otherwise>hsm.CREATE_DATE</otherwise>
-                </choose>
-                <choose>
-                    <when test="orderDir == 'asc'">ASC</when>
-                    <otherwise>DESC</otherwise>
-                </choose>
-            </when>
-            <otherwise>hsm.CREATE_DATE DESC</otherwise>
-        </choose>
-    </sql>
-
-    <!-- ============================================ -->
-    <!-- QUERIES - Sử dụng fragments -->
-    <!-- ============================================ -->
-
-    <!-- Lấy danh sách nhân viên nữ -->
-    <select id="getFemaleEmployeesList" resultMap="HrSpecialMatterResultMap">
-        SELECT 
-            <include refid="baseColumns"/>,
-            <include refid="employeeColumns"/>
-        <include refid="baseFromClause"/>
-        <include refid="baseWhereClause"/>
-        ORDER BY hsm.CREATE_DATE DESC
-    </select>
-
-    <!-- Lấy danh sách nhân viên nữ với phân trang -->
-    <select id="getFemaleEmployeesListWithPagination" resultMap="HrSpecialMatterResultMap">
-        SELECT 
-            <include refid="baseColumns"/>,
-            <include refid="employeeColumns"/>
-        <include refid="baseFromClause"/>
-        <include refid="baseWhereClause"/>
-        ORDER BY hsm.CREATE_DATE DESC
-        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
-    </select>
-
-    <!-- Đếm tổng số nhân viên nữ -->
-    <select id="countFemaleEmployees" resultType="int">
+    <select id="countSpecialMatter" resultType="long">
         SELECT COUNT(*)
-        <include refid="baseFromClause"/>
-        <include refid="baseWhereClause"/>
+        <include refid="pageWhere"/>
     </select>
 
-    <!-- Tìm kiếm nhân viên nữ theo từ khóa -->
-    <select id="searchFemaleEmployees" resultMap="HrSpecialMatterResultMap">
-        SELECT 
-            <include refid="baseColumns"/>,
-            <include refid="employeeColumns"/>
-        <include refid="baseFromClause"/>
-        <include refid="baseWhereClause"/>
-        AND (
-            CONVERTTOUNSIGN(UPPER(he.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword})) || '%'
-            OR he.EMPID LIKE '%' || #{keyword} || '%'
-            OR hsm.SPECIAL_NO LIKE '%' || #{keyword} || '%'
-        )
-        ORDER BY hsm.CREATE_DATE DESC
+    <select id="selectSpecialMatterPage" resultMap="HrSpecialMatterResultMap">
+        SELECT *
+          FROM (SELECT T.*, ROWNUM AS RN
+                  FROM (SELECT <include refid="selectColumns"/>
+                        <include refid="pageWhere"/>
+                         ORDER BY S.SPECIAL_NO DESC) T
+                 WHERE ROWNUM &lt;= #{start, jdbcType=NUMERIC} + #{length, jdbcType=NUMERIC})
+         WHERE RN &gt; #{start, jdbcType=NUMERIC}
     </select>
 
-    <!-- Tìm kiếm nhân viên nữ với nhiều điều kiện (cho export) -->
-    <select id="searchFemaleEmployeesWithConditions" resultMap="HrSpecialMatterResultMap">
-        SELECT 
-            <include refid="baseColumns"/>,
-            <include refid="employeeColumns"/>
-        <include refid="baseFromClause"/>
-        <include refid="baseWhereClause"/>
-        <include refid="advancedSearchConditions"/>
-        ORDER BY hsm.CREATE_DATE DESC
+    <!-- Danh sách hạng mục đặc biệt của 1 nhân viên (/view-personal-info, ess/viewDept) -->
+    <select id="searchByPersonId" resultMap="HrSpecialMatterResultMap">
+        SELECT <include refid="selectColumns"/>
+          FROM HR_SPECIAL_MATTER S, HR_EMPLOYEE H
+         WHERE H.PERSON_ID = S.PERSON_ID
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND S.ACTIVITY = 1
+           AND S.PERSON_ID = #{personId, jdbcType=VARCHAR}
+         ORDER BY S.START_DATE DESC, S.SPECIAL_NO DESC
     </select>
 
-    <!-- Lấy thông tin chi tiết của một nhân viên nữ -->
-    <select id="getSpecialMatterById" resultMap="HrSpecialMatterResultMap">
-        SELECT 
-            <include refid="baseColumns"/>,
-            <include refid="employeeColumns"/>
-        <include refid="baseFromClause"/>
-        WHERE hsm.SPECIAL_NO = #{specialNo}
+    <select id="selectNextSpecialNo" resultType="string">
+        SELECT TO_CHAR(HR_SPECIAL_MATTER_SEQ.NEXTVAL) FROM DUAL
     </select>
 
-    <!-- DataTables server-side processing - Lấy danh sách với tìm kiếm và sắp xếp -->
-    <select id="getFemaleEmployeesForDataTables" resultMap="HrSpecialMatterResultMap">
-        SELECT * FROM (
-            SELECT 
-                <include refid="baseColumns"/>,
-                <include refid="employeeColumns"/>,
-                ROW_NUMBER() OVER (ORDER BY <include refid="dynamicOrderBy"/>) as rn
-            <include refid="baseFromClause"/>
-            <include refid="baseWhereClause"/>
-            <include refid="keywordSearchConditions"/>
-            <include refid="advancedSearchConditions"/>
-        )
-        WHERE rn BETWEEN #{offset} + 1 AND #{offset} + #{limit}
-    </select>
-
-    <!-- DataTables server-side processing - Đếm tổng số bản ghi sau khi lọc -->
-    <select id="countFemaleEmployeesForDataTables" resultType="int">
-        SELECT COUNT(*)
-        <include refid="baseFromClause"/>
-        <include refid="baseWhereClause"/>
-        <include refid="keywordSearchConditions"/>
-        <include refid="advancedSearchConditions"/>
-    </select>
-
-    <!-- DataTables server-side processing - Lấy danh sách với generic search parameters -->
-    <select id="getFemaleEmployeesForDataTablesWithSearchParams" resultMap="HrSpecialMatterResultMap">
-        SELECT * FROM (
-            SELECT 
-                <include refid="baseColumns"/>,
-                <include refid="employeeColumns"/>,
-                ROW_NUMBER() OVER (ORDER BY <include refid="dynamicOrderBy"/>) as rn
-            <include refid="baseFromClause"/>
-            <include refid="baseWhereClause"/>
-            <include refid="keywordSearchConditions"/>
-            <include refid="advancedSearchConditions"/>
-        )
-        WHERE rn BETWEEN #{offset} + 1 AND #{offset} + #{limit}
-    </select>
-
-    <!-- DataTables server-side processing - Đếm tổng số bản ghi với generic search parameters -->
-    <select id="countFemaleEmployeesForDataTablesWithSearchParams" resultType="int">
-        SELECT COUNT(*)
-        <include refid="baseFromClause"/>
-        <include refid="baseWhereClause"/>
-        <include refid="keywordSearchConditions"/>
-        <include refid="advancedSearchConditions"/>
-    </select>
-
-    <!-- ============================================ -->
-    <!-- INSERT, UPDATE, DELETE operations -->
-    <!-- ============================================ -->
-
-    <!-- Cập nhật thông tin - Dynamic UPDATE -->
-    <update id="updateSpecialMatter">
-        UPDATE HR_SPECIAL_MATTER 
-        <set>
-            <if test="activity != null">
-                ACTIVITY = #{activity},
-            </if>
-            <if test="registrationDate != null">
-                REGISTRATION_DATE = #{registrationDate},
-            </if>
-            <if test="inforDisCode != null">
-                INFOR_DIS_CODE = #{inforDisCode},
-            </if>
-            <if test="generationTitle != null">
-                GENERATION_TITLE = #{generationTitle},
-            </if>
-            <if test="specialContent != null">
-                SPECIAL_CONTENT = #{specialContent},
-            </if>
-            <if test="startDate != null">
-                START_DATE = #{startDate},
-            </if>
-            <if test="endDate != null">
-                END_DATE = #{endDate},
-            </if>
-            <if test="otFlag != null">
-                OT_FLAG = #{otFlag},
-            </if>
-            <!-- Audit fields - luôn update -->
-            UPDATE_DATE = #{updateDate},
-            UPDATED_BY = #{adminID, jdbcType=VARCHAR},
-            UPDATED_IP = #{adminIP, jdbcType=VARCHAR}
-        </set>
-        WHERE PERSON_ID = #{personId}
-    </update>
-
-    <!-- Thêm mới nhân viên nữ -->
-    <insert id="addSpecialMatter" parameterType="com.ait.hrm.empinfo.model.HrSpecialMatter">
+    <!-- INSERT ... SELECT từ HR_EMPLOYEE để chỉ thêm được cho nhân viên có thật của công ty hiện tại -->
+    <insert id="insertSpecialMatter">
         INSERT INTO HR_SPECIAL_MATTER (
-            SPECIAL_NO,
-            PERSON_ID,
-            ACTIVITY,
-            REGISTRATION_DATE,
-            INFOR_DIS_CODE,
-            GENERATION_TITLE,
-            SPECIAL_CONTENT,
-            START_DATE,
-            END_DATE,
-            OT_FLAG,
-            CREATE_DATE,
-            CREATED_BY,
-            CREATED_IP,
-            UPDATE_DATE,
-            UPDATED_BY,
-            UPDATED_IP
-        ) VALUES (
-            hr_special_matter_seq.nextval,
-            GET_PERSON_ID(#{personId}),
-            #{activity},
-            #{registrationDate},
-            #{inforDisCode},
-            #{generationTitle},
-            #{specialContent},
-            #{startDate},
-            #{endDate},
-            #{otFlag},
-            #{createDate},
-            #{adminID, jdbcType=VARCHAR},
-            #{adminIP, jdbcType=VARCHAR},
-            #{updateDate},
-            #{adminID, jdbcType=VARCHAR},
-            #{adminIP, jdbcType=VARCHAR}
+            SPECIAL_NO, PERSON_ID, ACTIVITY, REGISTRATION_DATE, INFOR_DIS_CODE, GENERATION_TITLE, SPECIAL_CONTENT,
+            START_DATE, END_DATE, OT_FLAG, CREATE_DATE, CREATED_BY, CREATED_IP
         )
+        SELECT #{specialNo, jdbcType=VARCHAR},
+               H.PERSON_ID,
+               1,
+               #{registrationDate, jdbcType=TIMESTAMP},
+               #{inforDisCode, jdbcType=VARCHAR},
+               #{generationTitle, jdbcType=VARCHAR},
+               #{specialContent, jdbcType=VARCHAR},
+               #{startDate, jdbcType=DATE},
+               #{endDate, jdbcType=DATE},
+               NVL(#{otFlag, jdbcType=NUMERIC}, 1),
+               SYSDATE,
+               #{adminID, jdbcType=VARCHAR},
+               #{adminIP, jdbcType=VARCHAR}
+          FROM HR_EMPLOYEE H
+         WHERE H.PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
     </insert>
 
-    <!-- Xóa nhân viên nữ -->
-    <delete id="deleteSpecialMatter">
-        DELETE FROM HR_SPECIAL_MATTER 
-        WHERE SPECIAL_NO = #{specialNo}
-    </delete>
+    <!-- otFlag = null (form ở hồ sơ nhân viên không có ô Tăng ca) thì giữ nguyên giá trị cũ -->
+    <update id="updateSpecialMatter">
+        UPDATE HR_SPECIAL_MATTER
+           SET INFOR_DIS_CODE  = #{inforDisCode, jdbcType=VARCHAR},
+               START_DATE      = #{startDate, jdbcType=DATE},
+               END_DATE        = #{endDate, jdbcType=DATE},
+               SPECIAL_CONTENT = #{specialContent, jdbcType=VARCHAR},
+               <if test="otFlag != null">
+               OT_FLAG         = #{otFlag, jdbcType=NUMERIC},
+               </if>
+               UPDATED_BY      = #{adminID, jdbcType=VARCHAR},
+               UPDATE_DATE     = SYSDATE,
+               UPDATED_IP      = #{adminIP, jdbcType=VARCHAR}
+         WHERE SPECIAL_NO = #{specialNo, jdbcType=VARCHAR}
+           AND PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND ACTIVITY = 1
+           AND EXISTS (SELECT 1 FROM HR_EMPLOYEE H
+                        WHERE H.PERSON_ID = HR_SPECIAL_MATTER.PERSON_ID
+                          AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR})
+    </update>
 
-    <!-- Lấy danh sách hạng mục đặc biệt của một nhân viên (hồ sơ nhân viên ess/viewDept) -->
-    <select id="searchByPersonId" resultMap="HrSpecialMatterResultMap">
-        SELECT
-            <include refid="baseColumns"/>,
-            <include refid="employeeColumns"/>
-        <include refid="baseFromClause"/>
-        WHERE hsm.PERSON_ID = #{personId, jdbcType=VARCHAR}
-          AND (hsm.ACTIVITY = 1 OR hsm.ACTIVITY IS NULL)
-        ORDER BY hsm.START_DATE DESC, hsm.SPECIAL_NO DESC
-    </select>
+    <!-- Xóa mềm giống bản gốc; personId = null: xóa từ danh sách chung -->
+    <update id="deleteSpecialMatters">
+        UPDATE HR_SPECIAL_MATTER
+           SET ACTIVITY    = 0,
+               UPDATED_BY  = #{adminID, jdbcType=VARCHAR},
+               UPDATE_DATE = SYSDATE,
+               UPDATED_IP  = #{adminIP, jdbcType=VARCHAR}
+         WHERE ACTIVITY = 1
+           AND SPECIAL_NO IN
+               <foreach collection="specialNos" item="no" open="(" separator="," close=")">#{no, jdbcType=VARCHAR}</foreach>
+        <if test="personId != null">
+           AND PERSON_ID = #{personId, jdbcType=VARCHAR}
+        </if>
+           AND EXISTS (SELECT 1 FROM HR_EMPLOYEE H
+                        WHERE H.PERSON_ID = HR_SPECIAL_MATTER.PERSON_ID
+                          AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR})
+    </update>
 
 </mapper>

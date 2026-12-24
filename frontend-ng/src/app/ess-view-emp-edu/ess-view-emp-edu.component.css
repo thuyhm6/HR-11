@@ -1,0 +1,58 @@
+.evee-page {
+  padding: 12px 16px;
+}
+
+.evee-card {
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.evee-emp-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1677ff;
+  margin-bottom: 10px;
+}
+
+.evee-emp-label {
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.evee-emp-value {
+  font-weight: 500;
+}
+
+.evee-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.evee-label {
+  font-weight: 500;
+}
+
+.evee-year {
+  width: 130px;
+}
+
+.evee-keyword {
+  width: 240px;
+}
+
+.evee-total {
+  margin-left: auto;
+  color: #595959;
+}
+
+.evee-course {
+  font-weight: 500;
+}

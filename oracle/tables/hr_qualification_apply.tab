@@ -1,0 +1,74 @@
+﻿create table HR_QUALIFICATION_APPLY
+(
+  qual_no              NUMBER not null,
+  person_id            VARCHAR2(30) not null,
+  qual_name            VARCHAR2(100),
+  date_obtained        DATE,
+  qual_card_no         VARCHAR2(50),
+  qual_institute       VARCHAR2(100),
+  create_date          DATE,
+  created_by           VARCHAR2(20),
+  update_date          DATE,
+  updated_by           VARCHAR2(20),
+  orderno              NUMBER(10),
+  activity             NUMBER(1),
+  validity_date        DATE,
+  acquisition_modes    VARCHAR2(30),
+  qual_level           VARCHAR2(30),
+  paymentallowance_y_n VARCHAR2(30),
+  qual_grade           VARCHAR2(30),
+  qual_remark          VARCHAR2(1000),
+  created_ip           VARCHAR2(20),
+  updated_ip           VARCHAR2(20),
+  update_qual_no       NUMBER,
+  apply_type           NUMBER,
+  ess_type_code        VARCHAR2(20) default 14013924,
+  file_url             VARCHAR2(500),
+  file_name            VARCHAR2(600),
+  filenosstr           VARCHAR2(200),
+  earror               VARCHAR2(200),
+  callback             VARCHAR2(200),
+  apply_no             VARCHAR2(20)
+)
+;
+comment on table HR_QUALIFICATION_APPLY
+  is '资格证书';
+comment on column HR_QUALIFICATION_APPLY.person_id
+  is '员工号';
+comment on column HR_QUALIFICATION_APPLY.qual_name
+  is '资格证名称/资格';
+comment on column HR_QUALIFICATION_APPLY.date_obtained
+  is '取证日期/获证日期';
+comment on column HR_QUALIFICATION_APPLY.qual_card_no
+  is '证件号';
+comment on column HR_QUALIFICATION_APPLY.qual_institute
+  is '发证处/发行机关';
+comment on column HR_QUALIFICATION_APPLY.validity_date
+  is '有效期';
+comment on column HR_QUALIFICATION_APPLY.acquisition_modes
+  is '取得方式';
+comment on column HR_QUALIFICATION_APPLY.qual_level
+  is '证书级别/等级';
+comment on column HR_QUALIFICATION_APPLY.paymentallowance_y_n
+  is '支付津贴与否';
+comment on column HR_QUALIFICATION_APPLY.qual_remark
+  is '备注';
+comment on column HR_QUALIFICATION_APPLY.update_qual_no
+  is '修改专用';
+comment on column HR_QUALIFICATION_APPLY.apply_type
+  is '添加1修改2';
+comment on column HR_QUALIFICATION_APPLY.ess_type_code
+  is '14013924申请类型 资格事项';
+comment on column HR_QUALIFICATION_APPLY.file_url
+  is '路径';
+comment on column HR_QUALIFICATION_APPLY.file_name
+  is '文件名';
+comment on column HR_QUALIFICATION_APPLY.filenosstr
+  is '删除附件的ID';
+comment on column HR_QUALIFICATION_APPLY.earror
+  is '错误内容';
+comment on column HR_QUALIFICATION_APPLY.callback
+  is '回复信息';
+alter table HR_QUALIFICATION_APPLY
+  add constraint PK_HR_QUALIFICATION_APPLY primary key (PERSON_ID, QUAL_NO);
+

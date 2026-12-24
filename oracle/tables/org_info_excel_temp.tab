@@ -1,0 +1,46 @@
+﻿create table ORG_INFO_EXCEL_TEMP
+(
+  resume_no        VARCHAR2(20),
+  deptno           VARCHAR2(50),
+  date_created     VARCHAR2(8),
+  manager_emp_id   VARCHAR2(30),
+  parent_dept_no   VARCHAR2(50),
+  work_area        VARCHAR2(30),
+  dept_type        VARCHAR2(30),
+  org_name_local   VARCHAR2(150),
+  org_name_ko      VARCHAR2(150),
+  org_level        NUMBER,
+  is_part_time     CHAR(1),
+  upload_error_msg VARCHAR2(1000),
+  line_id          NUMBER(20),
+  result_flag      VARCHAR2(1) default 'N',
+  upload_by        VARCHAR2(10),
+  upload_date      DATE,
+  cpny_id          VARCHAR2(8)
+)
+;
+comment on table ORG_INFO_EXCEL_TEMP
+  is '部门导入临时表';
+comment on column ORG_INFO_EXCEL_TEMP.resume_no
+  is '概要NO';
+comment on column ORG_INFO_EXCEL_TEMP.deptno
+  is '部门ID(seq by cpny_Id)';
+comment on column ORG_INFO_EXCEL_TEMP.date_created
+  is '开始时间';
+comment on column ORG_INFO_EXCEL_TEMP.manager_emp_id
+  is '部门领导工号';
+comment on column ORG_INFO_EXCEL_TEMP.parent_dept_no
+  is '父级部门NO  部门树和系统真实字段';
+comment on column ORG_INFO_EXCEL_TEMP.work_area
+  is '工作地';
+comment on column ORG_INFO_EXCEL_TEMP.dept_type
+  is '组织类型';
+comment on column ORG_INFO_EXCEL_TEMP.org_name_local
+  is '部门名';
+comment on column ORG_INFO_EXCEL_TEMP.org_name_ko
+  is '部门韩文名';
+comment on column ORG_INFO_EXCEL_TEMP.org_level
+  is '部门水平（非部门树）';
+comment on column ORG_INFO_EXCEL_TEMP.is_part_time
+  is '是否兼职';
+

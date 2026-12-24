@@ -4,7 +4,7 @@ import { NzDropdownModule } from 'ng-zorro-antd/dropdown';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 
-interface LanguageOption {
+export interface LanguageOption {
   code: string;
   nativeName: string;
 }
@@ -13,7 +13,7 @@ interface LanguageOption {
  *  lộ đúng 3 lựa chọn được yêu cầu. Tên hiển thị là tên riêng của từng ngôn ngữ (Tiếng Việt/English/
  *  한국어) - viết cố định, KHÔNG lấy qua key message.properties vì tên 1 ngôn ngữ không đổi theo ngôn
  *  ngữ đang chọn (quy ước UI chuẩn của các bộ chuyển đổi ngôn ngữ). */
-const LANGUAGE_OPTIONS: LanguageOption[] = [
+export const LANGUAGE_OPTIONS: LanguageOption[] = [
   { code: 'vi', nativeName: 'Tiếng Việt' },
   { code: 'en', nativeName: 'English' },
   { code: 'ko', nativeName: '한국어' },

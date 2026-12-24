@@ -18,6 +18,7 @@ import { EvsFormulaDto, EvsFormulaSavePayload } from './evs-formula-list.model';
 import { EvsFormulaListService } from './evs-formula-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - toàn bộ key evs.manage.viewEvsFormulaList.* đã có
  *  sẵn (dùng chung với bản Thymeleaf cũ, không tạo mới - xem CLAUDE.md mục 3). Tải trước 1 lần ở
  *  ngOnInit (xem I18nService). */
@@ -83,7 +84,7 @@ const EMPTY_FORM: FormulaForm = {
 @Component({
   selector: 'app-evs-formula-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -134,7 +135,6 @@ export class EvsFormulaListComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {

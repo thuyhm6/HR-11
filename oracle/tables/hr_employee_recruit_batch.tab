@@ -1,0 +1,392 @@
+﻿create table HR_EMPLOYEE_RECRUIT_BATCH
+(
+  seq                    VARCHAR2(20) not null,
+  register_seq           VARCHAR2(20),
+  cpny_id                VARCHAR2(200),
+  ming                   VARCHAR2(200),
+  xing                   VARCHAR2(200),
+  first_eng              VARCHAR2(200),
+  last_eng               VARCHAR2(200),
+  dob                    VARCHAR2(200),
+  date_started           VARCHAR2(200),
+  confirm_work_date      VARCHAR2(200),
+  end_probation_date     VARCHAR2(200),
+  experience             VARCHAR2(300),
+  promote_date           VARCHAR2(300),
+  next_promote_date1     VARCHAR2(300),
+  next_promote_date2     VARCHAR2(300),
+  join_type              VARCHAR2(200),
+  join_detail_type       VARCHAR2(200),
+  deptno                 VARCHAR2(500) not null,
+  standard_position      VARCHAR2(300),
+  post_grade_no          VARCHAR2(300),
+  s_band                 VARCHAR2(300),
+  main_business          VARCHAR2(1000),
+  position_no            VARCHAR2(500),
+  distinguish_type       VARCHAR2(400),
+  rank_statistics        VARCHAR2(400),
+  product_type           VARCHAR2(300),
+  emp_type_code          VARCHAR2(300) not null,
+  work_area              VARCHAR2(300),
+  cost_center            VARCHAR2(300) not null,
+  final_degree_code      VARCHAR2(300),
+  start_date             VARCHAR2(200),
+  end_date               VARCHAR2(200),
+  institution_code       VARCHAR2(1000),
+  institution_name       VARCHAR2(1000),
+  institution_name_eng   VARCHAR2(1000),
+  subject_code           VARCHAR2(1000),
+  subject_name           VARCHAR2(1000),
+  subject_name_eng       VARCHAR2(1000),
+  idcard_no              VARCHAR2(300),
+  sexcode                VARCHAR2(300) not null,
+  nationality_code       VARCHAR2(300),
+  religion_code          VARCHAR2(300),
+  nation_code            VARCHAR2(300),
+  marital_status_code    VARCHAR2(300),
+  email                  VARCHAR2(1000),
+  sing_id                VARCHAR2(300),
+  exist_single           VARCHAR2(400),
+  home_phone             VARCHAR2(400),
+  company_phone          VARCHAR2(400),
+  born_place             VARCHAR2(1000),
+  address_content1       VARCHAR2(1000),
+  address_content2       VARCHAR2(1000),
+  city                   VARCHAR2(1000),
+  nationality            VARCHAR2(2000),
+  zip_code               VARCHAR2(1000),
+  character_code         VARCHAR2(1000),
+  interested             VARCHAR2(1000),
+  old_pay                VARCHAR2(400),
+  reg_place              VARCHAR2(1000),
+  create_date            DATE,
+  created_by             VARCHAR2(300),
+  created_ip             VARCHAR2(1000),
+  update_date            DATE,
+  updated_by             VARCHAR2(300),
+  updated_ip             VARCHAR2(1000),
+  activity               NUMBER(1) default 0,
+  line_id                VARCHAR2(200),
+  person_id              VARCHAR2(200),
+  empid                  VARCHAR2(200) not null,
+  work_hour_type         VARCHAR2(300),
+  contract_start_date    VARCHAR2(200),
+  contract_end_date      VARCHAR2(200),
+  test_not               VARCHAR2(200),
+  reg_type_code          VARCHAR2(200),
+  wage_type              VARCHAR2(50),
+  post_family            VARCHAR2(50),
+  duty_no                VARCHAR2(50),
+  post_no                VARCHAR2(50),
+  status_code            VARCHAR2(50),
+  employee_owned         VARCHAR2(50),
+  affirm_work_age        VARCHAR2(50),
+  recruit_type           VARCHAR2(50),
+  filenumber             VARCHAR2(50),
+  korean_name            VARCHAR2(50),
+  english_name           VARCHAR2(50),
+  telephone              VARCHAR2(50),
+  position               VARCHAR2(50),
+  position_place         VARCHAR2(50),
+  pay_step_no            VARCHAR2(50),
+  origin                 VARCHAR2(50),
+  last_promote_date      VARCHAR2(50),
+  insurance_type         VARCHAR2(50),
+  document_type          VARCHAR2(50),
+  age                    VARCHAR2(50),
+  contract_type_code     VARCHAR2(50),
+  total_period08         VARCHAR2(50),
+  address_content        VARCHAR2(200),
+  emer_name              VARCHAR2(50),
+  emer_phone             VARCHAR2(50),
+  idcard_s_date          VARCHAR2(50),
+  idcard_e_date          VARCHAR2(50),
+  remarks                VARCHAR2(500),
+  empid_type             VARCHAR2(1) default 1,
+  msg                    VARCHAR2(500),
+  is_exists              VARCHAR2(1) default 1,
+  emp_type               VARCHAR2(20),
+  jingli_work_address    VARCHAR2(100),
+  jingli_company_name    VARCHAR2(100),
+  jingli_sdate           VARCHAR2(100),
+  jingli_edate           VARCHAR2(100),
+  jingli_zhiwu           VARCHAR2(100),
+  jingli_nianxin         VARCHAR2(100),
+  jingli_company_phone   VARCHAR2(100),
+  jingli_zhengmingren    VARCHAR2(100),
+  jiaren_name            VARCHAR2(100),
+  jiaren_guanxi          VARCHAR2(100),
+  jiaren_zhiye           VARCHAR2(100),
+  jiaren_age             VARCHAR2(100),
+  jiaren_guojia          VARCHAR2(100),
+  jiaren_xueli           VARCHAR2(100),
+  jiaren_home_phone      VARCHAR2(100),
+  jiaren_phone_number    VARCHAR2(100),
+  jiaren_work_daiwei     VARCHAR2(100),
+  vietnam_name           VARCHAR2(100),
+  issuing_authority      VARCHAR2(100),
+  graduation_achievement VARCHAR2(100),
+  average_score          VARCHAR2(100),
+  language_ability       VARCHAR2(100),
+  email_second           VARCHAR2(100),
+  shift_no               VARCHAR2(100)
+)
+;
+comment on table HR_EMPLOYEE_RECRUIT_BATCH
+  is '员工基础信息批量表（招聘）';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.seq
+  is 'SEQ';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.register_seq
+  is '注册日';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.cpny_id
+  is '公司ID';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.ming
+  is '名';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.xing
+  is '姓';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.first_eng
+  is 'First Name (Eng)';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.last_eng
+  is 'Last Name (Eng)';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.dob
+  is '生日';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.date_started
+  is '入职日期';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.confirm_work_date
+  is '经历认定日期';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.end_probation_date
+  is '试用期结束日期';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.experience
+  is '经历期间';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.promote_date
+  is '提升核计基准日';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.next_promote_date1
+  is '下次晋升日期';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.next_promote_date2
+  is '下次升职日期';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.join_type
+  is '入社区分';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.join_detail_type
+  is '入社详细区分';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.deptno
+  is '部门序号';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.standard_position
+  is '职务';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.post_grade_no
+  is '职级NO(ParentCodeNo400001)';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.s_band
+  is 'S_BAND';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.main_business
+  is '主要业务';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.position_no
+  is '职责NO(ParentCodeNo13813)';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.distinguish_type
+  is '直间接区分';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.rank_statistics
+  is '级别';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.product_type
+  is '产品类型';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.emp_type_code
+  is '员工类型';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.work_area
+  is '工作地';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.cost_center
+  is '成本中心';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.final_degree_code
+  is '最终学历';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.start_date
+  is '开始时间';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.end_date
+  is '结束时间';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.institution_code
+  is '学校名';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.institution_name
+  is '学校名';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.institution_name_eng
+  is '学校名';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.subject_code
+  is '专业';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.subject_name
+  is '专业';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.subject_name_eng
+  is '专业';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.idcard_no
+  is '身份证号';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.sexcode
+  is '性别';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.nationality_code
+  is '国籍';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.religion_code
+  is '宗教';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.nation_code
+  is '民族';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.marital_status_code
+  is '结婚状态';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.email
+  is '公司邮箱';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.sing_id
+  is 'Single ID';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.exist_single
+  is 'Single有无';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.home_phone
+  is '家庭电话';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.company_phone
+  is '会社电话';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.born_place
+  is '出生地';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.address_content1
+  is '地址内容';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.address_content2
+  is '地址内容';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.city
+  is '省市';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.nationality
+  is '国家';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.zip_code
+  is '邮编';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.character_code
+  is '性格';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.interested
+  is '兴趣';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.old_pay
+  is '原价';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.reg_place
+  is '户口所在地';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.created_ip
+  is '创建者的ip地址';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.updated_ip
+  is '变更者的ip地址';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.activity
+  is '0:未确认  1:确认  2:删除';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.line_id
+  is 'excel行号';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.person_id
+  is 'SEQ';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.empid
+  is '员工编码';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.work_hour_type
+  is '工时类型';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.contract_start_date
+  is '合同开始日';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.contract_end_date
+  is '合同结束日';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.test_not
+  is '无试用工资';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.reg_type_code
+  is '户口性质';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.wage_type
+  is '工资类型';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.post_family
+  is '职群';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.duty_no
+  is '岗位';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.post_no
+  is '职务';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.status_code
+  is '员工状态ID(C系统)';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.employee_owned
+  is '员工所属';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.affirm_work_age
+  is '认定工龄';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.recruit_type
+  is '招聘渠道';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.filenumber
+  is '档案编号';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.korean_name
+  is '韩文姓名';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.english_name
+  is '英文姓名';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.telephone
+  is '手机号';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.position
+  is '职种';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.position_place
+  is '职位';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.pay_step_no
+  is '号俸';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.origin
+  is '籍贯';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.last_promote_date
+  is '上次晋升日期';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.insurance_type
+  is '保险类型';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.document_type
+  is '证件类型';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.age
+  is '年龄';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.contract_type_code
+  is '合同类型';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.total_period08
+  is '08年后签订次数';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.address_content
+  is '现住址';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.emer_name
+  is '紧急联络人';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.emer_phone
+  is '联络人电话';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.idcard_s_date
+  is '身份证起始日';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.idcard_e_date
+  is '身份证有效期';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.remarks
+  is '备注';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.empid_type
+  is '1:重新生成社号，2：使用以前的社号';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.msg
+  is '社号重复提示信息';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.is_exists
+  is '1:不存在   2：存在';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.emp_type
+  is '社号首字母';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jingli_work_address
+  is '经历信息  工作地点';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jingli_company_name
+  is '经历信息  公司名称';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jingli_sdate
+  is '经历信息  入职日期';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jingli_edate
+  is '经历信息  离职日期';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jingli_zhiwu
+  is '经历信息  职务';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jingli_nianxin
+  is '经历信息  年薪';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jingli_company_phone
+  is '经历信息  单位联系电话';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jingli_zhengmingren
+  is '经历信息  证明人';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jiaren_name
+  is '家庭信息  姓名';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jiaren_guanxi
+  is '家庭信息  关系';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jiaren_zhiye
+  is '家庭信息  职业';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jiaren_age
+  is '家庭信息  年龄';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jiaren_guojia
+  is '家庭信息  国家';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jiaren_xueli
+  is '家庭信息  学历';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jiaren_home_phone
+  is '家庭信息  家庭电话';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jiaren_phone_number
+  is '家庭信息  手机号码';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.jiaren_work_daiwei
+  is '家庭信息  工作单位';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.vietnam_name
+  is '越南姓名';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.issuing_authority
+  is '身份证签发机关';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.graduation_achievement
+  is '毕业成绩';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.average_score
+  is '平均分数';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.language_ability
+  is '外语能力';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.email_second
+  is '个人邮箱';
+comment on column HR_EMPLOYEE_RECRUIT_BATCH.shift_no
+  is '班组';
+create index IDX_HR_EMPLOYEE_RECRUIT_BATCH on HR_EMPLOYEE_RECRUIT_BATCH (REGISTER_SEQ);
+alter table HR_EMPLOYEE_RECRUIT_BATCH
+  add constraint PK_HR_EMPLOYEE_RECRUIT_BATCH primary key (SEQ);
+

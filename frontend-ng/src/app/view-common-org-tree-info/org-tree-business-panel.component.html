@@ -1,0 +1,53 @@
+<div class="mb-2 d-flex justify-content-end gap-2 flex-wrap">
+  <button nz-button type="button" id="vcoti_btnAdd" (click)="add()">
+    <i class="bx bx-plus"></i> {{ 'org.title.INSERT' | translate:'Thêm mới' }}
+  </button>
+  <button nz-button nzDanger type="button" id="vcoti_btnDelete" (click)="remove()">
+    <i class="bx bx-trash"></i> {{ 'org.title.DELETE' | translate:'Xóa' }}
+  </button>
+  <button nz-button nzType="primary" type="button" id="vcoti_btnSave" [nzLoading]="saving()" (click)="save()">
+    <i class="bx bx-save"></i> {{ 'org.title.SAVE' | translate:'Lưu' }}
+  </button>
+  <button nz-button type="button" id="vcoti_btnExportBusiness" (click)="exportExcel()">
+    <i class="bx bx-export"></i> {{ 'org.title.exportLOtImportExcel' | translate:'Xuất Excel' }}
+  </button>
+</div>
+
+<nz-table [nzData]="rows()" [nzLoading]="loading()" [nzPageSize]="20" [nzShowSizeChanger]="true"
+          [nzPageSizeOptions]="pageSizeOptions" [nzShowTotal]="vcotiBizTotalTpl" [nzScroll]="{ x: '900px' }" #vcotiBizTable>
+  <thead>
+    <tr>
+      <th class="text-center" nzWidth="60px">{{ 'common.stt' | translate:'STT' }}</th>
+      <th nzWidth="200px">{{ 'org.title.dept' | translate:'Phòng ban' }}</th>
+      <th nzWidth="240px">{{ 'org.title.MAIN_BUSINESS' | translate:'Công việc' }}</th>
+      <th class="text-center" nzWidth="90px">{{ 'org.title.IS_DEFAULT' | translate:'Mặc định' }}</th>
+      <th nzWidth="240px">{{ 'org.title.UPDATED_IP' | translate:'Người thay đổi' }}</th>
+      <th class="text-center" nzWidth="150px">{{ 'org.title.UPDATE_DATE' | translate:'Thời gian thay đổi' }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of vcotiBizTable.data; track row) {
+      <tr class="vcoti-row" [class.vcoti-row-selected]="selected() === row" (click)="selected.set(row)">
+        <td class="text-center">{{ (vcotiBizTable.nzPageIndex - 1) * vcotiBizTable.nzPageSize + $index + 1 }}</td>
+        <td>{{ row.deptName }}</td>
+        <td>
+          <nz-select class="w-100" [(ngModel)]="row.codeNo" nzShowSearch
+                     [nzPlaceHolder]="'common.selectOne' | translate:'Lựa chọn'">
+            @if (isUnknownCode(row)) {
+              <nz-option [nzValue]="row.codeNo" [nzLabel]="row.codeName || row.codeNo" nzHide></nz-option>
+            }
+            @for (c of codes(); track c.codeNo) {
+              <nz-option [nzValue]="c.codeNo" [nzLabel]="c.codeName || c.codeNo"></nz-option>
+            }
+          </nz-select>
+        </td>
+        <td class="text-center">
+          <label nz-checkbox [ngModel]="row.checked" (ngModelChange)="onDefaultChange(row, $event)"></label>
+        </td>
+        <td>{{ updatedBy(row) }}</td>
+        <td class="text-center">{{ row.updateDate }}</td>
+      </tr>
+    }
+  </tbody>
+</nz-table>
+<ng-template #vcotiBizTotalTpl let-total>{{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}</ng-template>

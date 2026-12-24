@@ -92,3 +92,37 @@ export interface PaInputItemDataImportResponse {
   message?: string;
   errors?: string[];
 }
+
+/** 1 dòng PA_PARAM_DATA_TEMP (PaParamDataTempDto) - dùng hiển thị dòng lỗi sau khi package kiểm tra. */
+export interface PaParamDataTempRow {
+  paramNo?: string;
+  empId?: string;
+  localName?: string;
+  returnValue?: string;
+  startMonth?: string;
+  endMonth?: string;
+  startDate?: string;
+  endDate?: string;
+  remark?: string;
+  uploadErrorMsg?: string;
+  lineId?: number;
+  resultFlag?: string;
+}
+
+/** POST .../importTemp/validate - chỉ kiểm tra PA_PARAM_DATA_TEMP, chưa ghi bảng chính thức. */
+export interface PaImportTempValidateResponse {
+  success: boolean;
+  hasError?: boolean;
+  message?: string;
+  error?: string;
+}
+
+/** Ngữ cảnh truyền từ trang nhập dữ liệu sang tab Xác nhận import (giữ trong service root). */
+export interface PaImportConfirmContext {
+  paramNo: string;
+  paramName: string;
+  /** Lỗi đọc file ở bước upload (dòng thiếu Mã NV/Ngày bắt đầu/Giá trị - không được ghi vào temp). */
+  fileErrors: string[];
+  /** Path tab của trang nhập dữ liệu - quay lại tab này sau khi đóng tab Xác nhận. */
+  sourceTabPath: string;
+}

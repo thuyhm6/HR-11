@@ -23,7 +23,9 @@ import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { PaSalaryDetailItemsComponent } from '../pa-salary-detail-items/pa-salary-detail-items.component';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const COLUMNS: PaSalaryDetailColumn[] = [PAY_DATE_COLUMN, ...SALARY_DETAIL_COLUMNS];
 
 const I18N_KEYS = [
@@ -48,7 +50,7 @@ function toMonthText(d: Date): string {
 @Component({
   selector: 'app-detail-year-count-info',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzCardModule, NzInputModule, NzAutocompleteModule, NzDatePickerModule,
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, CommonModule, FormsModule, NzCardModule, NzInputModule, NzAutocompleteModule, NzDatePickerModule,
     NzButtonModule, NzTableModule, TranslatePipe, PaSalaryDetailItemsComponent],
   templateUrl: './detail-year-count-info.component.html',
   styleUrl: './detail-year-count-info.component.css',
@@ -91,22 +93,11 @@ export class DetailYearCountInfoComponent implements OnInit, OnDestroy {
     clearTimeout(this.empSearchTimer);
   }
 
+  /** Gõ lại từ khóa -> bỏ nhân viên đã chọn; chọn nhân viên qua nút kính lúp (app-emp-keyword-input). */
   onEmpKeywordChange(keyword: string): void {
     this.empKeyword = keyword;
-    // Chọn 1 option -> nz-autocomplete ghi nhãn của option vào ô nhập: giữ nguyên nhân viên đã chọn.
     if (this.personId && keyword === this.selectedEmpLabel) return;
     this.personId = null;
-    clearTimeout(this.empSearchTimer);
-    if (!keyword.trim()) {
-      this.empOptions.set([]);
-      return;
-    }
-    this.empSearchTimer = setTimeout(() => {
-      this.empApi.searchEmployees({ keyword: keyword.trim(), deptCodes: [], empOffice: '' }).subscribe({
-        next: (list) => this.empOptions.set(list ?? []),
-        error: () => this.empOptions.set([]),
-      });
-    }, 300);
   }
 
   onEmpSelected(emp: EmployeeSearchDto): void {

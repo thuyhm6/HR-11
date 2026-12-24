@@ -33,6 +33,14 @@ public class HrSpecialMatter {
     private String deptNo;
     private String position;
 
+    // Tên hiển thị theo ngôn ngữ (chỉ đọc, lấy từ SQL)
+    private String inforDisName;
+    private String deptName;
+    private String postGradeName;
+    private String updatedByName;
+    /** Ngày bắt đầu không tăng ca - tính theo phân loại (xem HrSpecialMatterMapper.xml). */
+    private LocalDate noOtDate;
+
     public HrSpecialMatter(String specialNo, String personId, LocalDateTime createDate,
             String createdBy, String createdIp, LocalDateTime updateDate,
             String updatedBy, String updatedIp, Integer activity,

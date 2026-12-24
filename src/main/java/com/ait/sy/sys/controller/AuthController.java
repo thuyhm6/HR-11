@@ -11,6 +11,7 @@ import com.ait.sy.sys.service.PermissionService.UserPermissionInfo;
 import com.ait.sy.sys.service.impl.HrAuthenticationServiceImpl;
 import com.ait.util.CsrfUtil;
 import com.ait.util.I18nUtil;
+import org.springframework.context.i18n.LocaleContextHolder;
 import com.ait.util.IpUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,6 +67,23 @@ public class AuthController {
     /**
      * Thiết lập session sau khi xác thực thành công - dùng cho JSON POST /auth/api/login (Angular).
      */
+    /**
+     * Locale dùng cho thông báo của API đăng nhập: ưu tiên ngôn ngữ người dùng chọn trên form login
+     * (body.lang) - vì LocaleContextHolder của request hiện tại vẫn là locale cũ của session
+     * (applySuccessfulLogin chỉ cập nhật LocaleResolver cho các request SAU) - nếu không có/không hỗ
+     * trợ thì dùng locale hiện tại.
+     */
+    private Locale resolveLoginLocale(String lang) {
+        if (lang != null && I18nUtil.isLanguageSupported(lang.trim())) {
+            return I18nUtil.createLocale(lang.trim());
+        }
+        return LocaleContextHolder.getLocale();
+    }
+
+    private String msg(String key, Locale locale, Object... args) {
+        return I18nUtil.getMessage(key, args.length == 0 ? null : args, locale);
+    }
+
     private String applySuccessfulLogin(HrUserInfo hrUserInfo, String lang,
             HttpServletRequest request, HttpServletResponse response, HttpSession session) {
         request.changeSessionId();
@@ -103,9 +121,10 @@ public class AuthController {
                 permissionService.hasRoleGroupWithSysType(hrUserInfo.getSyUser().getUserNo(), 0));
 
         String employeeName = hrUserInfo.getEmployeeName();
-        return employeeName != null && !employeeName.trim().isEmpty()
-                ? "Đăng nhập thành công! Chào mừng " + employeeName
-                : "Đăng nhập thành công! Chào mừng " + hrUserInfo.getUsername();
+        String displayName = employeeName != null && !employeeName.trim().isEmpty()
+                ? employeeName
+                : hrUserInfo.getUsername();
+        return msg("login.success.welcome", resolveLoginLocale(lang), displayName);
     }
 
     /**
@@ -208,22 +227,23 @@ public class AuthController {
 
         Map<String, Object> resp = new HashMap<>();
         String username = body.getUsername();
+        Locale locale = resolveLoginLocale(body.getLang());
 
         if (!csrfUtil.validateCsrfToken(request)) {
             log.warn("CSRF token mismatch for API login attempt from IP: {}", IpUtil.getClientIpAddr(request));
             resp.put("success", false);
-            resp.put("message", "Phiên làm việc không hợp lệ. Vui lòng tải lại trang.");
+            resp.put("message", msg("login.csrf.invalid", locale));
             return ResponseEntity.status(403).body(resp);
         }
 
         if (username == null || username.trim().isEmpty()) {
             resp.put("success", false);
-            resp.put("message", "Vui lòng nhập tên đăng nhập");
+            resp.put("message", msg("login.validate.username", locale));
             return ResponseEntity.badRequest().body(resp);
         }
         if (body.getPassword() == null || body.getPassword().trim().isEmpty()) {
             resp.put("success", false);
-            resp.put("message", "Vui lòng nhập mật khẩu");
+            resp.put("message", msg("login.validate.password", locale));
             return ResponseEntity.badRequest().body(resp);
         }
 
@@ -242,10 +262,11 @@ public class AuthController {
 
             int remainingAttempts = hrAuthenticationServiceImpl.getRemainingLoginAttempts(request);
             long timeUntilReset = hrAuthenticationServiceImpl.getTimeUntilRateLimitReset(request);
-            String errorMessage = "Tên đăng nhập hoặc mật khẩu không đúng, hoặc tài khoản không có quyền truy cập";
+            String errorMessage = msg("login.failed.credentials", locale);
             if (remainingAttempts <= 2) {
-                errorMessage += String.format(". Còn %d lần thử. Sau %d giây mới có thể thử lại.",
-                        remainingAttempts, timeUntilReset);
+                // Truyền dạng String để MessageFormat không chèn dấu phân cách hàng nghìn
+                errorMessage += msg("login.failed.remainingAttempts", locale,
+                        String.valueOf(remainingAttempts), String.valueOf(timeUntilReset));
             }
             resp.put("success", false);
             resp.put("message", errorMessage);
@@ -254,12 +275,12 @@ public class AuthController {
             return ResponseEntity.status(401).body(resp);
         } catch (SecurityException e) {
             resp.put("success", false);
-            resp.put("message", "Quá nhiều lần đăng nhập thất bại. Vui lòng thử lại sau.");
+            resp.put("message", msg("login.tooManyAttempts", locale));
             return ResponseEntity.status(429).body(resp);
         } catch (Exception e) {
             log.error("API login error for user [{}]", username, e);
             resp.put("success", false);
-            resp.put("message", "Có lỗi xảy ra. Vui lòng thử lại sau.");
+            resp.put("message", msg("login.error.generic", locale));
             return ResponseEntity.internalServerError().body(resp);
         }
     }
@@ -276,7 +297,7 @@ public class AuthController {
         session.removeAttribute("isLoggedIn");
         session.invalidate();
 
-        redirectAttributes.addFlashAttribute("success", "Đăng xuất thành công!");
+        redirectAttributes.addFlashAttribute("success", I18nUtil.getMessage("login.logout.success"));
         return "redirect:/login";
     }
 
@@ -306,19 +327,19 @@ public class AuthController {
             HrUserInfo currentUser = (HrUserInfo) session.getAttribute("currentHrUser");
             if (currentUser == null) {
                 resp.put("success", false);
-                resp.put("message", "Hết phiên làm việc, vui lòng đăng nhập lại.");
+                resp.put("message", I18nUtil.getMessage("login.session.expired"));
                 return ResponseEntity.status(401).body(resp);
             }
 
             if (!newPassword.equals(confirmPassword)) {
                 resp.put("success", false);
-                resp.put("message", "Mật khẩu xác nhận không khớp.");
+                resp.put("message", I18nUtil.getMessage("login.changePassword.mismatch"));
                 return ResponseEntity.badRequest().body(resp);
             }
 
             if (!passwordUpdateService.isPasswordStrong(newPassword)) {
                 resp.put("success", false);
-                resp.put("message", "Mật khẩu phải ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.");
+                resp.put("message", I18nUtil.getMessage("login.changePassword.weak"));
                 return ResponseEntity.badRequest().body(resp);
             }
 
@@ -328,17 +349,17 @@ public class AuthController {
                 session.removeAttribute("requirePasswordChange");
                 log.info("First-time password changed for userNo={}", userNo);
                 resp.put("success", true);
-                resp.put("message", "Đổi mật khẩu thành công!");
+                resp.put("message", I18nUtil.getMessage("login.changePassword.success"));
                 return ResponseEntity.ok(resp);
             } else {
                 resp.put("success", false);
-                resp.put("message", "Không thể cập nhật mật khẩu. Vui lòng thử lại.");
+                resp.put("message", I18nUtil.getMessage("login.changePassword.failed"));
                 return ResponseEntity.internalServerError().body(resp);
             }
         } catch (Exception e) {
             log.error("Error changing first password", e);
             resp.put("success", false);
-            resp.put("message", "Lỗi hệ thống.");
+            resp.put("message", I18nUtil.getMessage("common.systemError"));
             return ResponseEntity.internalServerError().body(resp);
         }
     }

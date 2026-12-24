@@ -1,0 +1,13 @@
+﻿create table IS_PARAM_DATA_T
+(
+  param_data_no NUMBER,
+  param_no      VARCHAR2(30) not null,
+  person_id     VARCHAR2(30) not null,
+  return_value  VARCHAR2(200),
+  cpny_id       VARCHAR2(20),
+  start_month   VARCHAR2(30) not null,
+  end_month     VARCHAR2(30),
+  remark        VARCHAR2(200)
+)
+;
+

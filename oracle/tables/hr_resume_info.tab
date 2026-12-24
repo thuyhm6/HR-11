@@ -1,0 +1,34 @@
+﻿create table HR_RESUME_INFO
+(
+  seq           NUMBER not null,
+  title         VARCHAR2(200),
+  remark        VARCHAR2(4000),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  created_ip    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  updated_ip    VARCHAR2(20),
+  activity      VARCHAR2(1) default 1,
+  cpny_id       VARCHAR2(20),
+  name          VARCHAR2(20),
+  sex           VARCHAR2(20),
+  age           NUMBER,
+  dept          VARCHAR2(60),
+  phone         VARCHAR2(20),
+  language_type VARCHAR2(20)
+)
+;
+comment on table HR_RESUME_INFO
+  is '人才储备   简历基本信息';
+comment on column HR_RESUME_INFO.seq
+  is 'SEQ';
+comment on column HR_RESUME_INFO.title
+  is '标题';
+comment on column HR_RESUME_INFO.remark
+  is '备注';
+comment on column HR_RESUME_INFO.language_type
+  is '语言';
+alter table HR_RESUME_INFO
+  add constraint PK_HR_RESUME_INFO primary key (SEQ);
+

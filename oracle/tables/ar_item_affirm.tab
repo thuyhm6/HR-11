@@ -1,0 +1,24 @@
+﻿create table AR_ITEM_AFFIRM
+(
+  item_id        VARCHAR2(50),
+  project_type   NUMBER,
+  affirm_name    VARCHAR2(20),
+  affirm_reason  VARCHAR2(200),
+  affirm_descr   VARCHAR2(200),
+  activity_type  NUMBER,
+  affirm_cpny_id VARCHAR2(20),
+  affirm_item_no VARCHAR2(20),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  activity       NUMBER
+)
+;
+comment on table AR_ITEM_AFFIRM
+  is '考勤项目决裁表';
+comment on column AR_ITEM_AFFIRM.activity_type
+  is '决裁类型   1新项目申请决裁    2代码启用决裁';
+comment on column AR_ITEM_AFFIRM.activity
+  is '决裁状态    0未决裁     1已通过    2已否决';
+

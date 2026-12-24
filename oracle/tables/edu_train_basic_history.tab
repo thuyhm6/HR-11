@@ -1,0 +1,28 @@
+﻿create table EDU_TRAIN_BASIC_HISTORY
+(
+  cpny_id          VARCHAR2(10),
+  person_id        VARCHAR2(20),
+  local_name       VARCHAR2(256),
+  dept_name        VARCHAR2(1024),
+  position_name    VARCHAR2(256),
+  post_grade_name  VARCHAR2(256),
+  status_type_name VARCHAR2(256),
+  edu_gubun        VARCHAR2(20) not null,
+  edu_class        VARCHAR2(256),
+  edu_times        VARCHAR2(20) not null,
+  edu_begin_date   VARCHAR2(8),
+  edu_end_date     VARCHAR2(8),
+  edu_score        NUMBER(10,2),
+  edu_time_length  NUMBER(10,2),
+  pass_score       NUMBER(10,2),
+  pass_activity    VARCHAR2(1),
+  edu_category     VARCHAR2(4000),
+  edu_status       VARCHAR2(4000),
+  edu_location     VARCHAR2(256),
+  edu_cost         NUMBER,
+  edu_teacher      VARCHAR2(256),
+  update_date      DATE,
+  updated_by       VARCHAR2(256)
+)
+;
+

@@ -41,7 +41,7 @@
   <div class="small fw-semibold mb-1">{{ 'common.total' | translate:'Tổng' }}: {{ totalRecords() }}</div>
 
   <!-- ════ Bảng dữ liệu ════ -->
-  <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+  <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
             [nzTotal]="totalRecords()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
             [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger
             (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
@@ -72,7 +72,7 @@
       <tr *ngIf="!loading() && rows().length === 0">
         <td colspan="16" class="text-center text-muted">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
       </tr>
-      <tr *ngFor="let row of rows(); let i = index">
+      <tr *ngFor="let row of qfTbl1.data; let i = index">
         <td class="text-center" nzLeft>
           <label *ngIf="!readOnly()" nz-checkbox [ngModel]="isChecked(row.seq)"
                  (ngModelChange)="toggleChecked(row.seq, $event)"></label>

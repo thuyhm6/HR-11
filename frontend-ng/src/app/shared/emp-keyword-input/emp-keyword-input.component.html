@@ -1,0 +1,68 @@
+<nz-input-wrapper class="eki-wrapper w-100">
+  <input nz-input [attr.id]="inputId" [nzSize]="size" [value]="value" [disabled]="disabled"
+         [placeholder]="placeholder ?? ('empSearch.placeholder.keyword' | translate:'Nhập mã NV hoặc họ tên...')"
+         (input)="onInput($any($event.target).value)" (blur)="onBlur()" autocomplete="off">
+  <button nzInputAddonAfter type="button" class="eki-btn" [disabled]="disabled"
+          [title]="'empSearch.title' | translate:'Tìm kiếm nhân viên'" (click)="openPicker()">
+    <i class="bx" [class.bx-search]="!loading()" [class.bx-loader-alt]="loading()" [class.bx-spin]="loading()"></i>
+  </button>
+</nz-input-wrapper>
+
+<!-- Popup tìm nhân viên: Mã nhân viên/Họ tên, Bộ phận, Trạng thái làm việc (EMP_OFFICE) -->
+<nz-modal [nzVisible]="visible()" [nzTitle]="'empSearch.title' | translate:'Tìm kiếm nhân viên'" nzWidth="900px"
+          [nzFooter]="null" [nzMaskClosable]="true" (nzOnCancel)="close()">
+  <ng-container *nzModalContent>
+    <form class="row g-2 align-items-end mb-3" (ngSubmit)="pickerSearch()">
+      <div class="col-md-4">
+        <label class="form-label">{{ 'empSearch.field.keyword' | translate:'Mã nhân viên / Họ tên' }}</label>
+        <input nz-input [(ngModel)]="pickerKeyword" name="ekiKeyword" autocomplete="off"
+               [placeholder]="'empSearch.placeholder.keyword' | translate:'Nhập mã NV hoặc họ tên...'">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{{ 'empSearch.field.dept' | translate:'Phòng ban' }}</label>
+        <nz-tree-select class="w-100" [nzNodes]="deptNodes()" [(ngModel)]="pickerDeptNo" name="ekiDeptNo"
+                        nzShowSearch nzAllowClear [nzDropdownStyle]="{ 'max-height': '360px' }"
+                        [nzPlaceHolder]="'vdp.search.dept.placeholder' | translate:'Chọn phòng ban'"></nz-tree-select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">{{ 'empSearch.field.empOffice' | translate:'Trạng thái làm việc' }}</label>
+        <nz-select class="w-100" [(ngModel)]="pickerEmpOffice" name="ekiEmpOffice" nzAllowClear
+                   [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+          <nz-option *ngFor="let c of empOfficeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+        </nz-select>
+      </div>
+      <div class="col-md-2">
+        <button nz-button nzType="primary" type="submit" class="w-100" [nzLoading]="loading()">
+          <i class="bx bx-search"></i> {{ 'common.search' | translate:'Tìm kiếm' }}
+        </button>
+      </div>
+    </form>
+
+    <nz-table #ekiTable [nzData]="rows()" [nzLoading]="loading()" nzSize="small" [nzPageSize]="25"
+              [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzScroll]="{ y: '360px' }">
+      <thead>
+        <tr>
+          <th class="text-center" nzWidth="60px">{{ 'empSearch.col.no' | translate:'STT' }}</th>
+          <th nzWidth="110px">{{ 'common.empId' | translate:'Mã nhân viên' }}</th>
+          <th nzWidth="180px">{{ 'common.empName' | translate:'Họ tên' }}</th>
+          <th>{{ 'common.deptName' | translate:'Phòng ban' }}</th>
+          <th nzWidth="130px">{{ 'common.position' | translate:'Chức vụ' }}</th>
+          <th nzWidth="110px">{{ 'empSearch.field.empOffice' | translate:'Trạng thái làm việc' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="!loading() && ekiTable.data.length === 0">
+          <td colspan="6" class="text-center text-muted">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
+        </tr>
+        <tr *ngFor="let row of ekiTable.data; let i = index" class="eki-row" (click)="select(row)">
+          <td class="text-center">{{ (ekiTable.nzPageIndex - 1) * ekiTable.nzPageSize + i + 1 }}</td>
+          <td>{{ row.empId }}</td>
+          <td>{{ row.localName }}</td>
+          <td>{{ row.deptName }}</td>
+          <td>{{ row.positionName }}</td>
+          <td>{{ row.empOfficeName }}</td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </ng-container>
+</nz-modal>

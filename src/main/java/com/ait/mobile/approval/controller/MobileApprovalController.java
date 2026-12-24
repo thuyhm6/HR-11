@@ -71,8 +71,10 @@ public class MobileApprovalController {
             HttpSession session) {
         MobileApprovalExecuteResult result = approvalService.execute(MobileCurrentUser.personId(session), req);
         if (result.getSuccessCount() > 0) {
-            // Gửi tiếp cấp duyệt kế tiếp sang Cleverse + báo người gửi đơn / người duyệt kế tiếp
-            cleverseSync.sendPendingApprovals();
+            // Đơn đã gửi Cleverse: hủy văn bản cũ, gửi lại các cấp còn lại; sau đó báo người gửi đơn / người duyệt kế tiếp
+            cleverseSync.resyncAfterHrAffirm(req.getItems().stream()
+                    .map(MobileApprovalExecuteRequest.Item::getApplyNo)
+                    .toList());
             notificationService.scanAsync();
         }
         return MobileResponse.ok(result);

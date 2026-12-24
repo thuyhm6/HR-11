@@ -17,6 +17,7 @@ import { CodeItem, PaPayScheduleDto, PaPayScheduleSavePayload } from './view-pa-
 import { ViewPaPayScheduleService } from './view-pa-pay-schedule.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đã có sẵn đầy đủ ở namespace pa.paySchedule.*
  *  (dùng chung cho cả bản Thymeleaf gốc) và common.*. Tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
@@ -74,7 +75,7 @@ const EMPTY_FORM: PayScheduleForm = {
 @Component({
   selector: 'app-view-pa-pay-schedule',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -126,7 +127,6 @@ export class ViewPaPayScheduleComponent implements OnInit {
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
     this.loadSalaryDistinOptions();
-    this.search();
   }
 
   private loadSalaryDistinOptions(): void {

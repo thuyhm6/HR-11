@@ -1,0 +1,7 @@
+﻿create sequence HR_REWARD_SEQ
+minvalue 1
+maxvalue 999999999
+start with 2641
+increment by 1
+cache 20;
+

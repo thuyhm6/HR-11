@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  CodeItem,
   EmployeeOption,
   HrRewardDto,
   RewardSavePayload,
@@ -39,5 +40,12 @@ export class RecognitionInfoService {
     let params = new HttpParams();
     if (keyword) params = params.set('keyword', keyword);
     return this.http.get<EmployeeOption[]>('/hrm/empinfo/api/employee/search', { params, withCredentials: true });
+  }
+
+  getCodeList(parentCodeNo: string): Observable<CodeItem[]> {
+    return this.http.get<CodeItem[]>('/sys/api/getCode/list', {
+      params: new HttpParams().set('parentCodeNo', parentCodeNo),
+      withCredentials: true,
+    });
   }
 }

@@ -74,7 +74,6 @@ export class EduMakerSituationComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search(this.lastSearch);
   }
 
   search(search: EduApplySearch): void {

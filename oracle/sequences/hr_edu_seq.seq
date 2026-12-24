@@ -1,0 +1,7 @@
+﻿create sequence HR_EDU_SEQ
+minvalue 1
+maxvalue 999999999999999999999999999
+start with 36850
+increment by 1
+nocache;
+

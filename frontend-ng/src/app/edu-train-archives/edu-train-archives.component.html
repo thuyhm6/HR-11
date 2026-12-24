@@ -5,7 +5,7 @@
       <form class="row g-3" (ngSubmit)="search()">
         <div class="col-md-3">
           <label class="form-label" for="etarSearchKeyword">{{ 'hr.viewContractByInsert.title.EMPIDANDLOCALNAME' | translate:'Mã NV/Họ tên' }}</label>
-          <input nz-input id="etarSearchKeyword" name="etarSearchKeyword" [(ngModel)]="searchKeyword">
+          <app-emp-keyword-input inputId="etarSearchKeyword" name="etarSearchKeyword" [(ngModel)]="searchKeyword"></app-emp-keyword-input>
         </div>
         <div class="col-md-3">
           <label class="form-label" for="etarSearchDept">{{ 'hr.viewPersonalInfo.title.DEPTNAME' | translate:'Phòng ban' }}</label>

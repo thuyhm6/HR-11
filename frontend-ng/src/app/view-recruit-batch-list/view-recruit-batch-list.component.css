@@ -1,16 +1,27 @@
 .vrbl-register-select {
   min-width: 200px;
 }
-.vrbl-row {
+.vrbl-row-editable {
   cursor: pointer;
 }
-.vrbl-row:hover > td {
+.vrbl-row-editable:hover > td {
   background: #fafafa;
 }
 .vrbl-row-processed {
   color: #6c757d;
 }
-.vrbl-modal-body {
-  max-height: 70vh;
-  overflow-y: auto;
+/* Dòng đã sửa nhưng chưa lưu */
+.vrbl-row-dirty > td {
+  background: #fffbe6;
+}
+/* Dòng đang sửa trên lưới */
+.vrbl-row-active > td,
+.vrbl-row-active:hover > td {
+  background: #e6f4ff;
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+}
+.vrbl-dirty-count {
+  margin-left: 2px;
+  font-weight: 600;
 }

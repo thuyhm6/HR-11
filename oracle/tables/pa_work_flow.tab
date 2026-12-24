@@ -1,0 +1,38 @@
+﻿create table PA_WORK_FLOW
+(
+  pa_work_flow_no   NUMBER not null,
+  pay_schedule_no   NUMBER not null,
+  obj_create_flag   NUMBER default 0,
+  ar_month_cal_flag NUMBER default 0,
+  pa_cal_flag       NUMBER default 0,
+  pa_confirm_flag   NUMBER default 0,
+  pa_open_flag      NUMBER default 0,
+  cpny_id           VARCHAR2(20),
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  created_ip        VARCHAR2(20),
+  activity          NUMBER
+)
+;
+comment on table PA_WORK_FLOW
+  is '工资工作流程';
+comment on column PA_WORK_FLOW.pay_schedule_no
+  is '工资支付计划No';
+comment on column PA_WORK_FLOW.obj_create_flag
+  is '对象生成标示(0未生成1已生成)';
+comment on column PA_WORK_FLOW.ar_month_cal_flag
+  is '月考勤生成标示(0未生成1已生成)';
+comment on column PA_WORK_FLOW.pa_cal_flag
+  is '月工资生成标示(0未生成1已生成)';
+comment on column PA_WORK_FLOW.pa_confirm_flag
+  is '月工资确认标示(0未生成1已生成)';
+comment on column PA_WORK_FLOW.pa_open_flag
+  is '月工资开放标示(0未生成1已生成)';
+comment on column PA_WORK_FLOW.cpny_id
+  is '公司ID';
+alter table PA_WORK_FLOW
+  add constraint PA_WORK_FLOW_PK primary key (PA_WORK_FLOW_NO);
+alter table PA_WORK_FLOW
+  add constraint PA_WORK_FLOW_FK foreign key (PAY_SCHEDULE_NO)
+  references PA_PAY_SCHEDULE (PAY_SCHEDULE_NO) on delete cascade;
+

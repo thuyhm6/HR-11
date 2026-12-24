@@ -45,8 +45,10 @@ export interface DataTablesResponse<T> {
 }
 
 export interface ViewOtReportSearchParams {
-  month: string;
-  year: string;
+  /** DD/MM/YYYY */
+  fromDate: string;
+  /** DD/MM/YYYY */
+  toDate: string;
   keyword: string;
   deptNos: string;
   draw: number;

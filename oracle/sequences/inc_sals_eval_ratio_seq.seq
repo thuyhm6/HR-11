@@ -1,0 +1,7 @@
+﻿create sequence INC_SALS_EVAL_RATIO_SEQ
+minvalue 1
+maxvalue 9999999999
+start with 118
+increment by 1
+nocache;
+

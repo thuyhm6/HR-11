@@ -1,0 +1,27 @@
+﻿create table AR_CALENDER_GROUP_HMT
+(
+  ddate          DATE not null,
+  iyear          NUMBER(10),
+  imonth         NUMBER(10),
+  iday           NUMBER(10),
+  iweek          NUMBER(10),
+  workdayflag    NUMBER(10) not null,
+  typeid         NUMBER(10),
+  overtypeid     NUMBER(10),
+  typeid_default NUMBER(10),
+  group_id       VARCHAR2(20) not null,
+  shift_no       NUMBER,
+  ar_date_str    VARCHAR2(10),
+  cpny_id        VARCHAR2(20) not null,
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  activity       NUMBER,
+  orderno        NUMBER,
+  operation_id   VARCHAR2(2),
+  updated_ip     VARCHAR2(100),
+  created_ip     VARCHAR2(100)
+)
+;
+

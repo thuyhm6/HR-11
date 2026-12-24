@@ -1,8 +1,12 @@
 package com.ait.ess.infoApply.service.impl;
 
+import com.ait.cleverse.service.CleverseApprovalService;
+import com.ait.ar.attendanceMintenance.dto.ArOvertimeManagentDto;
+import com.ait.ar.attendanceMintenance.service.ArOvertimeManagentService;
 import com.ait.ess.infoApply.dto.EssOtApplyListDto;
 import com.ait.ess.infoApply.mapper.EssOtApplyMapper;
 import com.ait.ess.infoApply.service.EssOtApplyService;
+import com.ait.util.I18nUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +25,13 @@ public class EssOtApplyServiceImpl implements EssOtApplyService {
 
     @Autowired
     private EssOtApplyMapper mapper;
+
+    /** Hủy văn bản trên Cleverse khi đơn đã gửi bị hủy / sửa / xin phép lại */
+    @Autowired
+    private CleverseApprovalService cleverseApprovalService;
+
+    @Autowired
+    private ArOvertimeManagentService arOvertimeManagentService;
 
     @Override
     public Map<String, Object> getOtDateInfo(String applyDate) {
@@ -68,6 +79,32 @@ public class EssOtApplyServiceImpl implements EssOtApplyService {
             log.error("Failed to check lock status for applyNos={}", applyNos, e);
             throw new RuntimeException("Lỗi kiểm tra trạng thái khóa.", e);
         }
-        return mapper.cancelMyOtApplyList(applyNos);
+        int count = mapper.cancelMyOtApplyList(applyNos);
+        // Chỉ hủy trên Cleverse các đơn thực sự đã chuyển sang trạng thái hủy (câu UPDATE chỉ hủy đơn đang ở trạng thái Gửi)
+        cleverseApprovalService.cancelSentApprovalsAfterCommit(applyNos, true);
+        return count;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void resubmitMyOtApply(ArOvertimeManagentDto dto) {
+        String oldApplyNo = dto == null || dto.getApplyNo() == null ? "" : dto.getApplyNo().trim();
+        log.info("resubmitMyOtApply oldApplyNo={}", oldApplyNo);
+        try {
+            if (oldApplyNo.isEmpty() || mapper.countMyEditableOtApply(oldApplyNo) == 0) {
+                throw new IllegalArgumentException(I18nUtil.getMessage("ess.applyEdit.notEditable"));
+            }
+            if (mapper.countLockedOtApply(Collections.singletonList(oldApplyNo)) > 0) {
+                throw new IllegalStateException(I18nUtil.getMessage("ess.applyEdit.locked"));
+            }
+            // Xóa đơn cũ (AR_APPLY_RESULT, SY_AFFIRM_EMAIL, ESS_APPLY_OT) + tạo đơn mới (kiểm tra trùng, giới hạn giờ, tuyến duyệt)
+            arOvertimeManagentService.resubmitOvertimeApply(dto);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            log.warn("resubmitMyOtApply validation oldApplyNo={}: {}", oldApplyNo, e.getMessage());
+            throw e;
+        } catch (RuntimeException e) {
+            log.error("resubmitMyOtApply error oldApplyNo={}: {}", oldApplyNo, e.getMessage(), e);
+            throw e;
+        }
     }
 }

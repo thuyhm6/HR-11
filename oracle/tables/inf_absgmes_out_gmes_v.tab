@@ -1,0 +1,46 @@
+﻿create table INF_ABSGMES_OUT_GMES_V
+(
+  company        VARCHAR2(256),
+  companycode    VARCHAR2(20) not null,
+  gen            VARCHAR2(50) not null,
+  dates          VARCHAR2(8) not null,
+  timecode       VARCHAR2(20) not null,
+  docnum         NUMBER not null,
+  timenm         VARCHAR2(4000),
+  empstatcode    CHAR(2),
+  starttime      VARCHAR2(28) not null,
+  endtime        VARCHAR2(28),
+  abstime        NUMBER,
+  lastupdate     DATE,
+  lastupdateuser VARCHAR2(32)
+)
+;
+comment on column INF_ABSGMES_OUT_GMES_V.company
+  is '公司';
+comment on column INF_ABSGMES_OUT_GMES_V.companycode
+  is '公司编号';
+comment on column INF_ABSGMES_OUT_GMES_V.gen
+  is '社号';
+comment on column INF_ABSGMES_OUT_GMES_V.dates
+  is '出勤日';
+comment on column INF_ABSGMES_OUT_GMES_V.timecode
+  is '出勤编号';
+comment on column INF_ABSGMES_OUT_GMES_V.docnum
+  is 'Document Number';
+comment on column INF_ABSGMES_OUT_GMES_V.timenm
+  is '出勤名';
+comment on column INF_ABSGMES_OUT_GMES_V.empstatcode
+  is '出勤区分(NR, DY, HF, TM)';
+comment on column INF_ABSGMES_OUT_GMES_V.starttime
+  is '开始时间';
+comment on column INF_ABSGMES_OUT_GMES_V.endtime
+  is '结束时间';
+comment on column INF_ABSGMES_OUT_GMES_V.abstime
+  is '出勤时间';
+comment on column INF_ABSGMES_OUT_GMES_V.lastupdate
+  is '登陆日时';
+comment on column INF_ABSGMES_OUT_GMES_V.lastupdateuser
+  is '使用者';
+alter table INF_ABSGMES_OUT_GMES_V
+  add constraint PK_INF_ABSGMES_OUT_GMES_V primary key (COMPANYCODE, GEN, DATES, TIMECODE, DOCNUM, STARTTIME);
+

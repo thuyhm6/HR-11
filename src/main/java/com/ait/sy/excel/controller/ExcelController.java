@@ -4,12 +4,19 @@ import com.ait.ar.attendanceSettings.dto.ArShift010Dto;
 import com.ait.ar.attendanceSettings.service.ArShiftService;
 import com.ait.sy.basicMaintenance.dto.SyCodeParamDto;
 import com.ait.sy.basicMaintenance.service.SyCodeParamService;
+import com.ait.exception.BusinessException;
 import com.ait.sy.excel.service.ExcelService;
+import com.ait.sy.excel.service.LegacyExcelTemplateService;
+import com.ait.util.I18nUtil;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,10 +26,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -43,6 +53,47 @@ public class ExcelController {
 
     @Autowired
     private SyCodeParamService syCodeParamService;
+
+    @Autowired
+    private LegacyExcelTemplateService legacyTemplateService;
+
+    /**
+     * Tải file mẫu import chuyển từ dự án Hanwha_HTSV (thay /pa/excelExport/downloadExcelXxx?file=...): file mẫu
+     * templates/&lt;cpnyId&gt;/&lt;file&gt;.xlsx + sheet danh mục "TemplateCode" + Named range cho dropdown.
+     * GET /sy/excel/api/legacyTemplate?file=OtApply_add (tham số khác giữ tên bản gốc, vd EMP_TYPE, PARAM_NO).
+     * 200 + file .xlsx; 400 + {success:false, message} nếu không có mẫu / lỗi.
+     */
+    @GetMapping("/api/legacyTemplate")
+    @ResponseBody
+    public ResponseEntity<?> downloadLegacyTemplate(@RequestParam("file") String file, HttpServletRequest request) {
+        Map<String, List<String>> params = new LinkedHashMap<>();
+        request.getParameterMap().forEach((k, v) -> {
+            if (!"file".equals(k)) {
+                params.put(k, Arrays.asList(v));
+            }
+        });
+        try (Workbook wb = legacyTemplateService.buildImportTemplate(file, params)) {
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            wb.write(bos);
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                            .filename(file + ".xlsx", StandardCharsets.UTF_8).build().toString())
+                    .contentType(MediaType.parseMediaType(
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                    .body(bos.toByteArray());
+        } catch (BusinessException e) {
+            Map<String, Object> body = new HashMap<>();
+            body.put("success", false);
+            body.put("message", I18nUtil.getMessage(e.getUserMessage()));
+            return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON).body(body);
+        } catch (IOException e) {
+            log.error("downloadLegacyTemplate - lỗi ghi file mẫu {}: {}", file, e.getMessage(), e);
+            Map<String, Object> body = new HashMap<>();
+            body.put("success", false);
+            body.put("message", I18nUtil.getMessage("common.loadFail"));
+            return ResponseEntity.internalServerError().contentType(MediaType.APPLICATION_JSON).body(body);
+        }
+    }
 
     /**
      * Download template dung chung.

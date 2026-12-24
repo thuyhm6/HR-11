@@ -1,0 +1,7 @@
+﻿create sequence PA_EMP_ACCOUNT_SEQ
+minvalue 1
+maxvalue 99999999
+start with 22948
+increment by 1
+cache 20;
+

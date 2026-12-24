@@ -1,0 +1,29 @@
+﻿CREATE OR REPLACE FUNCTION "AR_GET_TSTOLEAVERENSHU_FLAG"(IN_POST_FAMILY1  VARCHAR2,
+                                                            IN_POST_FAMILY2  VARCHAR2,
+                                                            IN_DATE_STARTED  VARCHAR2,
+                                                            IN_DATE_LEFT  VARCHAR2)
+
+  RETURN NUMBER IS
+  EMP_CNT NUMBER := 0;
+
+BEGIN
+
+  BEGIN
+        SELECT COUNT(DISTINCT HRE.EMPID) NUMS
+          INTO EMP_CNT
+           FROM HR_EMPLOYEE HRE
+          WHERE HRE.CPNY_ID = 'TSTO'
+            AND HRE.EMP_OFFICE = '15119'
+            AND HRE.EMP_TYPE_CODE = '10420'
+            AND HRE.ACTIVITY = '1'
+            AND HRE.POST_FAMILY IN(IN_POST_FAMILY1,IN_POST_FAMILY2)
+            AND TO_CHAR(HRE.DATE_STARTED,'YYYYMM') = IN_DATE_STARTED
+            AND (HRE.DATE_LEFT IS NULL OR TO_CHAR(HRE.DATE_LEFT,'YYYYMM') = IN_DATE_LEFT);
+  EXCEPTION
+    WHEN OTHERS THEN
+      EMP_CNT := 0;
+  END;
+  RETURN EMP_CNT;
+END AR_GET_TSTOLEAVERENSHU_FLAG;
+/
+

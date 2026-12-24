@@ -9,13 +9,20 @@ import { NzTabsModule } from 'ng-zorro-antd/tabs';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { AuthService } from '../auth/auth.service';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { TabService } from '../shell/tab.service';
 import { resolveEmpPhotoUrl } from '../manage-emp-position-info/emp-position-detail-modal.component';
 import { VpiEmployee, VpiInfo, VpiTabData, VpiTabKey } from './view-personal-info.model';
 import { ViewPersonalInfoService } from './view-personal-info.service';
+import { EmpHandoffService } from '../shared/emp-handoff.service';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { VpiPopup } from './vpi-edit.model';
+import { VpiProfileModalComponent } from './vpi-profile-modal.component';
+import { VpiRecordModalComponent } from './vpi-record-modal.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key messages*.properties dùng trong trang - tải trước 1 lần ở ngOnInit. */
 const I18N_KEYS = [
   'common.search', 'common.update', 'common.loadFail', 'common.empId', 'common.empName', 'common.deptName',
@@ -47,18 +54,26 @@ const I18N_KEYS = [
   'vpi.field.punishUnit', 'vpi.field.paycutStart', 'vpi.field.paycutEnd', 'vpi.field.createDate',
   'vpi.field.infoCode', 'vpi.field.subject', 'vpi.field.changedBy', 'vpi.field.changedDate', 'vpi.field.docName',
   'vpi.field.docNo', 'vpi.unit.age',
+  // Popup "Cập nhật"
+  'common.save', 'common.cancel', 'common.close', 'common.addNew', 'common.edit', 'common.delete', 'common.export',
+  'common.yes', 'common.no', 'common.required', 'common.saveSuccess', 'common.saveFail', 'common.deleteSuccess',
+  'common.deleteFail', 'hrm.empinfo.SAVE_CONFIRM', 'hrm.empinfo.ENGLISH_NAME', 'hrm.empinfo.UPDATED_BY',
+  'hrm.empinfo.Whether_basic_language', 'hrm.empinfo.upload', 'hrm.recruitManage.ATTACHED_FILE',
+  'hrm.alert.empinfo.Sure.delete', 'hr.enpinfo.title.EMP.PROBATION_END_DATE', 'hrm.contract.content',
+  'ess.empInfo.start_date', 'ess.empInfo.end_date', 'ar.alert.message.viewArAnnualStandard.choosedelete',
+  'edu.common.msg.uploadFail', 'edu.courseApply.msg.noPermission',
 ];
 
-/** Thứ tự tab - giống menuThirdList của trang gốc (tab "Thông tin đánh giá" bản gốc đã ẩn nên bỏ). */
 /** Ảnh mặc định của dự án (giống AppShell/OrgChart) khi nhân viên chưa có ảnh hoặc ảnh lỗi. */
 const VPI_DEFAULT_PHOTO = '/assets/images/users/dummy-avatar.jpg';
 
+/** Thứ tự tab - giống menuThirdList của trang gốc (tab "Thông tin đánh giá" bản gốc đã ẩn nên bỏ). */
 const TAB_ORDER: VpiTabKey[] = ['basic', 'work', 'ability', 'reward', 'special', 'document'];
 
 /**
- * Nút "Cập nhật" của từng khối: bản gốc mở trang sửa theo PERSON_ID (viewEmergencyAddress, viewFamily...);
- * dự án mới các trang đó là trang quản lý dạng tra cứu đã migrate sang Angular -> mở tab tương ứng. Khối nào
- * chưa có trang Angular (thông tin cá nhân, ngoại ngữ, hạng mục đặc biệt, bằng cấp) thì không hiện nút.
+ * Nút "Cập nhật" của từng khối: bản gốc mở trang sửa theo PERSON_ID (viewEmergencyAddress, viewFamily...). Khối đã có
+ * trang quản lý Angular -> mở tab đó và tìm sẵn nhân viên đang xem (EmpHandoffService). Các khối còn lại (thông tin cơ
+ * bản, cá nhân, ngoại ngữ, hạng mục đặc biệt, bằng cấp) sửa trong popup ngay trên trang (VpiPopup).
  */
 const EDIT_ROUTES = {
   emergency: { path: '/emergency-address-info', key: 'epi.section.emergency', fb: 'Người liên hệ khẩn cấp' },
@@ -76,21 +91,22 @@ export type VpiEditKey = keyof typeof EDIT_ROUTES;
 /**
  * Tổng hợp thông tin nhân viên - bản Angular của hrm/empinfo/viewPersonalInfo.jsp (dự án HTSV, giữ layout
  * nhánh cpnyId = HTSV). Gồm: ô tìm nhân viên (Enter/kính lúp, 1 kết quả thì chọn luôn, nhiều kết quả mở
- * modal chọn - thay popup viewEmpInfoListTanchu), khối "Thông tin cơ bản" có ảnh, và 6 tab dữ liệu chỉ
- * đọc. Khác bản gốc: tab chỉ tải dữ liệu khi được mở lần đầu (bản gốc chạy toàn bộ ~15 câu SQL mỗi lần).
+ * modal chọn - thay popup viewEmpInfoListTanchu), khối "Thông tin cơ bản" có ảnh, và 6 tab dữ liệu. Mở trang
+ * mặc định xem chính user đăng nhập; nút "Cập nhật" chỉ hiện với nhóm quyền HR (info.canEdit từ backend). Khác bản gốc: tab chỉ tải dữ liệu khi được mở lần đầu (bản gốc chạy toàn bộ ~15 câu SQL mỗi lần).
  */
 @Component({
   selector: 'app-view-personal-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule, FormsModule, NzTableModule, NzInputModule, NzButtonModule, NzModalModule, NzTabsModule,
-    NzCheckboxModule, NzSpinModule, TranslatePipe,
+    NzCheckboxModule, NzSpinModule, TranslatePipe, VpiProfileModalComponent, VpiRecordModalComponent,
   ],
   templateUrl: './view-personal-info.component.html',
   styleUrl: './view-personal-info.component.css',
 })
 export class ViewPersonalInfoComponent implements OnInit {
   keyword = '';
+  private requestedPersonId: string | null = null;
   readonly searching = signal(false);
 
   readonly info = signal<VpiInfo | null>(null);
@@ -107,6 +123,9 @@ export class ViewPersonalInfoComponent implements OnInit {
   readonly tabData = signal<Partial<Record<VpiTabKey, VpiTabData>>>({});
   readonly tabLoading = signal<Partial<Record<VpiTabKey, boolean>>>({});
 
+  /** Popup "Cập nhật" đang mở. */
+  readonly popup = signal<VpiPopup | null>(null);
+
   readonly pickerVisible = signal(false);
   readonly pickerRows = signal<VpiEmployee[]>([]);
   readonly pickerLoading = signal(false);
@@ -117,10 +136,15 @@ export class ViewPersonalInfoComponent implements OnInit {
     private readonly i18n: I18nService,
     private readonly message: NzMessageService,
     private readonly tabs: TabService,
+    private readonly auth: AuthService,
+    private readonly handoff: EmpHandoffService,
   ) {}
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
+    // Bản gốc: mở trang không có PERSON_ID thì hiển thị chính user đăng nhập
+    const personId = this.auth.currentUser()?.personId;
+    if (personId) this.loadEmployee(personId, true);
   }
 
   // ==================== Tìm nhân viên ====================
@@ -175,7 +199,7 @@ export class ViewPersonalInfoComponent implements OnInit {
     });
   }
 
-  selectEmployee(emp: VpiEmployee): void {
+  selectEmployee(emp: Pick<VpiEmployee, 'personId' | 'empId'>): void {
     this.pickerVisible.set(false);
     this.keyword = emp.empId;
     this.loadEmployee(emp.personId);
@@ -193,29 +217,44 @@ export class ViewPersonalInfoComponent implements OnInit {
 
   // ==================== Tải dữ liệu ====================
 
-  private loadEmployee(personId: string): void {
+  /** @param silent true = không báo lỗi khi không tìm thấy (tự tải lúc mở trang, user có thể không có hồ sơ nhân viên) */
+  private loadEmployee(personId: string, silent = false): void {
+    this.requestedPersonId = personId;
     this.infoLoading.set(true);
     this.tabData.set({});
     this.tabLoading.set({});
     this.api.getInfo(personId).subscribe({
       next: (info) => {
+        if (this.requestedPersonId !== personId) return; // đã chọn nhân viên khác
         this.info.set(info);
+        this.keyword = info.empId;
         this.infoLoading.set(false);
         this.loadTab(this.currentTab(), true);
       },
       error: (err) => {
+        if (this.requestedPersonId !== personId) return;
         this.info.set(null);
         this.infoLoading.set(false);
-        this.message.error(err?.status === 404
-          ? this.i18n.t('vpi.msg.empNotFound', 'Không tìm thấy nhân viên')
-          : this.i18n.t('common.loadFail', 'Tải dữ liệu thất bại!'));
+        if (silent && err?.status === 404) return;
+        this.message.error(this.loadErrorText(err?.status));
       },
     });
+  }
+
+  private loadErrorText(status?: number): string {
+    if (status === 404) return this.i18n.t('vpi.msg.empNotFound', 'Không tìm thấy nhân viên');
+    if (status === 403) return this.i18n.t('edu.courseApply.msg.noPermission', 'Bạn không có quyền thực hiện chức năng này!');
+    return this.i18n.t('common.loadFail', 'Tải dữ liệu thất bại!');
   }
 
   onTabChange(index: number): void {
     this.selectedTabIndex.set(index);
     this.loadTab(TAB_ORDER[index]);
+  }
+
+  /** Popup ngoại ngữ / hạng mục đặc biệt / bằng cấp vừa thay đổi dữ liệu. */
+  reloadCurrentTab(): void {
+    this.loadTab(this.currentTab(), true);
   }
 
   private currentTab(): VpiTabKey {
@@ -272,10 +311,18 @@ export class ViewPersonalInfoComponent implements OnInit {
 
   openEdit(key: VpiEditKey): void {
     const r = EDIT_ROUTES[key];
+    this.sendEmployee(r.path);
     this.tabs.openTab(r.path, this.i18n.t(r.key, r.fb), 'route');
   }
 
+  /** Chuyển nhân viên đang xem cho trang sắp mở (bản gốc truyền PERSON_ID trên URL). */
+  private sendEmployee(path: string): void {
+    const i = this.info();
+    if (i) this.handoff.send(path, { personId: i.personId, empId: i.empId, localName: i.localName });
+  }
+
   openPersonnelCard(): void {
+    this.sendEmployee('/hr-card-info');
     this.tabs.openTab('/hr-card-info', this.i18n.t('vpi.btn.personnelCard', 'Thẻ nhân sự'), 'route');
   }
 }

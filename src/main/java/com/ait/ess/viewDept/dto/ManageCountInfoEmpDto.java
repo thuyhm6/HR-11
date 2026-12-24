@@ -24,4 +24,11 @@ public class ManageCountInfoEmpDto {
     private String empTypeCode;
     private String empOffice;
     private String asOfDate;
+
+    /**
+     * true = bỏ điều kiện giới hạn theo cây phòng ban mà adminID quản lý (xem toàn công ty) - dùng cho
+     * trang HR /hrm/empinfo/employeeSearch. KHÔNG nhận từ request: controller luôn tự set lại giá trị
+     * (EssViewDeptController = false, HrEmployeeSearchController = true) để tránh vượt quyền.
+     */
+    private boolean allCompany;
 }

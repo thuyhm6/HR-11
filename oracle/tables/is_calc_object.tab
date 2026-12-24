@@ -1,0 +1,34 @@
+﻿create table IS_CALC_OBJECT
+(
+  pa_month      VARCHAR2(6),
+  give_date     DATE,
+  person_id     VARCHAR2(30),
+  calc_flag     VARCHAR2(4),
+  remark        VARCHAR2(30),
+  cpny_id       VARCHAR2(20),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  activity      NUMBER,
+  calc_gjj_flag VARCHAR2(4)
+)
+;
+comment on table IS_CALC_OBJECT
+  is '社保对象表';
+comment on column IS_CALC_OBJECT.pa_month
+  is '社保月';
+comment on column IS_CALC_OBJECT.give_date
+  is '社保发放日';
+comment on column IS_CALC_OBJECT.person_id
+  is '工号';
+comment on column IS_CALC_OBJECT.calc_flag
+  is '社保计算标识';
+comment on column IS_CALC_OBJECT.remark
+  is '备注';
+comment on column IS_CALC_OBJECT.cpny_id
+  is '法人ID';
+comment on column IS_CALC_OBJECT.calc_gjj_flag
+  is '公积金计算标识';
+create index IS_CALC_OBJECT_INDEX2 on IS_CALC_OBJECT (PA_MONTH, PERSON_ID);
+

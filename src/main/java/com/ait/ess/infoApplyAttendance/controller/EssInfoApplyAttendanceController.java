@@ -282,6 +282,40 @@ public class EssInfoApplyAttendanceController {
         return ResponseEntity.ok(response);
     }
 
+    /**
+     * Sửa đơn nghỉ đã gửi (chưa ai duyệt) từ trang Chi tiết nghỉ phép: xóa đơn cũ, tạo đơn mới thay thế
+     * (multipart: data = JSON đơn có oldApplyNo, attachFiles = file thêm mới).
+     */
+    @PostMapping("/api/sstApply/resubmit")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> resubmitSstApply(@RequestParam("data") String data,
+            @RequestParam(value = "attachFiles", required = false) List<MultipartFile> attachFiles, HttpSession session) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            Map<String, Object> params = new ObjectMapper().readValue(data, new TypeReference<Map<String, Object>>() { });
+            Object adminId = session.getAttribute("adminID");
+            if (adminId != null) {
+                params.put("personId", adminId.toString());
+            }
+            Object oldApplyNo = params.get("oldApplyNo");
+            String applyNo = sstApplyService.resubmit(oldApplyNo == null ? null : oldApplyNo.toString(), params, attachFiles);
+            response.put("success", true);
+            response.put("applyNo", applyNo);
+            response.put("message", I18nUtil.getMessage("ess.applyEdit.resubmitSuccess"));
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            response.put("success", false);
+            response.put("error", e.getMessage());
+        } catch (Exception e) {
+            log.error("Failed to resubmit SST leave apply", e);
+            response.put("success", false);
+            response.put("error", I18nUtil.getMessage("alert.message.add_fail"));
+        }
+        if (Boolean.TRUE.equals(response.get("success"))) {
+            cleverseApprovalService.sendAffirmInfoEmailApproval();
+        }
+        return ResponseEntity.ok(response);
+    }
+
     @PostMapping("/api/attendanceEx/affirmor-preview")
     @ResponseBody
     public ResponseEntity<Map<String, String>> getAttendanceExAffirmorPreview(@RequestBody List<String> personIds) {

@@ -14,11 +14,14 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { ArShiftGroupSavePayload, CodeItem, ShiftGroupEditRow } from './view-ar-shift-group-list.model';
 import { ViewArShiftGroupListService } from './view-ar-shift-group-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - toàn bộ đã có sẵn (namespace ess.shiftGroup.x
  *  dùng riêng cho đúng trang này, common.x/addShift.x/empCal.x dùng chung với các trang đã migrate
  *  trước - xem giải thích tái dùng ở saveRow()), không cần bổ sung key mới. */
 const I18N_KEYS = [
+  'common.search.empIdOrName',
   'common.empId', 'common.empName', 'common.placeholder.empId', 'common.placeholder.empName',
   'common.search', 'common.clearFilter', 'common.stt', 'ess.shiftGroup.col.beforeShift',
   'ess.shiftGroup.col.afterShift', 'common.startDate', 'common.note', 'common.action', 'common.noData',
@@ -45,7 +48,7 @@ const SHIFT_PARENT_CODE = '400223';
 @Component({
   selector: 'app-view-ar-shift-group-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -80,7 +83,6 @@ export class ViewArShiftGroupListComponent implements OnInit {
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
     this.api.getCodeList(SHIFT_PARENT_CODE).subscribe((list) => this.shiftOptions.set(list ?? []));
-    this.search();
   }
 
   search(): void {

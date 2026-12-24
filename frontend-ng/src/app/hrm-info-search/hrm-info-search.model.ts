@@ -34,6 +34,7 @@ export interface HrInfoSearchResult {
   deptName?: string;
   postGradeName?: string;
   dateStarted?: string;
+  workExpNo?: number;
   expStartDate?: string;
   expEndDate?: string;
   companyName?: string;
@@ -81,4 +82,6 @@ export interface HisModeConfig {
   filters: HisFilterField[];
   columns: HisColumn[];
   exportFileName: string;
+  /** Trang có Thêm mới / Sửa (bấm vào dòng) / Xóa (tick dòng). Không khai báo = chỉ tra cứu. */
+  editable?: boolean;
 }

@@ -37,6 +37,8 @@ public class ArOvertimeManagentDto extends EmployeeNameDto {
     private String confirmBy;
     private String confirmIp;
     private String cpnyId;
+    /** MISDOCID mới khi sửa đơn tại chỗ (updateOvertimeApply) - để đơn được gửi lại sang Cleverse */
+    private String misDocId;
     private String batchYn;
     private String batchNo;
     private String deductYn;

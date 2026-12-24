@@ -13,7 +13,7 @@ import com.ait.sy.sys.dto.DataTablesResponse;
 import com.ait.sy.sys.service.HrAuthenticationService.HrUserInfo;
 
 import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import com.ait.util.LegacyExcelImportLayout;
 import java.text.SimpleDateFormat;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,6 +35,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -406,9 +408,15 @@ public class HrRecruitManageServiceImpl implements HrRecruitManageService {
         int successCount = 0;
         int errorCount = 0;
         StringBuilder errors = new StringBuilder();
-        try (Workbook wb = new XSSFWorkbook(file.getInputStream())) {
+        try (Workbook wb = WorkbookFactory.create(file.getInputStream())) {
             Sheet sheet = wb.getSheetAt(0);
-            // Bỏ qua 1 dòng đầu (header)
+            // Mẫu cũ MassAction_DeptChange (importExperienceTemp bản gốc): mỗi danh mục 3 cột (chọn "mã > tên" /
+            // mã / tên) - đọc cột mã. Không thấy tiêu đề mẫu cũ -> bố cục StartPoint_add_Template (bỏ 1 dòng header).
+            LegacyExcelImportLayout legacy = LegacyExcelImportLayout.of("HTSV/MassAction_DeptChange");
+            int legacyHeader = legacy.findHeaderRow(sheet);
+            if (legacyHeader >= 0) {
+                return importLegacyExpBatch(sheet, legacyHeader, legacy, registerSeq);
+            }
             for (int i = 1; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
                 if (row == null) continue;
@@ -449,6 +457,117 @@ public class HrRecruitManageServiceImpl implements HrRecruitManageService {
             result.put("success", false);
             result.put("message", "Lỗi đọc file: " + e.getMessage());
         }
+        return result;
+    }
+
+    /** Điều động hàng loạt theo mẫu cũ MassAction_DeptChange - cột như importExperienceTemp bản gốc. */
+    private Map<String, Object> importLegacyExpBatch(Sheet sheet, int headerRow, LegacyExcelImportLayout legacy,
+                                                     String registerSeq) {
+        Map<String, Object> result = new HashMap<>();
+        int successCount = 0;
+        int errorCount = 0;
+        int line = 0;
+        StringBuilder errors = new StringBuilder();
+        for (int i = headerRow + 1; i <= sheet.getLastRowNum(); i++) {
+            Row row = sheet.getRow(i);
+            if (row == null || legacy.isSampleRow(row)) continue;
+            String empId = getCellStr(row, 1); // Col B
+            if (empId == null || empId.isEmpty()) continue;
+            try {
+                HrExpInsideBatchDto dto = new HrExpInsideBatchDto();
+                dto.setRegisterSeq(registerSeq);
+                dto.setLocalName(getCellStr(row, 0));       // A
+                dto.setEmpId(empId);                        // B
+                dto.setStartDate(getCellStr(row, 2));       // C
+                dto.setTransCode(getCellStr(row, 4));       // E
+                dto.setTransReason(getCellStr(row, 7));     // H
+                dto.setDeptno(getCellStr(row, 10));         // K
+                dto.setPostFamily(getCellStr(row, 13));     // N
+                dto.setNewPostGradeNo(getCellStr(row, 16)); // Q
+                dto.setPositionNo(getCellStr(row, 19));     // T
+                dto.setEmpTypeCode(getCellStr(row, 22));    // W
+                dto.setMainBusiness(getCellStr(row, 25));   // Z
+                dto.setCostCenter(getCellStr(row, 28));     // AC
+                dto.setRemarks(getCellStr(row, 30));        // AE
+                dto.setLineId(String.valueOf(++line));
+                fillBlankFromEmployee(dto, empId);
+                mapper.insertBatchItem(dto);
+                successCount++;
+            } catch (Exception ex) {
+                errorCount++;
+                errors.append("Dòng ").append(i + 1).append(": ").append(ex.getMessage()).append("; ");
+                log.warn("Lỗi import (mẫu cũ) dòng {} empId={}", i + 1, empId, ex);
+            }
+        }
+        result.put("success", true);
+        result.put("successCount", successCount);
+        result.put("errorCount", errorCount);
+        if (errors.length() > 0) result.put("errors", errors.toString());
+        return result;
+    }
+
+    /** Nhận việc hàng loạt theo mẫu cũ MassNewAction_Hire - cột như importRecruitTemp bản gốc. */
+    private Map<String, Object> importLegacyRblBatch(Sheet sheet, int headerRow, LegacyExcelImportLayout legacy,
+                                                     String registerSeq) {
+        Map<String, Object> result = new HashMap<>();
+        int successCount = 0;
+        int errorCount = 0;
+        int line = 0;
+        StringBuilder errors = new StringBuilder();
+        for (int i = headerRow + 1; i <= sheet.getLastRowNum(); i++) {
+            Row row = sheet.getRow(i);
+            if (row == null || legacy.isSampleRow(row)) continue;
+            String empId = getCellStr(row, 0); // Col A
+            if (empId == null || empId.isEmpty()) continue;
+            try {
+                HrRecruitBatchDto dto = new HrRecruitBatchDto();
+                dto.setRegisterSeq(registerSeq);
+                dto.setEmpId(empId);
+                dto.setVietnamName(getCellStr(row, 1));
+                dto.setEnglishName(getCellStr(row, 2));
+                dto.setDob(getCellStr(row, 3));
+                dto.setDateStarted(getCellStr(row, 4));
+                dto.setEndProbationDate(getCellStr(row, 5));
+                dto.setJoinType(getCellStr(row, 7));
+                dto.setJoinDetailType(getCellStr(row, 10));
+                dto.setDeptno(getCellStr(row, 13));
+                dto.setPostGradeNo(getCellStr(row, 16));
+                dto.setMainBusiness(getCellStr(row, 19));
+                dto.setPositionNo(getCellStr(row, 22));
+                dto.setEmpTypeCode(getCellStr(row, 25));
+                dto.setPostFamily(getCellStr(row, 28));
+                dto.setCostCenter(getCellStr(row, 13)); // bản gốc: COST_CENTER = cột phòng ban
+                dto.setFinalDegreeCode(getCellStr(row, 31));
+                dto.setEndDate(getCellStr(row, 33));
+                dto.setInstitutionName(getCellStr(row, 34));
+                dto.setSubjectName(getCellStr(row, 35));
+                dto.setIdcardNo(getCellStr(row, 36));
+                dto.setIdcardSDate(getCellStr(row, 37));
+                dto.setIssuingAuthority(getCellStr(row, 38));
+                dto.setSexcode(getCellStr(row, 40));
+                dto.setNationalityCode(getCellStr(row, 43));
+                dto.setNationCode(getCellStr(row, 46));
+                dto.setReligionCode(getCellStr(row, 48));
+                dto.setMaritalStatusCode(getCellStr(row, 50));
+                dto.setEmailSecond(getCellStr(row, 52));
+                dto.setSingId(getCellStr(row, 53));
+                dto.setHomePhone(getCellStr(row, 54));
+                dto.setTelephone(getCellStr(row, 55));
+                dto.setAddressContent(getCellStr(row, 56));
+                dto.setRegPlace(getCellStr(row, 57));
+                dto.setLineId(String.valueOf(++line));
+                mapper.insertRblBatchItem(dto);
+                successCount++;
+            } catch (Exception ex) {
+                errorCount++;
+                errors.append("Dòng ").append(i + 1).append(": ").append(ex.getMessage()).append("; ");
+                log.warn("Lỗi import nhận việc (mẫu cũ) dòng {} empId={}", i + 1, empId, ex);
+            }
+        }
+        result.put("success", true);
+        result.put("successCount", successCount);
+        result.put("errorCount", errorCount);
+        if (errors.length() > 0) result.put("errors", errors.toString());
         return result;
     }
 
@@ -597,6 +716,48 @@ public class HrRecruitManageServiceImpl implements HrRecruitManageService {
         }
     }
 
+    /**
+     * Bản gốc addRecruitBatchInfo + IS_EXISTS_EMPID1: kiểm tra trùng mã NV cho toàn bộ dòng trước
+     * (trong danh sách gửi lên và trong DB), hợp lệ hết mới cập nhật - lỗi giữa chừng thì rollback cả lô.
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> saveRblBatchItems(List<HrRecruitBatchDto> list) {
+        Map<String, Object> result = new HashMap<>();
+        if (list == null || list.isEmpty()) {
+            result.put("success", true);
+            result.put("count", 0);
+            return result;
+        }
+        Set<String> seen = new HashSet<>();
+        for (HrRecruitBatchDto dto : list) {
+            String empId = trimToNull(dto.getEmpId());
+            dto.setEmpId(empId);
+            if (empId == null) continue;
+            if (!seen.add(empId) || mapper.countExistingRblEmpId(empId, dto.getSeq()) > 0) {
+                log.warn("Lưu nhận việc hàng loạt: trùng mã NV {} (seq={})", empId, dto.getSeq());
+                result.put("success", false);
+                result.put("messageKey", MSG_EMPID_EXISTS);
+                result.put("empId", empId);
+                return result;
+            }
+        }
+        try {
+            for (HrRecruitBatchDto dto : list) {
+                mapper.updateRblBatchItem(dto);
+            }
+            log.info("Lưu {} dòng nhận việc hàng loạt", list.size());
+            result.put("success", true);
+            result.put("count", list.size());
+        } catch (Exception e) {
+            log.error("Lỗi lưu nhận việc hàng loạt: {}", e.getMessage(), e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            result.put("success", false);
+            result.put("messageKey", MSG_SAVE_FAIL);
+        }
+        return result;
+    }
+
     @Override
     @Transactional
     public Map<String, Object> deleteRblBatchItem(String seq) {
@@ -619,9 +780,15 @@ public class HrRecruitManageServiceImpl implements HrRecruitManageService {
         int successCount = 0;
         int errorCount = 0;
         StringBuilder errors = new StringBuilder();
-        try (Workbook wb = new XSSFWorkbook(file.getInputStream())) {
+        try (Workbook wb = WorkbookFactory.create(file.getInputStream())) {
             Sheet sheet = wb.getSheetAt(0);
-            // Bỏ qua dòng đầu (header)
+            // Mẫu cũ MassNewAction_Hire (importRecruitTemp bản gốc) -> importLegacyRblBatch; không thì bố cục
+            // NewEmp_add_Template (bỏ dòng header).
+            LegacyExcelImportLayout legacy = LegacyExcelImportLayout.of("HTSV/MassNewAction_Hire");
+            int legacyHeader = legacy.findHeaderRow(sheet);
+            if (legacyHeader >= 0) {
+                return importLegacyRblBatch(sheet, legacyHeader, legacy, registerSeq);
+            }
             for (int i = 1; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
                 if (row == null) continue;

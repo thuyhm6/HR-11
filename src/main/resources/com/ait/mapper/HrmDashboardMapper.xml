@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    Dashboard HR Management System (Angular /hrm-dashboard).
+    #{cpnyId}, #{lang} do LanguageParameterInterceptor tự inject.
+    "Đang làm việc" dùng cùng điều kiện với HrEmployeeMapper.selectEmpMonthlyStats để số liệu khớp biểu đồ theo tháng.
+-->
+<mapper namespace="com.ait.hrm.dashboard.mapper.HrmDashboardMapper">
+
+    <resultMap id="KpiResultMap" type="com.ait.hrm.dashboard.dto.HrmDashboardKpiDto">
+        <result property="totalActive" column="TOTAL_ACTIVE"/>
+        <result property="newThisMonth" column="NEW_THIS_MONTH"/>
+        <result property="leftThisMonth" column="LEFT_THIS_MONTH"/>
+        <result property="newYtd" column="NEW_YTD"/>
+        <result property="leftYtd" column="LEFT_YTD"/>
+        <result property="headcountYearStart" column="HEADCOUNT_YEAR_START"/>
+        <result property="probationCount" column="PROBATION_COUNT"/>
+        <result property="avgTenureYears" column="AVG_TENURE_YEARS"/>
+        <result property="avgAge" column="AVG_AGE"/>
+        <result property="contractExpiringCount" column="CONTRACT_EXPIRING_COUNT"/>
+        <result property="noContractCount" column="NO_CONTRACT_COUNT"/>
+        <result property="probationEndingCount" column="PROBATION_ENDING_COUNT"/>
+        <result property="birthdayThisMonth" column="BIRTHDAY_THIS_MONTH"/>
+    </resultMap>
+
+    <resultMap id="StatResultMap" type="com.ait.hrm.dashboard.dto.HrmDashboardStatDto">
+        <result property="code" column="STAT_CODE"/>
+        <result property="name" column="STAT_NAME"/>
+        <result property="value" column="STAT_VALUE"/>
+    </resultMap>
+
+    <resultMap id="EmpResultMap" type="com.ait.hrm.dashboard.dto.HrmDashboardEmpDto">
+        <result property="personId" column="PERSON_ID"/>
+        <result property="empId" column="EMPID"/>
+        <result property="localName" column="LOCAL_NAME"/>
+        <result property="deptName" column="DEPT_NAME"/>
+        <result property="dateValue" column="DATE_VALUE"/>
+        <result property="daysLeft" column="DAYS_LEFT"/>
+        <result property="extra" column="EXTRA"/>
+    </resultMap>
+
+    <resultMap id="TrendResultMap" type="com.ait.hrm.dashboard.dto.HrmDashboardTrendDto">
+        <result property="arDate" column="AR_DATE"/>
+        <result property="leaveCount" column="LEAVE_COUNT"/>
+        <result property="otCount" column="OT_COUNT"/>
+        <result property="abnormalCount" column="ABNORMAL_COUNT"/>
+    </resultMap>
+
+    <!-- Nhân viên (alias E) đang làm việc tại ngày hôm nay -->
+    <sql id="activeEmp">
+        E.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+        AND TRUNC(E.DATE_STARTED) &lt;= TRUNC(SYSDATE)
+        AND (E.DATE_LEFT IS NULL OR TRUNC(E.DATE_LEFT) &gt; TRUNC(SYSDATE))
+    </sql>
+
+    <!-- Hợp đồng (alias HC) còn hiệu lực, hết hạn trong #{contractDays} ngày tới và chưa có hợp đồng nối tiếp -->
+    <sql id="expiringContractCond">
+        HC.ACTIVITY = 'ACTIVE'
+        AND TRUNC(HC.END_CONTRACT_DATE) BETWEEN TRUNC(SYSDATE) AND TRUNC(SYSDATE) + #{contractDays, jdbcType=NUMERIC}
+        AND NOT EXISTS (SELECT 1
+                          FROM HR_CONTRACT HC2
+                         WHERE HC2.PERSON_ID = HC.PERSON_ID
+                           AND TRUNC(HC2.START_CONTRACT_DATE) &gt; TRUNC(HC.END_CONTRACT_DATE))
+    </sql>
+
+    <!-- Nhân viên (alias E) sắp hết thử việc trong #{probationDays} ngày tới -->
+    <sql id="probationEndingCond">
+        TRUNC(E.END_PROBATION_DATE) BETWEEN TRUNC(SYSDATE) AND TRUNC(SYSDATE) + #{probationDays, jdbcType=NUMERIC}
+    </sql>
+
+    <!-- ============================== KPI ============================== -->
+    <select id="selectKpi" resultMap="KpiResultMap">
+        SELECT
+            (SELECT COUNT(*) FROM HR_EMPLOYEE E WHERE <include refid="activeEmp"/>) AS TOTAL_ACTIVE,
+            (SELECT COUNT(*)
+               FROM HR_EMPLOYEE E
+              WHERE E.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                AND TRUNC(E.DATE_STARTED) BETWEEN TRUNC(SYSDATE, 'MM') AND LAST_DAY(TRUNC(SYSDATE))) AS NEW_THIS_MONTH,
+            (SELECT COUNT(*)
+               FROM HR_EMPLOYEE E
+              WHERE E.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                AND TRUNC(E.DATE_LEFT) BETWEEN TRUNC(SYSDATE, 'MM') AND LAST_DAY(TRUNC(SYSDATE))) AS LEFT_THIS_MONTH,
+            (SELECT COUNT(*)
+               FROM HR_EMPLOYEE E
+              WHERE E.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                AND TRUNC(E.DATE_STARTED) BETWEEN TRUNC(SYSDATE, 'YYYY') AND TRUNC(SYSDATE)) AS NEW_YTD,
+            (SELECT COUNT(*)
+               FROM HR_EMPLOYEE E
+              WHERE E.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                AND TRUNC(E.DATE_LEFT) BETWEEN TRUNC(SYSDATE, 'YYYY') AND TRUNC(SYSDATE)) AS LEFT_YTD,
+            (SELECT COUNT(*)
+               FROM HR_EMPLOYEE E
+              WHERE E.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                AND TRUNC(E.DATE_STARTED) &lt; TRUNC(SYSDATE, 'YYYY')
+                AND (E.DATE_LEFT IS NULL OR TRUNC(E.DATE_LEFT) &gt;= TRUNC(SYSDATE, 'YYYY'))) AS HEADCOUNT_YEAR_START,
+            (SELECT COUNT(*)
+               FROM HR_EMPLOYEE E
+              WHERE <include refid="activeEmp"/>
+                AND TRUNC(E.END_PROBATION_DATE) &gt;= TRUNC(SYSDATE)) AS PROBATION_COUNT,
+            (SELECT ROUND(AVG(MONTHS_BETWEEN(TRUNC(SYSDATE), TRUNC(E.DATE_STARTED))) / 12, 1)
+               FROM HR_EMPLOYEE E
+              WHERE <include refid="activeEmp"/>) AS AVG_TENURE_YEARS,
+            (SELECT ROUND(AVG(MONTHS_BETWEEN(TRUNC(SYSDATE), TRUNC(P.DOB))) / 12, 1)
+               FROM HR_EMPLOYEE E, HR_PERSONAL_INFO P
+              WHERE P.PERSON_ID = E.PERSON_ID
+                AND P.DOB IS NOT NULL
+                AND <include refid="activeEmp"/>) AS AVG_AGE,
+            (SELECT COUNT(*)
+               FROM HR_CONTRACT HC, HR_EMPLOYEE E
+              WHERE HC.PERSON_ID = E.PERSON_ID
+                AND <include refid="activeEmp"/>
+                AND <include refid="expiringContractCond"/>) AS CONTRACT_EXPIRING_COUNT,
+            (SELECT COUNT(*)
+               FROM HR_EMPLOYEE E
+              WHERE <include refid="activeEmp"/>
+                AND NOT EXISTS (SELECT 1
+                                  FROM HR_CONTRACT HC
+                                 WHERE HC.PERSON_ID = E.PERSON_ID
+                                   AND (HC.END_CONTRACT_DATE IS NULL OR TRUNC(HC.END_CONTRACT_DATE) &gt;= TRUNC(SYSDATE)))) AS NO_CONTRACT_COUNT,
+            (SELECT COUNT(*)
+               FROM HR_EMPLOYEE E
+              WHERE <include refid="activeEmp"/>
+                AND <include refid="probationEndingCond"/>) AS PROBATION_ENDING_COUNT,
+            (SELECT COUNT(*)
+               FROM HR_EMPLOYEE E, HR_PERSONAL_INFO P
+              WHERE P.PERSON_ID = E.PERSON_ID
+                AND TO_CHAR(P.DOB, 'MM') = TO_CHAR(SYSDATE, 'MM')
+                AND <include refid="activeEmp"/>) AS BIRTHDAY_THIS_MONTH
+        FROM DUAL
+    </select>
+
+    <!-- ============================== Cơ cấu nhân sự ============================== -->
+    <select id="selectByDept" resultMap="StatResultMap">
+        SELECT E.DEPTNO AS STAT_CODE,
+               GET_DEPT_NAME(E.DEPTNO, #{lang, jdbcType=VARCHAR}) AS STAT_NAME,
+               COUNT(*) AS STAT_VALUE
+          FROM HR_EMPLOYEE E
+         WHERE <include refid="activeEmp"/>
+         GROUP BY E.DEPTNO
+         ORDER BY STAT_VALUE DESC, STAT_NAME
+    </select>
+
+    <select id="selectByGender" resultMap="StatResultMap">
+        SELECT P.SEXCODE AS STAT_CODE,
+               GET_GLOBAL_NAME(P.SEXCODE, #{lang, jdbcType=VARCHAR}) AS STAT_NAME,
+               COUNT(*) AS STAT_VALUE
+          FROM HR_EMPLOYEE E
+          LEFT JOIN HR_PERSONAL_INFO P ON P.PERSON_ID = E.PERSON_ID
+         WHERE <include refid="activeEmp"/>
+         GROUP BY P.SEXCODE
+         ORDER BY STAT_VALUE DESC
+    </select>
+
+    <!-- CODE là khóa khoảng tuổi - FE dịch nhãn theo khóa và sắp xếp theo thứ tự cố định -->
+    <select id="selectByAge" resultMap="StatResultMap">
+        SELECT STAT_CODE, NULL AS STAT_NAME, COUNT(*) AS STAT_VALUE
+          FROM (SELECT CASE
+                         WHEN P.DOB IS NULL THEN 'NA'
+                         WHEN MONTHS_BETWEEN(TRUNC(SYSDATE), TRUNC(P.DOB)) / 12 &lt; 25 THEN 'LT25'
+                         WHEN MONTHS_BETWEEN(TRUNC(SYSDATE), TRUNC(P.DOB)) / 12 &lt; 30 THEN 'A25_29'
+                         WHEN MONTHS_BETWEEN(TRUNC(SYSDATE), TRUNC(P.DOB)) / 12 &lt; 35 THEN 'A30_34'
+                         WHEN MONTHS_BETWEEN(TRUNC(SYSDATE), TRUNC(P.DOB)) / 12 &lt; 40 THEN 'A35_39'
+                         WHEN MONTHS_BETWEEN(TRUNC(SYSDATE), TRUNC(P.DOB)) / 12 &lt; 50 THEN 'A40_49'
+                         ELSE 'GE50'
+                       END AS STAT_CODE
+                  FROM HR_EMPLOYEE E
+                  LEFT JOIN HR_PERSONAL_INFO P ON P.PERSON_ID = E.PERSON_ID
+                 WHERE <include refid="activeEmp"/>)
+         GROUP BY STAT_CODE
+    </select>
+
+    <!-- CODE là khóa khoảng thâm niên - FE dịch nhãn theo khóa và sắp xếp theo thứ tự cố định -->
+    <select id="selectByTenure" resultMap="StatResultMap">
+        SELECT STAT_CODE, NULL AS STAT_NAME, COUNT(*) AS STAT_VALUE
+          FROM (SELECT CASE
+                         WHEN MONTHS_BETWEEN(TRUNC(SYSDATE), TRUNC(E.DATE_STARTED)) &lt; 12 THEN 'LT1'
+                         WHEN MONTHS_BETWEEN(TRUNC(SYSDATE), TRUNC(E.DATE_STARTED)) &lt; 36 THEN 'Y1_3'
+                         WHEN MONTHS_BETWEEN(TRUNC(SYSDATE), TRUNC(E.DATE_STARTED)) &lt; 60 THEN 'Y3_5'
+                         WHEN MONTHS_BETWEEN(TRUNC(SYSDATE), TRUNC(E.DATE_STARTED)) &lt; 120 THEN 'Y5_10'
+                         ELSE 'GE10'
+                       END AS STAT_CODE
+                  FROM HR_EMPLOYEE E
+                 WHERE <include refid="activeEmp"/>)
+         GROUP BY STAT_CODE
+    </select>
+
+    <select id="selectByEmpType" resultMap="StatResultMap">
+        SELECT E.EMP_TYPE_CODE AS STAT_CODE,
+               GET_GLOBAL_NAME(E.EMP_TYPE_CODE, #{lang, jdbcType=VARCHAR}) AS STAT_NAME,
+               COUNT(*) AS STAT_VALUE
+          FROM HR_EMPLOYEE E
+         WHERE <include refid="activeEmp"/>
+         GROUP BY E.EMP_TYPE_CODE
+         ORDER BY STAT_VALUE DESC
+    </select>
+
+    <select id="selectByDegree" resultMap="StatResultMap">
+        SELECT P.FINAL_DEGREE_CODE AS STAT_CODE,
+               GET_GLOBAL_NAME(P.FINAL_DEGREE_CODE, #{lang, jdbcType=VARCHAR}) AS STAT_NAME,
+               COUNT(*) AS STAT_VALUE
+          FROM HR_EMPLOYEE E
+          LEFT JOIN HR_PERSONAL_INFO P ON P.PERSON_ID = E.PERSON_ID
+         WHERE <include refid="activeEmp"/>
+         GROUP BY P.FINAL_DEGREE_CODE
+         ORDER BY STAT_VALUE DESC
+    </select>
+
+    <!-- ============================== Xu hướng chấm công ============================== -->
+    <!-- Số NV nghỉ phép / tăng ca / bất thường theo ngày, #{trendDays} ngày gần nhất (đến hôm qua).
+         Dùng lại danh sách item của EssDashboardMapper để định nghĩa nhóm thống nhất với trang chủ ESS. -->
+    <select id="selectAttendanceTrend" resultMap="TrendResultMap">
+        SELECT TO_CHAR(D.AR_DAY, 'DD/MM') AS AR_DATE,
+               NVL(X.LEAVE_COUNT, 0) AS LEAVE_COUNT,
+               NVL(X.OT_COUNT, 0) AS OT_COUNT,
+               NVL(X.ABNORMAL_COUNT, 0) AS ABNORMAL_COUNT
+          FROM (SELECT TRUNC(SYSDATE) - LEVEL AS AR_DAY
+                  FROM DUAL
+               CONNECT BY LEVEL &lt;= #{trendDays, jdbcType=NUMERIC}) D
+          LEFT JOIN (SELECT AR.AR_DATE_STR,
+                            COUNT(DISTINCT CASE WHEN AR.ITEM_NO IN <include refid="com.ait.ess.dashboard.mapper.EssDashboardMapper.leaveItems"/> THEN AR.PERSON_ID END) AS LEAVE_COUNT,
+                            COUNT(DISTINCT CASE WHEN AR.ITEM_NO IN <include refid="com.ait.ess.dashboard.mapper.EssDashboardMapper.otItems"/> THEN AR.PERSON_ID END) AS OT_COUNT,
+                            COUNT(DISTINCT CASE WHEN AR.ITEM_NO IN <include refid="com.ait.ess.dashboard.mapper.EssDashboardMapper.abnormalItems"/> THEN AR.PERSON_ID END) AS ABNORMAL_COUNT
+                       FROM AR_DETAIL_HTSV AR, HR_EMPLOYEE HR
+                      WHERE AR.PERSON_ID = HR.PERSON_ID
+                        AND HR.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                        AND AR.AR_DATE_STR BETWEEN TO_CHAR(TRUNC(SYSDATE) - #{trendDays, jdbcType=NUMERIC}, 'YYYY/MM/DD')
+                                               AND TO_CHAR(TRUNC(SYSDATE) - 1, 'YYYY/MM/DD')
+                      GROUP BY AR.AR_DATE_STR) X
+            ON X.AR_DATE_STR = TO_CHAR(D.AR_DAY, 'YYYY/MM/DD')
+         ORDER BY D.AR_DAY
+    </select>
+
+    <!-- ============================== Danh sách cảnh báo ============================== -->
+    <select id="selectExpiringContracts" resultMap="EmpResultMap">
+        SELECT *
+          FROM (SELECT E.PERSON_ID,
+                       E.EMPID,
+                       E.LOCAL_NAME,
+                       GET_DEPT_NAME(E.DEPTNO, #{lang, jdbcType=VARCHAR}) AS DEPT_NAME,
+                       TO_CHAR(HC.END_CONTRACT_DATE, 'DD/MM/YYYY') AS DATE_VALUE,
+                       TRUNC(HC.END_CONTRACT_DATE) - TRUNC(SYSDATE) AS DAYS_LEFT,
+                       GET_GLOBAL_NAME(HC.CONTRACT_TYPE_CODE, #{lang, jdbcType=VARCHAR}) AS EXTRA
+                  FROM HR_CONTRACT HC, HR_EMPLOYEE E
+                 WHERE HC.PERSON_ID = E.PERSON_ID
+                   AND <include refid="activeEmp"/>
+                   AND <include refid="expiringContractCond"/>
+                 ORDER BY HC.END_CONTRACT_DATE, E.EMPID)
+         WHERE ROWNUM &lt;= #{maxRows, jdbcType=NUMERIC}
+    </select>
+
+    <select id="selectProbationEnding" resultMap="EmpResultMap">
+        SELECT *
+          FROM (SELECT E.PERSON_ID,
+                       E.EMPID,
+                       E.LOCAL_NAME,
+                       GET_DEPT_NAME(E.DEPTNO, #{lang, jdbcType=VARCHAR}) AS DEPT_NAME,
+                       TO_CHAR(E.END_PROBATION_DATE, 'DD/MM/YYYY') AS DATE_VALUE,
+                       TRUNC(E.END_PROBATION_DATE) - TRUNC(SYSDATE) AS DAYS_LEFT,
+                       TO_CHAR(E.DATE_STARTED, 'DD/MM/YYYY') AS EXTRA
+                  FROM HR_EMPLOYEE E
+                 WHERE <include refid="activeEmp"/>
+                   AND <include refid="probationEndingCond"/>
+                 ORDER BY E.END_PROBATION_DATE, E.EMPID)
+         WHERE ROWNUM &lt;= #{maxRows, jdbcType=NUMERIC}
+    </select>
+
+    <!-- Sinh nhật trong tháng hiện tại: DATE_VALUE = ngày sinh nhật năm nay, DAYS_LEFT âm = đã qua -->
+    <select id="selectBirthdays" resultMap="EmpResultMap">
+        SELECT *
+          FROM (SELECT E.PERSON_ID,
+                       E.EMPID,
+                       E.LOCAL_NAME,
+                       GET_DEPT_NAME(E.DEPTNO, #{lang, jdbcType=VARCHAR}) AS DEPT_NAME,
+                       TO_CHAR(P.DOB, 'DD/MM') || '/' || TO_CHAR(SYSDATE, 'YYYY') AS DATE_VALUE,
+                       TO_NUMBER(TO_CHAR(P.DOB, 'DD')) - TO_NUMBER(TO_CHAR(SYSDATE, 'DD')) AS DAYS_LEFT,
+                       TO_CHAR(TRUNC(MONTHS_BETWEEN(LAST_DAY(TRUNC(SYSDATE)), TRUNC(P.DOB)) / 12)) AS EXTRA
+                  FROM HR_EMPLOYEE E, HR_PERSONAL_INFO P
+                 WHERE P.PERSON_ID = E.PERSON_ID
+                   AND TO_CHAR(P.DOB, 'MM') = TO_CHAR(SYSDATE, 'MM')
+                   AND <include refid="activeEmp"/>
+                 ORDER BY TO_CHAR(P.DOB, 'DD'), E.EMPID)
+         WHERE ROWNUM &lt;= #{maxRows, jdbcType=NUMERIC}
+    </select>
+
+</mapper>

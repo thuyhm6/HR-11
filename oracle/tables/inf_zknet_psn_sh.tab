@@ -1,0 +1,54 @@
+﻿create table INF_ZKNET_PSN_SH
+(
+  cpny_id       VARCHAR2(10) not null,
+  empid         VARCHAR2(24) not null,
+  local_name    VARCHAR2(40),
+  date_started  VARCHAR2(20),
+  deptno        VARCHAR2(40),
+  idcard_no     VARCHAR2(40),
+  duty_no       VARCHAR2(50),
+  cellphone     VARCHAR2(30),
+  emp_office    VARCHAR2(20),
+  create_date   DATE,
+  update_date   DATE,
+  transfer_date DATE,
+  transfer_type CHAR(1),
+  transfer_flag CHAR(1),
+  person_id     VARCHAR2(20)
+)
+;
+comment on table INF_ZKNET_PSN_SH
+  is '中控 人员信息接口SH';
+comment on column INF_ZKNET_PSN_SH.cpny_id
+  is '法人代码';
+comment on column INF_ZKNET_PSN_SH.empid
+  is '员工考勤号';
+comment on column INF_ZKNET_PSN_SH.local_name
+  is '员工姓名';
+comment on column INF_ZKNET_PSN_SH.date_started
+  is '入社日期 yyyy/mm/dd';
+comment on column INF_ZKNET_PSN_SH.deptno
+  is '考勤区域';
+comment on column INF_ZKNET_PSN_SH.idcard_no
+  is '身份证号';
+comment on column INF_ZKNET_PSN_SH.duty_no
+  is '岗位';
+comment on column INF_ZKNET_PSN_SH.cellphone
+  is '手机号';
+comment on column INF_ZKNET_PSN_SH.emp_office
+  is '在离职区分   15119在职   15120离职';
+comment on column INF_ZKNET_PSN_SH.create_date
+  is '数据写入时间';
+comment on column INF_ZKNET_PSN_SH.update_date
+  is '数据更新时间';
+comment on column INF_ZKNET_PSN_SH.transfer_date
+  is '数据读取处理时间';
+comment on column INF_ZKNET_PSN_SH.transfer_type
+  is '操作类型  1-新增员工、2-人员变动';
+comment on column INF_ZKNET_PSN_SH.transfer_flag
+  is '处理结果类型  默认为0，中控系统读取成功后置为1，读取失败置为2';
+comment on column INF_ZKNET_PSN_SH.person_id
+  is 'CHRS系统seq 不需要读取';
+alter table INF_ZKNET_PSN_SH
+  add constraint PK_INF_ZKNET_PSN_SH1 primary key (CPNY_ID, EMPID);
+

@@ -101,7 +101,7 @@
                 AND (SELECT HPI.NATIONALITY_CODE FROM HR_PERSONAL_INFO HPI WHERE HPI.PERSON_ID = H.PERSON_ID) &lt;&gt; '872'
             </when>
         </choose>
-        ORDER BY H.DEPTNO, H.EMPID
+        ORDER BY H.EMPID ASC
     </select>
 
 </mapper>

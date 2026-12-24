@@ -1,0 +1,7 @@
+﻿create sequence PA_WORK_FLOW_RECORDS_SEQ
+minvalue 1
+maxvalue 9999999999
+start with 12090
+increment by 1
+cache 20;
+

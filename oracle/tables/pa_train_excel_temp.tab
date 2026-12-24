@@ -1,0 +1,25 @@
+﻿create table PA_TRAIN_EXCEL_TEMP
+(
+  empid                  VARCHAR2(100),
+  place                  VARCHAR2(100),
+  training_differentiate VARCHAR2(100),
+  course_name            VARCHAR2(100),
+  training_method        VARCHAR2(100),
+  start_date             VARCHAR2(100),
+  end_date               VARCHAR2(100),
+  training_result        VARCHAR2(100),
+  mark                   VARCHAR2(100),
+  remarks                VARCHAR2(100),
+  upload_by              VARCHAR2(100),
+  upload_date            VARCHAR2(100),
+  upload_error_msg       VARCHAR2(2000),
+  line_id                VARCHAR2(100),
+  cpny_id                VARCHAR2(50),
+  result_flag            VARCHAR2(100) default 'N'
+)
+;
+comment on column PA_TRAIN_EXCEL_TEMP.empid
+  is '社号';
+comment on column PA_TRAIN_EXCEL_TEMP.place
+  is '培训地点';
+

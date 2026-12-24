@@ -22,7 +22,9 @@ import {
 import { EduTrainService } from '../edu-common/edu-train.service';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Key message.properties dùng trong trang - hầu hết dùng lại key sẵn có của bản JSP gốc (edu.trainResult.*). */
 const I18N_KEYS = [
   'edu.teacherEvaluate.WEIKAOPING.a', 'edu.teacherEvaluate.YIKAOPING.a', 'edu.trainResult.KAOPINGRENYUAN.a',
@@ -56,7 +58,7 @@ const TEMPLATE_HEADERS = ['Evaluator ID (Not null)', 'Evaluator name', 'Course o
 @Component({
   selector: 'app-edu-train-result',
   standalone: true,
-  imports: [CommonModule, NzButtonModule, NzModalModule, NzTableModule, TranslatePipe, EduCourseListComponent,
+  imports: [TableQuickFilterDirective, CommonModule, NzButtonModule, NzModalModule, NzTableModule, TranslatePipe, EduCourseListComponent,
     EduBasicHeaderComponent, EduFileAttachComponent, EduImportErrorsComponent],
   templateUrl: './edu-train-result.component.html',
   styleUrl: './edu-train-result.component.css',
@@ -103,7 +105,6 @@ export class EduTrainResultComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search(this.lastSearch);
   }
 
   search(criteria: EduTrainBasicSearch): void {
@@ -231,7 +232,7 @@ export class EduTrainResultComponent implements OnInit {
       this.criterionLabel('TIME_MODERATE'), this.criterionLabel('PRACTICABILITY'),
       this.i18n.t('ess.viewpersonalpainfo.heji', 'Tổng'),
       this.i18n.t('hr.viewSuggestion.title.Suggestion', 'Ý kiến'),
-    ], this.scoredDetails().map((d) => [d.stuEmpId, d.stuLocalName ?? '', d.difficulty ?? '', d.contentRich ?? '',
+    ], this.scoredDetails().map((d) => [empIdCell(d.stuEmpId), d.stuLocalName ?? '', d.difficulty ?? '', d.contentRich ?? '',
       d.timeModerate ?? '', d.practicability ?? '', d.allscore ?? '', d.otherAdvise ?? '']));
   }
 

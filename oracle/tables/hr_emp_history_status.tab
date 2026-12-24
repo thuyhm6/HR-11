@@ -1,0 +1,54 @@
+﻿create table HR_EMP_HISTORY_STATUS
+(
+  empid          VARCHAR2(20),
+  person_id      VARCHAR2(20) not null,
+  cpny_id        VARCHAR2(20) not null,
+  date_str       VARCHAR2(10) not null,
+  ar_month       VARCHAR2(6),
+  emp_type_code  VARCHAR2(30),
+  deptno         VARCHAR2(50),
+  local_name     VARCHAR2(60),
+  position_no    VARCHAR2(500),
+  post_grade_no  VARCHAR2(30),
+  post_family_no VARCHAR2(50),
+  shift_group    VARCHAR2(30),
+  pay_step_no    VARCHAR2(30),
+  shop_dept_no   VARCHAR2(20),
+  duty_no        VARCHAR2(20),
+  position       VARCHAR2(20)
+)
+;
+comment on table HR_EMP_HISTORY_STATUS
+  is '员工历史信息表';
+comment on column HR_EMP_HISTORY_STATUS.empid
+  is '社号';
+comment on column HR_EMP_HISTORY_STATUS.person_id
+  is 'seq';
+comment on column HR_EMP_HISTORY_STATUS.cpny_id
+  is '法人';
+comment on column HR_EMP_HISTORY_STATUS.date_str
+  is '日期YYYY/MM/DD';
+comment on column HR_EMP_HISTORY_STATUS.ar_month
+  is '考勤周期YYYYMM，维护这一列时，要求在没有考勤的时候，这一列上是空值';
+comment on column HR_EMP_HISTORY_STATUS.emp_type_code
+  is '员工类型';
+comment on column HR_EMP_HISTORY_STATUS.deptno
+  is '部门';
+comment on column HR_EMP_HISTORY_STATUS.local_name
+  is '姓名';
+comment on column HR_EMP_HISTORY_STATUS.position_no
+  is '职责NO(ParentCodeNo14014036)';
+comment on column HR_EMP_HISTORY_STATUS.post_grade_no
+  is '职级NO';
+comment on column HR_EMP_HISTORY_STATUS.post_family_no
+  is '职群';
+comment on column HR_EMP_HISTORY_STATUS.shift_group
+  is '班组';
+comment on column HR_EMP_HISTORY_STATUS.pay_step_no
+  is '年薪等级';
+create index IDX_HR_EMP_HISTORY_STATUS on HR_EMP_HISTORY_STATUS (PERSON_ID);
+create index IDX_HR_EMP_STATUS_1 on HR_EMP_HISTORY_STATUS (AR_MONTH, CPNY_ID, DATE_STR);
+create index IDX_HR_EMP_STATUS_EMPID on HR_EMP_HISTORY_STATUS (EMPID);
+alter table HR_EMP_HISTORY_STATUS
+  add constraint PK_HR_EMP_HISTORY_STATUS primary key (PERSON_ID, DATE_STR);
+

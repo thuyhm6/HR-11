@@ -1,0 +1,8 @@
+﻿create sequence PA_TEMP_SELLER_EVENT_SEQ
+minvalue 1000000
+maxvalue 9999999999999999999999999999
+start with 1004960
+increment by 1
+cache 20
+order;
+

@@ -1,0 +1,287 @@
+2026-12-17 00:50:16.795 INFO  [o.h.v.internal.util.Version] HV000001: Hibernate Validator 8.0.3.Final
+2026-12-17 00:50:16.869 INFO  [com.ait.Hr11Application] Starting Hr11Application using Java 21.0.10 with PID 28988 (D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes started by Admin in D:\Java\WorkSpace\New_HR\HVV-VHR)
+2026-12-17 00:50:16.870 INFO  [com.ait.Hr11Application] No active profile set, falling back to 1 default profile: "default"
+2026-12-17 00:50:16.943 INFO  [c.a.s.a.s.DbAppConfigEnvironmentPostProcessor] [AppConfig] app.config.db.enabled=false - bỏ qua nạp cấu hình từ SY_APP_CONFIG
+2026-12-17 00:50:20.413 INFO  [o.a.c.http11.Http11NioProtocol] Initializing ProtocolHandler ["http-nio-8099"]
+2026-12-17 00:50:20.415 INFO  [o.a.c.core.StandardService] Starting service [Tomcat]
+2026-12-17 00:50:20.415 INFO  [o.a.c.core.StandardEngine] Starting Servlet engine: [Apache Tomcat/10.1.44]
+2026-12-17 00:50:26.355 INFO  [o.a.c.c.C.[.[localhost].[/]] Initializing Spring embedded WebApplicationContext
+2026-12-17 00:50:29.142 INFO  [c.a.c.s.i.CleverseApprovalServiceImpl] [Cleverse] Registered Axis socketSecureFactory: com.ait.cleverse.util.TLS12SocketFactory
+2026-12-17 00:50:30.414 INFO  [c.a.m.n.push.FcmPushClient] [FCM] Push notification đang tắt (mobile.fcm.enabled=false) - chỉ lưu thông báo trong app
+2026-12-17 00:50:30.472 WARN  [c.a.mobile.security.JwtService] mobile.jwt.secret chưa cấu hình hoặc ngắn hơn 32 ký tự - dùng key ngẫu nhiên, toàn bộ token mobile sẽ mất hiệu lực khi restart. Hãy đặt biến môi trường MOBILE_JWT_SECRET.
+2026-12-17 00:50:31.396 WARN  [o.s.b.a.s.s.UserDetailsServiceAutoConfiguration] 
+
+Using generated security password: 7bda6163-0b04-450e-abe5-44877c22eda3
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-17 00:50:31.994 INFO  [o.a.c.http11.Http11NioProtocol] Starting ProtocolHandler ["http-nio-8099"]
+2026-12-17 00:50:32.026 INFO  [com.ait.Hr11Application] Started Hr11Application in 16.065 seconds (process running for 17.068)
+2026-12-17 00:50:32.031 INFO  [c.ait.config.MonitoringConfig] Metrics cleanup completed at 1797443432031
+2026-12-17 00:50:32.278 INFO  [o.a.c.c.C.[.[localhost].[/]] Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-17 00:50:58.440 INFO  [c.a.s.s.s.i.HrAuthenticationServiceImpl] Successful login for user=admin from IP=0:0:0:0:0:0:0:1
+2026-12-17 00:51:32.027 WARN  [i.m.c.instrument.MeterRegistry] This Gauge has been already registered (MeterId{name='system.memory.usage.percent', tags=[]}), the registration will be ignored. Note that subsequent logs will be logged at debug level.
+2026-12-17 00:53:21.015 INFO  [c.a.s.s.s.i.HrAuthenticationServiceImpl] Successful login for user=admin from IP=0:0:0:0:0:0:0:1
+2026-12-17 00:53:28.203 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - criteria=HrInfoSearchCriteriaDto(keyword=, deptNo=null, includeSubDept=false, joinDateFrom=, joinDateTo=, postFamilies=[], gradeNos=[], mainBusinesses=[], empTypeCodes=[], empOffices=[], periodFrom=, periodTo=, companyName=, qualName=, qualLevel=)
+2026-12-17 00:53:28.473 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - 725 dòng
+2026-12-17 00:53:28.500 INFO  [c.a.s.s.s.i.LoggingServiceImpl] [SYSTEM_EVENT] API POST /hrm/empinfo/api/infoSearch/experience returned 200 in 324ms [correlationId=809389bd-0e71-4d41-ae60-dedc0cf09b27] [ip=0:0:0:0:0:0:0:1] [context={duration=324, referer=http://localhost:8099/experience-search, endpoint=/hrm/empinfo/api/infoSearch/experience, method=POST, responseTime=324, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=200}]
+2026-12-17 00:53:28.500 INFO  [PERFORMANCE] [PERFORMANCE_ISSUE] Performance metric: api_response_time = 324 [correlationId=809389bd-0e71-4d41-ae60-dedc0cf09b27] [ip=0:0:0:0:0:0:0:1] [context={endpoint=/hrm/empinfo/api/infoSearch/experience, metricName=api_response_time, method=POST, metricValue=324, statusCode=200}]
+2026-12-17 00:53:34.698 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - criteria=HrInfoSearchCriteriaDto(keyword=, deptNo=null, includeSubDept=false, joinDateFrom=, joinDateTo=, postFamilies=[], gradeNos=[], mainBusinesses=[], empTypeCodes=[], empOffices=[], periodFrom=, periodTo=, companyName=, qualName=, qualLevel=)
+2026-12-17 00:53:34.860 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - 725 dòng
+2026-12-17 00:53:34.866 INFO  [c.a.s.s.s.i.LoggingServiceImpl] [SYSTEM_EVENT] API POST /hrm/empinfo/api/infoSearch/experience returned 200 in 183ms [correlationId=9eca2786-4d46-4509-9a0c-702daebeafc8] [ip=0:0:0:0:0:0:0:1] [context={duration=183, referer=http://localhost:8099/experience-search, endpoint=/hrm/empinfo/api/infoSearch/experience, method=POST, responseTime=183, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=200}]
+2026-12-17 00:53:34.866 INFO  [PERFORMANCE] [PERFORMANCE_ISSUE] Performance metric: api_response_time = 183 [correlationId=9eca2786-4d46-4509-9a0c-702daebeafc8] [ip=0:0:0:0:0:0:0:1] [context={endpoint=/hrm/empinfo/api/infoSearch/experience, metricName=api_response_time, method=POST, metricValue=183, statusCode=200}]
+2026-12-17 00:53:38.904 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - criteria=HrInfoSearchCriteriaDto(keyword=, deptNo=null, includeSubDept=false, joinDateFrom=, joinDateTo=, postFamilies=[], gradeNos=[], mainBusinesses=[], empTypeCodes=[], empOffices=[], periodFrom=, periodTo=, companyName=, qualName=, qualLevel=)
+2026-12-17 00:53:39.068 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - 725 dòng
+2026-12-17 00:53:39.074 INFO  [c.a.s.s.s.i.LoggingServiceImpl] [SYSTEM_EVENT] API POST /hrm/empinfo/api/infoSearch/experience returned 200 in 184ms [correlationId=d58d44d7-32f2-4711-9fde-8a690048d2dc] [ip=0:0:0:0:0:0:0:1] [context={duration=184, referer=http://localhost:8099/experience-search, endpoint=/hrm/empinfo/api/infoSearch/experience, method=POST, responseTime=184, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=200}]
+2026-12-17 00:53:39.074 INFO  [PERFORMANCE] [PERFORMANCE_ISSUE] Performance metric: api_response_time = 184 [correlationId=d58d44d7-32f2-4711-9fde-8a690048d2dc] [ip=0:0:0:0:0:0:0:1] [context={endpoint=/hrm/empinfo/api/infoSearch/experience, metricName=api_response_time, method=POST, metricValue=184, statusCode=200}]
+2026-12-17 00:55:10.235 INFO  [c.a.s.s.s.i.HrAuthenticationServiceImpl] Successful login for user=admin from IP=0:0:0:0:0:0:0:1
+2026-12-17 00:56:06.097 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] retireSearch - criteria=HrInfoSearchCriteriaDto(keyword=, deptNo=null, includeSubDept=false, joinDateFrom=, joinDateTo=, postFamilies=[], gradeNos=[], mainBusinesses=[], empTypeCodes=[], empOffices=[], periodFrom=, periodTo=, companyName=, qualName=, qualLevel=)
+2026-12-17 00:56:07.468 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] retireSearch - 5580 dòng
+2026-12-17 00:56:07.503 INFO  [c.a.s.s.s.i.LoggingServiceImpl] [SYSTEM_EVENT] API POST /hrm/empinfo/api/infoSearch/retire returned 200 in 1421ms [correlationId=188e1a2d-38c9-449d-9b56-a7d56cd5e3e3] [ip=0:0:0:0:0:0:0:1] [context={duration=1421, referer=http://localhost:8099/retire-search, endpoint=/hrm/empinfo/api/infoSearch/retire, method=POST, responseTime=1421, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=200}]
+2026-12-17 00:56:07.503 INFO  [PERFORMANCE] [PERFORMANCE_ISSUE] Performance metric: api_response_time = 1421 [correlationId=188e1a2d-38c9-449d-9b56-a7d56cd5e3e3] [ip=0:0:0:0:0:0:0:1] [context={endpoint=/hrm/empinfo/api/infoSearch/retire, metricName=api_response_time, method=POST, metricValue=1421, statusCode=200}]
+2026-12-17 00:56:13.797 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] gradeSearch - criteria=HrInfoSearchCriteriaDto(keyword=, deptNo=null, includeSubDept=false, joinDateFrom=, joinDateTo=, postFamilies=[], gradeNos=[], mainBusinesses=[], empTypeCodes=[], empOffices=[], periodFrom=, periodTo=, companyName=, qualName=, qualLevel=)
+2026-12-17 00:56:15.051 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] gradeSearch - 6671 dòng
+2026-12-17 00:56:15.087 INFO  [c.a.s.s.s.i.LoggingServiceImpl] [SYSTEM_EVENT] API POST /hrm/empinfo/api/infoSearch/grade returned 200 in 1305ms [correlationId=3b863e4b-0d64-4ea2-9e4a-7e7a93845b30] [ip=0:0:0:0:0:0:0:1] [context={duration=1305, referer=http://localhost:8099/grade-search, endpoint=/hrm/empinfo/api/infoSearch/grade, method=POST, responseTime=1305, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=200}]
+2026-12-17 00:56:15.087 INFO  [PERFORMANCE] [PERFORMANCE_ISSUE] Performance metric: api_response_time = 1305 [correlationId=3b863e4b-0d64-4ea2-9e4a-7e7a93845b30] [ip=0:0:0:0:0:0:0:1] [context={endpoint=/hrm/empinfo/api/infoSearch/grade, metricName=api_response_time, method=POST, metricValue=1305, statusCode=200}]
+2026-12-17 00:56:25.941 INFO  [c.a.h.e.s.i.HrComplianceServiceImpl] searchCompliance - keyword=, content=, year=
+2026-12-17 00:56:25.975 ERROR [c.a.config.SqlOnlyInterceptor] SQL Failed  | mapper=com.ait.hrm.empinfo.mapper.HrComplianceMapper.searchCompliance | caller=com.ait.hrm.empinfo.service.impl.HrComplianceServiceImpl.searchCompliance(HrComplianceServiceImpl.java:28) | took=34 ms | error=null
+Caused by: oracle.jdbc.OracleDatabaseException: ORA-00942: table or view does not exist
+
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:723)
+Caused by: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:715)
+java.lang.reflect.InvocationTargetException
+	at at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:118)
+2026-12-17 00:56:26.132 ERROR [c.a.h.e.s.i.HrComplianceServiceImpl] Lỗi searchCompliance: 
+### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+### The error may exist in file [D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes\com\ait\mapper\HrComplianceMapper.xml]
+### The error may involve defaultParameterMap
+### The error occurred while setting parameters
+### SQL: SELECT C.COMPLIANCE_NO,                C.PERSON_ID,                C.COMPLIANCE_CONTENT,                C.SIGNED_DATE,                C.REMARKS,                H.EMPID,                H.LOCAL_NAME,                GET_DEPT_NAME(H.DEPTNO, ?)          AS DEPT_NAME,                GET_GLOBAL_NAME(H.POST_GRADE_NO, ?) AS POST_GRADE_NAME           FROM HR_COMPLIANCE C, HR_EMPLOYEE H          WHERE H.PERSON_ID = C.PERSON_ID            AND H.CPNY_ID = ?            AND C.ACTIVITY = 1            AND H.EMPID NOT LIKE '111111%'                                         ORDER BY C.SIGNED_DATE DESC, C.COMPLIANCE_NO DESC
+### Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+; bad SQL grammar []
+Caused by: oracle.jdbc.OracleDatabaseException: ORA-00942: table or view does not exist
+
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:723)
+Caused by: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:715)
+org.springframework.jdbc.BadSqlGrammarException: 
+### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+### The error may exist in file [D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes\com\ait\mapper\HrComplianceMapper.xml]
+### The error may involve defaultParameterMap
+### The error occurred while setting parameters
+### SQL: SELECT C.COMPLIANCE_NO,                C.PERSON_ID,                C.COMPLIANCE_CONTENT,                C.SIGNED_DATE,                C.REMARKS,                H.EMPID,                H.LOCAL_NAME,                GET_DEPT_NAME(H.DEPTNO, ?)          AS DEPT_NAME,                GET_GLOBAL_NAME(H.POST_GRADE_NO, ?) AS POST_GRADE_NAME           FROM HR_COMPLIANCE C, HR_EMPLOYEE H          WHERE H.PERSON_ID = C.PERSON_ID            AND H.CPNY_ID = ?            AND C.ACTIVITY = 1            AND H.EMPID NOT LIKE '111111%'                                         ORDER BY C.SIGNED_DATE DESC, C.COMPLIANCE_NO DESC
+### Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+; bad SQL grammar []
+	at at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:246)
+2026-12-17 00:56:26.147 ERROR [c.a.c.GlobalApiExceptionHandler] Unhandled exception for uri=/hrm/empinfo/api/compliance
+Caused by: oracle.jdbc.OracleDatabaseException: ORA-00942: table or view does not exist
+
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:723)
+Caused by: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:715)
+org.springframework.jdbc.BadSqlGrammarException: 
+### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+### The error may exist in file [D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes\com\ait\mapper\HrComplianceMapper.xml]
+### The error may involve defaultParameterMap
+### The error occurred while setting parameters
+### SQL: SELECT C.COMPLIANCE_NO,                C.PERSON_ID,                C.COMPLIANCE_CONTENT,                C.SIGNED_DATE,                C.REMARKS,                H.EMPID,                H.LOCAL_NAME,                GET_DEPT_NAME(H.DEPTNO, ?)          AS DEPT_NAME,                GET_GLOBAL_NAME(H.POST_GRADE_NO, ?) AS POST_GRADE_NAME           FROM HR_COMPLIANCE C, HR_EMPLOYEE H          WHERE H.PERSON_ID = C.PERSON_ID            AND H.CPNY_ID = ?            AND C.ACTIVITY = 1            AND H.EMPID NOT LIKE '111111%'                                         ORDER BY C.SIGNED_DATE DESC, C.COMPLIANCE_NO DESC
+### Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+; bad SQL grammar []
+	at at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:246)
+2026-12-17 00:56:26.151 WARN  [o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver] Resolved [org.springframework.jdbc.BadSqlGrammarException: <EOL><EOL>### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist<EOL><EOL><EOL>https://docs.oracle.com/error-help/db/ora-00942/<EOL><EOL>### The error may exist in file [D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes\com\ait\mapper\HrComplianceMapper.xml]<EOL><EOL>### The error may involve defaultParameterMap<EOL><EOL>### The error occurred while setting parameters<EOL><EOL>### SQL: SELECT C.COMPLIANCE_NO,                C.PERSON_ID,                C.COMPLIANCE_CONTENT,                C.SIGNED_DATE,                C.REMARKS,                H.EMPID,                H.LOCAL_NAME,                GET_DEPT_NAME(H.DEPTNO, ?)          AS DEPT_NAME,                GET_GLOBAL_NAME(H.POST_GRADE_NO, ?) AS POST_GRADE_NAME           FROM HR_COMPLIANCE C, HR_EMPLOYEE H          WHERE H.PERSON_ID = C.PERSON_ID            AND H.CPNY_ID = ?            AND C.ACTIVITY = 1            AND H.EMPID NOT LIKE '111111%'                                         ORDER BY C.SIGNED_DATE DESC, C.COMPLIANCE_NO DESC<EOL><EOL>### Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist<EOL><EOL><EOL>https://docs.oracle.com/error-help/db/ora-00942/<EOL>; bad SQL grammar []]
+2026-12-17 00:56:26.151 INFO  [c.a.s.s.s.i.LoggingServiceImpl] [API_ERROR] API GET /hrm/empinfo/api/compliance returned 500 in 226ms [correlationId=db87c153-79dc-49cb-9b23-934224da2191] [ip=0:0:0:0:0:0:0:1] [context={duration=226, referer=http://localhost:8099/compliance-info, endpoint=/hrm/empinfo/api/compliance, method=GET, responseTime=226, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=500}]
+2026-12-17 00:56:26.151 INFO  [PERFORMANCE] [PERFORMANCE_ISSUE] Performance metric: api_response_time = 226 [correlationId=db87c153-79dc-49cb-9b23-934224da2191] [ip=0:0:0:0:0:0:0:1] [context={endpoint=/hrm/empinfo/api/compliance, metricName=api_response_time, method=GET, metricValue=226, statusCode=500}]
+2026-12-17 00:56:26.153 ERROR [c.a.s.s.s.i.LoggingServiceImpl] [API_ERROR] HTTP 500 error for GET /hrm/empinfo/api/compliance [correlationId=db87c153-79dc-49cb-9b23-934224da2191] [ip=0:0:0:0:0:0:0:1] [context={duration=226, referer=http://localhost:8099/compliance-info, endpoint=/hrm/empinfo/api/compliance, method=GET, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=500}]
+2026-12-17 00:56:32.266 INFO  [c.a.h.e.s.i.HrComplianceServiceImpl] searchCompliance - keyword=, content=, year=
+2026-12-17 00:56:32.295 ERROR [c.a.config.SqlOnlyInterceptor] SQL Failed  | mapper=com.ait.hrm.empinfo.mapper.HrComplianceMapper.searchCompliance | caller=com.ait.hrm.empinfo.service.impl.HrComplianceServiceImpl.searchCompliance(HrComplianceServiceImpl.java:28) | took=28 ms | error=null
+Caused by: oracle.jdbc.OracleDatabaseException: ORA-00942: table or view does not exist
+
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:723)
+Caused by: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:715)
+java.lang.reflect.InvocationTargetException
+	at at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:118)
+2026-12-17 00:56:32.296 ERROR [c.a.h.e.s.i.HrComplianceServiceImpl] Lỗi searchCompliance: 
+### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+### The error may exist in file [D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes\com\ait\mapper\HrComplianceMapper.xml]
+### The error may involve defaultParameterMap
+### The error occurred while setting parameters
+### SQL: SELECT C.COMPLIANCE_NO,                C.PERSON_ID,                C.COMPLIANCE_CONTENT,                C.SIGNED_DATE,                C.REMARKS,                H.EMPID,                H.LOCAL_NAME,                GET_DEPT_NAME(H.DEPTNO, ?)          AS DEPT_NAME,                GET_GLOBAL_NAME(H.POST_GRADE_NO, ?) AS POST_GRADE_NAME           FROM HR_COMPLIANCE C, HR_EMPLOYEE H          WHERE H.PERSON_ID = C.PERSON_ID            AND H.CPNY_ID = ?            AND C.ACTIVITY = 1            AND H.EMPID NOT LIKE '111111%'                                         ORDER BY C.SIGNED_DATE DESC, C.COMPLIANCE_NO DESC
+### Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+; bad SQL grammar []
+Caused by: oracle.jdbc.OracleDatabaseException: ORA-00942: table or view does not exist
+
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:723)
+Caused by: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:715)
+org.springframework.jdbc.BadSqlGrammarException: 
+### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+### The error may exist in file [D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes\com\ait\mapper\HrComplianceMapper.xml]
+### The error may involve defaultParameterMap
+### The error occurred while setting parameters
+### SQL: SELECT C.COMPLIANCE_NO,                C.PERSON_ID,                C.COMPLIANCE_CONTENT,                C.SIGNED_DATE,                C.REMARKS,                H.EMPID,                H.LOCAL_NAME,                GET_DEPT_NAME(H.DEPTNO, ?)          AS DEPT_NAME,                GET_GLOBAL_NAME(H.POST_GRADE_NO, ?) AS POST_GRADE_NAME           FROM HR_COMPLIANCE C, HR_EMPLOYEE H          WHERE H.PERSON_ID = C.PERSON_ID            AND H.CPNY_ID = ?            AND C.ACTIVITY = 1            AND H.EMPID NOT LIKE '111111%'                                         ORDER BY C.SIGNED_DATE DESC, C.COMPLIANCE_NO DESC
+### Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+; bad SQL grammar []
+	at at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:246)
+2026-12-17 00:56:32.312 ERROR [c.a.c.GlobalApiExceptionHandler] Unhandled exception for uri=/hrm/empinfo/api/compliance
+Caused by: oracle.jdbc.OracleDatabaseException: ORA-00942: table or view does not exist
+
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:723)
+Caused by: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:715)
+org.springframework.jdbc.BadSqlGrammarException: 
+### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+### The error may exist in file [D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes\com\ait\mapper\HrComplianceMapper.xml]
+### The error may involve defaultParameterMap
+### The error occurred while setting parameters
+### SQL: SELECT C.COMPLIANCE_NO,                C.PERSON_ID,                C.COMPLIANCE_CONTENT,                C.SIGNED_DATE,                C.REMARKS,                H.EMPID,                H.LOCAL_NAME,                GET_DEPT_NAME(H.DEPTNO, ?)          AS DEPT_NAME,                GET_GLOBAL_NAME(H.POST_GRADE_NO, ?) AS POST_GRADE_NAME           FROM HR_COMPLIANCE C, HR_EMPLOYEE H          WHERE H.PERSON_ID = C.PERSON_ID            AND H.CPNY_ID = ?            AND C.ACTIVITY = 1            AND H.EMPID NOT LIKE '111111%'                                         ORDER BY C.SIGNED_DATE DESC, C.COMPLIANCE_NO DESC
+### Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+; bad SQL grammar []
+	at at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:246)
+2026-12-17 00:56:32.313 WARN  [o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver] Resolved [org.springframework.jdbc.BadSqlGrammarException: <EOL><EOL>### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist<EOL><EOL><EOL>https://docs.oracle.com/error-help/db/ora-00942/<EOL><EOL>### The error may exist in file [D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes\com\ait\mapper\HrComplianceMapper.xml]<EOL><EOL>### The error may involve defaultParameterMap<EOL><EOL>### The error occurred while setting parameters<EOL><EOL>### SQL: SELECT C.COMPLIANCE_NO,                C.PERSON_ID,                C.COMPLIANCE_CONTENT,                C.SIGNED_DATE,                C.REMARKS,                H.EMPID,                H.LOCAL_NAME,                GET_DEPT_NAME(H.DEPTNO, ?)          AS DEPT_NAME,                GET_GLOBAL_NAME(H.POST_GRADE_NO, ?) AS POST_GRADE_NAME           FROM HR_COMPLIANCE C, HR_EMPLOYEE H          WHERE H.PERSON_ID = C.PERSON_ID            AND H.CPNY_ID = ?            AND C.ACTIVITY = 1            AND H.EMPID NOT LIKE '111111%'                                         ORDER BY C.SIGNED_DATE DESC, C.COMPLIANCE_NO DESC<EOL><EOL>### Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist<EOL><EOL><EOL>https://docs.oracle.com/error-help/db/ora-00942/<EOL>; bad SQL grammar []]
+2026-12-17 00:56:32.313 INFO  [c.a.s.s.s.i.LoggingServiceImpl] [API_ERROR] API GET /hrm/empinfo/api/compliance returned 500 in 61ms [correlationId=b410212b-fcb7-4301-b057-ea65d9b76d76] [ip=0:0:0:0:0:0:0:1] [context={duration=61, referer=http://localhost:8099/compliance-info, endpoint=/hrm/empinfo/api/compliance, method=GET, responseTime=61, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=500}]
+2026-12-17 00:56:32.313 INFO  [PERFORMANCE] [PERFORMANCE_ISSUE] Performance metric: api_response_time = 61 [correlationId=b410212b-fcb7-4301-b057-ea65d9b76d76] [ip=0:0:0:0:0:0:0:1] [context={endpoint=/hrm/empinfo/api/compliance, metricName=api_response_time, method=GET, metricValue=61, statusCode=500}]
+2026-12-17 00:56:32.313 ERROR [c.a.s.s.s.i.LoggingServiceImpl] [API_ERROR] HTTP 500 error for GET /hrm/empinfo/api/compliance [correlationId=b410212b-fcb7-4301-b057-ea65d9b76d76] [ip=0:0:0:0:0:0:0:1] [context={duration=61, referer=http://localhost:8099/compliance-info, endpoint=/hrm/empinfo/api/compliance, method=GET, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=500}]
+2026-12-17 00:56:36.403 INFO  [c.a.h.e.s.i.HrComplianceServiceImpl] searchCompliance - keyword=, content=, year=
+2026-12-17 00:56:36.432 ERROR [c.a.config.SqlOnlyInterceptor] SQL Failed  | mapper=com.ait.hrm.empinfo.mapper.HrComplianceMapper.searchCompliance | caller=com.ait.hrm.empinfo.service.impl.HrComplianceServiceImpl.searchCompliance(HrComplianceServiceImpl.java:28) | took=29 ms | error=null
+Caused by: oracle.jdbc.OracleDatabaseException: ORA-00942: table or view does not exist
+
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:723)
+Caused by: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:715)
+java.lang.reflect.InvocationTargetException
+	at at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:118)
+2026-12-17 00:56:36.432 ERROR [c.a.h.e.s.i.HrComplianceServiceImpl] Lỗi searchCompliance: 
+### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+### The error may exist in file [D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes\com\ait\mapper\HrComplianceMapper.xml]
+### The error may involve defaultParameterMap
+### The error occurred while setting parameters
+### SQL: SELECT C.COMPLIANCE_NO,                C.PERSON_ID,                C.COMPLIANCE_CONTENT,                C.SIGNED_DATE,                C.REMARKS,                H.EMPID,                H.LOCAL_NAME,                GET_DEPT_NAME(H.DEPTNO, ?)          AS DEPT_NAME,                GET_GLOBAL_NAME(H.POST_GRADE_NO, ?) AS POST_GRADE_NAME           FROM HR_COMPLIANCE C, HR_EMPLOYEE H          WHERE H.PERSON_ID = C.PERSON_ID            AND H.CPNY_ID = ?            AND C.ACTIVITY = 1            AND H.EMPID NOT LIKE '111111%'                                         ORDER BY C.SIGNED_DATE DESC, C.COMPLIANCE_NO DESC
+### Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+; bad SQL grammar []
+Caused by: oracle.jdbc.OracleDatabaseException: ORA-00942: table or view does not exist
+
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:723)
+Caused by: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:715)
+org.springframework.jdbc.BadSqlGrammarException: 
+### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+### The error may exist in file [D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes\com\ait\mapper\HrComplianceMapper.xml]
+### The error may involve defaultParameterMap
+### The error occurred while setting parameters
+### SQL: SELECT C.COMPLIANCE_NO,                C.PERSON_ID,                C.COMPLIANCE_CONTENT,                C.SIGNED_DATE,                C.REMARKS,                H.EMPID,                H.LOCAL_NAME,                GET_DEPT_NAME(H.DEPTNO, ?)          AS DEPT_NAME,                GET_GLOBAL_NAME(H.POST_GRADE_NO, ?) AS POST_GRADE_NAME           FROM HR_COMPLIANCE C, HR_EMPLOYEE H          WHERE H.PERSON_ID = C.PERSON_ID            AND H.CPNY_ID = ?            AND C.ACTIVITY = 1            AND H.EMPID NOT LIKE '111111%'                                         ORDER BY C.SIGNED_DATE DESC, C.COMPLIANCE_NO DESC
+### Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+; bad SQL grammar []
+	at at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:246)
+2026-12-17 00:56:36.445 ERROR [c.a.c.GlobalApiExceptionHandler] Unhandled exception for uri=/hrm/empinfo/api/compliance
+Caused by: oracle.jdbc.OracleDatabaseException: ORA-00942: table or view does not exist
+
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:723)
+Caused by: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+	at at oracle.jdbc.driver.T4CTTIoer11.processError(T4CTTIoer11.java:715)
+org.springframework.jdbc.BadSqlGrammarException: 
+### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+### The error may exist in file [D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes\com\ait\mapper\HrComplianceMapper.xml]
+### The error may involve defaultParameterMap
+### The error occurred while setting parameters
+### SQL: SELECT C.COMPLIANCE_NO,                C.PERSON_ID,                C.COMPLIANCE_CONTENT,                C.SIGNED_DATE,                C.REMARKS,                H.EMPID,                H.LOCAL_NAME,                GET_DEPT_NAME(H.DEPTNO, ?)          AS DEPT_NAME,                GET_GLOBAL_NAME(H.POST_GRADE_NO, ?) AS POST_GRADE_NAME           FROM HR_COMPLIANCE C, HR_EMPLOYEE H          WHERE H.PERSON_ID = C.PERSON_ID            AND H.CPNY_ID = ?            AND C.ACTIVITY = 1            AND H.EMPID NOT LIKE '111111%'                                         ORDER BY C.SIGNED_DATE DESC, C.COMPLIANCE_NO DESC
+### Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+
+https://docs.oracle.com/error-help/db/ora-00942/
+; bad SQL grammar []
+	at at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:246)
+2026-12-17 00:56:36.447 WARN  [o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver] Resolved [org.springframework.jdbc.BadSqlGrammarException: <EOL><EOL>### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist<EOL><EOL><EOL>https://docs.oracle.com/error-help/db/ora-00942/<EOL><EOL>### The error may exist in file [D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes\com\ait\mapper\HrComplianceMapper.xml]<EOL><EOL>### The error may involve defaultParameterMap<EOL><EOL>### The error occurred while setting parameters<EOL><EOL>### SQL: SELECT C.COMPLIANCE_NO,                C.PERSON_ID,                C.COMPLIANCE_CONTENT,                C.SIGNED_DATE,                C.REMARKS,                H.EMPID,                H.LOCAL_NAME,                GET_DEPT_NAME(H.DEPTNO, ?)          AS DEPT_NAME,                GET_GLOBAL_NAME(H.POST_GRADE_NO, ?) AS POST_GRADE_NAME           FROM HR_COMPLIANCE C, HR_EMPLOYEE H          WHERE H.PERSON_ID = C.PERSON_ID            AND H.CPNY_ID = ?            AND C.ACTIVITY = 1            AND H.EMPID NOT LIKE '111111%'                                         ORDER BY C.SIGNED_DATE DESC, C.COMPLIANCE_NO DESC<EOL><EOL>### Cause: java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist<EOL><EOL><EOL>https://docs.oracle.com/error-help/db/ora-00942/<EOL>; bad SQL grammar []]
+2026-12-17 00:56:36.447 INFO  [c.a.s.s.s.i.LoggingServiceImpl] [API_ERROR] API GET /hrm/empinfo/api/compliance returned 500 in 58ms [correlationId=2e2a9429-f716-4e95-857d-d182f5a84d95] [ip=0:0:0:0:0:0:0:1] [context={duration=58, referer=http://localhost:8099/compliance-info, endpoint=/hrm/empinfo/api/compliance, method=GET, responseTime=58, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=500}]
+2026-12-17 00:56:36.447 INFO  [PERFORMANCE] [PERFORMANCE_ISSUE] Performance metric: api_response_time = 58 [correlationId=2e2a9429-f716-4e95-857d-d182f5a84d95] [ip=0:0:0:0:0:0:0:1] [context={endpoint=/hrm/empinfo/api/compliance, metricName=api_response_time, method=GET, metricValue=58, statusCode=500}]
+2026-12-17 00:56:36.447 ERROR [c.a.s.s.s.i.LoggingServiceImpl] [API_ERROR] HTTP 500 error for GET /hrm/empinfo/api/compliance [correlationId=2e2a9429-f716-4e95-857d-d182f5a84d95] [ip=0:0:0:0:0:0:0:1] [context={duration=58, referer=http://localhost:8099/compliance-info, endpoint=/hrm/empinfo/api/compliance, method=GET, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=500}]
+2026-12-17 00:57:59.879 INFO  [o.h.v.internal.util.Version] HV000001: Hibernate Validator 8.0.3.Final
+2026-12-17 00:57:59.922 INFO  [com.ait.Hr11Application] Starting Hr11Application using Java 21.0.10 with PID 34504 (D:\Java\WorkSpace\New_HR\HVV-VHR\src\main\webapp\WEB-INF\classes started by Admin in D:\Java\WorkSpace\New_HR\HVV-VHR)
+2026-12-17 00:57:59.923 INFO  [com.ait.Hr11Application] No active profile set, falling back to 1 default profile: "default"
+2026-12-17 00:57:59.964 INFO  [c.a.s.a.s.DbAppConfigEnvironmentPostProcessor] [AppConfig] app.config.db.enabled=false - bỏ qua nạp cấu hình từ SY_APP_CONFIG
+2026-12-17 00:58:02.368 INFO  [o.a.c.http11.Http11NioProtocol] Initializing ProtocolHandler ["http-nio-8099"]
+2026-12-17 00:58:02.371 INFO  [o.a.c.core.StandardService] Starting service [Tomcat]
+2026-12-17 00:58:02.371 INFO  [o.a.c.core.StandardEngine] Starting Servlet engine: [Apache Tomcat/10.1.44]
+2026-12-17 00:58:02.565 INFO  [o.a.c.c.C.[.[localhost].[/]] Initializing Spring embedded WebApplicationContext
+2026-12-17 00:58:05.210 INFO  [c.a.c.s.i.CleverseApprovalServiceImpl] [Cleverse] Registered Axis socketSecureFactory: com.ait.cleverse.util.TLS12SocketFactory
+2026-12-17 00:58:06.619 INFO  [c.a.m.n.push.FcmPushClient] [FCM] Push notification đang tắt (mobile.fcm.enabled=false) - chỉ lưu thông báo trong app
+2026-12-17 00:58:06.665 WARN  [c.a.mobile.security.JwtService] mobile.jwt.secret chưa cấu hình hoặc ngắn hơn 32 ký tự - dùng key ngẫu nhiên, toàn bộ token mobile sẽ mất hiệu lực khi restart. Hãy đặt biến môi trường MOBILE_JWT_SECRET.
+2026-12-17 00:58:08.211 WARN  [o.s.b.a.s.s.UserDetailsServiceAutoConfiguration] 
+
+Using generated security password: c081213d-88e0-4c26-9773-c666e2c0555b
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-17 00:58:08.727 INFO  [o.a.c.http11.Http11NioProtocol] Starting ProtocolHandler ["http-nio-8099"]
+2026-12-17 00:58:08.760 INFO  [com.ait.Hr11Application] Started Hr11Application in 9.423 seconds (process running for 10.196)
+2026-12-17 00:58:08.765 INFO  [c.ait.config.MonitoringConfig] Metrics cleanup completed at 1797443888765
+2026-12-17 00:58:11.336 INFO  [o.a.c.c.C.[.[localhost].[/]] Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-17 00:58:13.635 INFO  [c.a.s.s.s.i.HrAuthenticationServiceImpl] Successful login for user=admin from IP=0:0:0:0:0:0:0:1
+2026-12-17 00:58:17.859 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - criteria=HrInfoSearchCriteriaDto(keyword=null, deptNo=null, includeSubDept=null, joinDateFrom=null, joinDateTo=null, postFamilies=null, gradeNos=null, mainBusinesses=null, empTypeCodes=null, empOffices=null, periodFrom=null, periodTo=null, companyName=null, qualName=null, qualLevel=null)
+2026-12-17 00:58:18.025 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - 725 dòng
+2026-12-17 00:58:18.058 INFO  [c.a.s.s.s.i.LoggingServiceImpl] [SYSTEM_EVENT] API POST /hrm/empinfo/api/infoSearch/experience returned 200 in 220ms [correlationId=c76186e3-936c-4e70-984e-26038931deaf] [ip=0:0:0:0:0:0:0:1] [context={duration=220, referer=http://localhost:8099/dashboard, endpoint=/hrm/empinfo/api/infoSearch/experience, method=POST, responseTime=220, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=200}]
+2026-12-17 00:58:18.058 INFO  [PERFORMANCE] [PERFORMANCE_ISSUE] Performance metric: api_response_time = 220 [correlationId=c76186e3-936c-4e70-984e-26038931deaf] [ip=0:0:0:0:0:0:0:1] [context={endpoint=/hrm/empinfo/api/infoSearch/experience, metricName=api_response_time, method=POST, metricValue=220, statusCode=200}]
+2026-12-17 00:58:18.069 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - criteria=HrInfoSearchCriteriaDto(keyword=null, deptNo=null, includeSubDept=null, joinDateFrom=null, joinDateTo=null, postFamilies=null, gradeNos=null, mainBusinesses=null, empTypeCodes=null, empOffices=null, periodFrom=01/01/2015, periodTo=null, companyName=null, qualName=null, qualLevel=null)
+2026-12-17 00:58:18.182 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - 431 dòng
+2026-12-17 00:58:18.187 INFO  [c.a.s.s.s.i.LoggingServiceImpl] [SYSTEM_EVENT] API POST /hrm/empinfo/api/infoSearch/experience returned 200 in 119ms [correlationId=e9861eeb-c953-4340-b73f-6aeeeb73c03d] [ip=0:0:0:0:0:0:0:1] [context={duration=119, referer=http://localhost:8099/dashboard, endpoint=/hrm/empinfo/api/infoSearch/experience, method=POST, responseTime=119, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=200}]
+2026-12-17 00:58:18.187 INFO  [PERFORMANCE] [PERFORMANCE_ISSUE] Performance metric: api_response_time = 119 [correlationId=e9861eeb-c953-4340-b73f-6aeeeb73c03d] [ip=0:0:0:0:0:0:0:1] [context={endpoint=/hrm/empinfo/api/infoSearch/experience, metricName=api_response_time, method=POST, metricValue=119, statusCode=200}]
+2026-12-17 00:58:18.193 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - criteria=HrInfoSearchCriteriaDto(keyword=null, deptNo=null, includeSubDept=null, joinDateFrom=null, joinDateTo=null, postFamilies=null, gradeNos=null, mainBusinesses=null, empTypeCodes=null, empOffices=null, periodFrom=01/01/2015, periodTo=31/12/2016, companyName=null, qualName=null, qualLevel=null)
+2026-12-17 00:58:18.242 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - 21 dòng
+2026-12-17 00:58:18.244 INFO  [c.a.s.s.s.i.LoggingServiceImpl] [SYSTEM_EVENT] API POST /hrm/empinfo/api/infoSearch/experience returned 200 in 52ms [correlationId=f7a6fd40-3244-48d4-b12c-058800f74031] [ip=0:0:0:0:0:0:0:1] [context={duration=52, referer=http://localhost:8099/dashboard, endpoint=/hrm/empinfo/api/infoSearch/experience, method=POST, responseTime=52, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=200}]
+2026-12-17 00:58:18.244 INFO  [PERFORMANCE] [PERFORMANCE_ISSUE] Performance metric: api_response_time = 52 [correlationId=f7a6fd40-3244-48d4-b12c-058800f74031] [ip=0:0:0:0:0:0:0:1] [context={endpoint=/hrm/empinfo/api/infoSearch/experience, metricName=api_response_time, method=POST, metricValue=52, statusCode=200}]
+2026-12-17 00:58:18.250 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - criteria=HrInfoSearchCriteriaDto(keyword=43170001, deptNo=null, includeSubDept=null, joinDateFrom=null, joinDateTo=null, postFamilies=null, gradeNos=null, mainBusinesses=null, empTypeCodes=null, empOffices=null, periodFrom=null, periodTo=null, companyName=null, qualName=null, qualLevel=null)
+2026-12-17 00:58:18.465 INFO  [c.a.h.e.s.i.HrInfoSearchServiceImpl] experienceSearch - 3 dòng
+2026-12-17 00:58:18.467 INFO  [c.a.s.s.s.i.LoggingServiceImpl] [SYSTEM_EVENT] API POST /hrm/empinfo/api/infoSearch/experience returned 200 in 217ms [correlationId=2f1bfa6a-7490-4784-b934-3be0006d9c63] [ip=0:0:0:0:0:0:0:1] [context={duration=217, referer=http://localhost:8099/dashboard, endpoint=/hrm/empinfo/api/infoSearch/experience, method=POST, responseTime=217, userAgent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36, statusCode=200}]
+2026-12-17 00:58:18.467 INFO  [PERFORMANCE] [PERFORMANCE_ISSUE] Performance metric: api_response_time = 217 [correlationId=2f1bfa6a-7490-4784-b934-3be0006d9c63] [ip=0:0:0:0:0:0:0:1] [context={endpoint=/hrm/empinfo/api/infoSearch/experience, metricName=api_response_time, method=POST, metricValue=217, statusCode=200}]

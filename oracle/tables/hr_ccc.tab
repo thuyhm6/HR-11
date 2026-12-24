@@ -1,0 +1,17 @@
+﻿create table HR_CCC
+(
+  no VARCHAR2(50),
+  a  VARCHAR2(100),
+  b  VARCHAR2(100),
+  c  VARCHAR2(100),
+  d  VARCHAR2(50),
+  e  VARCHAR2(50),
+  f  VARCHAR2(100),
+  g  VARCHAR2(100),
+  h  VARCHAR2(100),
+  i  VARCHAR2(100),
+  j  VARCHAR2(100),
+  k  VARCHAR2(100)
+)
+;
+

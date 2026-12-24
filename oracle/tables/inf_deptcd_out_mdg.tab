@@ -1,0 +1,70 @@
+﻿create table INF_DEPTCD_OUT_MDG
+(
+  deptcd      VARCHAR2(30) not null,
+  corpcd      CHAR(4) not null,
+  compcd      VARCHAR2(20) not null,
+  pdeptcd     VARCHAR2(30) not null,
+  cccd        VARCHAR2(32) not null,
+  bicd        VARCHAR2(20) not null,
+  dhempid     VARCHAR2(20) not null,
+  validfromdt VARCHAR2(20) not null,
+  validtodt   VARCHAR2(20),
+  deptposnm   VARCHAR2(50),
+  deptlevel   NUMBER(5),
+  wkcd        CHAR(1),
+  spras       CHAR(1),
+  deptnm      VARCHAR2(256),
+  del_cd      VARCHAR2(1),
+  insert_uid  VARCHAR2(50),
+  insert_dt   DATE,
+  update_uid  VARCHAR2(50),
+  update_dt   DATE,
+  eai_yn      VARCHAR2(1),
+  eai_msg     VARCHAR2(4000)
+)
+;
+comment on column INF_DEPTCD_OUT_MDG.deptcd
+  is '部门编号';
+comment on column INF_DEPTCD_OUT_MDG.corpcd
+  is '法人编号';
+comment on column INF_DEPTCD_OUT_MDG.compcd
+  is '公司编号';
+comment on column INF_DEPTCD_OUT_MDG.pdeptcd
+  is '父级部门编号';
+comment on column INF_DEPTCD_OUT_MDG.cccd
+  is 'costcenter编号';
+comment on column INF_DEPTCD_OUT_MDG.bicd
+  is '事业场编号';
+comment on column INF_DEPTCD_OUT_MDG.dhempid
+  is '部门长社号';
+comment on column INF_DEPTCD_OUT_MDG.validfromdt
+  is '开始日';
+comment on column INF_DEPTCD_OUT_MDG.validtodt
+  is '结束日';
+comment on column INF_DEPTCD_OUT_MDG.deptposnm
+  is '部门位置号码';
+comment on column INF_DEPTCD_OUT_MDG.deptlevel
+  is '部门等级';
+comment on column INF_DEPTCD_OUT_MDG.wkcd
+  is 'workcenter编号';
+comment on column INF_DEPTCD_OUT_MDG.spras
+  is '语言KEY';
+comment on column INF_DEPTCD_OUT_MDG.deptnm
+  is '部门名称';
+comment on column INF_DEPTCD_OUT_MDG.del_cd
+  is '处理状态';
+comment on column INF_DEPTCD_OUT_MDG.insert_uid
+  is '输入者';
+comment on column INF_DEPTCD_OUT_MDG.insert_dt
+  is '输入日';
+comment on column INF_DEPTCD_OUT_MDG.update_uid
+  is '修改者';
+comment on column INF_DEPTCD_OUT_MDG.update_dt
+  is '修改日';
+comment on column INF_DEPTCD_OUT_MDG.eai_yn
+  is 'EAI处理与否';
+comment on column INF_DEPTCD_OUT_MDG.eai_msg
+  is 'EAI错误信息';
+alter table INF_DEPTCD_OUT_MDG
+  add constraint PK_INF_DEPTCD_OUT_MDG primary key (DEPTCD, CORPCD, COMPCD, PDEPTCD, CCCD, BICD, DHEMPID, VALIDFROMDT);
+

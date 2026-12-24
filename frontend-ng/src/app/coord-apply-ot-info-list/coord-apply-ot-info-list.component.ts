@@ -22,7 +22,10 @@ import {
   ShiftOption,
 } from './coord-apply-ot-info-list.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới đã có sẵn trong message.properties (namespace "caoi" dùng riêng cho trang này,
  *  "cai"/"ex"/"common" dùng chung với các trang khác) - không cần thêm key mới. */
 const I18N_KEYS = [
@@ -52,7 +55,7 @@ const POST_FAMILY_PARENT_CODE = '14015812';
 @Component({
   selector: 'app-coord-apply-ot-info-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -108,7 +111,6 @@ export class CoordApplyOtInfoListComponent implements OnInit {
     this.api.getCodeList(POST_FAMILY_PARENT_CODE).subscribe((list) => this.postFamilyOptions.set(list ?? []));
     this.api.getShiftOptions().subscribe((list) => this.shiftOptions.set(list ?? []));
     this.api.getOtItemList().subscribe((list) => this.itemOptions.set(list ?? []));
-    this.search();
   }
 
   /** Mặc định Từ ngày = hôm qua, Đến ngày = hôm nay - đúng caoiInitDefaultDateRange() bản gốc. */
@@ -186,7 +188,7 @@ export class CoordApplyOtInfoListComponent implements OnInit {
       t('cai.col.duration', 'Thời lượng'), t('caoi.col.remark', 'Ghi chú'), t('cai.col.status', 'Trạng thái'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, r.postGradeName, r.shiftName, r.itemName, r.arDateStr,
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, r.postGradeName, r.shiftName, r.itemName, r.arDateStr,
       r.indoorTime, r.outdoorTime, r.fromDate, r.toTime,
       `${r.quantity || ''} ${r.unit || ''}`.trim(), r.remark, r.statusName,
     ]);

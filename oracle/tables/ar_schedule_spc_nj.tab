@@ -1,0 +1,23 @@
+﻿create table AR_SCHEDULE_SPC_NJ
+(
+  pk_no       NUMBER(10),
+  person_id   VARCHAR2(30) not null,
+  shift_no    VARCHAR2(30),
+  ar_date_str VARCHAR2(10) not null,
+  lock_yn     VARCHAR2(1),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER,
+  orderno     NUMBER,
+  add_flag    VARCHAR2(5),
+  updated_ip  VARCHAR2(100),
+  created_ip  VARCHAR2(100)
+)
+;
+create index AR_SCHE_LGECH_IDX1_NJ on AR_SCHEDULE_SPC_NJ (PERSON_ID, SHIFT_NO, AR_DATE_STR, LOCK_YN);
+create index AR_SCHE_LGECH_IDX2_NJ on AR_SCHEDULE_SPC_NJ (PERSON_ID, TO_DATE(AR_DATE_STR,'yyyy-mm-dd'), LOCK_YN);
+alter table AR_SCHEDULE_SPC_NJ
+  add constraint PK_AR_SCHEDULE_LGECH_NJ primary key (PERSON_ID, AR_DATE_STR);
+

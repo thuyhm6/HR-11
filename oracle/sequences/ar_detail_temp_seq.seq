@@ -1,0 +1,7 @@
+﻿create sequence AR_DETAIL_TEMP_SEQ
+minvalue 1
+maxvalue 999999999999999999999999999
+start with 720113310
+increment by 1
+nocache;
+

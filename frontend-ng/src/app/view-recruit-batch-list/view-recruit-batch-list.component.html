@@ -15,7 +15,7 @@
       <button nz-button (click)="downloadTemplate()">
         <i class="bx bx-download"></i> {{ 'ar.addempshift.title.downloadmodule' | translate:'Bản mẫu' }}
       </button>
-      <button *ngIf="readOnly()" nz-button (click)="search()">
+      <button *ngIf="readOnly()" nz-button (click)="onSearchClick()">
         <i class="bx bx-search"></i> {{ 'button.search' | translate:'Tra cứu' }}
       </button>
       <ng-container *ngIf="!readOnly()">
@@ -25,10 +25,14 @@
         <button nz-button (click)="addRow()">
           <i class="bx bx-plus"></i> {{ 'button.add' | translate:'Thêm mới' }}
         </button>
+        <button nz-button nzType="primary" [nzLoading]="saving()" (click)="saveAll()">
+          <i class="bx bx-save"></i> {{ 'button.sys.affirm.save' | translate:'Lưu' }}
+          <span *ngIf="dirtySeqs().size > 0" class="vrbl-dirty-count">({{ dirtySeqs().size }})</span>
+        </button>
         <button nz-button nzDanger [disabled]="checkedSeqs().size === 0" (click)="deleteSelected()">
           <i class="bx bx-trash"></i> {{ 'button.delete' | translate:'Xóa' }}
         </button>
-        <button nz-button (click)="exportExcel()">
+        <button nz-button [nzLoading]="exporting()" (click)="exportExcel()">
           <i class="bx bx-export"></i> {{ 'hrm.empinfo.EXPORT' | translate:'Xuất Excel' }}
         </button>
         <button nz-button [nzLoading]="importing()" (click)="openImportPicker()">
@@ -40,13 +44,14 @@
   </div>
 
   <div class="small fw-semibold mb-1">{{ 'common.total' | translate:'Tổng' }}: {{ totalRecords() }}</div>
+  <div *ngIf="deptTreeErrorMessage()" class="text-danger small mb-1">{{ deptTreeErrorMessage() }}</div>
 
-  <!-- ════ Bảng dữ liệu (click dòng để sửa - bản gốc sửa trực tiếp trên lưới) ════ -->
-  <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+  <!-- ════ Bảng dữ liệu: click dòng để sửa trực tiếp trên lưới (như bản gốc), bấm "Lưu" để lưu các dòng đã sửa ════ -->
+  <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
             [nzTotal]="totalRecords()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
             [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger
             (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
-            [nzScroll]="{ x: '4300px', y: 'calc(100vh - 300px)' }" nzSize="small" class="table-nowrap">
+            [nzScroll]="{ x: '5200px', y: 'calc(100vh - 300px)' }" nzSize="small" class="table-nowrap vrbl-table">
     <thead>
       <tr>
         <th class="text-center" nzLeft nzWidth="50px">No.</th>
@@ -54,86 +59,196 @@
           <label *ngIf="!readOnly()" nz-checkbox [ngModel]="allChecked" (ngModelChange)="toggleAllChecked($event)"></label>
           {{ 'hrm.empinfo.Already_processed' | translate:'Đã xử lý' }}
         </th>
-        <th class="text-center" nzLeft nzWidth="100px">{{ 'hrm.empinfo.empid' | translate:'Mã nhân viên' }}</th>
-        <th nzLeft nzWidth="160px">{{ 'hrm.recruitManage.YUENAN_NAME.Z' | translate:'Họ tên' }}</th>
-        <th nzWidth="150px">{{ 'hr.empinfo.english.name' | translate:'Tên tiếng Anh' }}</th>
-        <th class="text-center" nzWidth="100px">{{ 'hrm.empinfo.FAM_BORNDATE' | translate:'Ngày sinh' }}</th>
-        <th class="text-center" nzWidth="110px">{{ 'hrm.empinfo.DATE_STARTED' | translate:'Ngày vào làm' }}</th>
-        <th class="text-center" nzWidth="130px">{{ 'hr.enpinfo.title.EMP.PROBATION_END_DATE' | translate:'Ngày kết thúc thử việc' }}</th>
-        <th nzWidth="140px">{{ 'hrm.recruitManage.JOIN_TYPE.Z' | translate:'Hình thức nhận việc' }}</th>
-        <th nzWidth="150px">{{ 'hrm.recruitManage.JOIN_DETAIL_TYPE.Z' | translate:'Chi tiết nhận việc' }}</th>
-        <th nzWidth="170px">{{ 'hrm.empinfo.ORG_NAME_LOCAL' | translate:'Phòng ban' }}</th>
-        <th nzWidth="130px">{{ 'hrm.empinfo.POST_FAMILY' | translate:'Nhóm nhân viên' }}</th>
-        <th nzWidth="120px">{{ 'hrm.contract.Rank' | translate:'Chức vụ' }}</th>
-        <th nzWidth="150px">{{ 'hrm.empinfo.MAIN_BUSINESS_NAME' | translate:'Công việc' }}</th>
-        <th nzWidth="130px">{{ 'hrm.contract.POSITION_NO' | translate:'Chức danh' }}</th>
-        <th nzWidth="120px">{{ 'hrm.empinfo.EMP_TYPE_CODE_NAME' | translate:'Loại nhân viên' }}</th>
-        <th nzWidth="150px">{{ 'hrm.empinfo.COST_CENTER_NAME_LOCAL' | translate:'Mã chi phí' }}</th>
-        <th nzWidth="130px">{{ 'ess.empInfo.final_education' | translate:'Trình độ học vấn' }}</th>
-        <th class="text-center" nzWidth="110px">{{ 'ess.empInfo.graduation_date' | translate:'Ngày tốt nghiệp' }}</th>
-        <th nzWidth="180px">{{ 'hrm.recruitManage.INSTITUTION_SCHOOL' | translate:'Trường tốt nghiệp' }}</th>
-        <th nzWidth="150px">{{ 'hr.viewPersonalInfo.title.SUBJECTNAME' | translate:'Chuyên ngành' }}</th>
-        <th nzWidth="130px">{{ 'pa.insurance.title.idNumber' | translate:'CMND' }}</th>
-        <th class="text-center" nzWidth="100px">{{ 'hrm.recruitManage.IDCARD_QIANFA_DATE.Z' | translate:'Ngày cấp' }}</th>
-        <th nzWidth="150px">{{ 'hrm.recruitManage.IDCARD_QIANFA_JIGUAN.Z' | translate:'Nơi cấp' }}</th>
-        <th class="text-center" nzWidth="80px">{{ 'hrm.empinfo.SEXCODE' | translate:'Giới tính' }}</th>
-        <th nzWidth="100px">{{ 'hrm.empinfo.NATIONALITY_CODE' | translate:'Quốc tịch' }}</th>
-        <th nzWidth="100px">{{ 'hrm.empinfo.NATION_CODE' | translate:'Dân tộc' }}</th>
-        <th nzWidth="100px">{{ 'ess.empInfo.religion' | translate:'Tôn giáo' }}</th>
-        <th nzWidth="130px">{{ 'hrm.empinfo.MARITAL_STATUS_NAME' | translate:'Tình trạng hôn nhân' }}</th>
-        <th nzWidth="170px">{{ 'hrm.empinfo.GEREN_EMAIL.Z' | translate:'Email' }}</th>
-        <th nzWidth="110px">{{ 'hrm.empinfo.EagLem_ID.Z' | translate:'EagleM ID' }}</th>
-        <th nzWidth="120px">{{ 'hr.viewHire.title.HOME_PHONE' | translate:'Điện thoại gia đình' }}</th>
-        <th nzWidth="120px">{{ 'hrm.empinfo.CELLPHONE' | translate:'Điện thoại' }}</th>
-        <th nzWidth="200px">{{ 'ess.empInfo.present_address' | translate:'Địa chỉ tạm trú' }}</th>
-        <th nzWidth="200px">{{ 'hrm.empinfo.HUJIDIZHI' | translate:'Hộ khẩu' }}</th>
+        <th class="text-center" nzLeft nzWidth="120px">{{ 'hrm.empinfo.empid' | translate:'Mã nhân viên' }}</th>
+        <th nzLeft nzWidth="180px">{{ 'hrm.recruitManage.YUENAN_NAME.Z' | translate:'Họ tên' }}</th>
+        <th nzWidth="170px">{{ 'hr.empinfo.english.name' | translate:'Tên tiếng Anh' }}</th>
+        <th class="text-center" nzWidth="130px">{{ 'hrm.empinfo.FAM_BORNDATE' | translate:'Ngày sinh' }}</th>
+        <th class="text-center" nzWidth="130px">{{ 'hrm.empinfo.DATE_STARTED' | translate:'Ngày vào làm' }}</th>
+        <th class="text-center" nzWidth="140px">{{ 'hr.enpinfo.title.EMP.PROBATION_END_DATE' | translate:'Ngày kết thúc thử việc' }}</th>
+        <th nzWidth="170px">{{ 'hrm.recruitManage.JOIN_TYPE.Z' | translate:'Hình thức nhận việc' }}</th>
+        <th nzWidth="180px">{{ 'hrm.recruitManage.JOIN_DETAIL_TYPE.Z' | translate:'Chi tiết nhận việc' }}</th>
+        <th nzWidth="220px">{{ 'hrm.empinfo.ORG_NAME_LOCAL' | translate:'Phòng ban' }}</th>
+        <th nzWidth="160px">{{ 'hrm.empinfo.POST_FAMILY' | translate:'Nhóm nhân viên' }}</th>
+        <th nzWidth="160px">{{ 'hrm.contract.Rank' | translate:'Chức vụ' }}</th>
+        <th nzWidth="180px">{{ 'hrm.empinfo.MAIN_BUSINESS_NAME' | translate:'Công việc' }}</th>
+        <th nzWidth="170px">{{ 'hrm.contract.POSITION_NO' | translate:'Chức danh' }}</th>
+        <th nzWidth="150px">{{ 'hrm.empinfo.EMP_TYPE_CODE_NAME' | translate:'Loại nhân viên' }}</th>
+        <th nzWidth="220px">{{ 'hrm.empinfo.COST_CENTER_NAME_LOCAL' | translate:'Mã chi phí' }}</th>
+        <th nzWidth="160px">{{ 'ess.empInfo.final_education' | translate:'Trình độ học vấn' }}</th>
+        <th class="text-center" nzWidth="120px">{{ 'ess.empInfo.graduation_date' | translate:'Ngày tốt nghiệp' }}</th>
+        <th nzWidth="200px">{{ 'hrm.recruitManage.INSTITUTION_SCHOOL' | translate:'Trường tốt nghiệp' }}</th>
+        <th nzWidth="170px">{{ 'hr.viewPersonalInfo.title.SUBJECTNAME' | translate:'Chuyên ngành' }}</th>
+        <th nzWidth="150px">{{ 'pa.insurance.title.idNumber' | translate:'CMND' }}</th>
+        <th class="text-center" nzWidth="130px">{{ 'hrm.recruitManage.IDCARD_QIANFA_DATE.Z' | translate:'Ngày cấp' }}</th>
+        <th nzWidth="170px">{{ 'hrm.recruitManage.IDCARD_QIANFA_JIGUAN.Z' | translate:'Nơi cấp' }}</th>
+        <th class="text-center" nzWidth="110px">{{ 'hrm.empinfo.SEXCODE' | translate:'Giới tính' }}</th>
+        <th nzWidth="140px">{{ 'hrm.empinfo.NATIONALITY_CODE' | translate:'Quốc tịch' }}</th>
+        <th nzWidth="140px">{{ 'hrm.empinfo.NATION_CODE' | translate:'Dân tộc' }}</th>
+        <th nzWidth="120px">{{ 'ess.empInfo.religion' | translate:'Tôn giáo' }}</th>
+        <th nzWidth="150px">{{ 'hrm.empinfo.MARITAL_STATUS_NAME' | translate:'Tình trạng hôn nhân' }}</th>
+        <th nzWidth="190px">{{ 'hrm.empinfo.GEREN_EMAIL.Z' | translate:'Email' }}</th>
+        <th nzWidth="130px">{{ 'hrm.empinfo.EagLem_ID.Z' | translate:'EagleM ID' }}</th>
+        <th nzWidth="140px">{{ 'hr.viewHire.title.HOME_PHONE' | translate:'Điện thoại gia đình' }}</th>
+        <th nzWidth="140px">{{ 'hrm.empinfo.CELLPHONE' | translate:'Điện thoại' }}</th>
+        <th nzWidth="240px">{{ 'ess.empInfo.present_address' | translate:'Địa chỉ tạm trú' }}</th>
+        <th nzWidth="240px">{{ 'hrm.empinfo.HUJIDIZHI' | translate:'Hộ khẩu' }}</th>
       </tr>
     </thead>
     <tbody>
       <tr *ngIf="!loading() && rows().length === 0">
         <td colspan="35" class="text-center text-muted">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
       </tr>
-      <tr *ngFor="let row of rows(); let i = index" class="vrbl-row" [class.vrbl-row-processed]="row.activity === '1'"
-          (click)="openEditModal(row)">
+      <tr *ngFor="let row of qfTbl1.data; let i = index" class="vrbl-row"
+          [class.vrbl-row-editable]="canEdit(row)" [class.vrbl-row-processed]="row.activity === '1'"
+          [class.vrbl-row-active]="isActive(row)" [class.vrbl-row-dirty]="isDirty(row)"
+          (click)="activateRow(row)">
         <td class="text-center" nzLeft>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
         <td class="text-center" nzLeft (click)="$event.stopPropagation()">
           <label *ngIf="!readOnly()" nz-checkbox [ngModel]="isChecked(row.seq)"
                  (ngModelChange)="toggleChecked(row.seq, $event)"></label>
           <span *ngIf="readOnly() || row.activity === '1'" class="ms-1 text-success">&#10003;</span>
         </td>
-        <td class="text-center" nzLeft>{{ row.empId }}</td>
-        <td nzLeft>{{ row.vietnamName }}</td>
-        <td>{{ row.englishName }}</td>
-        <td class="text-center">{{ displayDate(row.dob) }}</td>
-        <td class="text-center">{{ displayDate(row.dateStarted) }}</td>
-        <td class="text-center">{{ displayDate(row.endProbationDate) }}</td>
-        <td>{{ row.joinTypeName }}</td>
-        <td>{{ row.joinDetailTypeName }}</td>
-        <td>{{ row.deptName }}</td>
-        <td>{{ row.postFamilyName }}</td>
-        <td>{{ row.postGradeName }}</td>
-        <td>{{ row.mainBusinessName }}</td>
-        <td>{{ row.positionNoName }}</td>
-        <td>{{ row.empTypeName }}</td>
-        <td>{{ row.costCenterName || row.costCenter }}</td>
-        <td>{{ row.finalDegreeName }}</td>
-        <td class="text-center">{{ displayMonth(row.endDate) }}</td>
-        <td>{{ row.institutionName }}</td>
-        <td>{{ row.subjectName }}</td>
-        <td>{{ row.idcardNo }}</td>
-        <td class="text-center">{{ displayDate(row.idcardSDate) }}</td>
-        <td>{{ row.issuingAuthority }}</td>
-        <td class="text-center">{{ row.sexName }}</td>
-        <td>{{ row.nationalityName }}</td>
-        <td>{{ row.nationName }}</td>
-        <td>{{ row.religionCode }}</td>
-        <td>{{ row.maritalStatusName }}</td>
-        <td>{{ row.emailSecond }}</td>
-        <td>{{ row.singId }}</td>
-        <td>{{ row.homePhone }}</td>
-        <td>{{ row.telephone }}</td>
-        <td>{{ row.addressContent }}</td>
-        <td>{{ row.regPlace }}</td>
+
+        @if (isActive(row) && draft) {
+          <td nzLeft><input nz-input nzSize="small" maxlength="20" [(ngModel)]="draft.empId"></td>
+          <td nzLeft><input nz-input nzSize="small" [(ngModel)]="draft.vietnamName"></td>
+          <td><input nz-input nzSize="small" [(ngModel)]="draft.englishName"></td>
+          <td><nz-date-picker class="w-100" nzSize="small" nzFormat="dd/MM/yyyy" [(ngModel)]="draft.dobPicker"></nz-date-picker></td>
+          <td><nz-date-picker class="w-100" nzSize="small" nzFormat="dd/MM/yyyy" [(ngModel)]="draft.dateStartedPicker"></nz-date-picker></td>
+          <td><nz-date-picker class="w-100" nzSize="small" nzFormat="dd/MM/yyyy" [(ngModel)]="draft.endProbationDatePicker"></nz-date-picker></td>
+          <td>
+            <nz-select class="w-100" nzSize="small" nzShowSearch nzAllowClear [ngModel]="draft.joinType"
+                       (ngModelChange)="onDraftJoinTypeChange($event)" [nzDropdownMatchSelectWidth]="false"
+                       [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
+              <nz-option *ngFor="let c of joinTypeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+          </td>
+          <td>
+            <nz-select class="w-100" nzSize="small" nzShowSearch nzAllowClear [(ngModel)]="draft.joinDetailType"
+                       [nzDropdownMatchSelectWidth]="false" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
+              <nz-option *ngFor="let c of joinDetailTypeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+          </td>
+          <td>
+            <nz-tree-select class="w-100" nzSize="small" [nzNodes]="deptNodes()" [ngModel]="draft.deptno"
+                            (ngModelChange)="onDraftDeptnoChange($event)" nzShowSearch nzAllowClear
+                            [nzDropdownMatchSelectWidth]="false"
+                            [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'"></nz-tree-select>
+          </td>
+          <td>
+            <nz-select class="w-100" nzSize="small" nzShowSearch nzAllowClear [ngModel]="draft.postFamily"
+                       (ngModelChange)="onDraftPostFamilyChange($event)" [nzDropdownMatchSelectWidth]="false"
+                       [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
+              <nz-option *ngFor="let c of postFamilyOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+          </td>
+          <td>
+            <nz-select class="w-100" nzSize="small" nzShowSearch nzAllowClear [(ngModel)]="draft.postGradeNo"
+                       [nzDropdownMatchSelectWidth]="false" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
+              <nz-option *ngFor="let c of postGradeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+          </td>
+          <td>
+            <nz-select class="w-100" nzSize="small" nzShowSearch nzAllowClear [(ngModel)]="draft.mainBusiness"
+                       [nzDropdownMatchSelectWidth]="false" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
+              <nz-option *ngFor="let c of mainBusinessOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+          </td>
+          <td>
+            <nz-select class="w-100" nzSize="small" nzShowSearch nzAllowClear [(ngModel)]="draft.positionNo"
+                       [nzDropdownMatchSelectWidth]="false" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
+              <nz-option *ngFor="let c of positionOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+          </td>
+          <td>
+            <nz-select class="w-100" nzSize="small" nzShowSearch nzAllowClear [(ngModel)]="draft.empTypeCode"
+                       [nzDropdownMatchSelectWidth]="false" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
+              <nz-option *ngFor="let c of empTypeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+          </td>
+          <td>
+            <nz-tree-select class="w-100" nzSize="small" [nzNodes]="deptNodes()" [(ngModel)]="draft.costCenter"
+                            nzShowSearch nzAllowClear [nzDropdownMatchSelectWidth]="false"
+                            [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'"></nz-tree-select>
+          </td>
+          <td>
+            <nz-select class="w-100" nzSize="small" nzShowSearch nzAllowClear [(ngModel)]="draft.finalDegreeCode"
+                       [nzDropdownMatchSelectWidth]="false" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
+              <nz-option *ngFor="let c of degreeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+          </td>
+          <td><nz-date-picker class="w-100" nzSize="small" nzMode="month" nzFormat="MM/yyyy" [(ngModel)]="draft.endDatePicker"></nz-date-picker></td>
+          <td><input nz-input nzSize="small" [(ngModel)]="draft.institutionName"></td>
+          <td><input nz-input nzSize="small" [(ngModel)]="draft.subjectName"></td>
+          <td><input nz-input nzSize="small" [(ngModel)]="draft.idcardNo"></td>
+          <td><nz-date-picker class="w-100" nzSize="small" nzFormat="dd/MM/yyyy" [(ngModel)]="draft.idcardSDatePicker"></nz-date-picker></td>
+          <td><input nz-input nzSize="small" [(ngModel)]="draft.issuingAuthority"></td>
+          <td>
+            <nz-select class="w-100" nzSize="small" nzAllowClear [(ngModel)]="draft.sexcode" [nzDropdownMatchSelectWidth]="false"
+                       [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
+              <nz-option *ngFor="let c of sexOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+          </td>
+          <td>
+            <nz-select class="w-100" nzSize="small" nzShowSearch nzAllowClear [(ngModel)]="draft.nationalityCode"
+                       [nzDropdownMatchSelectWidth]="false" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
+              <nz-option *ngFor="let c of nationalityOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+          </td>
+          <td>
+            <nz-select class="w-100" nzSize="small" nzShowSearch nzAllowClear [(ngModel)]="draft.nationCode"
+                       [nzDropdownMatchSelectWidth]="false" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
+              <nz-option *ngFor="let c of nationOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+          </td>
+          <td><input nz-input nzSize="small" [(ngModel)]="draft.religionCode"></td>
+          <td>
+            <nz-select class="w-100" nzSize="small" nzAllowClear [(ngModel)]="draft.maritalStatusCode"
+                       [nzDropdownMatchSelectWidth]="false" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
+              <nz-option *ngFor="let c of maritalStatusOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+          </td>
+          <td><input nz-input nzSize="small" [(ngModel)]="draft.emailSecond"></td>
+          <td><input nz-input nzSize="small" [(ngModel)]="draft.singId"></td>
+          <td><input nz-input nzSize="small" [(ngModel)]="draft.homePhone"></td>
+          <td><input nz-input nzSize="small" [(ngModel)]="draft.telephone"></td>
+          <td><input nz-input nzSize="small" [(ngModel)]="draft.addressContent"></td>
+          <td><input nz-input nzSize="small" [(ngModel)]="draft.regPlace"></td>
+        } @else {
+          <td class="text-center" nzLeft>{{ row.empId }}</td>
+          <td nzLeft>{{ row.vietnamName }}</td>
+          <td>{{ row.englishName }}</td>
+          <td class="text-center">{{ displayDate(row.dob) }}</td>
+          <td class="text-center">{{ displayDate(row.dateStarted) }}</td>
+          <td class="text-center">{{ displayDate(row.endProbationDate) }}</td>
+          <td>{{ row.joinTypeName }}</td>
+          <td>{{ row.joinDetailTypeName }}</td>
+          <td>{{ row.deptName }}</td>
+          <td>{{ row.postFamilyName }}</td>
+          <td>{{ row.postGradeName }}</td>
+          <td>{{ row.mainBusinessName }}</td>
+          <td>{{ row.positionNoName }}</td>
+          <td>{{ row.empTypeName }}</td>
+          <td>{{ row.costCenterName || row.costCenter }}</td>
+          <td>{{ row.finalDegreeName }}</td>
+          <td class="text-center">{{ displayMonth(row.endDate) }}</td>
+          <td>{{ row.institutionName }}</td>
+          <td>{{ row.subjectName }}</td>
+          <td>{{ row.idcardNo }}</td>
+          <td class="text-center">{{ displayDate(row.idcardSDate) }}</td>
+          <td>{{ row.issuingAuthority }}</td>
+          <td class="text-center">{{ row.sexName }}</td>
+          <td>{{ row.nationalityName }}</td>
+          <td>{{ row.nationName }}</td>
+          <td>{{ row.religionCode }}</td>
+          <td>{{ row.maritalStatusName }}</td>
+          <td>{{ row.emailSecond }}</td>
+          <td>{{ row.singId }}</td>
+          <td>{{ row.homePhone }}</td>
+          <td>{{ row.telephone }}</td>
+          <td>{{ row.addressContent }}</td>
+          <td>{{ row.regPlace }}</td>
+        }
       </tr>
     </tbody>
   </nz-table>
@@ -150,206 +265,5 @@
     </label>
     <nz-date-picker id="vrblRegDate" class="w-100" [(ngModel)]="regDatePicker" name="vrblRegDate"
                     nzFormat="dd/MM/yyyy"></nz-date-picker>
-  </ng-container>
-</nz-modal>
-
-<!-- ════ Popup sửa dòng ════ -->
-<nz-modal [nzVisible]="editModalVisible()" [nzTitle]="'rbl.modal.edit.title' | translate:'Chỉnh sửa thông tin'"
-          nzWidth="960px" [nzOkLoading]="editSaving()" [nzOkText]="'button.sys.affirm.save' | translate:'Lưu'"
-          [nzOkDisabled]="!canEditRow" [nzCancelText]="'hrm.empinfo.close' | translate:'Đóng'"
-          (nzOnCancel)="closeEditModal()" (nzOnOk)="saveEdit()">
-  <ng-container *nzModalContent>
-    <div class="vrbl-modal-body row g-2">
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.empid' | translate:'Mã nhân viên' }}</label>
-        <input nz-input [(ngModel)]="editForm.empId" name="vrblEmpId" maxlength="20" [disabled]="!canEditRow">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.recruitManage.YUENAN_NAME.Z' | translate:'Họ tên' }}</label>
-        <input nz-input [(ngModel)]="editForm.vietnamName" name="vrblVietnamName" [disabled]="!canEditRow">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hr.empinfo.english.name' | translate:'Tên tiếng Anh' }}</label>
-        <input nz-input [(ngModel)]="editForm.englishName" name="vrblEnglishName" [disabled]="!canEditRow">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.FAM_BORNDATE' | translate:'Ngày sinh' }}</label>
-        <nz-date-picker class="w-100" [(ngModel)]="editForm.dobPicker" name="vrblDob" nzFormat="dd/MM/yyyy"
-                        [nzDisabled]="!canEditRow"></nz-date-picker>
-      </div>
-
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.DATE_STARTED' | translate:'Ngày vào làm' }}</label>
-        <nz-date-picker class="w-100" [(ngModel)]="editForm.dateStartedPicker" name="vrblDateStarted" nzFormat="dd/MM/yyyy"
-                        [nzDisabled]="!canEditRow"></nz-date-picker>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hr.enpinfo.title.EMP.PROBATION_END_DATE' | translate:'Ngày kết thúc thử việc' }}</label>
-        <nz-date-picker class="w-100" [(ngModel)]="editForm.endProbationDatePicker" name="vrblEndProbation"
-                        nzFormat="dd/MM/yyyy" [nzDisabled]="!canEditRow"></nz-date-picker>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.recruitManage.JOIN_TYPE.Z' | translate:'Hình thức nhận việc' }}</label>
-        <nz-select class="w-100" [ngModel]="editForm.joinType" name="vrblJoinType" (ngModelChange)="onEditJoinTypeChange($event)"
-                   nzShowSearch nzAllowClear [nzDisabled]="!canEditRow"
-                   [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
-          <nz-option *ngFor="let c of joinTypeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
-        </nz-select>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.recruitManage.JOIN_DETAIL_TYPE.Z' | translate:'Chi tiết nhận việc' }}</label>
-        <nz-select class="w-100" [(ngModel)]="editForm.joinDetailType" name="vrblJoinDetailType" nzShowSearch nzAllowClear
-                   [nzDisabled]="!canEditRow" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
-          <nz-option *ngFor="let c of joinDetailTypeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
-        </nz-select>
-      </div>
-
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.ORG_NAME_LOCAL' | translate:'Phòng ban' }}</label>
-        <nz-tree-select class="w-100" [nzNodes]="deptNodes()" [ngModel]="editForm.deptno" name="vrblDeptno"
-                        (ngModelChange)="onEditDeptnoChange($event)" nzShowSearch nzAllowClear [nzDisabled]="!canEditRow"
-                        [nzDropdownMatchSelectWidth]="false"
-                        [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'"></nz-tree-select>
-        <div *ngIf="deptTreeErrorMessage()" class="text-danger small mt-1">{{ deptTreeErrorMessage() }}</div>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.POST_FAMILY' | translate:'Nhóm nhân viên' }}</label>
-        <nz-select class="w-100" [ngModel]="editForm.postFamily" name="vrblPostFamily"
-                   (ngModelChange)="onEditPostFamilyChange($event)" nzShowSearch nzAllowClear [nzDisabled]="!canEditRow"
-                   [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
-          <nz-option *ngFor="let c of postFamilyOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
-        </nz-select>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.contract.Rank' | translate:'Chức vụ' }}</label>
-        <nz-select class="w-100" [(ngModel)]="editForm.postGradeNo" name="vrblPostGradeNo" nzShowSearch nzAllowClear
-                   [nzDisabled]="!canEditRow" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
-          <nz-option *ngFor="let c of postGradeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
-        </nz-select>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.MAIN_BUSINESS_NAME' | translate:'Công việc' }}</label>
-        <nz-select class="w-100" [(ngModel)]="editForm.mainBusiness" name="vrblMainBusiness" nzShowSearch nzAllowClear
-                   [nzDisabled]="!canEditRow" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
-          <nz-option *ngFor="let c of mainBusinessOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
-        </nz-select>
-      </div>
-
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.contract.POSITION_NO' | translate:'Chức danh' }}</label>
-        <nz-select class="w-100" [(ngModel)]="editForm.positionNo" name="vrblPositionNo" nzShowSearch nzAllowClear
-                   [nzDisabled]="!canEditRow" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
-          <nz-option *ngFor="let c of positionOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
-        </nz-select>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.EMP_TYPE_CODE_NAME' | translate:'Loại nhân viên' }}</label>
-        <nz-select class="w-100" [(ngModel)]="editForm.empTypeCode" name="vrblEmpTypeCode" nzShowSearch nzAllowClear
-                   [nzDisabled]="!canEditRow" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
-          <nz-option *ngFor="let c of empTypeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
-        </nz-select>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.COST_CENTER_NAME_LOCAL' | translate:'Mã chi phí' }}</label>
-        <nz-tree-select class="w-100" [nzNodes]="deptNodes()" [(ngModel)]="editForm.costCenter" name="vrblCostCenter"
-                        nzShowSearch nzAllowClear [nzDisabled]="!canEditRow" [nzDropdownMatchSelectWidth]="false"
-                        [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'"></nz-tree-select>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'ess.empInfo.final_education' | translate:'Trình độ học vấn' }}</label>
-        <nz-select class="w-100" [(ngModel)]="editForm.finalDegreeCode" name="vrblFinalDegree" nzShowSearch nzAllowClear
-                   [nzDisabled]="!canEditRow" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
-          <nz-option *ngFor="let c of degreeOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
-        </nz-select>
-      </div>
-
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'ess.empInfo.graduation_date' | translate:'Ngày tốt nghiệp' }}</label>
-        <nz-date-picker class="w-100" nzMode="month" nzFormat="MM/yyyy" [(ngModel)]="editForm.endDatePicker"
-                        name="vrblEndDate" [nzDisabled]="!canEditRow"></nz-date-picker>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.recruitManage.INSTITUTION_SCHOOL' | translate:'Trường tốt nghiệp' }}</label>
-        <input nz-input [(ngModel)]="editForm.institutionName" name="vrblInstitution" [disabled]="!canEditRow">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hr.viewPersonalInfo.title.SUBJECTNAME' | translate:'Chuyên ngành' }}</label>
-        <input nz-input [(ngModel)]="editForm.subjectName" name="vrblSubject" [disabled]="!canEditRow">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'pa.insurance.title.idNumber' | translate:'CMND' }}</label>
-        <input nz-input [(ngModel)]="editForm.idcardNo" name="vrblIdcardNo" [disabled]="!canEditRow">
-      </div>
-
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.recruitManage.IDCARD_QIANFA_DATE.Z' | translate:'Ngày cấp' }}</label>
-        <nz-date-picker class="w-100" [(ngModel)]="editForm.idcardSDatePicker" name="vrblIdcardSDate" nzFormat="dd/MM/yyyy"
-                        [nzDisabled]="!canEditRow"></nz-date-picker>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.recruitManage.IDCARD_QIANFA_JIGUAN.Z' | translate:'Nơi cấp' }}</label>
-        <input nz-input [(ngModel)]="editForm.issuingAuthority" name="vrblIssuingAuthority" [disabled]="!canEditRow">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.SEXCODE' | translate:'Giới tính' }}</label>
-        <nz-select class="w-100" [(ngModel)]="editForm.sexcode" name="vrblSexcode" nzAllowClear [nzDisabled]="!canEditRow"
-                   [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
-          <nz-option *ngFor="let c of sexOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
-        </nz-select>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.NATIONALITY_CODE' | translate:'Quốc tịch' }}</label>
-        <nz-select class="w-100" [(ngModel)]="editForm.nationalityCode" name="vrblNationality" nzShowSearch nzAllowClear
-                   [nzDisabled]="!canEditRow" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
-          <nz-option *ngFor="let c of nationalityOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
-        </nz-select>
-      </div>
-
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.NATION_CODE' | translate:'Dân tộc' }}</label>
-        <nz-select class="w-100" [(ngModel)]="editForm.nationCode" name="vrblNation" nzShowSearch nzAllowClear
-                   [nzDisabled]="!canEditRow" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
-          <nz-option *ngFor="let c of nationOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
-        </nz-select>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'ess.empInfo.religion' | translate:'Tôn giáo' }}</label>
-        <input nz-input [(ngModel)]="editForm.religionCode" name="vrblReligion" [disabled]="!canEditRow">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.MARITAL_STATUS_NAME' | translate:'Tình trạng hôn nhân' }}</label>
-        <nz-select class="w-100" [(ngModel)]="editForm.maritalStatusCode" name="vrblMarital" nzAllowClear
-                   [nzDisabled]="!canEditRow" [nzPlaceHolder]="'hr.viewCondSql.title.QINGXUANZE' | translate:'Lựa chọn'">
-          <nz-option *ngFor="let c of maritalStatusOptions()" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
-        </nz-select>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.GEREN_EMAIL.Z' | translate:'Email' }}</label>
-        <input nz-input [(ngModel)]="editForm.emailSecond" name="vrblEmailSecond" [disabled]="!canEditRow">
-      </div>
-
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.EagLem_ID.Z' | translate:'EagleM ID' }}</label>
-        <input nz-input [(ngModel)]="editForm.singId" name="vrblSingId" [disabled]="!canEditRow">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hr.viewHire.title.HOME_PHONE' | translate:'Điện thoại gia đình' }}</label>
-        <input nz-input [(ngModel)]="editForm.homePhone" name="vrblHomePhone" [disabled]="!canEditRow">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.CELLPHONE' | translate:'Điện thoại' }}</label>
-        <input nz-input [(ngModel)]="editForm.telephone" name="vrblTelephone" [disabled]="!canEditRow">
-      </div>
-      <div class="col-md-3"></div>
-
-      <div class="col-md-6">
-        <label class="form-label small mb-0">{{ 'ess.empInfo.present_address' | translate:'Địa chỉ tạm trú' }}</label>
-        <input nz-input [(ngModel)]="editForm.addressContent" name="vrblAddress" [disabled]="!canEditRow">
-      </div>
-      <div class="col-md-6">
-        <label class="form-label small mb-0">{{ 'hrm.empinfo.HUJIDIZHI' | translate:'Hộ khẩu' }}</label>
-        <input nz-input [(ngModel)]="editForm.regPlace" name="vrblRegPlace" [disabled]="!canEditRow">
-      </div>
-    </div>
   </ng-container>
 </nz-modal>

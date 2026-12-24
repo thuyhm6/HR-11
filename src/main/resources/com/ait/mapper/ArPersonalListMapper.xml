@@ -77,10 +77,8 @@
             AND T.DATE_STR &lt;= #{endDate, jdbcType=VARCHAR}
         </if>
         <if test="keyword != null and keyword != ''">
-            AND (
-                UPPER(HE.EMPID)      LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
-                OR UPPER(HE.LOCAL_NAME) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
-            )
+            AND (UPPER(HE.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(HE.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="deptNos != null and deptNos != ''">
             AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || HE.DEPTNO || ',') &gt; 0
@@ -310,11 +308,8 @@
           AND HE.EMP_TYPE_CODE = #{empTypeCode, jdbcType=VARCHAR}
         </if>
         <if test="keyword != null and keyword != ''">
-          AND (
-              HE.EMPID LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
-              OR CONVERTTOUNSIGN(UPPER(HE.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
-              OR HE.ENGLISH_NAME LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
-          )
+          AND (UPPER(HE.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+               OR CONVERTTOUNSIGN(UPPER(HE.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
         </if>
         GROUP BY HE.LOCAL_NAME, HE.EMPID, HE.PERSON_ID, HE.SHIFT_NO, HE.POST_GRADE_NO, HE.DEPTNO
         ORDER BY HE.EMPID ASC

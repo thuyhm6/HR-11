@@ -1,0 +1,64 @@
+﻿create table EVS_PARAM
+(
+  seq         VARCHAR2(20) not null,
+  resume_seq  VARCHAR2(20),
+  code_no     VARCHAR2(20),
+  code_name   VARCHAR2(200),
+  formula     VARCHAR2(4000),
+  remark      VARCHAR2(4000),
+  activity    VARCHAR2(1),
+  create_date DATE,
+  created_ip  VARCHAR2(20),
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_ip  VARCHAR2(20),
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER,
+  start_step  VARCHAR2(20),
+  list_type   VARCHAR2(1),
+  param_type  VARCHAR2(20),
+  evs_score   NUMBER
+)
+;
+comment on table EVS_PARAM
+  is '考核基准配置';
+comment on column EVS_PARAM.seq
+  is 'SEQ';
+comment on column EVS_PARAM.resume_seq
+  is '概要seq';
+comment on column EVS_PARAM.code_no
+  is '代码';
+comment on column EVS_PARAM.code_name
+  is '名称';
+comment on column EVS_PARAM.formula
+  is '公式';
+comment on column EVS_PARAM.remark
+  is '备注';
+comment on column EVS_PARAM.activity
+  is '状态';
+comment on column EVS_PARAM.create_date
+  is '创建日期';
+comment on column EVS_PARAM.created_ip
+  is '创建IP';
+comment on column EVS_PARAM.created_by
+  is '创建人';
+comment on column EVS_PARAM.update_date
+  is '更新日期';
+comment on column EVS_PARAM.updated_ip
+  is '更新IP';
+comment on column EVS_PARAM.updated_by
+  is '更新人';
+comment on column EVS_PARAM.orderno
+  is '排序号';
+comment on column EVS_PARAM.start_step
+  is '开始步骤';
+comment on column EVS_PARAM.list_type
+  is 'List Type';
+comment on column EVS_PARAM.param_type
+  is 'LIST,   GROUP,  FAMILY';
+comment on column EVS_PARAM.evs_score
+  is '分数';
+create index IDX_EVS_PARAM on EVS_PARAM (RESUME_SEQ);
+alter table EVS_PARAM
+  add constraint PK_EVS_PARAM primary key (SEQ);
+

@@ -1,0 +1,29 @@
+﻿create table AR_DETAIL_TEMP_HMT
+(
+  person_id      VARCHAR2(30),
+  item_no        VARCHAR2(30),
+  from_time      DATE,
+  to_time        DATE,
+  shift_no       VARCHAR2(30),
+  ar_date_str    VARCHAR2(10),
+  ar_month_str   VARCHAR2(6),
+  quantity       NUMBER(10,2),
+  lock_yn        VARCHAR2(1),
+  date_type      INTEGER,
+  unit           VARCHAR2(20),
+  item_type      NUMBER(10),
+  no             NUMBER,
+  status_code    VARCHAR2(30),
+  status_name    VARCHAR2(30),
+  temp_quantity  NUMBER(10,2),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  activity       NUMBER,
+  orderno        NUMBER,
+  detail_type    VARCHAR2(20),
+  date_type_real INTEGER
+)
+;
+

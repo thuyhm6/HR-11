@@ -1,0 +1,7 @@
+﻿create sequence PA_ANNUAL_BONUS_PARAM_SEQ
+minvalue 0
+maxvalue 999999999999999999999999999
+start with 27
+increment by 1
+nocache;
+

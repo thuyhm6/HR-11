@@ -9,7 +9,6 @@
         <id column="MENU_NO" property="menuNo"/>
         <result column="MENU_PARENT_NO" property="menuParentNo"/>
         <result column="MENU_CODE" property="menuCode"/>
-        <result column="MENU_IMG" property="menuImg"/>
         <result column="DEPTH" property="depth"/>
         <result column="MENU_URL" property="menuUrl"/>
         <result column="CREATE_DATE" property="createDate"/>
@@ -115,10 +114,10 @@
 
     <insert id="insert">
         INSERT INTO SY_MENU (
-            MENU_NO, MENU_PARENT_NO, MENU_CODE, MENU_IMG, DEPTH, MENU_URL,
+            MENU_NO, MENU_PARENT_NO, MENU_CODE, DEPTH, MENU_URL,
             CREATE_DATE, CREATED_BY, UPDATE_DATE, UPDATED_BY, ORDERNO, ACTIVITY
         ) VALUES (
-            #{menuNo}, #{menuParentNo}, #{menuCode}, #{menuImg}, #{depth}, #{menuUrl},
+            #{menuNo}, #{menuParentNo}, #{menuCode}, #{depth}, #{menuUrl},
             sysdate, #{adminID, jdbcType=VARCHAR}, sysdate, #{adminID, jdbcType=VARCHAR}, #{orderNo}, #{activity}
         )
     </insert>
@@ -127,7 +126,6 @@
         UPDATE SY_MENU SET
             MENU_PARENT_NO = #{menuParentNo},
             MENU_CODE = #{menuCode},
-            MENU_IMG = #{menuImg},
             DEPTH = #{depth},
             MENU_URL = #{menuUrl},
             ORDERNO = #{orderNo},

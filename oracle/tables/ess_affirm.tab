@@ -1,0 +1,79 @@
+﻿create table ESS_AFFIRM
+(
+  ess_affirm_no      NUMBER not null,
+  apply_no           NUMBER,
+  apply_type         VARCHAR2(20),
+  affirm_flag        NUMBER,
+  affirm_level       NUMBER,
+  affirmor_id        VARCHAR2(20),
+  check_person_no    VARCHAR2(10),
+  affirm_ask         VARCHAR2(60),
+  check_answer       VARCHAR2(60),
+  affirm_content     VARCHAR2(200),
+  check_reason       VARCHAR2(200),
+  checkor_id         VARCHAR2(10),
+  check_flag         NUMBER,
+  check_content      VARCHAR2(200),
+  check_date         DATE,
+  check_created_by   VARCHAR2(20),
+  check_created_date DATE,
+  current_checkor_id VARCHAR2(20),
+  affirm_com_type    VARCHAR2(20),
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_by         VARCHAR2(20),
+  activity           NUMBER(1),
+  orderno            NUMBER,
+  cancel_flag        NUMBER(1) default 1,
+  updated_ip         VARCHAR2(30)
+)
+;
+comment on table ESS_AFFIRM
+  is 'ESS决裁流程表';
+comment on column ESS_AFFIRM.ess_affirm_no
+  is '决裁信息编号（系统自动生成）';
+comment on column ESS_AFFIRM.apply_no
+  is '申请编号(参考申请表的申请编号)';
+comment on column ESS_AFFIRM.apply_type
+  is '申请类型';
+comment on column ESS_AFFIRM.affirm_flag
+  is '//开始:14014306; 部门申请: 14014307;部门长批准 ：14014308;部门长返回:14014309;上申取消:14014310;部门申请(后):14014311;部门长批准(后):14014312';
+comment on column ESS_AFFIRM.affirm_level
+  is '决裁者等级';
+comment on column ESS_AFFIRM.affirmor_id
+  is '决裁者工号';
+comment on column ESS_AFFIRM.check_person_no
+  is 'CHECK人员';
+comment on column ESS_AFFIRM.affirm_ask
+  is '绝裁者问题';
+comment on column ESS_AFFIRM.check_answer
+  is 'CHECK人员回答';
+comment on column ESS_AFFIRM.affirm_content
+  is '审批批注';
+comment on column ESS_AFFIRM.check_reason
+  is '选择check人员的事由';
+comment on column ESS_AFFIRM.checkor_id
+  is 'check人员的ID';
+comment on column ESS_AFFIRM.check_flag
+  is 'check结果-1：通过；2：否决';
+comment on column ESS_AFFIRM.check_content
+  is 'check内容';
+comment on column ESS_AFFIRM.check_date
+  is 'check日期';
+comment on column ESS_AFFIRM.check_created_by
+  is '添加checkor的操作者';
+comment on column ESS_AFFIRM.check_created_date
+  is '添加checkor的操作时间';
+comment on column ESS_AFFIRM.current_checkor_id
+  is '当前check人的ID';
+comment on column ESS_AFFIRM.affirm_com_type
+  is 'DB_COM：系统设置的决裁者；ADD_COM：页面添加的
+';
+comment on column ESS_AFFIRM.cancel_flag
+  is '取消标记,不做删除，1，不取消状态；0取消状态';
+create unique index ESS_AFFIRM_PK1 on ESS_AFFIRM (ESS_AFFIRM_NO);
+create index ESS_AFFIRM_PK_ONE on ESS_AFFIRM (APPLY_NO, APPLY_TYPE, AFFIRMOR_ID);
+alter table ESS_AFFIRM
+  add constraint ESS_AFFIRM_PK primary key (ESS_AFFIRM_NO);
+

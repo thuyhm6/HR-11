@@ -16,7 +16,10 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { AuthDeptNode, CodeItem, ManageEvsResultEmpDto } from './manage-evs-result-emp.model';
 import { ManageEvsResultEmpService } from './manage-evs-result-emp.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'vmer.field.empIdOrName', 'vmer.placeholder.empIdOrName',
@@ -48,7 +51,7 @@ const GRADE_COLORS: Record<string, string> = { EX: 'success', VG: 'primary', GD:
 @Component({
   selector: 'app-manage-evs-result-emp',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -100,7 +103,6 @@ export class ManageEvsResultEmpComponent implements OnInit {
     this.i18n.loadKeys(I18N_KEYS);
     this.loadDeptTree();
     this.loadCodeOptions();
-    this.search();
   }
 
   search(): void {
@@ -160,7 +162,7 @@ export class ManageEvsResultEmpComponent implements OnInit {
       this.i18n.t('vmer.col.competency', 'Năng lực'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, r.evsYear,
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, r.evsYear,
       ...this.monthKeys.map((key) => (r as any)[key]),
       r.evsMonth13,
     ]);

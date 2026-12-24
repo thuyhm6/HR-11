@@ -1,0 +1,41 @@
+﻿create table HR_EMP_EXP_DAYS
+(
+  cpny_id           VARCHAR2(20),
+  person_id         VARCHAR2(20) not null,
+  allowance         VARCHAR2(50),
+  percent_allowance NUMBER(5,2),
+  start_date        DATE not null,
+  end_date          DATE,
+  percent_end_date  DATE,
+  exp_days          NUMBER default 0,
+  exp_rate_days     NUMBER default 0,
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  activity          NUMBER(1) default 1,
+  pay_schedule_no   NUMBER not null
+)
+;
+comment on column HR_EMP_EXP_DAYS.cpny_id
+  is '法人';
+comment on column HR_EMP_EXP_DAYS.person_id
+  is '工号';
+comment on column HR_EMP_EXP_DAYS.allowance
+  is '职责金额';
+comment on column HR_EMP_EXP_DAYS.percent_allowance
+  is '支付比例';
+comment on column HR_EMP_EXP_DAYS.start_date
+  is '开始日期';
+comment on column HR_EMP_EXP_DAYS.end_date
+  is '结束日期';
+comment on column HR_EMP_EXP_DAYS.percent_end_date
+  is '比例支付结束日期';
+comment on column HR_EMP_EXP_DAYS.exp_days
+  is '应出勤天数';
+comment on column HR_EMP_EXP_DAYS.exp_rate_days
+  is '比例应出勤天数';
+comment on column HR_EMP_EXP_DAYS.pay_schedule_no
+  is '工资支付计划No';
+create index PK_HR_EMP_EXP_DAYS on HR_EMP_EXP_DAYS (PERSON_ID, ALLOWANCE, START_DATE, END_DATE);
+

@@ -1,0 +1,26 @@
+﻿create table HR_WORK_EXPERIENCE_TEMP
+(
+  empid              VARCHAR2(30) not null,
+  cpny_name          VARCHAR2(100),
+  dept_name          VARCHAR2(100),
+  position           VARCHAR2(50),
+  duty               VARCHAR2(100),
+  start_date         VARCHAR2(20) not null,
+  end_date           VARCHAR2(20),
+  payroll            NUMBER,
+  resign_reason      VARCHAR2(100),
+  witness            VARCHAR2(50),
+  tel                VARCHAR2(50),
+  age_limit          NUMBER,
+  work_address       VARCHAR2(100),
+  seniority_response VARCHAR2(10),
+  line_id            NUMBER(20),
+  result_flag        VARCHAR2(1) default 'N',
+  cpny_id            VARCHAR2(8),
+  local_name         VARCHAR2(30),
+  upload_error_msg   VARCHAR2(1000),
+  upload_by          VARCHAR2(10),
+  upload_date        DATE
+)
+;
+

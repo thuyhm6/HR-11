@@ -127,7 +127,6 @@ export class ApplyLeaveInfoListComponent implements OnInit {
     this.loadBasicInfo();
     this.api.getCodeList('14014304').subscribe((list) => this.affirmFlagOptions.set(list ?? []));
     this.initDefaultDateRange();
-    this.search();
   }
 
   search(): void {

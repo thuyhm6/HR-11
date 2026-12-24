@@ -1,0 +1,31 @@
+﻿create table HR_AFFIRM
+(
+  hr_affirm_no  NUMBER,
+  exp_inside_no NUMBER not null,
+  affirm_flag   NUMBER,
+  affirm_level  NUMBER,
+  affirmor_id   VARCHAR2(30) not null,
+  affirm_remark VARCHAR2(2000),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  activity      NUMBER(1),
+  orderno       NUMBER
+)
+;
+comment on table HR_AFFIRM
+  is '人事发令决裁表';
+comment on column HR_AFFIRM.hr_affirm_no
+  is '决裁信息编号(系统自动生成)';
+comment on column HR_AFFIRM.exp_inside_no
+  is '发令SEQ';
+comment on column HR_AFFIRM.affirm_flag
+  is '是否决裁标记,0为未决裁,1为决裁通过,2为决裁未通过';
+comment on column HR_AFFIRM.affirm_level
+  is '决裁者等级';
+comment on column HR_AFFIRM.affirmor_id
+  is '决裁者工号';
+comment on column HR_AFFIRM.affirm_remark
+  is '备注';
+

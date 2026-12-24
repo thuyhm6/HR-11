@@ -1,0 +1,89 @@
+﻿create table ORG_INFO
+(
+  resume_no                 VARCHAR2(20),
+  deptid                    VARCHAR2(50),
+  cpny_id                   VARCHAR2(20) not null,
+  date_created              DATE,
+  date_ended                DATE,
+  dept_level                NUMBER,
+  manager_emp_id            VARCHAR2(30),
+  deptno                    VARCHAR2(50) not null,
+  parent_dept_no            VARCHAR2(50),
+  work_area                 VARCHAR2(30),
+  dept_type                 VARCHAR2(30),
+  org_name_eng              VARCHAR2(240),
+  org_name_local            VARCHAR2(150),
+  org_level                 NUMBER,
+  cost_center               VARCHAR2(50),
+  is_dept                   CHAR(1),
+  is_part_time              CHAR(1),
+  product_type              VARCHAR2(20),
+  use_yn                    VARCHAR2(1),
+  create_date               DATE,
+  created_by                VARCHAR2(20),
+  created_ip                VARCHAR2(50),
+  update_date               DATE,
+  updated_by                VARCHAR2(20),
+  updated_ip                VARCHAR2(50),
+  orderno                   NUMBER(10),
+  activity                  NUMBER(1),
+  change_type               VARCHAR2(20),
+  fee_standard              VARCHAR2(20),
+  dept_distinguish_standard VARCHAR2(20),
+  order_no                  NUMBER(10),
+  org_name_ko               VARCHAR2(150),
+  org_name_vi               VARCHAR2(240)
+)
+;
+comment on table ORG_INFO
+  is '改编概要';
+comment on column ORG_INFO.resume_no
+  is '概要NO';
+comment on column ORG_INFO.deptid
+  is '部门ID(seq by cpny_Id)';
+comment on column ORG_INFO.cpny_id
+  is '法人（HQ Corporation）';
+comment on column ORG_INFO.date_created
+  is '开始时间';
+comment on column ORG_INFO.date_ended
+  is '结束时间';
+comment on column ORG_INFO.dept_level
+  is '部门级别(部门树)';
+comment on column ORG_INFO.manager_emp_id
+  is '部门领导工号';
+comment on column ORG_INFO.deptno
+  is '部门序号';
+comment on column ORG_INFO.parent_dept_no
+  is '父级部门NO  部门树和系统真实字段';
+comment on column ORG_INFO.work_area
+  is '工作地';
+comment on column ORG_INFO.dept_type
+  is '组织类型';
+comment on column ORG_INFO.org_name_eng
+  is '部门英文名';
+comment on column ORG_INFO.org_name_local
+  is '部门名';
+comment on column ORG_INFO.org_level
+  is '部门水平（非部门树）';
+comment on column ORG_INFO.cost_center
+  is '成本中心';
+comment on column ORG_INFO.is_dept
+  is '部门与否';
+comment on column ORG_INFO.is_part_time
+  is '是否兼职';
+comment on column ORG_INFO.product_type
+  is '产品类型';
+comment on column ORG_INFO.use_yn
+  is '是否使用的标志';
+comment on column ORG_INFO.change_type
+  is '组织改编类型';
+comment on column ORG_INFO.fee_standard
+  is '费用标准';
+comment on column ORG_INFO.dept_distinguish_standard
+  is '部门区分标准';
+comment on column ORG_INFO.org_name_ko
+  is '部门韩文名';
+comment on column ORG_INFO.org_name_vi
+  is '部门越南名';
+create index IND_ORG_INFO on ORG_INFO (RESUME_NO, DEPTID, CPNY_ID);
+

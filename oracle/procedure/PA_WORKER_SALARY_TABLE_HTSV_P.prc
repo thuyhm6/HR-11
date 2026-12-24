@@ -37,7 +37,7 @@ BEGIN
   DELETE FROM PA_PARAM_DATA PPD
             WHERE PPD.CPNY_ID = 'HTSV'
                AND PPD.CREATED_BY = 'BEFORE_CAL';
-
+               
   FOR ITEM_ROW IN CUS_ITEM LOOP
     --插入Probation的数据
     IF ITEM_ROW.DIVISION = 1 THEN
@@ -61,8 +61,8 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-
-      END IF;
+          
+      END IF; 
       IF ITEM_ROW.FULL_ATTEND > 0 THEN
         --插入满勤奖标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -83,7 +83,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.TRANSPORTATION > 0 THEN
         --插入交通补贴标准试用
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -104,7 +104,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.LONG_ATTENDANCE > 0 THEN
         --插入工龄补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -125,7 +125,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
     --插入 2-3Months 的数据
     ELSIF ITEM_ROW.DIVISION = 2 THEN
       IF ITEM_ROW.BASIC > 0 THEN
@@ -150,7 +150,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.FULL_ATTEND > 0 THEN
         --插入满勤奖标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -173,7 +173,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.TRANSPORTATION > 0 THEN
         --插入交通补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -196,7 +196,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.LONG_ATTENDANCE > 0 THEN
         --插入工龄补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -219,8 +219,8 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
-
+      END IF; 
+      
     --插入 4-6Months 的数据
     ELSIF ITEM_ROW.DIVISION = 3 THEN
       IF ITEM_ROW.BASIC > 0 THEN
@@ -245,7 +245,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.FULL_ATTEND > 0 THEN
         --插入满勤奖标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -268,7 +268,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.TRANSPORTATION > 0 THEN
         --插入交通补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -291,7 +291,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.LONG_ATTENDANCE > 0 THEN
         --插入工龄补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -314,7 +314,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
     --插入 7-12Months 的数据
     ELSIF ITEM_ROW.DIVISION = 4 THEN
       IF ITEM_ROW.BASIC > 0 THEN
@@ -339,7 +339,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.FULL_ATTEND > 0 THEN
         --插入满勤奖标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -362,7 +362,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.TRANSPORTATION > 0 THEN
         --插入交通补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -385,7 +385,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.LONG_ATTENDANCE > 0 THEN
         --插入工龄补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -408,7 +408,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
     --插入 1 year ～ 的数据
     ELSIF ITEM_ROW.DIVISION = 5 THEN
       IF ITEM_ROW.BASIC > 0 THEN
@@ -433,7 +433,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.FULL_ATTEND > 0 THEN
         --插入满勤奖标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -456,7 +456,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.TRANSPORTATION > 0 THEN
         --插入交通补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -479,7 +479,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.LONG_ATTENDANCE > 0 THEN
         --插入工龄补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -502,7 +502,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
     --插入 2 year ～ 的数据
     ELSIF ITEM_ROW.DIVISION = 6 THEN
       IF ITEM_ROW.BASIC > 0 THEN
@@ -527,7 +527,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.FULL_ATTEND > 0 THEN
         --插入满勤奖标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -550,7 +550,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.TRANSPORTATION > 0 THEN
         --插入交通补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -573,7 +573,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.LONG_ATTENDANCE > 0 THEN
         --插入工龄补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -596,7 +596,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
     --插入 3 year ～ 的数据
     ELSIF ITEM_ROW.DIVISION = 7 THEN
       IF ITEM_ROW.BASIC > 0 THEN
@@ -621,7 +621,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.FULL_ATTEND > 0 THEN
         --插入满勤奖标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -644,7 +644,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.TRANSPORTATION > 0 THEN
         --插入交通补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -667,7 +667,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.LONG_ATTENDANCE > 0 THEN
         --插入工龄补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -690,7 +690,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
     --插入 4 year ～ 的数据
     ELSIF ITEM_ROW.DIVISION = 8 THEN
       IF ITEM_ROW.BASIC > 0 THEN
@@ -715,7 +715,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.FULL_ATTEND > 0 THEN
         --插入满勤奖标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -738,7 +738,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.TRANSPORTATION > 0 THEN
         --插入交通补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -761,7 +761,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.LONG_ATTENDANCE > 0 THEN
         --插入工龄补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -784,10 +784,10 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
     --插入 5 year ～ 的数据
     ELSIF ITEM_ROW.DIVISION = 9 THEN
-
+    
       IF ITEM_ROW.BASIC > 0 THEN
         --插入基本工资标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -810,7 +810,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.FULL_ATTEND > 0 THEN
         --插入满勤奖标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -833,7 +833,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.TRANSPORTATION > 0 THEN
         --插入交通补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -856,7 +856,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.LONG_ATTENDANCE > 0 THEN
         --插入工龄补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -880,10 +880,10 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
       END IF;
-
+      
       --插入 6 year ～ 的数据
     ELSIF ITEM_ROW.DIVISION = 10 THEN
-
+    
       IF ITEM_ROW.BASIC > 0 THEN
         --插入基本工资标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -905,7 +905,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.FULL_ATTEND > 0 THEN
         --插入满勤奖标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -927,7 +927,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.TRANSPORTATION > 0 THEN
         --插入交通补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -949,7 +949,7 @@ BEGIN
                            TO_CHAR(TO_DATE(PPD.START_MONTH,'MM/YYYY'),'YYYYMM') AND
                            TO_CHAR(TO_DATE(PPD.END_MONTH,'MM/YYYY'),'YYYYMM')
                     );
-      END IF;
+      END IF; 
       IF ITEM_ROW.LONG_ATTENDANCE > 0 THEN
         --插入工龄补贴标准
         INSERT INTO PA_PARAM_DATA(PARAM_DATA_NO,PARAM_NO,PERSON_ID,RETURN_VALUE,START_MONTH,END_MONTH,CPNY_ID
@@ -973,9 +973,10 @@ BEGIN
                     );
       END IF;
     END IF;
-  END LOOP;
-
+  END LOOP; 
+  
   COMMIT;
   EXECUTE IMMEDIATE 'alter session set cursor_sharing = exact';
 END;
 /
+

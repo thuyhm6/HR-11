@@ -1,4 +1,23 @@
-.btn-export {
+.vvel-btn-export {
   color: #52c41a;
   border-color: #52c41a;
+}
+
+.vvel-quick-filter {
+  max-width: 260px;
+}
+
+/* Cột sửa được (titleColor của JSP cũ) */
+.vvel-editable-head {
+  color: #1677ff !important;
+}
+
+.vvel-edit-cell {
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+}
+
+/* Dòng đã sửa nhưng chưa lưu */
+.vvel-row-modified > td {
+  background-color: #fffbe6 !important;
 }

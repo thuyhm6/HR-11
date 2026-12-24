@@ -1,0 +1,49 @@
+﻿create table AR_SCHEDULE_SST
+(
+  pk_no       NUMBER(10),
+  person_id   VARCHAR2(30) not null,
+  shift_no    VARCHAR2(30),
+  ar_date_str VARCHAR2(10) not null,
+  lock_yn     VARCHAR2(1),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER,
+  orderno     NUMBER,
+  add_flag    VARCHAR2(5) default 'N',
+  updated_ip  VARCHAR2(100),
+  created_ip  VARCHAR2(100)
+)
+;
+comment on table AR_SCHEDULE_SST
+  is '人员班次表';
+comment on column AR_SCHEDULE_SST.pk_no
+  is '序号';
+comment on column AR_SCHEDULE_SST.person_id
+  is '个人ID';
+comment on column AR_SCHEDULE_SST.shift_no
+  is '班次号';
+comment on column AR_SCHEDULE_SST.ar_date_str
+  is '考勤日';
+comment on column AR_SCHEDULE_SST.lock_yn
+  is '是否锁定（N：否，Y：是）';
+comment on column AR_SCHEDULE_SST.create_date
+  is '创建日期';
+comment on column AR_SCHEDULE_SST.created_by
+  is '创建者';
+comment on column AR_SCHEDULE_SST.update_date
+  is '更新日期';
+comment on column AR_SCHEDULE_SST.updated_by
+  is '更新者';
+comment on column AR_SCHEDULE_SST.activity
+  is '状态';
+comment on column AR_SCHEDULE_SST.orderno
+  is '排序';
+comment on column AR_SCHEDULE_SST.add_flag
+  is '添加标志';
+create index AR_SCHE_SST_IDX1 on AR_SCHEDULE_SST (PERSON_ID, SHIFT_NO, AR_DATE_STR, LOCK_YN);
+create index AR_SCHE_SST_IDX2 on AR_SCHEDULE_SST (PERSON_ID, TO_DATE(AR_DATE_STR,'yyyy-mm-dd'), LOCK_YN);
+alter table AR_SCHEDULE_SST
+  add constraint PK_AR_SST_LGECH primary key (PERSON_ID, AR_DATE_STR);
+

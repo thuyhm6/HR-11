@@ -1,0 +1,23 @@
+﻿create table AR_SUPERVISOR
+(
+  person_id   VARCHAR2(30) not null,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER,
+  orderno     NUMBER,
+  modify_yn   NUMBER,
+  created_ip  VARCHAR2(100),
+  updated_ip  VARCHAR2(100)
+)
+;
+comment on table AR_SUPERVISOR
+  is '考勤员表';
+comment on column AR_SUPERVISOR.person_id
+  is '工号';
+comment on column AR_SUPERVISOR.modify_yn
+  is '此权限是否生效';
+alter table AR_SUPERVISOR
+  add constraint PK_AR_SUPERVISOR primary key (PERSON_ID);
+

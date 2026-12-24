@@ -11,6 +11,7 @@ import { EssBasicInfoDto, PersonShiftDto } from './person-shift-list.model';
 import { PersonShiftListService } from './person-shift-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'essEmpCard.localName', 'essEmpCard.empId', 'essEmpCard.deptName', 'essEmpCard.headDept',
@@ -33,7 +34,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-person-shift-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -65,7 +66,6 @@ export class PersonShiftListComponent implements OnInit {
     this.i18n.loadKeys(I18N_KEYS);
     this.loadBasicInfo();
     this.setDefaultDates();
-    this.search();
   }
 
   search(): void {

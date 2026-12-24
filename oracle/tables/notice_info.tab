@@ -1,0 +1,59 @@
+﻿create table NOTICE_INFO
+(
+  id          NUMBER not null,
+  title       VARCHAR2(200) not null,
+  cpny_id     VARCHAR2(200) not null,
+  from_date   DATE,
+  to_date     DATE,
+  period      VARCHAR2(20),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER(10),
+  activity    NUMBER(1) not null,
+  file_name   VARCHAR2(500),
+  file_url    VARCHAR2(500),
+  color_flag  VARCHAR2(1),
+  content     VARCHAR2(4000) not null
+)
+;
+comment on table NOTICE_INFO
+  is '公告信息';
+comment on column NOTICE_INFO.id
+  is 'NOTICE_INFO_SEQ';
+comment on column NOTICE_INFO.title
+  is '标题';
+comment on column NOTICE_INFO.cpny_id
+  is '法人';
+comment on column NOTICE_INFO.from_date
+  is '开始日期';
+comment on column NOTICE_INFO.to_date
+  is '结束日期';
+comment on column NOTICE_INFO.period
+  is '保存年限';
+comment on column NOTICE_INFO.create_date
+  is '创建时间';
+comment on column NOTICE_INFO.created_by
+  is '创建者';
+comment on column NOTICE_INFO.update_date
+  is '修改时间';
+comment on column NOTICE_INFO.updated_by
+  is '修改者';
+comment on column NOTICE_INFO.orderno
+  is '排序';
+comment on column NOTICE_INFO.activity
+  is '是否生效';
+comment on column NOTICE_INFO.file_name
+  is '上传文件真实名称';
+comment on column NOTICE_INFO.file_url
+  is '上传文件在服务器上保存的名称';
+comment on column NOTICE_INFO.color_flag
+  is '标识标题是否变红  0 否   1 是';
+comment on column NOTICE_INFO.content
+  is '内容';
+create index NOTICE_INF_IDX1 on NOTICE_INFO (FROM_DATE, TO_DATE, CPNY_ID);
+create index NOTICE_INF_IDX2 on NOTICE_INFO (CPNY_ID);
+alter table NOTICE_INFO
+  add constraint PK_NOTICEINFO_ID primary key (ID);
+

@@ -1,0 +1,51 @@
+﻿create table AA_HR_EMP_TEMP
+(
+  person_id           VARCHAR2(100),
+  local_name          VARCHAR2(100),
+  empid               VARCHAR2(100),
+  employee_owned      VARCHAR2(100),
+  dept_name           VARCHAR2(100),
+  manager_emp_id      VARCHAR2(100),
+  post_family         VARCHAR2(100),
+  position            VARCHAR2(50),
+  post_grade_no       VARCHAR2(30),
+  duty_no             VARCHAR2(500),
+  position_no         VARCHAR2(500),
+  status_code         VARCHAR2(30),
+  emp_type_code       VARCHAR2(30),
+  date_last_up        VARCHAR2(50),
+  affirm_work_age     VARCHAR2(30),
+  date_started        VARCHAR2(50),
+  date_left           VARCHAR2(50),
+  end_probation_date  VARCHAR2(50),
+  contract_start_date VARCHAR2(50),
+  contract_end_date   VARCHAR2(50)
+)
+;
+comment on column AA_HR_EMP_TEMP.post_family
+  is '职群';
+comment on column AA_HR_EMP_TEMP.position
+  is '职种';
+comment on column AA_HR_EMP_TEMP.post_grade_no
+  is '职级NO(ParentCodeNo400001)';
+comment on column AA_HR_EMP_TEMP.duty_no
+  is '岗位NO';
+comment on column AA_HR_EMP_TEMP.position_no
+  is '职责NO(ParentCodeNo13813)';
+comment on column AA_HR_EMP_TEMP.status_code
+  is '员工状态ID(C系统)';
+comment on column AA_HR_EMP_TEMP.emp_type_code
+  is '员工类型';
+comment on column AA_HR_EMP_TEMP.date_last_up
+  is '上次提升日期';
+comment on column AA_HR_EMP_TEMP.affirm_work_age
+  is '认定工龄';
+comment on column AA_HR_EMP_TEMP.date_started
+  is '入职日期';
+comment on column AA_HR_EMP_TEMP.end_probation_date
+  is '试用期结束日期';
+comment on column AA_HR_EMP_TEMP.contract_start_date
+  is '合同开始日期';
+comment on column AA_HR_EMP_TEMP.contract_end_date
+  is '合同结束日期';
+

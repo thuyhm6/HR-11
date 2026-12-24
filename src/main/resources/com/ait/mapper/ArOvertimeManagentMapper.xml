@@ -150,6 +150,7 @@
             FROM ESS_APPLY_OT A
             INNER JOIN HR_EMPLOYEE E ON E.PERSON_ID = A.PERSON_ID
             WHERE A.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+            AND E.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
             <if test="empId != null and empId != ''">
                 AND UPPER(E.EMPID) LIKE '%' || UPPER(#{empId, jdbcType=VARCHAR}) || '%'
             </if>
@@ -584,7 +585,8 @@
             SYSDATE,
             #{cpnyId, jdbcType=VARCHAR},
             0,
-            0,
+            <!-- Bảo cơm / Nghỉ ngơi (30'): trước đây hardcode 0 nên tick trên form không được lưu -->
+            NVL(#{deductYn, jdbcType=VARCHAR}, '0'),
             0,
             <!-- Khóa tài liệu trên Cleverse (giống insertOvertimeApplySST bản Hanwha_HAE) -->
             TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS') || LPAD(MISDOCID.NEXTVAL, 7, 0)
@@ -601,6 +603,7 @@
             OT_TYPE_NO = #{otTypeNo, jdbcType=VARCHAR},
             OT_TYPE_CODE = #{otTypeCode, jdbcType=VARCHAR},
             OT_APPLY_HOUR = #{otApplyHour, jdbcType=VARCHAR},
+            DEDUCT_YN = NVL(#{deductYn, jdbcType=VARCHAR}, '0'),
             AFFIRM_FLAG = #{affirmFlag, jdbcType=VARCHAR},
             CONFIRM_FLAG = 0,
             CONFIRM_DATE = NULL,
@@ -611,7 +614,10 @@
             UPDATED_IP = #{adminIP, jdbcType=VARCHAR},
             ACTIVITY = 1,
             APPLY_TIME = SYSDATE,
-            CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+            CPNY_ID = #{cpnyId, jdbcType=VARCHAR},
+            <!-- Văn bản cũ trên Cleverse bị hủy sau commit (cancelSentApprovalsAfterCommit) -> gửi lại với MISDOCID mới -->
+            SEND_EMAIL_FLAG = 0,
+            MISDOCID = #{misDocId, jdbcType=VARCHAR}
         WHERE APPLY_NO = #{applyNo, jdbcType=VARCHAR}
     </update>
 

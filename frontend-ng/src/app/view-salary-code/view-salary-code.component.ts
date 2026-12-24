@@ -16,6 +16,7 @@ import { PaSalaryCodeDto, PaSalaryCodeSavePayload } from './view-salary-code.mod
 import { ViewSalaryCodeService } from './view-salary-code.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đã có sẵn đầy đủ ở namespace pa.salaryCode.*
  *  (dùng chung cho cả bản Thymeleaf gốc) và common.*. Tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
@@ -90,7 +91,7 @@ function rowKey(itemType: number, itemNo: string): string {
 @Component({
   selector: 'app-view-salary-code',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -146,7 +147,6 @@ export class ViewSalaryCodeComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   itemTypeLabel(value: number): string {

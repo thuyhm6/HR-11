@@ -89,11 +89,8 @@
                     AND ASI.PERSON_ID = #{adminID, jdbcType=VARCHAR}
               )
             <if test="keyword != null and keyword != ''">
-              AND (
-                  HR.EMPID LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
-                  OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
-                  OR HR.ENGLISH_NAME LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
-              )
+              AND (UPPER(HR.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                   OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
             </if>
             <if test="deptNos != null and deptNos != ''">
               AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || HR.DEPTNO || ',') &gt; 0
@@ -105,7 +102,7 @@
               AND HR.EMP_OFFICE = #{empOffice, jdbcType=VARCHAR}
             </if>
         ) V
-        ORDER BY V.DEPTNO, V.EMPID
+        ORDER BY V.EMPID ASC
     </select>
 
 </mapper>

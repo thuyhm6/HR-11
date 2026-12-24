@@ -41,7 +41,11 @@ public class MonthDetailListServiceImpl implements MonthDetailListService {
     /** Kỳ dữ liệu (periodType): 25 -> cuối tháng / 01 -> cuối tháng. Rỗng = 25 tháng trước -> 24 tháng này. */
     private static final String PERIOD_25_END = "25_31";
     private static final String PERIOD_01_END = "01_31";
-    private static final int MAX_PERIOD_DAYS = 31;
+    /** 25 tháng trước -> cuối tháng này (tối đa 37 ngày). Ngày 25..31 của tháng này dùng key riêng DATE_C25.. để
+     *  không trùng với ngày 25..31 tháng trước (DATE_25..) - xem selectSalaryReport / selectFixedDateList. */
+    private static final String PERIOD_PREV25_END = "P25_31";
+    /** Số ngày tối đa của 1 kỳ (kỳ P25_31: 25 tháng trước -> 31 tháng này = 37 ngày). */
+    private static final int MAX_PERIOD_DAYS = 37;
     private static final DateTimeFormatter DAY_FMT = DateTimeFormatter.ofPattern("yyyy/MM/dd");
     private static final DateTimeFormatter YM_FMT = DateTimeFormatter.ofPattern("yyyyMM");
     private static final DateTimeFormatter SHOW_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -409,13 +413,15 @@ public class MonthDetailListServiceImpl implements MonthDetailListService {
      *   <li>periodType rỗng: 25 tháng trước -> 24 tháng này (mặc định, như cũ)</li>
      *   <li>25_31: 25 tháng này -> ngày cuối tháng này</li>
      *   <li>01_31: 01 tháng này -> ngày cuối tháng này</li>
+     *   <li>P25_31: 25 tháng trước -> ngày cuối tháng này (ngày 25..31 tháng này lấy qua cột DATE_C25..)</li>
      * </ul>
      * Kết quả: arPeriodFrom/arPeriodTo (YYYY/MM/DD), arHiYm (YYYYMM của các cột ngày 25..31), arLoYm (YYYYMM của
      * các cột ngày 1..24). Tháng không hợp lệ thì lấy tháng trước tháng hiện tại (giống nhánh SYSDATE bản gốc).
      */
     private void applyPeriod(MonthDetailListDto params) {
         String periodType = params.getPeriodType() == null ? "" : params.getPeriodType().trim();
-        if (!PERIOD_25_END.equals(periodType) && !PERIOD_01_END.equals(periodType)) {
+        if (!PERIOD_25_END.equals(periodType) && !PERIOD_01_END.equals(periodType)
+                && !PERIOD_PREV25_END.equals(periodType)) {
             periodType = "";
         }
         params.setPeriodType(periodType);
@@ -438,6 +444,11 @@ public class MonthDetailListServiceImpl implements MonthDetailListService {
             from = prev.atDay(25);
             to = cur.atDay(24);
             hiYm = prev;
+        } else if (PERIOD_PREV25_END.equals(periodType)) {
+            YearMonth prev = cur.minusMonths(1);
+            from = prev.atDay(25);
+            to = cur.atEndOfMonth();
+            hiYm = prev;
         } else {
             from = cur.atDay(PERIOD_25_END.equals(periodType) ? 25 : 1);
             to = cur.atEndOfMonth();
@@ -452,7 +463,9 @@ public class MonthDetailListServiceImpl implements MonthDetailListService {
     /**
      * Báo cáo 305: sắp xếp cột ngày theo thứ tự thực của kỳ dữ liệu (bản gốc RetrieveMasterListCtroller.putArPeriodExcelData).
      * SQL trả key theo số ngày (DATE_25, DAY_OT_1...), file mẫu dùng key theo vị trí cột:
-     * P_DATE_k / P_DAY_OT_k / P_NIGHT_OT_k (k = 1..31) = ngày thứ k của kỳ; vị trí vượt quá số ngày của kỳ để trống.
+     * P_DATE_k / P_DAY_OT_k / P_NIGHT_OT_k (k = 1..MAX_PERIOD_DAYS) = ngày thứ k của kỳ; vị trí vượt quá số ngày
+     * của kỳ để trống. Kỳ P25_31: ngày 25..31 của tháng này lấy từ key C25..C31. Lưu ý file mẫu 305.xlsx hiện chỉ
+     * có 31 cột ngày cho mỗi nhóm - muốn in đủ kỳ P25_31 (tối đa 37 ngày) phải bổ sung cột P_*_32..37 vào mẫu.
      *
      * @return giá trị header: H_k = nhãn ngày (dd), periodStr = "dd/MM/yyyy - dd/MM/yyyy"
      */
@@ -462,11 +475,15 @@ public class MonthDetailListServiceImpl implements MonthDetailListService {
 
         Map<String, String> header = new HashMap<>();
         header.put("periodStr", from.format(SHOW_FMT) + " - " + to.format(SHOW_FMT));
-        int[] days = new int[MAX_PERIOD_DAYS];
+        String loYm = params.getArLoYm();
+        boolean prev25End = PERIOD_PREV25_END.equals(params.getPeriodType());
+        String[] days = new String[MAX_PERIOD_DAYS];
         int n = 0;
         for (LocalDate d = from; n < MAX_PERIOD_DAYS && !d.isAfter(to); d = d.plusDays(1)) {
-            days[n] = d.getDayOfMonth();
-            header.put("H_" + (n + 1), String.format("%02d", days[n]));
+            int day = d.getDayOfMonth();
+            boolean curHi = prev25End && day >= 25 && d.format(YM_FMT).equals(loYm);
+            days[n] = (curHi ? "C" : "") + day;
+            header.put("H_" + (n + 1), String.format("%02d", day));
             n++;
         }
         for (int k = n; k < MAX_PERIOD_DAYS; k++) {

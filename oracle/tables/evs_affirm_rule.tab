@@ -1,0 +1,49 @@
+﻿create table EVS_AFFIRM_RULE
+(
+  seq         VARCHAR2(20) not null,
+  resume_seq  VARCHAR2(20),
+  evs_step    VARCHAR2(20),
+  evs_group   VARCHAR2(20),
+  rule_id     VARCHAR2(20),
+  activity    VARCHAR2(1),
+  create_date DATE,
+  created_ip  VARCHAR2(20),
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_ip  VARCHAR2(20),
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER
+)
+;
+comment on table EVS_AFFIRM_RULE
+  is '考核评价人规则';
+comment on column EVS_AFFIRM_RULE.seq
+  is 'SEQ';
+comment on column EVS_AFFIRM_RULE.resume_seq
+  is '概要seq';
+comment on column EVS_AFFIRM_RULE.evs_step
+  is '评价阶段';
+comment on column EVS_AFFIRM_RULE.evs_group
+  is '名称';
+comment on column EVS_AFFIRM_RULE.rule_id
+  is '评价者规则ID';
+comment on column EVS_AFFIRM_RULE.activity
+  is '状态';
+comment on column EVS_AFFIRM_RULE.create_date
+  is '创建日期';
+comment on column EVS_AFFIRM_RULE.created_ip
+  is '创建IP';
+comment on column EVS_AFFIRM_RULE.created_by
+  is '创建人';
+comment on column EVS_AFFIRM_RULE.update_date
+  is '更新日期';
+comment on column EVS_AFFIRM_RULE.updated_ip
+  is '更新IP';
+comment on column EVS_AFFIRM_RULE.updated_by
+  is '更新人';
+comment on column EVS_AFFIRM_RULE.orderno
+  is '排序号';
+create index IDX_EVS_AFFIRM_RULE on EVS_AFFIRM_RULE (RESUME_SEQ);
+alter table EVS_AFFIRM_RULE
+  add constraint PK_EVS_AFFIRM_RULE primary key (SEQ);
+

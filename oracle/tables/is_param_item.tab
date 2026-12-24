@@ -1,0 +1,29 @@
+﻿create table IS_PARAM_ITEM
+(
+  param_item_no VARCHAR2(30) not null,
+  param_id      VARCHAR2(50),
+  data_type     VARCHAR2(50),
+  descr         VARCHAR2(200),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  order_no      NUMBER,
+  activity      NUMBER
+)
+;
+comment on table IS_PARAM_ITEM
+  is '保险输入项目表';
+comment on column IS_PARAM_ITEM.param_item_no
+  is '输入项目NO';
+comment on column IS_PARAM_ITEM.param_id
+  is '输入项目ID';
+comment on column IS_PARAM_ITEM.data_type
+  is '数据类型';
+comment on column IS_PARAM_ITEM.descr
+  is '描述';
+alter table IS_PARAM_ITEM
+  add constraint PK_IS_PARAM_ITEM primary key (PARAM_ITEM_NO);
+alter table IS_PARAM_ITEM
+  add constraint UK_IS_PARAM_ITEM unique (PARAM_ID);
+

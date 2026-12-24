@@ -1,0 +1,27 @@
+﻿create table PA_ITEM_INPUT
+(
+  input_no    NUMBER,
+  item_no     VARCHAR2(200),
+  item_name   VARCHAR2(200),
+  create_date DATE,
+  created_by  VARCHAR2(200),
+  created_ip  VARCHAR2(200),
+  activity    NUMBER,
+  is_use      NUMBER,
+  cpny_id     VARCHAR2(200),
+  item_id     VARCHAR2(200),
+  orderno     NUMBER,
+  item_type   NUMBER
+)
+;
+comment on column PA_ITEM_INPUT.input_no
+  is '序号';
+comment on column PA_ITEM_INPUT.item_no
+  is '项目序号';
+comment on column PA_ITEM_INPUT.item_name
+  is '项目名称';
+comment on column PA_ITEM_INPUT.is_use
+  is '是否使用';
+comment on column PA_ITEM_INPUT.item_type
+  is '1给予2扣除';
+

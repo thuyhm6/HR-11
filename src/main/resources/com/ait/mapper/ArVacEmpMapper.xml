@@ -1,264 +1,227 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  Quản lý sử dụng phép năm - chuyển đổi từ sqlCompanyCalendar.xml (Hanwha_HTSV):
+  viewVacEmpList, saveEmpVacInfo, addVacEmpIntoPaParamData, updateVacEmpAfterClear.
+  cpnyId / lang / adminID / adminIP do LanguageParameterInterceptor tự inject.
+-->
 <mapper namespace="com.ait.ar.attendanceSettings.mapper.ArVacEmpMapper">
 
-    <resultMap id="DtoResultMap" type="com.ait.ar.attendanceSettings.dto.ArVacEmpDto">
-        <result column="CPNY_ID" property="cpnyId" />
-        <result column="VAC_TP" property="vacTp" />
-        <result column="VAC_ID" property="vacId" />
-        <result column="STRT_DATE" property="strtDate" />
-        <result column="END_DATE" property="endDate" />
-        <result column="TOT_VAC_CNT" property="totVacCnt" />
-        <result column="LAST_YEAR_VAC" property="lastYearVac" />
-        <result column="ADD_VAC" property="addVac" />
-        <result column="USE_VAC_CNT" property="useVacCnt" />
-        <result column="REMARK" property="remark" />
-        <result column="CREATE_DATE" property="createDate" />
-        <result column="CREATED_BY" property="createdBy" />
-        <result column="CREATED_IP" property="createdIp" />
-        <result column="UPDATE_DATE" property="updateDate" />
-        <result column="UPDATED_BY" property="updatedBy" />
-        <result column="UPDATED_IP" property="updatedIp" />
-        <result column="ACTIVITY" property="activity" />
-        <result column="MENT_VAC" property="mentVac" />
-        <result column="WORK_MONTH" property="workMonth" />
-        <result column="IS_LOCKED" property="isLocked" />
-        <result column="REASON_WUJIA" property="reasonWujia" />
-        <result column="LAST_YEAR_CAL" property="lastYearCal" />
-        <result column="YEAR_VAC_CAL" property="yearVacCal" />
-        <result column="LAST_YEAR_CAL_2" property="lastYearCal2" />
-        <result column="USE_VAC_1" property="useVac1" />
-        <result column="USE_VAC_2" property="useVac2" />
-        <result column="USE_VAC_3" property="useVac3" />
-        <result column="USE_VAC_4" property="useVac4" />
-        <result column="USE_VAC_5" property="useVac5" />
-        <result column="USE_VAC_6" property="useVac6" />
-        <result column="USE_VAC_7" property="useVac7" />
-        <result column="USE_VAC_8" property="useVac8" />
-        <result column="USE_VAC_9" property="useVac9" />
-        <result column="USE_VAC_10" property="useVac10" />
-        <result column="USE_VAC_11" property="useVac11" />
-        <result column="USE_VAC_12" property="useVac12" />
-        <result column="USE_VAC" property="useVac" />
-        <result column="AFFIRM_USE_VAC" property="affirmUseVac" />
-        <result column="PERSON_ID" property="personId" />
-        <result column="EMPID" property="empId" />
-        <result column="LOCAL_NAME" property="localName" />
-        <result column="DEPT_NO" property="deptNo" />
-        <result column="DEPT_NAME" property="deptName" />
-        <result column="POST_GRADE_NO" property="postGradeNo" />
-        <result column="POST_GRADE_NAME" property="postGradeName" />
+    <resultMap id="VacEmpResultMap" type="com.ait.ar.attendanceSettings.dto.ArVacEmpDto">
+        <result column="VACATION_NO" property="vacationNo" jdbcType="VARCHAR" />
+        <result column="PERSON_ID" property="personId" jdbcType="VARCHAR" />
+        <result column="EMPID" property="empId" jdbcType="VARCHAR" />
+        <result column="LOCAL_NAME" property="localName" jdbcType="VARCHAR" />
+        <result column="DEPTNO" property="deptNo" jdbcType="VARCHAR" />
+        <result column="DEPTNAME" property="deptName" jdbcType="VARCHAR" />
+        <result column="POST_GRADE_NO" property="postGradeNo" jdbcType="VARCHAR" />
+        <result column="POST_GRADE_NAME" property="postGradeName" jdbcType="VARCHAR" />
+        <result column="VAC_ID" property="vacId" jdbcType="VARCHAR" />
+        <result column="DATE_STARTED" property="dateStarted" jdbcType="VARCHAR" />
+        <result column="STRT_DATE" property="strtDate" jdbcType="VARCHAR" />
+        <result column="END_DATE" property="endDate" jdbcType="VARCHAR" />
+        <result column="LAST_YEAR_VAC" property="lastYearVac" jdbcType="NUMERIC" />
+        <result column="TOT_VAC_CNT" property="totVacCnt" jdbcType="NUMERIC" />
+        <result column="ADD_VAC" property="addVac" jdbcType="NUMERIC" />
+        <result column="USE_VAC_CNT" property="useVacCnt" jdbcType="NUMERIC" />
+        <result column="MENT_VAC" property="mentVac" jdbcType="NUMERIC" />
+        <result column="USE_VAC" property="useVac" jdbcType="NUMERIC" />
+        <result column="AFFIRM_USE_VAC" property="affirmUseVac" jdbcType="NUMERIC" />
+        <result column="USE_VAC_1" property="useVac1" jdbcType="NUMERIC" />
+        <result column="USE_VAC_2" property="useVac2" jdbcType="NUMERIC" />
+        <result column="USE_VAC_3" property="useVac3" jdbcType="NUMERIC" />
+        <result column="USE_VAC_4" property="useVac4" jdbcType="NUMERIC" />
+        <result column="USE_VAC_5" property="useVac5" jdbcType="NUMERIC" />
+        <result column="USE_VAC_6" property="useVac6" jdbcType="NUMERIC" />
+        <result column="USE_VAC_7" property="useVac7" jdbcType="NUMERIC" />
+        <result column="USE_VAC_8" property="useVac8" jdbcType="NUMERIC" />
+        <result column="USE_VAC_9" property="useVac9" jdbcType="NUMERIC" />
+        <result column="USE_VAC_10" property="useVac10" jdbcType="NUMERIC" />
+        <result column="USE_VAC_11" property="useVac11" jdbcType="NUMERIC" />
+        <result column="USE_VAC_12" property="useVac12" jdbcType="NUMERIC" />
+        <result column="REMARK" property="remark" jdbcType="VARCHAR" />
+        <result column="UPDATE_DATE" property="updateDate" jdbcType="VARCHAR" />
+        <result column="UPDATED_BY" property="updatedBy" jdbcType="VARCHAR" />
     </resultMap>
 
-    <select id="selectVacEmpList"
-            parameterType="com.ait.ar.attendanceSettings.dto.ArVacEmpDto"
-            resultMap="DtoResultMap">
-        SELECT
-            A.CPNY_ID,
-            A.VAC_TP,
-            A.VAC_ID,
-            TO_CHAR(A.STRT_DATE, 'DD/MM/YYYY') AS STRT_DATE,
-            TO_CHAR(A.END_DATE, 'DD/MM/YYYY') AS END_DATE,
-            TO_CHAR(A.TOT_VAC_CNT) AS TOT_VAC_CNT,
-            TO_CHAR(A.LAST_YEAR_VAC) AS LAST_YEAR_VAC,
-            TO_CHAR(A.ADD_VAC) AS ADD_VAC,
-            TO_CHAR(A.USE_VAC_CNT) AS USE_VAC_CNT,
-            A.REMARK,
-            TO_CHAR(A.CREATE_DATE, 'DD/MM/YYYY HH24:MI:SS') AS CREATE_DATE,
-            A.CREATED_BY,
-            A.CREATED_IP,
-            TO_CHAR(A.UPDATE_DATE, 'DD/MM/YYYY HH24:MI:SS') AS UPDATE_DATE,
-            A.UPDATED_BY,
-            A.UPDATED_IP,
-            TO_CHAR(A.ACTIVITY) AS ACTIVITY,
-            TO_CHAR(A.MENT_VAC) AS MENT_VAC,
-            TO_CHAR(A.WORK_MONTH) AS WORK_MONTH,
-            A.IS_LOCKED,
-            A.REASON_WUJIA,
-            TO_CHAR(A.LAST_YEAR_CAL) AS LAST_YEAR_CAL,
-            TO_CHAR(A.YEAR_VAC_CAL) AS YEAR_VAC_CAL,
-            TO_CHAR(A.LAST_YEAR_CAL_2) AS LAST_YEAR_CAL_2,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/01/01',
-                                TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/01/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'CONFIRM')
-                + AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/01/01',
-                                  TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/01/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                  A.CPNY_ID,
-                                  A.PERSON_ID,
-                                  'AFFIRM')
-            ) AS USE_VAC_1,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/02/01',
-                                TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/02/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'CONFIRM')
-                + AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/02/01',
-                                  TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/02/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                  A.CPNY_ID,
-                                  A.PERSON_ID,
-                                  'AFFIRM')
-            ) AS USE_VAC_2,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/03/01',
-                                TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/03/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'CONFIRM')
-                + AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/03/01',
-                                  TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/03/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                  A.CPNY_ID,
-                                  A.PERSON_ID,
-                                  'AFFIRM')
-            ) AS USE_VAC_3,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/04/01',
-                                TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/04/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'CONFIRM')
-                + AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/04/01',
-                                  TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/04/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                  A.CPNY_ID,
-                                  A.PERSON_ID,
-                                  'AFFIRM')
-            ) AS USE_VAC_4,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/05/01',
-                                TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/05/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'CONFIRM')
-                + AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/05/01',
-                                  TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/05/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                  A.CPNY_ID,
-                                  A.PERSON_ID,
-                                  'AFFIRM')
-            ) AS USE_VAC_5,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/06/01',
-                                TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/06/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'CONFIRM')
-                + AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/06/01',
-                                  TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/06/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                  A.CPNY_ID,
-                                  A.PERSON_ID,
-                                  'AFFIRM')
-            ) AS USE_VAC_6,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/07/01',
-                                TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/07/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'CONFIRM')
-                + AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/07/01',
-                                  TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/07/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                  A.CPNY_ID,
-                                  A.PERSON_ID,
-                                  'AFFIRM')
-            ) AS USE_VAC_7,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/08/01',
-                                TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/08/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'CONFIRM')
-                + AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/08/01',
-                                  TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/08/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                  A.CPNY_ID,
-                                  A.PERSON_ID,
-                                  'AFFIRM')
-            ) AS USE_VAC_8,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/09/01',
-                                TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/09/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'CONFIRM')
-                + AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/09/01',
-                                  TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/09/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                  A.CPNY_ID,
-                                  A.PERSON_ID,
-                                  'AFFIRM')
-            ) AS USE_VAC_9,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/10/01',
-                                TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/10/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'CONFIRM')
-                + AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/10/01',
-                                  TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/10/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                  A.CPNY_ID,
-                                  A.PERSON_ID,
-                                  'AFFIRM')
-            ) AS USE_VAC_10,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/11/01',
-                                TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/11/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'CONFIRM')
-                + AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/11/01',
-                                  TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/11/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                  A.CPNY_ID,
-                                  A.PERSON_ID,
-                                  'AFFIRM')
-            ) AS USE_VAC_11,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/12/01',
-                                TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/12/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'CONFIRM')
-                + AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/12/01',
-                                  TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/12/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
-                                  A.CPNY_ID,
-                                  A.PERSON_ID,
-                                  'AFFIRM')
-            ) AS USE_VAC_12,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY/MM/DD'),
-                                TO_CHAR(A.END_DATE, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'CONFIRM')
-            ) AS USE_VAC,
-            TO_CHAR(
-                AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY/MM/DD'),
-                                TO_CHAR(A.END_DATE, 'YYYY/MM/DD'),
-                                A.CPNY_ID,
-                                A.PERSON_ID,
-                                'AFFIRM')
-            ) AS AFFIRM_USE_VAC,
-            HE.PERSON_ID,
-            HE.EMPID,
-            HE.LOCAL_NAME,
-            HE.DEPTNO AS DEPT_NO,
-            GET_DEPT_NAME(HE.DEPTNO, #{lang, jdbcType=VARCHAR}) AS DEPT_NAME,
-            HE.POST_GRADE_NO,
-            GET_GLOBAL_NAME(HE.POST_GRADE_NO, #{lang, jdbcType=VARCHAR}) AS POST_GRADE_NAME
-        FROM AR_VAC_EMP A
-        INNER JOIN HR_EMPLOYEE HE ON A.PERSON_ID = HE.PERSON_ID
-        WHERE A.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
-          AND A.VAC_ID = #{vacId, jdbcType=VARCHAR}
-        <if test="keyword != null and keyword != ''">
-            AND (
-                UPPER(HE.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
-                OR UPPER(HE.LOCAL_NAME) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
-            )
+    <!-- Số phép đã dùng (CONFIRM + AFFIRM) của tháng ${mm} trong kỳ phép - đúng USE_VAC_n bản gốc. -->
+    <sql id="useVacOfMonth">
+        AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/${mm}/01',
+                        TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/${mm}/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
+                        A.CPNY_ID, A.PERSON_ID, 'CONFIRM')
+        + AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY') || '/${mm}/01',
+                          TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(A.END_DATE, 'YYYY') || '/${mm}/01', 'YYYY/MM/DD'), 1) - 1, 'YYYY/MM/DD'),
+                          A.CPNY_ID, A.PERSON_ID, 'AFFIRM')
+    </sql>
+
+    <!-- Danh sách phép năm (viewVacEmpList bản gốc). -->
+    <select id="selectVacEmpList" parameterType="com.ait.ar.attendanceSettings.dto.ArVacEmpDto"
+            resultMap="VacEmpResultMap">
+        SELECT A.VACATION_NO,
+               A.PERSON_ID,
+               B.EMPID,
+               B.LOCAL_NAME,
+               B.DEPTNO,
+               GET_DEPT_NAME(B.DEPTNO, #{lang, jdbcType=VARCHAR}) AS DEPTNAME,
+               B.POST_GRADE_NO,
+               GET_GLOBAL_NAME(B.POST_GRADE_NO, #{lang, jdbcType=VARCHAR}) AS POST_GRADE_NAME,
+               A.VAC_ID,
+               TO_CHAR(B.DATE_STARTED, 'DD/MM/YYYY') AS DATE_STARTED,
+               TO_CHAR(A.STRT_DATE, 'DD/MM/YYYY') AS STRT_DATE,
+               TO_CHAR(A.END_DATE, 'DD/MM/YYYY') AS END_DATE,
+               A.LAST_YEAR_VAC,
+               A.TOT_VAC_CNT,
+               A.ADD_VAC,
+               A.USE_VAC_CNT,
+               A.MENT_VAC,
+               A.REMARK,
+               TO_CHAR(A.UPDATE_DATE, 'DD/MM/YYYY HH24:MI') AS UPDATE_DATE,
+               GET_UPDATED_INFO(A.UPDATED_BY) || ' ' || A.UPDATED_IP AS UPDATED_BY,
+               <include refid="useVacOfMonth"><property name="mm" value="01"/></include> AS USE_VAC_1,
+               <include refid="useVacOfMonth"><property name="mm" value="02"/></include> AS USE_VAC_2,
+               <include refid="useVacOfMonth"><property name="mm" value="03"/></include> AS USE_VAC_3,
+               <include refid="useVacOfMonth"><property name="mm" value="04"/></include> AS USE_VAC_4,
+               <include refid="useVacOfMonth"><property name="mm" value="05"/></include> AS USE_VAC_5,
+               <include refid="useVacOfMonth"><property name="mm" value="06"/></include> AS USE_VAC_6,
+               <include refid="useVacOfMonth"><property name="mm" value="07"/></include> AS USE_VAC_7,
+               <include refid="useVacOfMonth"><property name="mm" value="08"/></include> AS USE_VAC_8,
+               <include refid="useVacOfMonth"><property name="mm" value="09"/></include> AS USE_VAC_9,
+               <include refid="useVacOfMonth"><property name="mm" value="10"/></include> AS USE_VAC_10,
+               <include refid="useVacOfMonth"><property name="mm" value="11"/></include> AS USE_VAC_11,
+               <include refid="useVacOfMonth"><property name="mm" value="12"/></include> AS USE_VAC_12,
+               AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY/MM/DD'), TO_CHAR(A.END_DATE, 'YYYY/MM/DD'),
+                               A.CPNY_ID, A.PERSON_ID, 'CONFIRM') AS USE_VAC,
+               AR_USE_VACATION(TO_CHAR(A.STRT_DATE, 'YYYY/MM/DD'), TO_CHAR(A.END_DATE, 'YYYY/MM/DD'),
+                               A.CPNY_ID, A.PERSON_ID, 'AFFIRM') AS AFFIRM_USE_VAC
+          FROM AR_VAC_EMP A
+          JOIN HR_EMPLOYEE B ON A.PERSON_ID = B.PERSON_ID
+         WHERE A.ACTIVITY = 1
+           AND A.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+        <if test="year != null and year != ''">
+           AND A.VAC_ID = #{year, jdbcType=VARCHAR}
         </if>
-        <if test="deptNos != null and deptNos != ''">
-            AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || HE.DEPTNO || ',') &gt; 0
+        AND B.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
+        <if test="keyword != null and keyword != ''">
+           AND (UPPER(B.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                OR CONVERTTOUNSIGN(UPPER(B.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
+        </if>
+        <if test="deptNo != null and deptNo != ''">
+            <choose>
+                <when test="sonFlag != null and sonFlag != ''">
+           AND B.DEPTNO IN (SELECT DEPTNO
+                              FROM HR_DEPARTMENT
+                             WHERE CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                             START WITH DEPTNO = #{deptNo, jdbcType=VARCHAR}
+                           CONNECT BY PRIOR DEPTNO = PARENT_DEPT_NO)
+                </when>
+                <otherwise>
+           AND B.DEPTNO = #{deptNo, jdbcType=VARCHAR}
+                </otherwise>
+            </choose>
         </if>
         <if test="empOffice != null and empOffice != ''">
-            AND HE.EMP_OFFICE = #{empOffice, jdbcType=VARCHAR}
+           AND B.EMP_OFFICE = #{empOffice, jdbcType=VARCHAR}
         </if>
-        ORDER BY HE.DEPTNO, HE.EMPID
+        <if test="postGradeNo != null and postGradeNo != ''">
+           AND B.POST_GRADE_NO = #{postGradeNo, jdbcType=VARCHAR}
+        </if>
+         ORDER BY B.EMPID ASC
     </select>
+
+    <!--
+      Lưu phép đặc biệt + ghi chú (saveEmpVacInfo bản gốc). Bản gốc còn SET MENT_VAC = #MENT_VAC# nhưng JSP đã bỏ
+      cột MENT_VAC (không gửi giá trị) nên câu lệnh cũ vô tình xóa MENT_VAC về NULL - ở đây không cập nhật MENT_VAC
+      (giá trị này do bước thanh toán phép năm ghi).
+    -->
+    <update id="updateEmpVacInfo" parameterType="com.ait.ar.attendanceSettings.dto.ArVacEmpDto">
+        UPDATE AR_VAC_EMP
+           SET UPDATE_DATE = SYSDATE,
+               UPDATED_BY  = #{adminID, jdbcType=VARCHAR},
+               UPDATED_IP  = #{adminIP, jdbcType=VARCHAR},
+               ADD_VAC     = #{addVac, jdbcType=NUMERIC},
+               REMARK      = #{remark, jdbcType=VARCHAR}
+         WHERE VACATION_NO = #{vacationNo, jdbcType=VARCHAR}
+           AND CPNY_ID     = #{cpnyId, jdbcType=VARCHAR}
+    </update>
+
+    <!-- Số phép năm ngoái còn lại cần thanh toán (> 0) - đúng biểu thức bản gốc. -->
+    <sql id="vacClearRemain">
+        A.LAST_YEAR_VAC - CASE WHEN (AR_GET_VAC_FOR_ESS(TO_CHAR(A.STRT_DATE, 'YYYY/MM/DD'), A.CPNY_ID, A.PERSON_ID, '1')
+                                     + AR_GET_VAC_FOR_ESS(TO_CHAR(A.STRT_DATE, 'YYYY/MM/DD'), A.CPNY_ID, A.PERSON_ID, '8')
+                                     - AR_GET_VAC_FOR_ESS(TO_CHAR(A.STRT_DATE, 'YYYY/MM/DD'), A.CPNY_ID, A.PERSON_ID, '0')
+                                     - AR_GET_VAC_FOR_ESS(TO_CHAR(A.STRT_DATE, 'YYYY/MM/DD'), A.CPNY_ID, A.PERSON_ID, '4')) &gt; 0
+                                THEN (AR_GET_VAC_FOR_ESS(TO_CHAR(A.STRT_DATE, 'YYYY/MM/DD'), A.CPNY_ID, A.PERSON_ID, '1')
+                                     + AR_GET_VAC_FOR_ESS(TO_CHAR(A.STRT_DATE, 'YYYY/MM/DD'), A.CPNY_ID, A.PERSON_ID, '8')
+                                     - AR_GET_VAC_FOR_ESS(TO_CHAR(A.STRT_DATE, 'YYYY/MM/DD'), A.CPNY_ID, A.PERSON_ID, '0')
+                                     - AR_GET_VAC_FOR_ESS(TO_CHAR(A.STRT_DATE, 'YYYY/MM/DD'), A.CPNY_ID, A.PERSON_ID, '4'))
+                                ELSE 0 END
+    </sql>
+
+    <!-- Tổng số phép đã thanh toán (hạng mục lương 540012) trong tháng trả lương của kế hoạch. -->
+    <sql id="vacClearPaidSum">
+        NVL((SELECT SUM(PA.RETURN_VALUE)
+               FROM PA_PARAM_DATA PA
+              WHERE PA.PARAM_NO = (SELECT P.PARAM_NO
+                                     FROM PA_PARAM_ITEM_PARAM P
+                                    WHERE P.PARAM_ITEM_NO = '540012'
+                                      AND P.CPNY_ID = A.CPNY_ID)
+                AND PA.PERSON_ID = A.PERSON_ID
+                AND (SELECT TO_CHAR(SC.PAY_DATE, 'YYYYMM')
+                       FROM PA_PAY_SCHEDULE SC
+                      WHERE SC.PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR})
+                    BETWEEN TO_CHAR(TO_DATE(PA.START_MONTH, 'MMYYYY'), 'YYYYMM')
+                        AND TO_CHAR(TO_DATE(PA.END_MONTH, 'MMYYYY'), 'YYYYMM')), 0)
+    </sql>
+
+    <!-- Thanh toán phép năm - bước 1 (addVacEmpIntoPaParamData bản gốc). -->
+    <insert id="insertVacClearIntoPaParamData" parameterType="com.ait.ar.attendanceSettings.dto.ArVacEmpDto">
+        INSERT INTO PA_PARAM_DATA
+               (PARAM_DATA_NO, PARAM_NO, PERSON_ID, RETURN_VALUE, CPNY_ID, ACTIVITY,
+                CREATE_DATE, CREATED_BY, CREATED_IP, START_MONTH, END_MONTH, REMARK)
+        SELECT PA_PARAM_DATA_SEQ.NEXTVAL,
+               (SELECT P.PARAM_NO
+                  FROM PA_PARAM_ITEM_PARAM P
+                 WHERE P.PARAM_ITEM_NO = '540012'
+                   AND P.CPNY_ID = A.CPNY_ID),
+               A.PERSON_ID,
+               <include refid="vacClearRemain"/>,
+               A.CPNY_ID,
+               1,
+               SYSDATE,
+               #{adminID, jdbcType=VARCHAR},
+               #{adminIP, jdbcType=VARCHAR},
+               (SELECT TO_CHAR(SC.AR_START_DATE, 'MMYYYY')
+                  FROM PA_PAY_SCHEDULE SC
+                 WHERE SC.PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR}),
+               (SELECT TO_CHAR(SC.AR_START_DATE, 'MMYYYY')
+                  FROM PA_PAY_SCHEDULE SC
+                 WHERE SC.PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR}),
+               'Cleared of last year''s Annual leave'
+          FROM AR_VAC_EMP A, PA_PAY_OBJECT PPO, HR_EMPLOYEE HE
+         WHERE PPO.PERSON_ID = HE.PERSON_ID
+           AND A.PERSON_ID = HE.PERSON_ID
+           AND PPO.PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR}
+           AND HE.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND A.VAC_ID = #{clearYear, jdbcType=VARCHAR}
+           AND A.ACTIVITY = 1
+           AND PPO.ACTIVITY = 1
+           AND <include refid="vacClearRemain"/> &gt; 0
+    </insert>
+
+    <!-- Thanh toán phép năm - bước 2 (updateVacEmpAfterClear bản gốc). -->
+    <update id="updateVacEmpAfterClear" parameterType="com.ait.ar.attendanceSettings.dto.ArVacEmpDto">
+        UPDATE AR_VAC_EMP A
+           SET A.MENT_VAC      = <include refid="vacClearPaidSum"/>,
+               A.LAST_YEAR_VAC = A.LAST_YEAR_VAC - <include refid="vacClearPaidSum"/>
+         WHERE A.VAC_ID = #{clearYear, jdbcType=VARCHAR}
+           AND A.ACTIVITY = 1
+           AND <include refid="vacClearRemain"/> &gt; 0
+           AND EXISTS (SELECT PPO.PERSON_ID
+                         FROM PA_PAY_OBJECT PPO, HR_EMPLOYEE HE
+                        WHERE PPO.PERSON_ID = HE.PERSON_ID
+                          AND A.PERSON_ID = HE.PERSON_ID
+                          AND PPO.PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR}
+                          AND PPO.ACTIVITY = 1
+                          AND HE.CPNY_ID = #{cpnyId, jdbcType=VARCHAR})
+    </update>
 </mapper>

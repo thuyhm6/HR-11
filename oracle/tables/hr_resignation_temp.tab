@@ -1,0 +1,76 @@
+﻿create table HR_RESIGNATION_TEMP
+(
+  cpny_id           VARCHAR2(20) not null,
+  empid             VARCHAR2(20) not null,
+  trans_no          VARCHAR2(40),
+  trans_code        VARCHAR2(30),
+  resign_type_code  VARCHAR2(20),
+  resign_date       DATE not null,
+  resign_reason     VARCHAR2(100),
+  person_id         VARCHAR2(30),
+  orderno           NUMBER(10),
+  activity          NUMBER(1),
+  settlement_date   DATE,
+  blacklist_yn      VARCHAR2(30),
+  blacklist_reason  VARCHAR2(200),
+  current_affirm_id VARCHAR2(30),
+  last_card_date    DATE,
+  remark            VARCHAR2(200),
+  position_no       VARCHAR2(30),
+  post_no           VARCHAR2(30),
+  deptno            VARCHAR2(50),
+  updt_dtime        DATE default SYSDATE,
+  updt_user         VARCHAR2(20) not null,
+  line_id           NUMBER(20) not null,
+  result_flag       VARCHAR2(1) default 'N',
+  upload_error_msg  VARCHAR2(1000)
+)
+;
+comment on column HR_RESIGNATION_TEMP.cpny_id
+  is '法人ID';
+comment on column HR_RESIGNATION_TEMP.empid
+  is '社编';
+comment on column HR_RESIGNATION_TEMP.trans_no
+  is '人事令号';
+comment on column HR_RESIGNATION_TEMP.trans_code
+  is '调令类型';
+comment on column HR_RESIGNATION_TEMP.resign_type_code
+  is '离职类型';
+comment on column HR_RESIGNATION_TEMP.resign_date
+  is '离职日期';
+comment on column HR_RESIGNATION_TEMP.resign_reason
+  is '离职事由';
+comment on column HR_RESIGNATION_TEMP.person_id
+  is '员工ID';
+comment on column HR_RESIGNATION_TEMP.settlement_date
+  is '工资结算日';
+comment on column HR_RESIGNATION_TEMP.blacklist_yn
+  is '是否黑名单';
+comment on column HR_RESIGNATION_TEMP.blacklist_reason
+  is '黑名单理由';
+comment on column HR_RESIGNATION_TEMP.current_affirm_id
+  is '当前决裁者';
+comment on column HR_RESIGNATION_TEMP.last_card_date
+  is '最后一次打卡时间';
+comment on column HR_RESIGNATION_TEMP.remark
+  is '备注';
+comment on column HR_RESIGNATION_TEMP.position_no
+  is '职(岗)位
+';
+comment on column HR_RESIGNATION_TEMP.post_no
+  is '职务';
+comment on column HR_RESIGNATION_TEMP.deptno
+  is '部门NO';
+comment on column HR_RESIGNATION_TEMP.updt_dtime
+  is 'excel导入时间';
+comment on column HR_RESIGNATION_TEMP.updt_user
+  is 'excel导入人';
+comment on column HR_RESIGNATION_TEMP.line_id
+  is 'excel行号';
+comment on column HR_RESIGNATION_TEMP.result_flag
+  is 'N-初始,E-error';
+comment on column HR_RESIGNATION_TEMP.upload_error_msg
+  is '验证结果';
+alter table HR_RESIGNATION_TEMP
+  add constraint PK_HR_RESIGNATION_TEMP primary key (CPNY_ID, UPDT_USER, LINE_ID);
+

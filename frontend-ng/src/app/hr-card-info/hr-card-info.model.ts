@@ -1,98 +1,145 @@
-/** Dòng danh sách nhân viên - tái sử dụng nguyên endpoint /ess/viewDept/api/manageEmpPositionInfo/list
- *  (giống bản Thymeleaf gốc), chỉ khai báo các field thực sự dùng ở trang này. */
-export interface HrCardListRowDto {
-  empId: string;
-  localName: string;
-  deptName: string;
-  postFamilyName: string;
-  empTypeName: string;
-  empOfficeName: string;
-  dateStarted: string;
-}
-
-export interface HrCardSearchParams {
+/** Điều kiện tìm kiếm - tương ứng HrCardInfoDto.SearchCriteria (ngày dạng dd/MM/yyyy). */
+export interface HrCardSearchCriteria {
   keyword: string;
-  deptNos: string;
-  fromDate: string;
-  toDate: string;
-  postFamily: string;
-  empTypeCode: string;
-  empOffice: string;
+  startDateJoin: string;
+  endDateJoin: string;
+  startDateLeft: string;
+  endDateLeft: string;
+  deptNo: string;
+  sonFlag: boolean;
+  empOffices: string[];
+  gradeNos: string[];
+  empTypeCodes: string[];
 }
 
-/** Tương ứng các field dùng tới của HrEmployee.java (model gốc, response trả nguyên object nên chỉ
- *  khai báo subset field cần hiển thị trên thẻ). */
+/** Dòng danh sách nhân viên - HrCardInfoDto.Employee. */
 export interface HrCardEmployeeDto {
+  personId: string;
   empId: string;
   localName: string;
-  deptNo: string;
-  postGradeNo: string;
-  mainBusiness: string;
-  empOffice: string;
-  /** LocalDateTime -> chuỗi ISO (vd "2017-07-03T00:00:00"), format lại bằng formatDdMmYyyy() khi hiển thị. */
+  deptName: string | null;
+  postGradeNoName: string | null;
+  dutyNoName: string | null;
   dateStarted: string | null;
+  statusCodeName: string | null;
+  empOfficeName: string | null;
 }
 
-/** Tương ứng các field dùng tới của HrPersonalInfo.java. */
-export interface HrCardPersonalInfoDto {
-  regPlace: string;
-  politicalStatus: string;
-  finalDegreeName: string;
-  /** LocalDate -> chuỗi ISO (vd "1990-05-20"). */
+/** Thông tin cơ bản trên thẻ - HrCardInfoDto.Base (ngày đã format dd/MM/yyyy ở SQL). */
+export interface HrCardBaseDto {
+  personId: string;
+  empId: string;
+  localName: string;
+  englishName: string | null;
+  deptName: string | null;
+  postGradeName: string | null;
+  positionNoName: string | null;
+  empOffice: string | null;
+  costCenter: string | null;
+  gender: string | null;
+  nationName: string | null;
+  personEmail: string | null;
+  eaglemId: string | null;
+  companyEmail: string | null;
+  mainBusiness: string | null;
+  dateGroupEntry: string | null;
+  dateStarted: string | null;
+  dateLeft: string | null;
+  photoPath: string | null;
+  nationalityName: string | null;
   dob: string | null;
-  sexName: string;
-  homePhone: string;
-  nationalityName: string;
-  maritalStatusName: string;
-  email: string;
+  regPlace: string | null;
+  homePhone: string | null;
+  cellphone: string | null;
+  maritalStatus: string | null;
   weddingDate: string | null;
-  homeAddress: string;
+  degreeName: string | null;
+  graduationDate: string | null;
+  major: string | null;
+  graduateSchool: string | null;
+  language1: string | null;
+  language2: string | null;
+  currentAddress: string | null;
 }
 
-/** Tương ứng các field dùng tới của HrEducation.java. */
 export interface HrCardEducationDto {
-  startDate: string;
-  endDate: string;
-  degreeName: string;
-  institutionName: string;
-  subject: string;
+  startDate: string | null;
+  endDate: string | null;
+  degreeName: string | null;
+  institutionName: string | null;
+  subject: string | null;
 }
 
-/** Tương ứng các field dùng tới của HrFamily.java. */
 export interface HrCardFamilyDto {
-  famTypeName: string;
-  famName: string;
+  famTypeName: string | null;
+  famName: string | null;
   famBorndate: string | null;
-  famEducation: string;
-  famPhone: string;
+  famEducation: string | null;
+  famPhone: string | null;
 }
 
-/** Tương ứng các field dùng tới của HrWorkExperience.java. */
 export interface HrCardExperienceDto {
-  startDate: string;
-  endDate: string;
-  cpnyName: string;
-  deptName: string;
-  remark: string;
+  startDate: string | null;
+  endDate: string | null;
+  cpnyName: string | null;
+  deptName: string | null;
+  remark: string | null;
 }
 
-/** Tương ứng các field dùng tới của HrQualification.java. */
+export interface HrCardEvaluationDto {
+  evsYear: string | null;
+  month1: string | null;
+  month2: string | null;
+  month3: string | null;
+  month4: string | null;
+  month5: string | null;
+  month6: string | null;
+  month7: string | null;
+  month8: string | null;
+  month9: string | null;
+  month10: string | null;
+  month11: string | null;
+  month12: string | null;
+  ability: string | null;
+}
+
 export interface HrCardQualificationDto {
-  qualName: string;
-  qualGrade: string;
-  qualInstitute: string;
-  qualCardNo: string;
+  qualName: string | null;
+  qualLevel: string | null;
+  qualInstitute: string | null;
+  dateObtained: string | null;
   validityDate: string | null;
 }
 
-/** Tương ứng response GET /hrm/empinfo/api/hrCard/detail?empId=... (Map<String,Object> ở backend). */
-export interface HrCardDetailDto {
-  employee: HrCardEmployeeDto;
-  personalInfo: HrCardPersonalInfoDto;
+export interface HrCardTrainingDto {
+  courseName: string | null;
+  impleStartDate: string | null;
+  impleEndDate: string | null;
+  evaResult: string | null;
+}
+
+/** Quá trình nội bộ (HR_EXPERIENCE_INSIDE) - dùng cho cả "Main Business" và "Order Information". */
+export interface HrCardOrderDto {
+  startDate: string | null;
+  transReason: string | null;
+  deptName: string | null;
+  mainBusiness: string | null;
+  postGradeName: string | null;
+  positionName: string | null;
+  empOffice: string | null;
+  empTypeName: string | null;
+}
+
+/** Dữ liệu 1 thẻ nhân sự - HrCardInfoDto.Card (POST /hrm/empinfo/api/hrCardInfo/cards). */
+export interface HrCardDto {
+  base: HrCardBaseDto;
   educations: HrCardEducationDto[];
   families: HrCardFamilyDto[];
   experiences: HrCardExperienceDto[];
+  evaluations: HrCardEvaluationDto[];
   qualifications: HrCardQualificationDto[];
+  trainings: HrCardTrainingDto[];
+  orders: HrCardOrderDto[];
 }
 
 /** Tương ứng với response GET /sys/api/getCode/list?parentCodeNo=... */

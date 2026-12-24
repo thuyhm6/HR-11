@@ -1,0 +1,29 @@
+﻿create table HR_PRODUCT_INFO
+(
+  person_id    VARCHAR2(20),
+  product_no   NUMBER,
+  product_type VARCHAR2(30),
+  start_date   DATE,
+  end_date     DATE,
+  activity     NUMBER,
+  create_date  DATE,
+  update_date  DATE,
+  percent      NUMBER,
+  created_by   VARCHAR2(20),
+  updated_by   VARCHAR2(20),
+  main_product VARCHAR2(20)
+)
+;
+comment on column HR_PRODUCT_INFO.product_no
+  is '序号';
+comment on column HR_PRODUCT_INFO.product_type
+  is '产品类型';
+comment on column HR_PRODUCT_INFO.start_date
+  is '开始时间';
+comment on column HR_PRODUCT_INFO.end_date
+  is '结合时间';
+comment on column HR_PRODUCT_INFO.percent
+  is '百分之';
+comment on column HR_PRODUCT_INFO.main_product
+  is '主产品与否Y/N';
+

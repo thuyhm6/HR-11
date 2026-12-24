@@ -1,0 +1,88 @@
+﻿create table PA_TEMP_SELLER_EVENT
+(
+  event_id          NUMBER(10) not null,
+  event_name        VARCHAR2(100),
+  start_date        DATE,
+  end_date          DATE,
+  pay_date          VARCHAR2(20),
+  total_num         NUMBER default 0,
+  total_salary      NUMBER default 0,
+  event_deptno      VARCHAR2(20),
+  event_store_code  VARCHAR2(20),
+  remark            VARCHAR2(200),
+  submit_status     NUMBER(1),
+  current_affirm_id VARCHAR2(20),
+  current_check_id  VARCHAR2(20),
+  common_empid      VARCHAR2(20),
+  event_content     VARCHAR2(200),
+  affirm_flag       NUMBER(1),
+  pay_area_cd       VARCHAR2(10),
+  branch_cd         VARCHAR2(10),
+  product_code      VARCHAR2(10),
+  job_type          VARCHAR2(10) default 'P',
+  accrual_flag      VARCHAR2(10) default 'N',
+  event_store_name  VARCHAR2(50),
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  orderno           NUMBER(10),
+  activity          NUMBER(1),
+  file_name         VARCHAR2(500),
+  file_url          VARCHAR2(500)
+)
+;
+comment on table PA_TEMP_SELLER_EVENT
+  is '临促人员工资记录表';
+comment on column PA_TEMP_SELLER_EVENT.event_id
+  is '事件ID';
+comment on column PA_TEMP_SELLER_EVENT.event_name
+  is '事件名称';
+comment on column PA_TEMP_SELLER_EVENT.start_date
+  is '事件开始时间';
+comment on column PA_TEMP_SELLER_EVENT.end_date
+  is '事件结束时间';
+comment on column PA_TEMP_SELLER_EVENT.pay_date
+  is '支付月份';
+comment on column PA_TEMP_SELLER_EVENT.total_num
+  is '总人数';
+comment on column PA_TEMP_SELLER_EVENT.total_salary
+  is '总金额';
+comment on column PA_TEMP_SELLER_EVENT.event_deptno
+  is '部门id';
+comment on column PA_TEMP_SELLER_EVENT.event_store_code
+  is '门店code';
+comment on column PA_TEMP_SELLER_EVENT.remark
+  is '备注';
+comment on column PA_TEMP_SELLER_EVENT.submit_status
+  is '0:未提交，1：已提交';
+comment on column PA_TEMP_SELLER_EVENT.current_affirm_id
+  is '当前裁决者person_id';
+comment on column PA_TEMP_SELLER_EVENT.current_check_id
+  is '当前check者ID';
+comment on column PA_TEMP_SELLER_EVENT.common_empid
+  is '共同社编';
+comment on column PA_TEMP_SELLER_EVENT.event_content
+  is 'EVENT 内容';
+comment on column PA_TEMP_SELLER_EVENT.affirm_flag
+  is '0：未决裁；1：通过；2：否决';
+comment on column PA_TEMP_SELLER_EVENT.pay_area_cd
+  is '大区编码';
+comment on column PA_TEMP_SELLER_EVENT.branch_cd
+  is '支社编码';
+comment on column PA_TEMP_SELLER_EVENT.product_code
+  is '产品编码';
+comment on column PA_TEMP_SELLER_EVENT.job_type
+  is '人员类型';
+comment on column PA_TEMP_SELLER_EVENT.accrual_flag
+  is '预提标识';
+comment on column PA_TEMP_SELLER_EVENT.event_store_name
+  is '门店名称';
+comment on column PA_TEMP_SELLER_EVENT.activity
+  is '1：生效；0：删除';
+create index PA_TMP_SELLER_EVENT_IDX1 on PA_TEMP_SELLER_EVENT (PAY_AREA_CD, BRANCH_CD, START_DATE, END_DATE);
+create index PA_TMP_SELLER_EVENT_IDX2 on PA_TEMP_SELLER_EVENT (PAY_AREA_CD, BRANCH_CD, EVENT_NAME, AFFIRM_FLAG);
+create index PA_TMP_SELLER_EVENT_IDX3 on PA_TEMP_SELLER_EVENT (CURRENT_AFFIRM_ID, SUBMIT_STATUS);
+alter table PA_TEMP_SELLER_EVENT
+  add constraint PK_PA_TEMP_SELLER_EVENT primary key (EVENT_ID);
+

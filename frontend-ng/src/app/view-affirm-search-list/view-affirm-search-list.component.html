@@ -5,17 +5,11 @@
       <form class="row g-3" (ngSubmit)="search()">
         <div class="col-md-3">
           <label class="form-label" for="vasr-emp-keyword">
-            {{ 'common.empId' | translate:'Mã nhân viên' }} <span class="text-danger">*</span>
+            {{ 'common.search.empIdOrName' | translate:'Mã nhân viên / Họ tên' }} <span class="text-danger">*</span>
           </label>
-          <input id="vasr-emp-keyword" nz-input name="empKeyword" autocomplete="off"
-                 [ngModel]="empKeyword" (ngModelChange)="onEmpKeywordChange($event)" [nzAutocomplete]="vasrEmpAuto"
-                 [placeholder]="'vasl.placeholder.searchEmp' | translate:'Nhập mã hoặc tên nhân viên để tìm'">
-          <nz-autocomplete #vasrEmpAuto>
-            <nz-auto-option *ngFor="let opt of empOptions()" [nzValue]="opt.empId + ' - ' + opt.localName"
-                            (selectionChange)="$event.isUserInput && selectEmp(opt)">
-              {{ opt.empId }} - {{ opt.localName }} <small class="text-muted">({{ opt.deptName }})</small>
-            </nz-auto-option>
-          </nz-autocomplete>
+          <app-emp-keyword-input inputId="vasr-emp-keyword" name="empKeyword"
+                 [ngModel]="empKeyword" (ngModelChange)="onEmpKeywordChange($event)" (picked)="selectEmp($any($event))"
+                 [placeholder]="'vasl.placeholder.searchEmp' | translate:'Nhập mã hoặc tên nhân viên để tìm'"></app-emp-keyword-input>
           <div *ngIf="selectedEmp() as emp" class="form-text">{{ emp.deptName }}</div>
         </div>
         <div class="col-md-3">

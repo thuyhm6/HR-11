@@ -17,6 +17,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { UniformChangeListService } from '../uniform-change-list/uniform-change-list.service';
 import { UniformItem } from '../uniform-change-list/uniform-change-list.model';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   'common.addNew', 'common.edit', 'common.delete', 'common.save', 'common.cancel', 'common.refresh',
   'common.confirmDelete', 'common.yes', 'common.no', 'common.stt', 'common.name', 'common.remark', 'common.order',
@@ -34,7 +35,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-uniform-item-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

@@ -1,0 +1,58 @@
+﻿create table HR_EMERGENCY_ADDRESS
+(
+  emergency_no         NUMBER(10) not null,
+  person_id            VARCHAR2(30) not null,
+  emer_name            VARCHAR2(40),
+  emer_phone           VARCHAR2(100),
+  emer_phone_second    VARCHAR2(40),
+  emer_email           VARCHAR2(40),
+  main_liaison_office  VARCHAR2(30),
+  emer_address         VARCHAR2(100),
+  emer_type_code       VARCHAR2(30),
+  activity             NUMBER,
+  isemergencyaddress   VARCHAR2(5),
+  nationality          VARCHAR2(20),
+  update_date          DATE,
+  create_date          DATE,
+  updated_by           VARCHAR2(20),
+  created_by           VARCHAR2(20),
+  created_ip           VARCHAR2(50),
+  updated_ip           VARCHAR2(50),
+  emer_cellphone       VARCHAR2(40),
+  emer_work_phone      VARCHAR2(100),
+  main_contact_address VARCHAR2(40)
+)
+;
+comment on table HR_EMERGENCY_ADDRESS
+  is '紧急联系地址表';
+comment on column HR_EMERGENCY_ADDRESS.emergency_no
+  is '紧急联系人no';
+comment on column HR_EMERGENCY_ADDRESS.person_id
+  is '员工号';
+comment on column HR_EMERGENCY_ADDRESS.emer_name
+  is '紧急联系人名字';
+comment on column HR_EMERGENCY_ADDRESS.emer_phone
+  is '紧急联系人电话1';
+comment on column HR_EMERGENCY_ADDRESS.emer_phone_second
+  is '紧急联系人电话2';
+comment on column HR_EMERGENCY_ADDRESS.emer_email
+  is '紧急联系人邮箱';
+comment on column HR_EMERGENCY_ADDRESS.main_liaison_office
+  is '主要联络处与否(是:Y 否:N)';
+comment on column HR_EMERGENCY_ADDRESS.emer_address
+  is '紧急联络人地址';
+comment on column HR_EMERGENCY_ADDRESS.emer_type_code
+  is '关系';
+comment on column HR_EMERGENCY_ADDRESS.isemergencyaddress
+  is '主要联系人与否 是为1 否则为0';
+comment on column HR_EMERGENCY_ADDRESS.nationality
+  is '国家';
+comment on column HR_EMERGENCY_ADDRESS.emer_cellphone
+  is '紧急联系人手机号码';
+comment on column HR_EMERGENCY_ADDRESS.emer_work_phone
+  is '紧急联系人工作电话';
+comment on column HR_EMERGENCY_ADDRESS.main_contact_address
+  is '主要联系地址';
+alter table HR_EMERGENCY_ADDRESS
+  add constraint PK_HR_EMERGENCY_ADDRESS primary key (EMERGENCY_NO, PERSON_ID);
+

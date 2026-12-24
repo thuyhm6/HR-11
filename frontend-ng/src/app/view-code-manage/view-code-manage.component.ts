@@ -18,6 +18,7 @@ import { CodeSavePayload, SyCodeDto } from './view-code-manage.model';
 import { ViewCodeManageService } from './view-code-manage.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - riêng cho trang này dùng namespace
  *  sys.basic.viewCodeManage.* (tạo mới, xem CLAUDE.md); các label tên đa ngôn ngữ/thứ tự/hoạt động
  *  dùng lại đúng key sys.basic.viewMenuList.* đã có sẵn (cùng ý nghĩa "Tên Tiếng Việt", "Thứ tự",
@@ -75,7 +76,7 @@ const EMPTY_FORM: CodeForm = {
 @Component({
   selector: 'app-view-code-manage',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

@@ -1,0 +1,63 @@
+﻿create table HR_WORK_EXPERIENCE_RECRUIT
+(
+  seq           NUMBER(10) not null,
+  person_id     VARCHAR2(30) not null,
+  cpny_name     VARCHAR2(100),
+  dept_name     VARCHAR2(100),
+  start_date    VARCHAR2(30),
+  end_date      VARCHAR2(30),
+  position      VARCHAR2(50),
+  position_eng  VARCHAR2(100),
+  payroll       VARCHAR2(30),
+  remark        VARCHAR2(200),
+  left_reason   VARCHAR2(100),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  created_ip    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  updated_ip    VARCHAR2(20),
+  orderno       NUMBER(10),
+  activity      NUMBER(1) default '1',
+  contact_phone VARCHAR2(100),
+  witness       VARCHAR2(20),
+  cpny_address  VARCHAR2(50),
+  duty          VARCHAR2(50)
+)
+;
+comment on table HR_WORK_EXPERIENCE_RECRUIT
+  is '工作经验表(招聘)';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.seq
+  is 'SEQ';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.person_id
+  is '员工号';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.cpny_name
+  is '工作单位';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.dept_name
+  is '部门名';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.start_date
+  is '开始日期';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.end_date
+  is '结束日期';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.position
+  is '职务';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.position_eng
+  is '职务英文';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.payroll
+  is '前职场年薪';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.remark
+  is '备注';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.left_reason
+  is '离职原因';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.contact_phone
+  is '联系人电话';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.witness
+  is '证明人';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.cpny_address
+  is '工作地点';
+comment on column HR_WORK_EXPERIENCE_RECRUIT.duty
+  is '岗位';
+create index IND_WORK_EXPERIENCE_RECRUIT on HR_WORK_EXPERIENCE_RECRUIT (PERSON_ID);
+alter table HR_WORK_EXPERIENCE_RECRUIT
+  add constraint PK_HR_WORK_EXPERIENCE_RECRUIT primary key (SEQ);
+

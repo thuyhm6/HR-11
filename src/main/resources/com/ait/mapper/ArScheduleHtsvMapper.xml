@@ -52,8 +52,10 @@
             <if test="month != null and month != ''">
                 AND s.AR_DATE_STR LIKE #{month} || '%'
             </if>
+            AND e.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
             <if test="empId != null and empId != ''">
-                AND (e.EMPID LIKE '%' || #{empId} || '%' OR CONVERTTOUNSIGN(UPPER(e.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empId})) || '%')
+                AND (UPPER(e.EMPID) LIKE '%' || UPPER(#{empId, jdbcType=VARCHAR}) || '%'
+                     OR CONVERTTOUNSIGN(UPPER(e.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empId, jdbcType=VARCHAR})) || '%')
             </if>
         </where>
         ORDER BY s.AR_DATE_STR DESC, s.UPDATE_DATE DESC

@@ -1,0 +1,38 @@
+﻿create table IS_SETUP_INFO
+(
+  data_no      NUMBER,
+  cpny_id      VARCHAR2(20),
+  pay_area_cd  VARCHAR2(20),
+  insrarea_id  VARCHAR2(20),
+  insure_id    VARCHAR2(20),
+  insure_rate  NUMBER default 0,
+  insure_value NUMBER default 0,
+  remark       VARCHAR2(500),
+  create_date  DATE,
+  created_by   VARCHAR2(20),
+  update_date  DATE,
+  updated_by   VARCHAR2(20),
+  orderno      NUMBER,
+  activity     NUMBER,
+  carry_way    VARCHAR2(20)
+)
+;
+comment on column IS_SETUP_INFO.data_no
+  is 'seq';
+comment on column IS_SETUP_INFO.cpny_id
+  is '法人代码';
+comment on column IS_SETUP_INFO.pay_area_cd
+  is '大区编码（存储BJO）';
+comment on column IS_SETUP_INFO.insrarea_id
+  is '福利地区编号（父级code:216736）';
+comment on column IS_SETUP_INFO.insure_id
+  is '保险代码编号（父级code:219677）';
+comment on column IS_SETUP_INFO.insure_rate
+  is '比例';
+comment on column IS_SETUP_INFO.insure_value
+  is '数值';
+comment on column IS_SETUP_INFO.remark
+  is '备注';
+comment on column IS_SETUP_INFO.carry_way
+  is '四舍五入，A表示向上进1位，B表示四舍五入留两位小数，C四舍五入取整，D向下取整，E四舍五入留一位小数';
+

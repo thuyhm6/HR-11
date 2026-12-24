@@ -1,0 +1,25 @@
+﻿CREATE OR REPLACE FUNCTION "GET_AR_ZHUANKUANGGONGHOURS"
+(
+  IN_PERSON_ID    VARCHAR2,
+  IN_CPNY_ID      VARCHAR2,
+  IN_AR_MONTH_STR VARCHAR2,  --YYYYMM
+  IN_ITEM_NO      VARCHAR2
+) RETURN NUMBER IS
+  VAR_RESULT        NUMBER;
+  --------------------------------ND 法人 每15迟到或者早退每15分钟算一小时
+
+BEGIN
+
+
+  EXECUTE IMMEDIATE 'SELECT NVL( SUM( ROUND( ROUND( QUANTITY/15 ,2)+0.49 )) ,0)  FROM AR_DETAIL_' || IN_CPNY_ID ||
+                        ' WHERE PERSON_ID = :IN_PERSON_ID ' ||
+                        ' AND AR_MONTH_STR = :IN_AR_MONTH_STR ' ||
+                        ' AND ITEM_NO =:IN_ITEM_NO '
+        INTO VAR_RESULT
+        USING IN_PERSON_ID, IN_AR_MONTH_STR,IN_ITEM_NO ;
+
+  RETURN VAR_RESULT;
+
+END;
+/
+

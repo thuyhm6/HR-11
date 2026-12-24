@@ -18,6 +18,7 @@ import { ChangeUserService } from '../change-user/change-user.service';
 import { ArEmpCalenderDto, EmpCalendarDayCell, EmpCalendarSavePayload, ShiftOption } from './view-emp-calendar.model';
 import { ViewEmpCalendarService } from './view-emp-calendar.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - phần lớn tái dùng namespace esscal.x (đã có sẵn
  *  cho EssViewEmpCalendarComponent, cùng 1 lưới lịch), addShift.x/arSupervisor.x/empSearch.x cho form
  *  Ca làm việc/Loại ngày và popup tìm nhân viên (đã có sẵn từ AddEmpShiftComponent/
@@ -90,7 +91,7 @@ interface DayForm {
 @Component({
   selector: 'app-view-emp-calendar',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzButtonModule,

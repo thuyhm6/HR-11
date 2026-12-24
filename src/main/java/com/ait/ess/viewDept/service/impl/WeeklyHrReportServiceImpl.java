@@ -54,6 +54,11 @@ public class WeeklyHrReportServiceImpl implements WeeklyHrReportService {
 
     @Override
     public void exportWeeklyReport(String asOfDate, HttpServletResponse response) throws IOException {
+        exportWeeklyReport(asOfDate, false, response);
+    }
+
+    @Override
+    public void exportWeeklyReport(String asOfDate, boolean allCompany, HttpServletResponse response) throws IOException {
         try {
             LocalDate refDate = (asOfDate == null || asOfDate.isBlank())
                     ? LocalDate.now()
@@ -62,7 +67,7 @@ public class WeeklyHrReportServiceImpl implements WeeklyHrReportService {
             LocalDate thisWeekSunday = thisWeekMonday.plusDays(6);
             LocalDate lastWeekSunday = thisWeekSunday.minusDays(7);
 
-            List<WeeklyDeptCountDto> deptCounts = weeklyHrReportMapper.selectDeptCounts(thisWeekSunday.format(DATE_FMT));
+            List<WeeklyDeptCountDto> deptCounts = weeklyHrReportMapper.selectDeptCounts(thisWeekSunday.format(DATE_FMT), allCompany);
 
             long totalThisWeek = deptCounts.stream()
                     .mapToInt(d -> d.getEmpCount() == null ? 0 : d.getEmpCount())
@@ -70,12 +75,13 @@ public class WeeklyHrReportServiceImpl implements WeeklyHrReportService {
 
             ManageCountInfoEmpDto lastWeekParams = new ManageCountInfoEmpDto();
             lastWeekParams.setAsOfDate(lastWeekSunday.format(DATE_FMT));
+            lastWeekParams.setAllCompany(allCompany);
             long totalLastWeek = manageCountInfoMapper.countTotal(lastWeekParams);
 
             long balance = totalThisWeek - totalLastWeek;
 
             List<WeeklyJoinResignDto> joinResignRows = weeklyHrReportMapper.selectJoinResignByPostGrade(
-                    thisWeekMonday.format(DATE_FMT), thisWeekSunday.format(DATE_FMT));
+                    thisWeekMonday.format(DATE_FMT), thisWeekSunday.format(DATE_FMT), allCompany);
 
             writeExcel(response, thisWeekMonday, thisWeekSunday, deptCounts, totalThisWeek, totalLastWeek, balance, joinResignRows);
         } catch (Exception e) {

@@ -1,0 +1,57 @@
+﻿create table AR_VAC_EMP_APPLY
+(
+  apply_no     NUMBER(10) not null,
+  person_id    VARCHAR2(30),
+  cpny_id      VARCHAR2(30),
+  vac_id       VARCHAR2(20) not null,
+  tot_vac_cnt  NUMBER(8,4) default 0,
+  remark       VARCHAR2(1000),
+  create_date  DATE default SYSDATE,
+  created_by   VARCHAR2(20),
+  created_ip   VARCHAR2(100),
+  update_date  DATE default SYSDATE,
+  updated_by   VARCHAR2(20),
+  updated_ip   VARCHAR2(100),
+  activity     VARCHAR2(20) default 1,
+  confirm_flag VARCHAR2(20) default 0,
+  strt_date    DATE,
+  end_date     DATE,
+  vacation_no  NUMBER(10),
+  confirm_by   VARCHAR2(20),
+  confirm_date DATE default SYSDATE,
+  confirm_ip   VARCHAR2(20)
+)
+;
+comment on table AR_VAC_EMP_APPLY
+  is '年假信息申请表';
+comment on column AR_VAC_EMP_APPLY.vac_id
+  is '休假ID名，例如年假：2007；';
+comment on column AR_VAC_EMP_APPLY.tot_vac_cnt
+  is '本年休假总天数';
+comment on column AR_VAC_EMP_APPLY.remark
+  is '备注';
+comment on column AR_VAC_EMP_APPLY.create_date
+  is 'CREATE_DATE';
+comment on column AR_VAC_EMP_APPLY.created_by
+  is 'CREATED_BY';
+comment on column AR_VAC_EMP_APPLY.created_ip
+  is 'CREATED_IP';
+comment on column AR_VAC_EMP_APPLY.update_date
+  is 'UPDATE_DATE';
+comment on column AR_VAC_EMP_APPLY.updated_by
+  is 'UPDATED_BY';
+comment on column AR_VAC_EMP_APPLY.updated_ip
+  is 'UPDATED_IP';
+comment on column AR_VAC_EMP_APPLY.confirm_flag
+  is '确认情况';
+comment on column AR_VAC_EMP_APPLY.strt_date
+  is '本年使用的开始日期';
+comment on column AR_VAC_EMP_APPLY.end_date
+  is '本年使用的结束日期';
+comment on column AR_VAC_EMP_APPLY.vacation_no
+  is '年假表主键';
+comment on column AR_VAC_EMP_APPLY.confirm_by
+  is 'CONFIRM_BY';
+alter table AR_VAC_EMP_APPLY
+  add primary key (APPLY_NO);
+

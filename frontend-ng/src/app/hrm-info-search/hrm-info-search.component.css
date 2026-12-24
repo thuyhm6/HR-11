@@ -1,3 +1,13 @@
 .his-quick-filter {
   max-width: 240px;
 }
+
+/* Bấm vào dòng để mở modal sửa */
+.his-row {
+  cursor: pointer;
+}
+
+.his-delete-list {
+  max-height: 240px;
+  overflow-y: auto;
+}

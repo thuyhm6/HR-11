@@ -1,0 +1,13 @@
+﻿create table SY_USER_RELATION_BAK
+(
+  user_no       VARCHAR2(30) not null,
+  role_group_no VARCHAR2(30) not null,
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  orderno       NUMBER(10),
+  activity      NUMBER(1)
+)
+;
+

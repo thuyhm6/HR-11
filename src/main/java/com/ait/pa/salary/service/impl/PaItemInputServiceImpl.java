@@ -23,7 +23,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import com.ait.util.ExcelCellUtil;
 
 @Service
 public class PaItemInputServiceImpl implements PaItemInputService {
@@ -141,9 +141,9 @@ public class PaItemInputServiceImpl implements PaItemInputService {
                         XSSFCell cell = dataRow.createCell(c++);
                         if (val instanceof Number) {
                             cell.setCellValue(((Number) val).doubleValue());
-                        } else if (NUMERIC_TEXT_COLUMNS.contains(itemId) && isNumeric(val)) {
+                        } else if (ExcelCellUtil.isEmpIdColumn(itemId)) {
                             // Mã NV lưu VARCHAR2 nhưng phải ra dạng number trong Excel
-                            cell.setCellValue(Double.parseDouble(val.toString().trim()));
+                            ExcelCellUtil.setEmpIdCell(cell, val);
                         } else {
                             cell.setCellValue(val != null ? val.toString() : "");
                         }
@@ -164,10 +164,4 @@ public class PaItemInputServiceImpl implements PaItemInputService {
         }
     }
 
-    /** Cột kiểu chuỗi trong PA_SUMMARY_HTSV nhưng cần ghi ra Excel dạng number. */
-    private static final Set<String> NUMERIC_TEXT_COLUMNS = Set.of("EMPID");
-
-    private boolean isNumeric(Object val) {
-        return val != null && val.toString().trim().matches("\\d+(\\.\\d+)?");
-    }
 }

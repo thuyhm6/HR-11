@@ -1,0 +1,13 @@
+﻿create table AR_SHIFT_CHANGE_TEST
+(
+  no           NUMBER not null,
+  person_id    VARCHAR2(20),
+  cpny_id      VARCHAR2(20),
+  date_str     VARCHAR2(20),
+  activity     NUMBER(1),
+  create_date  DATE,
+  end_date_str VARCHAR2(20),
+  change_type  VARCHAR2(20)
+)
+;
+

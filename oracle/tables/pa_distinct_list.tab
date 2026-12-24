@@ -1,0 +1,38 @@
+﻿create table PA_DISTINCT_LIST
+(
+  id                 VARCHAR2(30) not null,
+  distinct_field     VARCHAR2(50),
+  table_name         VARCHAR2(50),
+  lang_group         VARCHAR2(50),
+  parent_code_no     VARCHAR2(50),
+  parent_table_name  VARCHAR2(50),
+  parent_table_field VARCHAR2(50),
+  param_flag         NUMBER(1),
+  cpny_id            VARCHAR2(20) not null,
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_by         VARCHAR2(20),
+  orderno            NUMBER,
+  activity           NUMBER(1)
+)
+;
+comment on table PA_DISTINCT_LIST
+  is '工资创建表-人事部分';
+comment on column PA_DISTINCT_LIST.distinct_field
+  is '字段列名';
+comment on column PA_DISTINCT_LIST.table_name
+  is '表明';
+comment on column PA_DISTINCT_LIST.lang_group
+  is '语言分组：0,公共组;  1,中文组;  2, 英文组;  3, 韩文组;  4,code 组';
+comment on column PA_DISTINCT_LIST.parent_code_no
+  is '该字段存储SY_CODE父级NO，若有值，则可以SY_CODE整体设置，而不是取PA_HR_V中所有的';
+comment on column PA_DISTINCT_LIST.param_flag
+  is '1为项目参数的区分项目的内容';
+comment on column PA_DISTINCT_LIST.cpny_id
+  is '公司ID';
+alter table PA_DISTINCT_LIST
+  add constraint PK_PA_DISTINCT_LIST primary key (ID, CPNY_ID);
+alter table PA_DISTINCT_LIST
+  add constraint UK_PA_DISTINCT_LIST unique (DISTINCT_FIELD, CPNY_ID);
+

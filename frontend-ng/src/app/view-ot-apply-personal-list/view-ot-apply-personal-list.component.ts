@@ -24,6 +24,8 @@ import {
 } from './view-ot-apply-personal-list.model';
 import { ViewOtApplyPersonalListService } from './view-ot-apply-personal-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
 /** Mã cha danh mục Loại nhân viên - đúng parentNo="13864" của JSP cũ. */
 const EMP_TYPE_PARENT_CODE = '13864';
@@ -87,7 +89,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-ot-apply-personal-list',
   standalone: true,
-  imports: [
+  imports: [EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -159,7 +161,6 @@ export class ViewOtApplyPersonalListComponent implements OnInit {
     this.api.getCodeList(EMP_TYPE_PARENT_CODE).subscribe((list) => this.empTypeOptions.set(list ?? []));
     this.api.getCodeList(SHIFT_PARENT_CODE).subscribe((list) => this.shiftOptions.set(list ?? []));
     this.setDefaultDateRange();
-    this.search();
   }
 
   search(): void {
@@ -251,7 +252,7 @@ export class ViewOtApplyPersonalListComponent implements OnInit {
       ...NUM_COLS.map((c) => (c.hour ? `${t(c.key, c.fallback)} (${hourUnit})` : t(c.key, c.fallback))),
     ];
     const dataRows = data.map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, r.postName,
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, r.postName,
       ...NUM_COLS.map((c) => this.num(r[c.field])),
     ]);
 

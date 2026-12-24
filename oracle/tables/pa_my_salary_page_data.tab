@@ -1,0 +1,26 @@
+﻿create table PA_MY_SALARY_PAGE_DATA
+(
+  person_id       VARCHAR2(30),
+  item_type       NUMBER,
+  item_name       VARCHAR2(30),
+  item_value      NUMBER,
+  item_year_value NUMBER,
+  create_by       VARCHAR2(30),
+  cpny_id         VARCHAR2(30),
+  orderno         NUMBER,
+  item_no         VARCHAR2(30)
+)
+;
+comment on table PA_MY_SALARY_PAGE_DATA
+  is '月/年工资明细页面右边的数据专用表';
+comment on column PA_MY_SALARY_PAGE_DATA.item_type
+  is '1给予项目2扣除3保险(公司)';
+comment on column PA_MY_SALARY_PAGE_DATA.item_name
+  is '项目名称';
+comment on column PA_MY_SALARY_PAGE_DATA.item_value
+  is '项目金额';
+comment on column PA_MY_SALARY_PAGE_DATA.item_year_value
+  is '项目金额年累加';
+comment on column PA_MY_SALARY_PAGE_DATA.item_no
+  is '项目NO';
+

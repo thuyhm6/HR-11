@@ -1,0 +1,76 @@
+﻿create table EVS_AR_DETAIL
+(
+  seq            VARCHAR2(20) not null,
+  resume_seq     VARCHAR2(20),
+  evs_object_seq VARCHAR2(20),
+  person_id      VARCHAR2(20),
+  empid          VARCHAR2(20),
+  local_name     VARCHAR2(60),
+  create_date    DATE,
+  created_ip     VARCHAR2(20),
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_ip     VARCHAR2(20),
+  updated_by     VARCHAR2(20),
+  orderno        NUMBER,
+  activity       NUMBER,
+  kuanggong      NUMBER,
+  bingjia        NUMBER,
+  chanjia        NUMBER,
+  tinggong       NUMBER,
+  hunsang        NUMBER,
+  nianjia        NUMBER,
+  chidao         NUMBER,
+  zaotui         NUMBER
+)
+;
+comment on table EVS_AR_DETAIL
+  is '考核对象考勤状况';
+comment on column EVS_AR_DETAIL.seq
+  is 'SEQ';
+comment on column EVS_AR_DETAIL.resume_seq
+  is '概要seq';
+comment on column EVS_AR_DETAIL.evs_object_seq
+  is '考核对象seq';
+comment on column EVS_AR_DETAIL.person_id
+  is 'PERSON_ID';
+comment on column EVS_AR_DETAIL.empid
+  is '社号';
+comment on column EVS_AR_DETAIL.local_name
+  is '姓名';
+comment on column EVS_AR_DETAIL.create_date
+  is '创建日期';
+comment on column EVS_AR_DETAIL.created_ip
+  is '创建IP';
+comment on column EVS_AR_DETAIL.created_by
+  is '创建人';
+comment on column EVS_AR_DETAIL.update_date
+  is '更新日期';
+comment on column EVS_AR_DETAIL.updated_ip
+  is '更新IP';
+comment on column EVS_AR_DETAIL.updated_by
+  is '更新人';
+comment on column EVS_AR_DETAIL.orderno
+  is '排序号';
+comment on column EVS_AR_DETAIL.activity
+  is '状态';
+comment on column EVS_AR_DETAIL.kuanggong
+  is '旷工次数';
+comment on column EVS_AR_DETAIL.bingjia
+  is '病假';
+comment on column EVS_AR_DETAIL.chanjia
+  is '产/哺/计生';
+comment on column EVS_AR_DETAIL.tinggong
+  is '停工';
+comment on column EVS_AR_DETAIL.hunsang
+  is '婚丧';
+comment on column EVS_AR_DETAIL.nianjia
+  is '年假';
+comment on column EVS_AR_DETAIL.chidao
+  is '迟到次数';
+comment on column EVS_AR_DETAIL.zaotui
+  is '早退';
+create index IDX_EVS_AR_DETAIL on EVS_AR_DETAIL (EVS_OBJECT_SEQ);
+alter table EVS_AR_DETAIL
+  add constraint PK_EVS_AR_DETAIL primary key (SEQ);
+

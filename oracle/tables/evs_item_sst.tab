@@ -1,0 +1,50 @@
+﻿create table EVS_ITEM_SST
+(
+  seq            NUMBER not null,
+  resume_seq     NUMBER,
+  evs_object_seq VARCHAR2(20) not null,
+  item_name      VARCHAR2(200),
+  item_content   VARCHAR2(4000),
+  item_score     NUMBER,
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  created_ip     VARCHAR2(30),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  updated_ip     VARCHAR2(30),
+  activity       NUMBER,
+  evs_score      NUMBER,
+  affirm_score   NUMBER,
+  start_date     VARCHAR2(20),
+  end_date       VARCHAR2(20),
+  evs_result     VARCHAR2(4000),
+  evs_score1     NUMBER,
+  evs_score2     NUMBER
+)
+;
+comment on table EVS_ITEM_SST
+  is 'sst业绩考核  考核项目';
+comment on column EVS_ITEM_SST.seq
+  is 'SEQ';
+comment on column EVS_ITEM_SST.evs_object_seq
+  is '考核对象';
+comment on column EVS_ITEM_SST.item_name
+  is '评价项目';
+comment on column EVS_ITEM_SST.item_content
+  is '目标';
+comment on column EVS_ITEM_SST.item_score
+  is '比率';
+comment on column EVS_ITEM_SST.evs_score
+  is '自我评价分数';
+comment on column EVS_ITEM_SST.affirm_score
+  is '考评人评价分数';
+comment on column EVS_ITEM_SST.start_date
+  is '目标开始时间';
+comment on column EVS_ITEM_SST.end_date
+  is '目标结束时间';
+comment on column EVS_ITEM_SST.evs_result
+  is '评价结果';
+create index IDX_EVS_ITEM_SST on EVS_ITEM_SST (EVS_OBJECT_SEQ);
+alter table EVS_ITEM_SST
+  add constraint PK_EVS_ITEM_SST primary key (SEQ);
+

@@ -1,0 +1,54 @@
+﻿create table HR_COMPANY
+(
+  cpny_id         VARCHAR2(20),
+  cpny_location   VARCHAR2(20),
+  cpny_addr       VARCHAR2(100),
+  cpny_postalcode VARCHAR2(10),
+  cpny_intro      VARCHAR2(2000),
+  cpny_history    VARCHAR2(2000),
+  cpny_web_addr   VARCHAR2(100),
+  cpny_tel_no     VARCHAR2(20),
+  cpny_fax_no     VARCHAR2(50),
+  cpny_no         VARCHAR2(30) not null,
+  operation_id    VARCHAR2(30),
+  ggs_yn          VARCHAR2(30),
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  activity        NUMBER(1),
+  orderno         NUMBER(10)
+)
+;
+comment on table HR_COMPANY
+  is '公司信息表';
+comment on column HR_COMPANY.cpny_id
+  is '公司ID';
+comment on column HR_COMPANY.cpny_location
+  is '公司地区';
+comment on column HR_COMPANY.cpny_addr
+  is '公司地址';
+comment on column HR_COMPANY.cpny_postalcode
+  is '邮政编码';
+comment on column HR_COMPANY.cpny_intro
+  is '信息';
+comment on column HR_COMPANY.cpny_history
+  is '历史';
+comment on column HR_COMPANY.cpny_web_addr
+  is '网址';
+comment on column HR_COMPANY.cpny_tel_no
+  is '电话';
+comment on column HR_COMPANY.cpny_fax_no
+  is '传真';
+comment on column HR_COMPANY.cpny_no
+  is '公司NO';
+comment on column HR_COMPANY.operation_id
+  is '国家ID';
+comment on column HR_COMPANY.ggs_yn
+  is '是否使用GGS';
+create index HR_COMPANY_IDX1 on HR_COMPANY (ACTIVITY, ORDERNO);
+alter table HR_COMPANY
+  add constraint PK_HR_COMPANY primary key (CPNY_NO);
+alter table HR_COMPANY
+  add constraint UK_HR_COMPANY unique (CPNY_ID);
+

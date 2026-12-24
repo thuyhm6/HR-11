@@ -1,0 +1,10 @@
+﻿create table PA_ACCRUAL_BASE_SALARY
+(
+  cpny_id       NVARCHAR2(10),
+  emp_type_code NVARCHAR2(20),
+  content       NVARCHAR2(50)
+)
+;
+comment on table PA_ACCRUAL_BASE_SALARY
+  is '取号俸的人员类型，用于计算年终奖及年假预提';
+

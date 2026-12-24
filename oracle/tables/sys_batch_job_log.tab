@@ -1,0 +1,16 @@
+﻿create table SYS_BATCH_JOB_LOG
+(
+  subsd_cd     VARCHAR2(10),
+  job_name     VARCHAR2(100) not null,
+  job_interval VARCHAR2(100),
+  yyyymmdd     VARCHAR2(8),
+  start_time   DATE,
+  end_time     DATE,
+  remark       VARCHAR2(200)
+)
+;
+comment on table SYS_BATCH_JOB_LOG
+  is 'Job日志记录';
+create index SYS_BATCH_JOB_LOG_IDX1 on SYS_BATCH_JOB_LOG (SUBSD_CD, JOB_NAME, YYYYMMDD);
+create index SYS_BATCH_JOB_LOG_IDX2 on SYS_BATCH_JOB_LOG (SUBSD_CD, JOB_NAME, JOB_INTERVAL);
+

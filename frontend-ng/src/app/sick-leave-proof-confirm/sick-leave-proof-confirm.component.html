@@ -1,0 +1,127 @@
+<div class="row">
+  <div class="col-12">
+    <!-- Điều kiện tìm kiếm -->
+    <nz-card class="mb-3 sticky-filter-card">
+      <form class="row g-3 align-items-end" (ngSubmit)="search()">
+        <div class="col-md-3">
+          <label class="form-label">{{ 'hr.viewPersonalInfo.title.DEPTNAME' | translate:'Phòng ban' }}</label>
+          <nz-tree-select class="w-100" [nzNodes]="deptNodes()" [(ngModel)]="deptNo" name="deptNo"
+                          nzShowSearch nzAllowClear [nzDropdownStyle]="{ 'max-height': '400px' }"
+                          nzDropdownClassName="slpc-dept-tree-dropdown"
+                          [nzPlaceHolder]="'ess.infoApply.whole' | translate:'Tất cả'"></nz-tree-select>
+          <div *ngIf="deptTreeErrorMessage()" class="text-danger small mt-1">{{ deptTreeErrorMessage() }}</div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'hrm.empinfo.nameAndEmpid' | translate:'Mã nhân viên/Họ tên' }}</label>
+          <app-emp-keyword-input [(ngModel)]="keyword" name="keyword"></app-emp-keyword-input>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ 'ess.infoApply.Period' | translate:'Thời gian' }}</label>
+          <div class="d-flex align-items-center gap-1">
+            <nz-date-picker class="flex-fill" [(ngModel)]="startDate" name="startDate" nzFormat="dd/MM/yyyy"></nz-date-picker>
+            <span>~</span>
+            <nz-date-picker class="flex-fill" [(ngModel)]="endDate" name="endDate" nzFormat="dd/MM/yyyy"></nz-date-picker>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'ess.infoApply.employee_type' | translate:'Loại nhân viên' }}</label>
+          <nz-select class="w-100" [(ngModel)]="empTypeCode" name="empTypeCode" nzAllowClear nzShowSearch
+                     [nzPlaceHolder]="'ess.infoApply.whole' | translate:'Tất cả'">
+            <nz-option *ngFor="let o of empTypeOptions()" [nzValue]="o.codeNo" [nzLabel]="o.codeName"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'ess.empInfo.submitted_status' | translate:'Trạng thái' }}</label>
+          <nz-select class="w-100" [(ngModel)]="proofYn" name="proofYn">
+            <nz-option *ngFor="let o of proofOptions" [nzValue]="o.value" [nzLabel]="o.labelKey | translate:o.fallback"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-12 d-flex flex-wrap gap-2">
+          <button nz-button nzType="primary" type="submit" [nzLoading]="loading()">
+            <i class="bx bx-search"></i> {{ 'hrm.empinfo.QUERY' | translate:'Tra cứu' }}
+          </button>
+          <button nz-button type="button" (click)="clearSearch()">
+            <i class="bx bx-x"></i> {{ 'common.clearFilter' | translate:'Xóa lọc' }}
+          </button>
+          <button nz-button nzType="primary" type="button" class="slpc-btn-confirm"
+                  [nzLoading]="submitting()" (click)="confirmBatch()">
+            <i class="bx bx-check-circle"></i> {{ 'ar.viewSickLeaveProof.QUERENTIJIAO.b' | translate:'Xác nhận' }}
+          </button>
+        </div>
+      </form>
+    </nz-card>
+
+    <nz-card>
+      <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
+
+      <!-- Phân trang server-side: rows() chỉ chứa trang đang xem -->
+      <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+                [nzTotal]="recordsTotal()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
+                [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzShowTotal]="slpcTotalTpl"
+                (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
+                [nzScroll]="{ x: '2050px', y: 'calc(100vh - 400px)' }"
+                nzSize="small" class="slpc-table">
+        <thead>
+          <tr>
+            <th class="text-center" nzWidth="60px">{{ 'common.no.serial' | translate:'NO.' }}</th>
+            <th class="text-center" nzWidth="40px">
+              <label nz-checkbox [ngModel]="allSelected" [nzIndeterminate]="someSelected"
+                     (ngModelChange)="toggleSelectAll($event)"></label>
+            </th>
+            <th class="text-center" nzWidth="100px">{{ 'hr.viewPersonalInfo.title.EMPID' | translate:'Mã nhân viên' }}</th>
+            <th nzWidth="170px">{{ 'ess.viewApply.title.applyName' | translate:'Người xin phép' }}</th>
+            <th nzWidth="180px">{{ 'hr.viewPersonalInfo.title.DEPTNAME' | translate:'Phòng ban' }}</th>
+            <th nzWidth="130px">{{ 'hrm.empinfo.POST_FAMILY' | translate:'Nhóm nhân viên' }}</th>
+            <th nzWidth="120px">{{ 'sys.postManage.title.postGrade' | translate:'Chức vụ' }}</th>
+            <th class="text-center" nzWidth="110px">{{ 'ess.viewApply.title.applyDate' | translate:'Ngày xin phép' }}</th>
+            <th class="text-center" nzWidth="160px">{{ 'ar.viewLeaveConfirmList.JUXIUJIAJIESHUSHIJIAN.b' | translate:'Cách kết thúc nghỉ phép' }}</th>
+            <th nzWidth="160px">{{ 'ess.viewApply.title.leaveApplyType' | translate:'Loại nghỉ phép' }}</th>
+            <th class="text-center" nzWidth="260px">{{ 'ar.viewLeaveConfirmList.SHENQINGSHIDUAN.b' | translate:'Thời gian' }}</th>
+            <th class="text-center" nzWidth="120px">{{ 'ar.viewLeaveConfirmList.XIUJIASHICHANG.b' | translate:'Thời lượng' }}</th>
+            <th nzWidth="220px">{{ 'ar.viewLeaveConfirmList.SHENQINGXIUJIAYUANYIN.b' | translate:'Lý do' }}</th>
+            <th nzWidth="140px">{{ 'ar.viewLeaveConfirmList.DAISHENQINGREN.b' | translate:'Người đại diện' }}</th>
+            <th class="text-center" nzWidth="180px">{{ 'ess.empInfo.submitted_status' | translate:'Trạng thái' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of qfTbl1.data; let i = index" [class.table-warning]="row.selected">
+            <td class="text-center">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+            <td class="text-center">
+              <label *ngIf="!isSubmitted(row)" nz-checkbox [(ngModel)]="row.selected"
+                     [ngModelOptions]="{ standalone: true }"></label>
+            </td>
+            <td class="text-center">{{ row.empId }}</td>
+            <td [attr.title]="row.localName || null">{{ row.localName }}</td>
+            <td [attr.title]="row.deptName || null">{{ row.deptName }}</td>
+            <td>{{ row.postFamilyName }}</td>
+            <td>{{ row.postGradeName }}</td>
+            <td class="text-center">{{ row.applyTime }}</td>
+            <td class="text-center">{{ overText(row) }}</td>
+            <td [attr.title]="row.leaveTypeCodeName || null">{{ row.leaveTypeCodeName }}</td>
+            <td class="text-center">{{ row.leaveFromTime }} ~ {{ row.leaveToTime }}</td>
+            <td class="text-center">{{ durationText(row) }}</td>
+            <td class="slpc-wrap" [attr.title]="row.leaveReason || null">{{ row.leaveReason }}</td>
+            <td>{{ row.createdName }}</td>
+            <td class="text-center">
+              <ng-container *ngIf="isSubmitted(row); else slpcNotSubmitted">
+                <span class="me-2">{{ row.confirmBy }}</span>
+                <nz-tag nzColor="green">{{ 'ess.affirmApply.title.remark.yitijiao' | translate:'Đã nộp' }}</nz-tag>
+              </ng-container>
+              <ng-template #slpcNotSubmitted>
+                <a href="javascript:void(0)" (click)="confirmSingle(row)">
+                  <i class="bx bx-check"></i> {{ 'ar.viewSickLeaveProof.QUERENTIJIAO.b' | translate:'Xác nhận' }}
+                </a>
+              </ng-template>
+            </td>
+          </tr>
+          <tr *ngIf="!loading() && rows().length === 0">
+            <td colspan="15" class="text-center text-muted py-3">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
+          </tr>
+        </tbody>
+        <ng-template #slpcTotalTpl let-total>
+          {{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}
+        </ng-template>
+      </nz-table>
+    </nz-card>
+  </div>
+</div>

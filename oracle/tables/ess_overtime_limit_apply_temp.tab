@@ -1,0 +1,30 @@
+﻿create table ESS_OVERTIME_LIMIT_APPLY_TEMP
+(
+  ot_limit_no        NUMBER,
+  person_id          VARCHAR2(30),
+  ar_month_str       VARCHAR2(30),
+  deptno             VARCHAR2(30),
+  post_grade_no      VARCHAR2(30),
+  default_time       NUMBER(6,2),
+  final_adjust_time  NUMBER(6,2),
+  adjust_reson       VARCHAR2(300),
+  affirm_flag        NUMBER(10),
+  activity           NUMBER,
+  create_date        DATE,
+  created_by         VARCHAR2(30),
+  created_ip         VARCHAR2(30),
+  update_date        DATE,
+  updated_by         VARCHAR2(30),
+  updated_ip         VARCHAR2(30),
+  div_gp             VARCHAR2(10),
+  lock_yn            VARCHAR2(10),
+  remove_yn          NUMBER,
+  upload_by          VARCHAR2(30),
+  line_id            NUMBER,
+  upload_date        DATE,
+  remove_adjust_time NUMBER(6,2),
+  person_name        VARCHAR2(50),
+  lock_yn_100        VARCHAR2(10)
+)
+;
+

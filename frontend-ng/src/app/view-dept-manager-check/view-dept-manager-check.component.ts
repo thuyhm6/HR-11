@@ -16,6 +16,7 @@ import { OrgResumeInfoDto } from '../view-resume-list/view-resume-list.model';
 import { DeptManagerCheckRow, EmployeeOption } from './view-dept-manager-check.model';
 import { ViewDeptManagerCheckService } from './view-dept-manager-check.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - namespace "orgDeptMgr" dành riêng cho trang này,
  *  còn lại tái sử dụng nguyên key đã có ở "common", "orgResumeProcess" (dropdown phiên bản), "org.title.*"
  *  /"org.orgManage.*" (đúng nhãn đã dùng ở các trang org khác: Trưởng phòng/Chức vụ/Chức danh/Phòng ban),
@@ -56,7 +57,7 @@ const EMPTY_FORM: EditManagerForm = { deptNo: '', deptLabel: '', managerEmpId: '
 @Component({
   selector: 'app-view-dept-manager-check',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzAutocompleteModule,

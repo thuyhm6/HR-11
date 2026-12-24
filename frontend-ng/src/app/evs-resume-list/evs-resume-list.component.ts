@@ -20,6 +20,7 @@ import { CodeItem, EvsResumeDto, EvsResumeSavePayload } from './evs-resume-list.
 import { EvsResumeListService } from './evs-resume-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Chu kỳ đánh giá (parentCodeNo=14015038) và Số lần đánh giá (parentCodeNo=14015060) - đúng giá trị
  *  hardcode data-parent-code ở bản Thymeleaf gốc (viewResumeList.html). */
 const EVS_CYCLE_PARENT_CODE = '14015038';
@@ -106,7 +107,7 @@ const ACTIVITY_TAG_COLOR: Record<string, string> = { '2': 'warning', '3': 'proce
 @Component({
   selector: 'app-evs-resume-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -173,7 +174,8 @@ export class EvsResumeListComponent implements OnInit {
     });
     this.route.queryParamMap.subscribe((params) => {
       this.evsType = params.get('evsType') ?? '';
-      this.search();
+      // Không tự tìm kiếm khi mở trang/đổi menu - xóa kết quả cũ, chỉ tìm khi người dùng bấm Tìm kiếm.
+      this.rows.set([]);
     });
   }
 

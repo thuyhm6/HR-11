@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Port SendEmailTask.SynchronizationApprovalStatus (Hanwha_HAE): định kỳ đồng bộ trạng thái
  * phê duyệt từ hộp phê duyệt Cleverse về HR.
  * Bật/tắt bằng cleverse.approval.sync-flag (bản gốc: APPROVAL_SEND_FLAG), lịch chạy bằng
- * cleverse.approval.sync-cron (10 phút/lần). Ngoài ra gửi lại đơn chờ theo cleverse.approval.resend-cron (30 phút/lần).
+ * cleverse.approval.sync-cron (20 phút/lần). Ngoài ra gửi lại đơn chờ theo cleverse.approval.resend-cron (30 phút/lần).
  */
 @Component
 public class CleverseApprovalScheduler {
@@ -40,7 +40,7 @@ public class CleverseApprovalScheduler {
      * Gửi lại các đơn còn SEND_EMAIL_FLAG = 0 (vd. lúc lưu đơn mất kết nối Cleverse do DNS/VPN).
      * Mặc định 30 phút/lần ở giây 0; lịch đồng bộ chạy ở giây 30 nên cùng phút thì gửi lại chạy trước.
      */
-    //@Scheduled(cron = "${cleverse.approval.resend-cron:0 0/30 * * * *}")
+    @Scheduled(cron = "${cleverse.approval.resend-cron:0 0/30 * * * *}")
     public void resendPendingApply() {
         if (!"1".equals(syncFlag())) {
             return;
@@ -60,7 +60,8 @@ public class CleverseApprovalScheduler {
         }
     }
 
-    //@Scheduled(cron = "${cleverse.approval.sync-cron:30 0/10 * * * *}")
+    // Tắt/bật lúc chạy bằng cleverse.approval.sync-flag (màn hình Cấu hình hệ thống - SY_APP_CONFIG), không comment @Scheduled
+    @Scheduled(cron = "${cleverse.approval.sync-cron:30 0/20 * * * *}")
     public void synchronizationApprovalStatus() {
         if (!"1".equals(syncFlag())) {
             return;

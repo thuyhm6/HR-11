@@ -1,0 +1,57 @@
+﻿create table PA_TEMP_SELLER_DETAIL
+(
+  id_card       VARCHAR2(20) not null,
+  pa_month      VARCHAR2(6) not null,
+  total_pay     NUMBER,
+  tax_pay       NUMBER,
+  net_pay       NUMBER,
+  pay_area_cd   VARCHAR2(20) not null,
+  pay_area_name VARCHAR2(20),
+  branch_cd     VARCHAR2(20) not null,
+  branch_name   VARCHAR2(60),
+  local_name    VARCHAR2(50),
+  prod_tp       VARCHAR2(20) not null,
+  prod_name     VARCHAR2(50),
+  common_empid  VARCHAR2(20),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  orderno       NUMBER(10),
+  activity      NUMBER(1),
+  work_days     NUMBER
+)
+;
+comment on table PA_TEMP_SELLER_DETAIL
+  is '临促工资汇总(传送财务)';
+comment on column PA_TEMP_SELLER_DETAIL.id_card
+  is '身份证号';
+comment on column PA_TEMP_SELLER_DETAIL.pa_month
+  is '支付月份';
+comment on column PA_TEMP_SELLER_DETAIL.total_pay
+  is '应发金额';
+comment on column PA_TEMP_SELLER_DETAIL.tax_pay
+  is '税金';
+comment on column PA_TEMP_SELLER_DETAIL.net_pay
+  is '实发金额';
+comment on column PA_TEMP_SELLER_DETAIL.pay_area_cd
+  is '大区编码';
+comment on column PA_TEMP_SELLER_DETAIL.pay_area_name
+  is '大区名称';
+comment on column PA_TEMP_SELLER_DETAIL.branch_cd
+  is '支社五位代码';
+comment on column PA_TEMP_SELLER_DETAIL.branch_name
+  is '支社名称';
+comment on column PA_TEMP_SELLER_DETAIL.local_name
+  is '姓名';
+comment on column PA_TEMP_SELLER_DETAIL.prod_tp
+  is '产品类型';
+comment on column PA_TEMP_SELLER_DETAIL.prod_name
+  is '产品名称';
+comment on column PA_TEMP_SELLER_DETAIL.common_empid
+  is '对应共同社编';
+comment on column PA_TEMP_SELLER_DETAIL.activity
+  is '1：生效；0：删除';
+alter table PA_TEMP_SELLER_DETAIL
+  add constraint PK_PA_TEMP_SELLER_DETAIL primary key (ID_CARD, PROD_TP, PA_MONTH, PAY_AREA_CD, BRANCH_CD);
+

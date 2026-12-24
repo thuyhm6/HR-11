@@ -1,0 +1,26 @@
+﻿create table AR_MAC_RECORDS_TEMP
+(
+  card_no             VARCHAR2(50),
+  r_time              VARCHAR2(50),
+  door_type           VARCHAR2(20),
+  insert_by           VARCHAR2(10),
+  empid               VARCHAR2(30),
+  remark              VARCHAR2(2000),
+  interface_record_id NUMBER,
+  cpny_id             VARCHAR2(20),
+  activity            NUMBER,
+  orderno             NUMBER,
+  upload_date         DATE,
+  upload_by           VARCHAR2(20),
+  upload_error_msg    VARCHAR2(1000),
+  line_id             NUMBER(20),
+  result_flag         VARCHAR2(1) default 'N',
+  local_name          VARCHAR2(30),
+  dept                VARCHAR2(100),
+  updated_ip          VARCHAR2(100),
+  created_ip          VARCHAR2(100),
+  r_date              VARCHAR2(50),
+  ar_date_str         VARCHAR2(30)
+)
+;
+

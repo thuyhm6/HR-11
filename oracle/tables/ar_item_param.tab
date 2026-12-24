@@ -1,0 +1,89 @@
+﻿create table AR_ITEM_PARAM
+(
+  group_no            VARCHAR2(30),
+  unit_value          NUMBER,
+  min_value           NUMBER,
+  max_value           NUMBER,
+  depend_item         VARCHAR2(50),
+  replace_item        VARCHAR2(50),
+  card_flag           NUMBER,
+  card_from_flag      NUMBER,
+  card_from_offset    NUMBER,
+  card_from_relation  VARCHAR2(10),
+  card_to_flag        NUMBER,
+  card_to_offset      NUMBER,
+  card_to_relation    VARCHAR2(10),
+  apply_flag          NUMBER,
+  apply_type          VARCHAR2(50),
+  apply_fullday_value NUMBER,
+  apply_card_priority NUMBER,
+  date_type           VARCHAR2(50),
+  cpny_id             VARCHAR2(20),
+  item_no             VARCHAR2(30),
+  ar_param_no         VARCHAR2(30) not null,
+  unit                VARCHAR2(30),
+  detail_content      VARCHAR2(1000),
+  create_date         DATE,
+  created_by          VARCHAR2(20),
+  update_date         DATE,
+  updated_by          VARCHAR2(20),
+  orderno             NUMBER,
+  activity            NUMBER
+)
+;
+comment on table AR_ITEM_PARAM
+  is '考勤项目参数表';
+comment on column AR_ITEM_PARAM.group_no
+  is '组号';
+comment on column AR_ITEM_PARAM.unit_value
+  is '单位值';
+comment on column AR_ITEM_PARAM.min_value
+  is '最小值';
+comment on column AR_ITEM_PARAM.max_value
+  is '最大值';
+comment on column AR_ITEM_PARAM.depend_item
+  is '依赖项目';
+comment on column AR_ITEM_PARAM.replace_item
+  is '替代项目';
+comment on column AR_ITEM_PARAM.card_flag
+  is '是否参考刷卡';
+comment on column AR_ITEM_PARAM.card_from_flag
+  is '打卡开始标志';
+comment on column AR_ITEM_PARAM.card_from_offset
+  is '打卡开始偏移';
+comment on column AR_ITEM_PARAM.card_from_relation
+  is '打卡开始偏移方向';
+comment on column AR_ITEM_PARAM.card_to_flag
+  is '打卡结束标志';
+comment on column AR_ITEM_PARAM.card_to_offset
+  is '打卡结束偏移';
+comment on column AR_ITEM_PARAM.card_to_relation
+  is '打卡结束偏移方向';
+comment on column AR_ITEM_PARAM.apply_flag
+  is '是否参考申请';
+comment on column AR_ITEM_PARAM.apply_type
+  is '申请类型';
+comment on column AR_ITEM_PARAM.apply_fullday_value
+  is '申请满一日数值';
+comment on column AR_ITEM_PARAM.apply_card_priority
+  is '申请与打卡优先级';
+comment on column AR_ITEM_PARAM.date_type
+  is '当日日期类型 ';
+comment on column AR_ITEM_PARAM.cpny_id
+  is '公司ID';
+comment on column AR_ITEM_PARAM.item_no
+  is '考勤项目编号';
+comment on column AR_ITEM_PARAM.ar_param_no
+  is '考勤项目参数编号';
+comment on column AR_ITEM_PARAM.unit
+  is '单位(天,小时,分钟)';
+comment on column AR_ITEM_PARAM.detail_content
+  is '人事政策';
+comment on column AR_ITEM_PARAM.activity
+  is '活跃状态 ';
+create index AR_ITEM_PARAM_INDEX1 on AR_ITEM_PARAM (GROUP_NO, CPNY_ID, APPLY_TYPE);
+alter table AR_ITEM_PARAM
+  add constraint PK_AR_ITEM_PARAM primary key (AR_PARAM_NO);
+alter table AR_ITEM_PARAM
+  add constraint UK_AR_ITEM_PARAM unique (ITEM_NO, GROUP_NO, CPNY_ID);
+

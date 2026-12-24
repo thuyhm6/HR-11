@@ -1,0 +1,32 @@
+﻿create table AR_CALENDER_GROUP_HISTORY
+(
+  ddate          DATE not null,
+  iyear          NUMBER(10),
+  imonth         NUMBER(10),
+  iday           NUMBER(10),
+  iweek          NUMBER(10),
+  workdayflag    NUMBER(10) not null,
+  typeid         NUMBER(10),
+  overtypeid     NUMBER(10),
+  typeid_default NUMBER(10),
+  group_id       VARCHAR2(20) not null,
+  shift_no       NUMBER,
+  ar_date_str    VARCHAR2(10),
+  cpny_id        VARCHAR2(20) not null,
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  activity       NUMBER,
+  orderno        NUMBER,
+  operation_id   VARCHAR2(2),
+  updated_ip     VARCHAR2(100),
+  created_ip     VARCHAR2(100)
+)
+;
+create index AR_CALENDER_GROUP_HIS_DX1 on AR_CALENDER_GROUP_HISTORY (CPNY_ID, DDATE, IWEEK, TYPEID);
+create index AR_CALENDER_GROUP_HIS_IDX2 on AR_CALENDER_GROUP_HISTORY (CPNY_ID, IYEAR, IMONTH, IDAY);
+create index IDX_AR_CALENDER_GROUP_HIS_N1 on AR_CALENDER_GROUP_HISTORY (GROUP_ID, DDATE, CPNY_ID, TYPEID);
+create index INDEX_DATE_STR_GROUP_HIS on AR_CALENDER_GROUP_HISTORY (CPNY_ID, AR_DATE_STR);
+create unique index PK_AR_CALENDER_GROUP_HIS on AR_CALENDER_GROUP_HISTORY (GROUP_ID, DDATE);
+

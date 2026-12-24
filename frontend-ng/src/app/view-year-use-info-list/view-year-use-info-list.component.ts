@@ -15,6 +15,8 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { ViewYearUseInfoListService } from './view-year-use-info-list.service';
 import { AuthDeptNode, CodeItem, YearUseInfoListDto } from './view-year-use-info-list.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
 /** Loại nhân viên - giữ đúng 2 giá trị tĩnh (MTSVN/THOIVU) như bên viewMonthDetailList (trang cùng
  *  module ess/tempEmp), không dùng danh mục SY_CODE vì backend lọc theo EMP_TYPE_CODE cứng (xem
@@ -60,7 +62,7 @@ const YEAR_RANGE = 5;
 @Component({
   selector: 'app-view-year-use-info-list',
   standalone: true,
-  imports: [
+  imports: [EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -118,7 +120,6 @@ export class ViewYearUseInfoListComponent implements OnInit {
     this.i18n.loadKeys(I18N_KEYS);
     this.loadDeptTree();
     this.api.getCodeList(EMP_OFFICE_PARENT_CODE).subscribe((list) => this.empOfficeOptions.set(list ?? []));
-    this.search();
   }
 
   search(): void {
@@ -168,7 +169,7 @@ export class ViewYearUseInfoListComponent implements OnInit {
       t('yuil.col.usedVac', 'Đã nghỉ'), t('yuil.col.remainVac', 'Còn lại'),
     ];
     const dataRows = this.filteredRows().map((r, i) => [
-      i + 1, r.deptName, r.empId, r.localName, r.dateStarted, r.year,
+      i + 1, r.deptName, empIdCell(r.empId), r.localName, r.dateStarted, r.year,
       r.strtDate, r.endDate, r.totalVac, r.addVac, r.specialVac, r.lastYearVac, r.usedVac, r.remainVac,
     ]);
 

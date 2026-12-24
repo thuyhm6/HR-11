@@ -1,0 +1,101 @@
+<div class="evee-page">
+  <!-- Thông tin nhân viên đang đăng nhập -->
+  <div class="evee-card evee-emp">
+    <div class="evee-emp-title">
+      <i class="bx bx-book-open"></i>
+      {{ 'ess.empEdu.title' | translate:'Thông tin đào tạo cá nhân' }}
+    </div>
+    <div class="row g-2">
+      <div class="col-6 col-md-3">
+        <div class="evee-emp-label">{{ 'common.empId' | translate:'Mã nhân viên' }}</div>
+        <div class="evee-emp-value">{{ employee()?.empId || '-' }}</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="evee-emp-label">{{ 'common.empName' | translate:'Họ tên' }}</div>
+        <div class="evee-emp-value">{{ employee()?.localName || '-' }}</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="evee-emp-label">{{ 'common.deptName' | translate:'Phòng ban' }}</div>
+        <div class="evee-emp-value">{{ employee()?.deptName || '-' }}</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="evee-emp-label">{{ 'common.position' | translate:'Chức vụ' }}</div>
+        <div class="evee-emp-value">{{ employee()?.positionName || '-' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bộ lọc -->
+  <div class="evee-card evee-filter">
+    <label class="evee-label" for="evee-year">{{ 'common.year' | translate:'Năm' }}</label>
+    <nz-select id="evee-year" class="evee-year" nzAllowClear
+               [ngModel]="year()" (ngModelChange)="onYearChange($event)"
+               [nzPlaceHolder]="'common.all' | translate:'Tất cả'">
+      @for (y of years(); track y) {
+        <nz-option [nzValue]="y" [nzLabel]="y"></nz-option>
+      }
+    </nz-select>
+
+    <label class="evee-label" for="evee-keyword">{{ 'common.keyword' | translate:'Từ khóa' }}</label>
+    <input id="evee-keyword" class="evee-keyword" nz-input
+           [ngModel]="keyword()" (ngModelChange)="onKeywordChange($event)"
+           [placeholder]="'ess.empEdu.keywordPlaceholder' | translate:'Mã / tên khóa học'" />
+
+    <button nz-button (click)="reset()">
+      <i class="bx bx-reset"></i>&nbsp;{{ 'common.reset' | translate:'Đặt lại' }}
+    </button>
+    <button nz-button nzType="primary" class="evee-export" (click)="exportExcel()" [disabled]="filtered().length === 0">
+      <i class="bx bx-spreadsheet"></i>&nbsp;{{ 'common.exportExcel' | translate:'Xuất Excel' }}
+    </button>
+
+    <span class="evee-total">
+      {{ 'ess.empEdu.totalCourse' | translate:'Tổng số khóa đào tạo' }}: <b>{{ filtered().length }}</b>
+    </span>
+  </div>
+
+  <!-- Danh sách khóa đào tạo -->
+  <div class="evee-card">
+    <nz-table #eveeTable nzSize="small" nzBordered
+              [nzData]="filtered()" [nzLoading]="loading()"
+              [(nzPageIndex)]="pageIndex" [(nzPageSize)]="pageSize"
+              nzShowSizeChanger [nzPageSizeOptions]="pageSizeOptions"
+              [nzNoResult]="eveeEmpty"
+              [nzScroll]="{ x: '1400px' }">
+      <thead>
+        <tr>
+          <th nzWidth="60px" class="text-center">{{ 'common.stt' | translate:'STT' }}</th>
+          <th nzWidth="150px">{{ 'ess.empEdu.courseNumber' | translate:'Mã khóa học' }}</th>
+          <th nzWidth="240px">{{ 'ess.empEdu.courseName' | translate:'Tên khóa học' }}</th>
+          <th nzWidth="160px">{{ 'vpi.field.trainCourse' | translate:'Chương trình đào tạo' }}</th>
+          <th nzWidth="160px">{{ 'ess.empEdu.trainType' | translate:'Loại hình đào tạo' }}</th>
+          <th nzWidth="140px">{{ 'vpi.field.trainForm' | translate:'Hình thức đào tạo' }}</th>
+          <th nzWidth="60px" class="text-center">{{ 'ess.empEdu.period' | translate:'Kỳ' }}</th>
+          <th nzWidth="110px" class="text-center">{{ 'vpi.field.beginDate' | translate:'Ngày bắt đầu' }}</th>
+          <th nzWidth="110px" class="text-center">{{ 'vpi.field.finishDate' | translate:'Ngày kết thúc' }}</th>
+          <th nzWidth="100px" class="text-center">{{ 'ess.empEdu.duration' | translate:'Thời lượng' }}</th>
+          <th nzWidth="180px">{{ 'vpi.field.trainPlace' | translate:'Địa điểm đào tạo' }}</th>
+          <th nzWidth="110px" class="text-center">{{ 'vpi.field.result' | translate:'Kết quả' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of eveeTable.data; track $index; let i = $index) {
+          <tr>
+            <td class="text-center">{{ rowNo(i) }}</td>
+            <td>{{ t.courseNumber }}</td>
+            <td class="evee-course">{{ t.courseName }}</td>
+            <td>{{ t.trainDiffName }}</td>
+            <td>{{ t.trainTypeName }}</td>
+            <td>{{ t.trainFormName }}</td>
+            <td class="text-center">{{ t.periodTime }}</td>
+            <td class="text-center">{{ t.impleStartDate }}</td>
+            <td class="text-center">{{ t.impleEndDate }}</td>
+            <td class="text-center">{{ duration(t) }}</td>
+            <td>{{ t.trainAddress }}</td>
+            <td class="text-center">{{ t.evaResult }}</td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+    <ng-template #eveeEmpty>{{ 'common.noData' | translate:'Không có dữ liệu' }}</ng-template>
+  </div>
+</div>

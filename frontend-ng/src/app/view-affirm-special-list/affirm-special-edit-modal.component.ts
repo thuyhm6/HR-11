@@ -17,6 +17,7 @@ import { buildDeptTree, expandDeptSelection } from '../manage-emp-position-info/
 import { AffirmSpecialCell, AffirmSpecialType, EmployeeOption } from './view-affirm-special-list.model';
 import { ViewAffirmSpecialListService } from './view-affirm-special-list.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 export type AffirmSpecialModalMode = 'add' | 'edit';
 
 /** Người trong bảng người duyệt / nhân viên được duyệt của modal. */
@@ -37,7 +38,7 @@ interface PersonItem {
 @Component({
   selector: 'app-affirm-special-edit-modal',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzModalModule,

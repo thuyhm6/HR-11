@@ -7,8 +7,8 @@
           <label class="form-label" for="vasl-keyword">
             {{ 'sys.viewAffirmSpecialList.BEICAIJUEDUIXIANG.b' | translate:'Người được duyệt' }}
           </label>
-          <input id="vasl-keyword" nz-input [(ngModel)]="keyword" name="keyword"
-                 [placeholder]="'vasl.search.placeholder' | translate:'Nhập mã / tên nhân viên hoặc phòng ban'">
+          <app-emp-keyword-input inputId="vasl-keyword" [(ngModel)]="keyword" name="keyword"
+                 [placeholder]="'vasl.search.placeholder' | translate:'Nhập mã / tên nhân viên hoặc phòng ban'"></app-emp-keyword-input>
         </div>
         <div class="col-md-8 d-flex align-items-end gap-2 flex-wrap">
           <button nz-button nzType="primary" type="submit">

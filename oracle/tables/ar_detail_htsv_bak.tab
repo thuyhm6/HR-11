@@ -1,0 +1,32 @@
+﻿create table AR_DETAIL_HTSV_BAK
+(
+  pk_no          NUMBER not null,
+  person_id      VARCHAR2(30),
+  from_time      DATE,
+  to_time        DATE,
+  ar_date_str    VARCHAR2(10),
+  ar_month_str   VARCHAR2(6),
+  quantity       NUMBER(6,2),
+  lock_yn        VARCHAR2(1),
+  date_type      NUMBER,
+  unit           VARCHAR2(20),
+  item_no        VARCHAR2(30),
+  shift_no       VARCHAR2(30),
+  status_code    VARCHAR2(30),
+  status_name    VARCHAR2(30),
+  remark         VARCHAR2(50),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  orderno        NUMBER,
+  activity       NUMBER,
+  group_id       VARCHAR2(20),
+  post_grade_no  VARCHAR2(20),
+  dept_no        VARCHAR2(50),
+  post_family    VARCHAR2(20),
+  position_no    VARCHAR2(20),
+  date_type_real NUMBER
+)
+;
+

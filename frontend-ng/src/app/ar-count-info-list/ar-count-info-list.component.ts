@@ -28,7 +28,10 @@ import {
 } from './ar-count-info-list.model';
 import { ArCountInfoListService } from './ar-count-info-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Nhóm AR_ITEM cần loại trừ khi build cột động cho tab "Nghỉ phép" (nhóm tăng ca) - giống view-ar-personal-list. */
 const LEAVE_ITEM_GROUP = '!1433';
 
@@ -90,7 +93,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-ar-count-info-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -161,7 +164,7 @@ export class ArCountInfoListComponent implements OnInit {
     this.loadEmpTypeOptions();
     this.loadShiftOptions();
     this.setDefaultDateRange();
-    this.loadLeaveItemsThenSearch();
+    this.loadLeaveItems();
   }
 
   onTabIndexChange(index: number): void {
@@ -216,15 +219,14 @@ export class ArCountInfoListComponent implements OnInit {
       });
   }
 
-  private loadLeaveItemsThenSearch(): void {
+  /** Chỉ tải danh sách item (cột động) - không tự tìm kiếm, chờ người dùng bấm Tìm kiếm. */
+  private loadLeaveItems(): void {
     this.api.getLeaveItems(LEAVE_ITEM_GROUP).subscribe({
       next: (list) => {
         this.leaveItems.set(list ?? []);
-        this.searchLeave();
       },
       error: () => {
         this.leaveItems.set([]);
-        this.searchLeave();
       },
     });
   }
@@ -345,7 +347,7 @@ export class ArCountInfoListComponent implements OnInit {
     ];
     const dataRows = this.otRows().map((r, i) => [
       i + 1,
-      r.empId,
+      empIdCell(r.empId),
       r.localName,
       r.deptName,
       r.teamName,

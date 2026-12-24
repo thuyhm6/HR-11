@@ -1,0 +1,40 @@
+﻿create table EVS_SCHEDULE_TEMPLATE
+(
+  cpny_id       VARCHAR2(20),
+  schedule_type VARCHAR2(20),
+  no            VARCHAR2(20),
+  name          VARCHAR2(100),
+  evs_object    VARCHAR2(20),
+  evs_step      VARCHAR2(20),
+  start_date    VARCHAR2(20),
+  end_date      VARCHAR2(20),
+  activity      VARCHAR2(1),
+  orderno       NUMBER,
+  evs_cycle     VARCHAR2(20)
+)
+;
+comment on table EVS_SCHEDULE_TEMPLATE
+  is '评价日程模板';
+comment on column EVS_SCHEDULE_TEMPLATE.cpny_id
+  is '法人代码';
+comment on column EVS_SCHEDULE_TEMPLATE.schedule_type
+  is 'CPNY,DEPT,EMP';
+comment on column EVS_SCHEDULE_TEMPLATE.no
+  is '日程NO';
+comment on column EVS_SCHEDULE_TEMPLATE.name
+  is '日程名称';
+comment on column EVS_SCHEDULE_TEMPLATE.evs_object
+  is '评价表类型';
+comment on column EVS_SCHEDULE_TEMPLATE.evs_step
+  is '评价进行区分';
+comment on column EVS_SCHEDULE_TEMPLATE.start_date
+  is '开始日期';
+comment on column EVS_SCHEDULE_TEMPLATE.end_date
+  is '结束日期';
+comment on column EVS_SCHEDULE_TEMPLATE.activity
+  is '状态';
+comment on column EVS_SCHEDULE_TEMPLATE.orderno
+  is '排序号';
+comment on column EVS_SCHEDULE_TEMPLATE.evs_cycle
+  is '评价周期';
+

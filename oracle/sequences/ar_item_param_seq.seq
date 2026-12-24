@@ -1,0 +1,7 @@
+﻿create sequence AR_ITEM_PARAM_SEQ
+minvalue 1
+maxvalue 999999999999999999999999999
+start with 5312
+increment by 1
+cache 20;
+

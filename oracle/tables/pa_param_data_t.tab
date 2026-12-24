@@ -1,0 +1,10 @@
+﻿create table PA_PARAM_DATA_T
+(
+  person_id    VARCHAR2(50) not null,
+  return_value VARCHAR2(200),
+  start_month  VARCHAR2(30) not null,
+  end_month    VARCHAR2(30),
+  remark       VARCHAR2(200)
+)
+;
+

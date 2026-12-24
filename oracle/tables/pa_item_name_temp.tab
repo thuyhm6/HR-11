@@ -1,0 +1,6 @@
+﻿create table PA_ITEM_NAME_TEMP
+(
+  item_name VARCHAR2(200)
+)
+;
+

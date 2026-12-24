@@ -1,0 +1,7 @@
+﻿create sequence PA_WORKER_SALARY_TABLE_SEQ
+minvalue 1
+maxvalue 999999999
+start with 151
+increment by 1
+cache 20;
+

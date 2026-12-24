@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -11,7 +11,7 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTableModule } from 'ng-zorro-antd/table';
-import { NzFormatEmitEvent, NzTreeModule } from 'ng-zorro-antd/tree';
+import { NzFormatEmitEvent, NzTreeComponent, NzTreeModule } from 'ng-zorro-antd/tree';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { OrgResumeInfoDto } from '../view-resume-list/view-resume-list.model';
@@ -19,8 +19,10 @@ import { OrgInfoDto } from '../view-compose-org/view-compose-org.model';
 import { OrgTreeNodeOptions, buildOrgTree, collectAllKeys } from '../view-compose-org/org-info-tree.util';
 import { OrgBusinessRelationDto } from './view-org-business.model';
 import { ViewOrgBusinessService } from './view-org-business.service';
+import { collapseAllTreeNodes } from '../shared/dept-tree.util';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - namespace "orgBusiness" riêng cho trang này, còn
  *  lại tái sử dụng nguyên các key đã có ở "common", "orgResumeProcess" (dropdown phiên bản), "orgCompose"
  *  (ô/nút tìm kiếm cây, thông báo chưa có dữ liệu tổ chức) và "org.orgManage.title.deptName" - tải trước
@@ -62,7 +64,7 @@ const EMPTY_FORM: BusinessForm = { seq: null, codeNo: '', orderNo: 0, isDefault:
 @Component({
   selector: 'app-view-org-business',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzButtonModule,
@@ -91,6 +93,7 @@ export class ViewOrgBusinessComponent implements OnInit {
   readonly loadingTree = signal(false);
   readonly treeNodes = computed<OrgTreeNodeOptions[]>(() => buildOrgTree(this.orgList()));
   readonly expandedKeys = signal<string[]>([]);
+  private readonly tree = viewChild(NzTreeComponent);
   treeSearchValue = '';
   selectedDeptKey: string | null = null;
   selectedDeptName = '';
@@ -173,6 +176,7 @@ export class ViewOrgBusinessComponent implements OnInit {
 
   collapseAllNodes(): void {
     this.expandedKeys.set([]);
+    collapseAllTreeNodes(this.tree());
   }
 
   onTreeClick(event: NzFormatEmitEvent): void {

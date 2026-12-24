@@ -1,0 +1,47 @@
+﻿create table PA_ITEM_AFFIRM
+(
+  affirm_item_no VARCHAR2(20),
+  item_id        VARCHAR2(50),
+  project_type   NUMBER,
+  affirm_name    VARCHAR2(20),
+  affirm_reason  VARCHAR2(200),
+  affirm_descr   VARCHAR2(200),
+  affirm_date    DATE,
+  activity_type  NUMBER,
+  affirm_cpny_id VARCHAR2(20),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  activity       NUMBER
+)
+;
+comment on table PA_ITEM_AFFIRM
+  is '工资项目决裁';
+comment on column PA_ITEM_AFFIRM.affirm_item_no
+  is '自动生成的no';
+comment on column PA_ITEM_AFFIRM.project_type
+  is '项目类型 1明细项目  2汇总项目';
+comment on column PA_ITEM_AFFIRM.affirm_name
+  is '申请人姓名';
+comment on column PA_ITEM_AFFIRM.affirm_reason
+  is '申请事由';
+comment on column PA_ITEM_AFFIRM.affirm_descr
+  is '决裁意见';
+comment on column PA_ITEM_AFFIRM.affirm_date
+  is '决裁时间';
+comment on column PA_ITEM_AFFIRM.activity_type
+  is '申请区分   1申请新代码   2申请启用代码';
+comment on column PA_ITEM_AFFIRM.affirm_cpny_id
+  is '申请法人di';
+comment on column PA_ITEM_AFFIRM.create_date
+  is '创建时间（申请时间）';
+comment on column PA_ITEM_AFFIRM.created_by
+  is '申请人的person_id';
+comment on column PA_ITEM_AFFIRM.update_date
+  is '修改日期';
+comment on column PA_ITEM_AFFIRM.updated_by
+  is '修改人的person_id';
+comment on column PA_ITEM_AFFIRM.activity
+  is '决裁状态  0未决裁    1已通过  2已否决';
+

@@ -8,6 +8,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { EvsResultEmpDto } from './evs-result-emp.model';
 import { EvsResultEmpService } from './evs-result-emp.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   'evs.viewEvsResultEmp.PINGJIAJIEGUOLVLI.a',
   'evs.viewEvsResultEmp.evalYear',
@@ -27,7 +28,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-evs-result-emp',
   standalone: true,
-  imports: [CommonModule, NzTableModule, NzCardModule, NzAlertModule, TranslatePipe],
+  imports: [TableQuickFilterDirective, CommonModule, NzTableModule, NzCardModule, NzAlertModule, TranslatePipe],
   templateUrl: './evs-result-emp.component.html',
   styleUrl: './evs-result-emp.component.css',
 })

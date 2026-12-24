@@ -27,6 +27,8 @@
         AND H.DEPTNO = D.DEPTNO(+)
         AND HP.PERSON_ID = H.PERSON_ID
         AND H.EMPID NOT LIKE '111111%'
+        <!-- allCompany = true (trang HR /hrm/empinfo/employeeSearch): xem toàn công ty, bỏ giới hạn phòng ban quản lý -->
+        <if test="!allCompany">
         AND EXISTS (
             SELECT B1.DEPTID
             FROM HR_DEPARTMENT B1
@@ -43,6 +45,7 @@
             WHERE ASI.DEPTNO = D.DEPTNO
               AND ASI.PERSON_ID = #{adminID, jdbcType=VARCHAR}
         )
+        </if>
         <!-- Khi asOfDate có giá trị và trạng thái đang lọc là "Đang làm việc" (15119, kể cả giá trị mặc định):
              bỏ qua filter EMP_OFFICE hiện tại, thay bằng filter theo DATE_STARTED/DATE_LEFT
              để lấy đúng số nhân viên đang làm việc tại thời điểm truy vấn -->
@@ -72,7 +75,7 @@
         <if test="asOfDate != null and asOfDate != '' and (empOffice == null or empOffice == '' or '15119'.equals(empOffice))">
             AND TRUNC(H.DATE_STARTED) &lt;= TO_DATE(#{asOfDate, jdbcType=VARCHAR}, 'YYYY/MM/DD')
             AND (H.DATE_LEFT IS NULL
-                 OR TRUNC(H.DATE_LEFT) &gt;= TO_DATE(#{asOfDate, jdbcType=VARCHAR}, 'YYYY/MM/DD'))
+                 OR TRUNC(H.DATE_LEFT) &gt; TO_DATE(#{asOfDate, jdbcType=VARCHAR}, 'YYYY/MM/DD'))
         </if>
     </sql>
 

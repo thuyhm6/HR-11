@@ -19,6 +19,7 @@ import { ArStatisticDateDto, CycleSavePayload } from './view-cycle.model';
 import { ViewCycleService } from './view-cycle.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - phần lớn đã có sẵn (dùng chung common.* và
  *  ar.viewcycle.* đã tồn tại cho trang gốc), chỉ bổ sung thêm vài key còn thiếu (xem
  *  messages_vi_VN.properties). Tải trước 1 lần ở ngOnInit (xem I18nService). */
@@ -77,7 +78,7 @@ const EMPTY_FORM: CycleForm = {
 @Component({
   selector: 'app-view-cycle',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -126,7 +127,6 @@ export class ViewCycleComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {

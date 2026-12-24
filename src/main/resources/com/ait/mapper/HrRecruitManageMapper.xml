@@ -948,6 +948,7 @@
             IDCARD_NO, IDCARD_S_DATE, ISSUING_AUTHORITY,
             SEXCODE, NATIONALITY_CODE, NATION_CODE, MARITAL_STATUS_CODE,
             EMAIL_SECOND, HOME_PHONE, TELEPHONE, ADDRESS_CONTENT, REG_PLACE,
+            RELIGION_CODE, SING_ID,
             SHIFT_NO, LINE_ID, ACTIVITY,
             CREATE_DATE, CREATED_BY, CREATED_IP,
             UPDATE_DATE, UPDATED_BY, UPDATED_IP
@@ -987,6 +988,8 @@
             #{telephone,        jdbcType=VARCHAR},
             #{addressContent,   jdbcType=VARCHAR},
             #{regPlace,         jdbcType=VARCHAR},
+            #{religionCode,     jdbcType=VARCHAR},
+            #{singId,           jdbcType=VARCHAR},
             '400224',
             #{lineId,           jdbcType=VARCHAR},
             0,

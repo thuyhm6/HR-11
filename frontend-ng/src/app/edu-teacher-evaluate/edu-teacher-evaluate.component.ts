@@ -18,7 +18,9 @@ import {
 import { EduTrainService } from '../edu-common/edu-train.service';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Key message.properties dùng trong trang - hầu hết dùng lại key sẵn có của bản JSP gốc (edu.teacherEvaluate.*). */
 const I18N_KEYS = [
   'edu.studentEvaluate.KAOPING.a', 'edu.teacherEvaluate.KAOPINGXUEYUAN.a', 'edu.teacherEvaluate.DAORU.a',
@@ -48,7 +50,7 @@ const TEMPLATE_HEADERS = ['Evaluator ID (Not null)', 'Evaluator name', 'Result (
 @Component({
   selector: 'app-edu-teacher-evaluate',
   standalone: true,
-  imports: [CommonModule, NzButtonModule, NzModalModule, NzTableModule, TranslatePipe, EduCourseListComponent,
+  imports: [TableQuickFilterDirective, CommonModule, NzButtonModule, NzModalModule, NzTableModule, TranslatePipe, EduCourseListComponent,
     EduBasicHeaderComponent, EduImportErrorsComponent],
   templateUrl: './edu-teacher-evaluate.component.html',
   styleUrl: './edu-teacher-evaluate.component.css',
@@ -89,7 +91,6 @@ export class EduTeacherEvaluateComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search(this.lastSearch);
   }
 
   search(criteria: EduTrainBasicSearch): void {
@@ -176,7 +177,7 @@ export class EduTeacherEvaluateComponent implements OnInit {
       this.i18n.t('ess.trans.title.postGradeName', 'Chức vụ'),
       this.i18n.t('hr.viewPersonalInfo.title.DEPTNAME', 'Phòng ban'),
       ...SCORE_LEVELS.map((l) => this.i18n.t(l.key, l.fallback)),
-    ], this.summary().map((d) => [d.key, d.name ?? '', d.postGradeName ?? '', d.deptName ?? '',
+    ], this.summary().map((d) => [empIdCell(d.key), d.name ?? '', d.postGradeName ?? '', d.deptName ?? '',
       ...SCORE_LEVELS.map((l) => this.percent(d, l.field))]));
   }
 

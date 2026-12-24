@@ -1,0 +1,16 @@
+﻿create table REPORT_EXPORT_OPTIONS
+(
+  export_option_id        NUMBER(10) not null,
+  xls_remove_empty_space  NUMBER(1) not null,
+  xls_one_page_per_sheet  NUMBER(1) not null,
+  xls_auto_detect_cell    NUMBER(1) not null,
+  xls_white_background    NUMBER(1) not null,
+  html_remove_empty_space NUMBER(1) not null,
+  html_white_background   NUMBER(1) not null,
+  html_use_images         NUMBER(1) not null,
+  html_wrap_break         NUMBER(1) not null
+)
+;
+alter table REPORT_EXPORT_OPTIONS
+  add primary key (EXPORT_OPTION_ID);
+

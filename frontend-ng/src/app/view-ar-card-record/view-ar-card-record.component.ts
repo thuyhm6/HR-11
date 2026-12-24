@@ -30,7 +30,10 @@ import {
   ShiftOption,
 } from './view-ar-card-record.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới đã có sẵn trong message.properties (namespace "acr" dùng riêng cho trang này,
  *  "common"/"attSearch"/"empSearch" dùng chung với các trang khác) - chỉ bổ sung 5 key còn thiếu
  *  (acr.imp.result.*, acr.msg.selectWorkDate) vào messages.properties/messages_vi_VN.properties. */
@@ -80,7 +83,7 @@ const EMPTY_FORM: ArCardRecordForm = {
 @Component({
   selector: 'app-view-ar-card-record',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -153,7 +156,6 @@ export class ViewArCardRecordComponent implements OnInit {
     this.initDefaultDateRange();
     this.loadDeptTree();
     this.api.getShiftList().subscribe((list) => this.shiftOptions.set(list ?? []));
-    this.search();
   }
 
   private initDefaultDateRange(): void {
@@ -286,7 +288,7 @@ export class ViewArCardRecordComponent implements OnInit {
       t('acr.col.doorType', 'Loại'), t('acr.col.dataSource', 'Nguồn dữ liệu'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, r.postGradeName, r.shiftName,
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, r.postGradeName, r.shiftName,
       r.arDateStr, r.swipeTime, r.doorType, this.dataSourceLabel(r),
     ]);
 

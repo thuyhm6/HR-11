@@ -44,8 +44,10 @@
         LEFT JOIN HR_EMPLOYEE e ON g.PERSON_ID = e.PERSON_ID
         <where>
             g.GROUP_NO = '80000084'
+            AND e.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
             <if test="empId != null and empId != ''">
-                AND (e.EMPID LIKE '%' || #{empId} || '%' OR CONVERTTOUNSIGN(UPPER(e.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empId})) || '%')
+                AND (UPPER(e.EMPID) LIKE '%' || UPPER(#{empId, jdbcType=VARCHAR}) || '%'
+                     OR CONVERTTOUNSIGN(UPPER(e.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empId, jdbcType=VARCHAR})) || '%')
             </if>
         </where>
         ORDER BY g.ORDERNO ASC, g.UPDATE_DATE DESC

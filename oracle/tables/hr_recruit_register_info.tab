@@ -1,0 +1,51 @@
+﻿create table HR_RECRUIT_REGISTER_INFO
+(
+  seq           VARCHAR2(20) not null,
+  register_type VARCHAR2(20),
+  register_date VARCHAR2(200),
+  cpny_id       VARCHAR2(20),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  created_ip    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  updated_ip    VARCHAR2(20),
+  activity      VARCHAR2(1) default 0,
+  remark        VARCHAR2(2000),
+  register_info VARCHAR2(20),
+  register_code VARCHAR2(20)
+)
+;
+comment on table HR_RECRUIT_REGISTER_INFO
+  is '统一招聘发令 注册信息';
+comment on column HR_RECRUIT_REGISTER_INFO.seq
+  is 'SEQ';
+comment on column HR_RECRUIT_REGISTER_INFO.register_type
+  is '注册类型';
+comment on column HR_RECRUIT_REGISTER_INFO.register_date
+  is '注册日期';
+comment on column HR_RECRUIT_REGISTER_INFO.cpny_id
+  is '法人区分';
+comment on column HR_RECRUIT_REGISTER_INFO.create_date
+  is '创建时间';
+comment on column HR_RECRUIT_REGISTER_INFO.created_by
+  is '创建人';
+comment on column HR_RECRUIT_REGISTER_INFO.created_ip
+  is '创建人IP';
+comment on column HR_RECRUIT_REGISTER_INFO.update_date
+  is '更新时间';
+comment on column HR_RECRUIT_REGISTER_INFO.updated_by
+  is '更新人';
+comment on column HR_RECRUIT_REGISTER_INFO.updated_ip
+  is '更新IP';
+comment on column HR_RECRUIT_REGISTER_INFO.activity
+  is '状态';
+comment on column HR_RECRUIT_REGISTER_INFO.remark
+  is '备注';
+comment on column HR_RECRUIT_REGISTER_INFO.register_info
+  is '人事命令';
+comment on column HR_RECRUIT_REGISTER_INFO.register_code
+  is '自动处理代码';
+alter table HR_RECRUIT_REGISTER_INFO
+  add constraint PK_HR_RECRUIT_REGISTER_INFO primary key (SEQ);
+

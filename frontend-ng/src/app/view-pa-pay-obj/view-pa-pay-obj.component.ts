@@ -21,7 +21,11 @@ import {
 } from './view-pa-pay-obj.model';
 import { ViewPaPayObjService } from './view-pa-pay-obj.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { cellText, readExcelRows, takeFile, writeExcel } from '../edu-common/edu-excel.util';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đã có sẵn đầy đủ ở namespace pa.payObj.* và
  *  common.*, cùng các key empSearch.* / tempEmp.pickEmp / epi.field.position dùng chung cho modal chọn
  *  nhân viên (đã dùng ở ContractInfoListComponent). Tải trước 1 lần ở ngOnInit (xem I18nService). */
@@ -38,6 +42,9 @@ const I18N_KEYS = [
   'pa.payObj.selectRequired', 'pa.payObj.validateRequired',
   'empSearch.title', 'empSearch.field.keyword', 'empSearch.placeholder.keyword', 'empSearch.col.no',
   'epi.field.position', 'tempEmp.pickEmp',
+  'common.downloadTemplate', 'pa.payObj.uploadEmp', 'pa.payObj.import.scheduleRequired',
+  'pa.payObj.import.readFail', 'pa.payObj.import.empty', 'pa.payObj.import.success', 'pa.payObj.import.fail',
+  'pa.payObj.import.failTitle', 'pa.payObj.import.errEmptyEmp', 'pa.payObj.import.errNotFound',
 ];
 
 interface AddForm {
@@ -70,7 +77,7 @@ const EMPTY_ADD_FORM: AddForm = { payScheduleNo: null, empId: '', empDisplay: ''
 @Component({
   selector: 'app-view-pa-pay-obj',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -122,6 +129,9 @@ export class ViewPaPayObjComponent implements OnInit {
 
   readonly deleteVisible = signal(false);
   readonly deleting = signal(false);
+
+  readonly importing = signal(false);
+  readonly importErrors = signal<string[]>([]);
 
   constructor(
     private readonly api: ViewPaPayObjService,
@@ -390,6 +400,82 @@ export class ViewPaPayObjComponent implements OnInit {
     });
   }
 
+  // ==================== Upload danh sách NV tham gia tính lương ====================
+
+  /** File mẫu: cột A Mã nhân viên, cột B Tên nhân viên (chỉ để đối chiếu). */
+  downloadTemplate(): void {
+    writeExcel(
+      'pa_pay_obj_upload_template.xlsx',
+      [this.i18n.t('pa.payObj.empId', 'Mã nhân viên'), this.i18n.t('pa.payObj.empName', 'Họ tên')],
+      [['43170001', 'Nguyễn Văn A']],
+    );
+  }
+
+  /** Mở hộp chọn file - bắt buộc đã chọn Kế hoạch trả lương (NV được upload vào kế hoạch đang chọn). */
+  openImportFile(input: HTMLInputElement): void {
+    if (!this.searchPayScheduleNo) {
+      this.message.warning(this.i18n.t('pa.payObj.import.scheduleRequired', 'Vui lòng chọn Kế hoạch trả lương trước khi upload!'));
+      return;
+    }
+    input.click();
+  }
+
+  async onImportFile(event: Event): Promise<void> {
+    const file = takeFile(event);
+    const payScheduleNo = this.searchPayScheduleNo;
+    if (!file || !payScheduleNo) return;
+    let excelRows: unknown[][];
+    try {
+      excelRows = await readExcelRows(file);
+    } catch {
+      this.message.error(this.i18n.t('pa.payObj.import.readFail', 'Không đọc được file Excel!'));
+      return;
+    }
+    // Dòng 1 là tiêu đề -> dữ liệu bắt đầu từ dòng 2. Bỏ các dòng trống cả 2 cột.
+    const rows = excelRows
+      .map((r, i) => ({ rowNo: i + 2, empId: cellText(r[0]), empName: cellText(r[1]) }))
+      .filter((r) => r.empId || r.empName);
+    if (rows.length === 0) {
+      this.message.warning(this.i18n.t('pa.payObj.import.empty', 'File Excel không có dữ liệu!'));
+      return;
+    }
+
+    this.importing.set(true);
+    this.api.importEmployees({ payScheduleNo, rows }).subscribe({
+      next: (res) => {
+        this.importing.set(false);
+        if (res?.success) {
+          this.message.success(
+            this.i18n.t('pa.payObj.import.success', 'Upload thành công: thêm {0} nhân viên, bỏ qua {1} nhân viên đã có.')
+              .replace('{0}', String(res.inserted))
+              .replace('{1}', String(res.skipped)),
+          );
+          this.search();
+        } else {
+          this.importErrors.set((res?.errors ?? []).map((e) => this.importErrorText(e)));
+        }
+      },
+      error: (err) => {
+        this.importing.set(false);
+        this.message.error(err?.error?.error ?? this.i18n.t('pa.payObj.import.fail', 'Upload thất bại!'));
+      },
+    });
+  }
+
+  private importErrorText(error: string): string {
+    const [rowNo, code, empId] = error.split('|');
+    if (code === 'EMPTY_EMP') {
+      return this.i18n.t('pa.payObj.import.errEmptyEmp', 'Dòng {0}: thiếu mã nhân viên.').replace('{0}', rowNo);
+    }
+    return this.i18n.t('pa.payObj.import.errNotFound', 'Dòng {0}: không tìm thấy mã nhân viên {1}.')
+      .replace('{0}', rowNo)
+      .replace('{1}', empId ?? '');
+  }
+
+  closeImportErrors(): void {
+    this.importErrors.set([]);
+  }
+
   // ==================== Xuất Excel ====================
 
   exportExcel(): void {
@@ -427,7 +513,7 @@ export class ViewPaPayObjComponent implements OnInit {
       this.i18n.t('pa.payObj.updateDate', 'Thời gian thay đổi'),
     ];
     const dataRows = list.map((r, i) => [
-      i + 1, r.empName, r.empId, r.deptName,
+      i + 1, r.empName, empIdCell(r.empId), r.deptName,
       r.includeType === 1
         ? this.i18n.t('pa.payObj.includeType.join', 'Tham gia')
         : this.i18n.t('pa.payObj.includeType.notJoin', 'Không tham gia'),

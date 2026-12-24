@@ -21,10 +21,14 @@ import {
 } from '../shared/recruit/recruit-common.model';
 import { RecruitCommonService } from '../shared/recruit/recruit-common.service';
 import {
-  RPH_IMPORT_COLUMNS_HAE, RPH_IMPORT_COLUMNS_HTSV, RecEmployee, RecSearchCriteria, RphImportColumn,
+  RPH_IMPORT_COLUMNS_HAE, RPH_IMPORT_COLUMNS_HTSV, RPH_LEGACY_HTSV_COLUMN_INDEX, RecEmployee, RecSearchCriteria, RphImportColumn,
 } from './rec-page-hub.model';
+
+/** File mẫu gốc HTSV (templates/HTSV/AddBatch_RecPage.xlsx) - xem LegacyExcelTemplateServiceImpl. */
+const LEGACY_TEMPLATE_URL = '/sy/excel/api/legacyTemplate?file=AddBatch_RecPage';
 import { RecPageHubService } from './rec-page-hub.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   ...REC_COMMON_I18N_KEYS,
   ...RPH_IMPORT_COLUMNS_HTSV.map((c) => c.labelKey),
@@ -66,7 +70,7 @@ function emptyForm(): RphForm {
 @Component({
   selector: 'app-rec-page-hub',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule, FormsModule, NzTableModule, NzCardModule, NzInputModule, NzSelectModule, NzButtonModule,
     NzDatePickerModule, NzModalModule, NzSpinModule, TranslatePipe,
   ],
@@ -120,7 +124,6 @@ export class RecPageHubComponent implements OnInit {
       keys.forEach((k, i) => (map[k] = lists[i]));
       this.codes.set(map);
     });
-    this.search();
   }
 
   /** Mẫu HAE chỉ dùng cho công ty HAE; các công ty khác dùng mẫu HTSV (khớp HrRecPageServiceImpl.saveRecPage). */
@@ -411,8 +414,15 @@ export class RecPageHubComponent implements OnInit {
     return this.isHae ? RPH_IMPORT_COLUMNS_HAE : RPH_IMPORT_COLUMNS_HTSV;
   }
 
-  /** Tạo file mẫu .xlsx ở client: sheet nhập liệu + sheet danh mục mã (nhập mã hoặc tên đều được). */
+  /**
+   * HTSV: tải file mẫu gốc AddBatch_RecPage (downloadExcelAddRecTemplate bản gốc - có sheet TemplateCode + dropdown).
+   * HAE: tạo file mẫu .xlsx ở client: sheet nhập liệu + sheet danh mục mã (nhập mã hoặc tên đều được).
+   */
   downloadTemplate(): void {
+    if (!this.isHae) {
+      window.location.href = LEGACY_TEMPLATE_URL;
+      return;
+    }
     const cols = this.importColumns;
     const header = cols.map((c) => {
       const label = this.t(c.labelKey, c.fallback);
@@ -456,7 +466,12 @@ export class RecPageHubComponent implements OnInit {
         const book = XLSX.read(reader.result as ArrayBuffer, { type: 'array', cellDates: true });
         const sheet = book.Sheets[book.SheetNames[0]];
         const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: true, defval: null });
-        this.importMatrix(matrix.slice(1));
+        const legacyHeader = this.isHae ? -1 : this.findLegacyHeader(matrix);
+        if (legacyHeader >= 0) {
+          this.importMatrix(matrix.slice(legacyHeader + 1), RPH_LEGACY_HTSV_COLUMN_INDEX, legacyHeader + 2);
+        } else {
+          this.importMatrix(matrix.slice(1));
+        }
       } catch {
         this.message.error(this.t('hrm.recruit.msg.importEmpty', 'File không có dữ liệu hợp lệ!'));
       }
@@ -464,18 +479,38 @@ export class RecPageHubComponent implements OnInit {
     reader.readAsArrayBuffer(file);
   }
 
-  private importMatrix(matrix: unknown[][]): void {
+  /**
+   * Dòng tiêu đề của mẫu gốc AddBatch_RecPage (dòng 5, sau 4 dòng hướng dẫn - người dùng có thể đã xóa các dòng
+   * hướng dẫn như bản gốc yêu cầu); -1 nếu file theo mẫu tạo ở client.
+   */
+  private findLegacyHeader(matrix: unknown[][]): number {
+    const norm = (v: unknown) => String(v ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+    for (let r = 0; r < Math.min(matrix.length, 20); r++) {
+      const line = matrix[r] ?? [];
+      if (norm(line[0]) === 'name' && norm(line[1]).startsWith('type of certificate')) return r;
+    }
+    return -1;
+  }
+
+  /**
+   * @param colIndex cột Excel của từng cột import (mặc định cột thứ i)
+   * @param firstRowNo số dòng Excel của matrix[0] (để báo lỗi đúng dòng)
+   */
+  private importMatrix(matrix: unknown[][], colIndex?: number[], firstRowNo = 2): void {
     const cols = this.importColumns;
     const rows: RecEmployee[] = [];
     for (let r = 0; r < matrix.length; r++) {
       const line = matrix[r] ?? [];
       if (!line.some((v) => v !== null && String(v).trim() !== '')) continue;
+      // Không có họ tên (cột đầu) -> bỏ qua dòng (vd dòng dữ liệu mẫu của file mẫu gốc) trước khi kiểm tra từng ô
+      const nameCell = line[colIndex ? colIndex[0] : 0];
+      if (nameCell === null || nameCell === undefined || String(nameCell).trim() === '') continue;
       const dto: Record<string, string | null> = {};
       for (let c = 0; c < cols.length; c++) {
         const col = cols[c];
-        const value = this.cellValue(line[c], col);
+        const value = this.cellValue(line[colIndex ? colIndex[c] : c], col);
         if (value === undefined) {
-          this.message.error(`${this.t('hrm.recruit.msg.importRowError', 'Lỗi dữ liệu tại dòng')} ${r + 2}: ${this.t(col.labelKey, col.fallback)}`);
+          this.message.error(`${this.t('hrm.recruit.msg.importRowError', 'Lỗi dữ liệu tại dòng')} ${r + firstRowNo}: ${this.t(col.labelKey, col.fallback)}`);
           return;
         }
         dto[col.field] = value;

@@ -17,6 +17,7 @@ import { AppShellComponent } from '../shell/app-shell.component';
 import { PaWorkFlowDto, PaWorkFlowPayScheduleDto, PaWorkFlowRecordDto, PaWorkFlowTaskType } from './view-pa-work-flow.model';
 import { ViewPaWorkFlowService } from './view-pa-work-flow.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Link sang trang chức năng khác trên sơ đồ - url là URL gốc ở viewPaWorkFlow.jsp (navTabNum), được
  *  đổi sang route Angular qua bảng MIGRATED_ROUTES của AppShellComponent. */
 interface VpwfLink {
@@ -102,7 +103,7 @@ const TASK_STEP_MAP: Partial<Record<PaWorkFlowTaskType, number>> = {
 @Component({
   selector: 'app-view-pa-work-flow',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzCardModule,
@@ -165,7 +166,7 @@ export class ViewPaWorkFlowComponent implements OnInit {
         this.schedules.set(list ?? []);
         if (list && list.length > 0) {
           this.payScheduleNo = list[0].payScheduleNo;
-          this.search();
+          // Không tự tìm kiếm khi mở trang - chỉ chọn mặc định, chờ người dùng bấm Tìm kiếm.
         }
       },
       error: () => this.message.warning(this.t('common.loadFail', 'Tải dữ liệu thất bại!')),

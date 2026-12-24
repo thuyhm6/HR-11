@@ -1,0 +1,19 @@
+﻿create table REPORT_ITEM
+(
+  ri_no          NUMBER not null,
+  rt_no          NUMBER not null,
+  ref_table_name VARCHAR2(50) not null,
+  ref_item_no    NUMBER not null,
+  ref_item_id    VARCHAR2(30) not null,
+  cpny_id        VARCHAR2(50),
+  created_by     VARCHAR2(10),
+  create_date    DATE,
+  updated_by     VARCHAR2(10),
+  update_date    DATE,
+  orderno        NUMBER,
+  activity       NUMBER
+)
+;
+comment on table REPORT_ITEM
+  is '报表中心报表项目';
+

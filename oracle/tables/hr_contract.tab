@@ -1,0 +1,72 @@
+﻿create table HR_CONTRACT
+(
+  contract_no         NUMBER(10) not null,
+  person_id           VARCHAR2(30),
+  contract_type_code  VARCHAR2(50),
+  start_contract_date DATE,
+  end_contract_date   DATE,
+  remark              VARCHAR2(200),
+  work_time           VARCHAR2(20),
+  create_date         DATE,
+  created_by          VARCHAR2(20),
+  update_date         DATE,
+  updated_by          VARCHAR2(20),
+  orderno             NUMBER(10),
+  activity            NUMBER(1),
+  created_ip          VARCHAR2(60),
+  updated_ip          VARCHAR2(20),
+  work_position       VARCHAR2(50),
+  work_content        VARCHAR2(100),
+  salary              VARCHAR2(50),
+  deptno              VARCHAR2(30),
+  position_no         VARCHAR2(30),
+  post_grade_no       VARCHAR2(30),
+  work_hour_type      VARCHAR2(30),
+  total_period        VARCHAR2(30),
+  contract_name       VARCHAR2(80),
+  change_date         VARCHAR2(30),
+  contract_type       VARCHAR2(30),
+  total_period08      VARCHAR2(30)
+)
+;
+comment on table HR_CONTRACT
+  is '合同信息';
+comment on column HR_CONTRACT.person_id
+  is '员工号';
+comment on column HR_CONTRACT.contract_type_code
+  is '合同类型';
+comment on column HR_CONTRACT.start_contract_date
+  is '合同开始时间';
+comment on column HR_CONTRACT.end_contract_date
+  is '合同结束时间';
+comment on column HR_CONTRACT.remark
+  is '备注';
+comment on column HR_CONTRACT.work_time
+  is '工时制(ParentCodeNo123200)';
+comment on column HR_CONTRACT.work_position
+  is '岗位';
+comment on column HR_CONTRACT.work_content
+  is '工作内容';
+comment on column HR_CONTRACT.salary
+  is '工资';
+comment on column HR_CONTRACT.deptno
+  is '部门号';
+comment on column HR_CONTRACT.position_no
+  is '职责NO(ParentCodeNo13813)';
+comment on column HR_CONTRACT.post_grade_no
+  is '职级NO(ParentCodeNo400001)';
+comment on column HR_CONTRACT.work_hour_type
+  is '工时类型';
+comment on column HR_CONTRACT.total_period
+  is '合同次数';
+comment on column HR_CONTRACT.contract_name
+  is '合同类型+开始日期+结束日期';
+comment on column HR_CONTRACT.change_date
+  is '合同变更日期';
+comment on column HR_CONTRACT.contract_type
+  is '合同性质';
+comment on column HR_CONTRACT.total_period08
+  is '08年以后合同次数';
+alter table HR_CONTRACT
+  add constraint HR_CONTRACT_PK primary key (CONTRACT_NO);
+

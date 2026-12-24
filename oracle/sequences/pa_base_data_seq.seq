@@ -1,0 +1,7 @@
+﻿create sequence PA_BASE_DATA_SEQ
+minvalue 1
+maxvalue 999999999999999999999999999
+start with 830744
+increment by 1
+cache 20;
+

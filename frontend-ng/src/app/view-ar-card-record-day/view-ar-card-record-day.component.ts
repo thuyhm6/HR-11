@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -13,10 +13,14 @@ import { NzAlertModule } from 'ng-zorro-antd/alert';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
+import { LEGACY_TEMPLATE_EXPORT_I18N_KEYS, LegacyTemplateExportService } from '../shared/legacy-template-export.service';
 import { ViewArCardRecordDayService } from './view-ar-card-record-day.service';
 import { ArCardRecordDayDto, AuthDeptNode, ShiftOption } from './view-ar-card-record-day.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới đã có sẵn trong messages.properties/messages_vi_VN.properties (namespace "acrd"
  *  dùng riêng cho trang này, "common"/"attSearch"/"acr" dùng chung với các trang khác) - không cần
  *  bổ sung key mới. */
@@ -44,7 +48,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-ar-card-record-day',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -85,17 +89,19 @@ export class ViewArCardRecordDayComponent implements OnInit {
   /** id -> danh sách id con trực tiếp - dùng để mở rộng lựa chọn cây phòng ban khi tra cứu (xem search()). */
   private deptChildrenMap = new Map<string, string[]>();
 
+  private readonly templateExport = inject(LegacyTemplateExportService);
+  readonly exportingTemplate = signal(false);
+
   constructor(
     private readonly api: ViewArCardRecordDayService,
     private readonly i18n: I18nService,
   ) {}
 
   ngOnInit(): void {
-    this.i18n.loadKeys(I18N_KEYS);
+    this.i18n.loadKeys([...I18N_KEYS, ...LEGACY_TEMPLATE_EXPORT_I18N_KEYS]);
     this.initDefaultDateRange();
     this.loadDeptTree();
     this.api.getShiftList().subscribe((list) => this.shiftOptions.set(list ?? []));
-    this.search();
   }
 
   private initDefaultDateRange(): void {
@@ -136,12 +142,7 @@ export class ViewArCardRecordDayComponent implements OnInit {
     this.errorMessage.set(null);
     this.api
       .getPageList({
-        keyword: this.keyword.trim(),
-        deptNos: this.expandDeptSelection(this.deptNos).join(','),
-        fromDate: this.formatYmd(this.fromDate),
-        toDate: this.formatYmd(this.toDate),
-        shiftNoFilter: this.shiftNoFilter ?? '',
-        missingCard: this.missingCard ?? '',
+        ...this.listFilter(),
         draw: this.pageIndex,
         start: (this.pageIndex - 1) * this.pageSize,
         length: this.pageSize,
@@ -176,6 +177,30 @@ export class ViewArCardRecordDayComponent implements OnInit {
 
   // ==================== Xuất excel (client-side, đúng trang dữ liệu đang tải - xem docblock class) ====================
 
+  /** Bộ lọc hiện tại - dùng chung cho API list và nút "Xuất theo mẫu" (cùng tên field với tham số API list). */
+  private listFilter() {
+    return {
+      keyword: this.keyword.trim(),
+      deptNos: this.expandDeptSelection(this.deptNos).join(','),
+      fromDate: this.formatYmd(this.fromDate),
+      toDate: this.formatYmd(this.toDate),
+      shiftNoFilter: this.shiftNoFilter ?? '',
+      missingCard: this.missingCard ?? '',
+    };
+  }
+
+  /**
+   * Xuất Excel theo file mẫu gốc Hanwha_HTSV templates/report/152.xlsx (bản gốc: SQL_SEQMEAN=152) - toàn bộ dữ liệu
+   * theo bộ lọc hiện tại, backend chạy lại query của màn hình (ScreenListReportDataProvider).
+   */
+  exportTemplate(): void {
+    this.exportingTemplate.set(true);
+    this.templateExport.export('152', this.listFilter()).subscribe({
+      next: () => this.exportingTemplate.set(false),
+      error: () => this.exportingTemplate.set(false),
+    });
+  }
+
   exportExcel(): void {
     const t = (key: string, fallback: string) => this.i18n.t(key, fallback);
     const headers = [
@@ -187,7 +212,7 @@ export class ViewArCardRecordDayComponent implements OnInit {
       t('acrd.col.eatTime', 'Eat time'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptTeam, r.deptName, r.postGradeNoName, r.arDateStr,
+      i + 1, empIdCell(r.empId), r.localName, r.deptTeam, r.deptName, r.postGradeNoName, r.arDateStr,
       r.inDay, r.inTime, r.outDay, r.outTime, r.leaveContent, this.shiftDisplay(r), r.changeShiftPerson, r.eatTimes,
     ]);
 

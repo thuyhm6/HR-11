@@ -1,0 +1,7 @@
+﻿create sequence SY_PAIQIANDI_SEQ
+minvalue 0
+maxvalue 999999999999999999999999999
+start with 87
+increment by 1
+nocache;
+

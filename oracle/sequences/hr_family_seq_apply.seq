@@ -1,0 +1,7 @@
+﻿create sequence HR_FAMILY_SEQ_APPLY
+minvalue 1
+maxvalue 99999999999
+start with 1121
+increment by 1
+cache 20;
+

@@ -1,0 +1,33 @@
+﻿create table AR_VAC_MASTER
+(
+  vac_no      NUMBER(10) not null,
+  vac_tp      VARCHAR2(20) not null,
+  strt_month  VARCHAR2(6) not null,
+  end_month   VARCHAR2(6),
+  vac_day_cnt NUMBER(5,2),
+  cpny_id     VARCHAR2(20) not null,
+  create_date DATE default SYSDATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER(1),
+  orderno     NUMBER
+)
+;
+comment on table AR_VAC_MASTER
+  is '年假参数表';
+comment on column AR_VAC_MASTER.vac_no
+  is '序号';
+comment on column AR_VAC_MASTER.vac_tp
+  is '休假类型(不使用)';
+comment on column AR_VAC_MASTER.strt_month
+  is '开始月';
+comment on column AR_VAC_MASTER.end_month
+  is '结束月';
+comment on column AR_VAC_MASTER.vac_day_cnt
+  is '休假小时数';
+comment on column AR_VAC_MASTER.cpny_id
+  is '公司ID';
+alter table AR_VAC_MASTER
+  add constraint PK_AR_VAC_MASTER primary key (VAC_TP, STRT_MONTH, CPNY_ID);
+

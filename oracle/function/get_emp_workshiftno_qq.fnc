@@ -1,0 +1,104 @@
+﻿CREATE OR REPLACE FUNCTION "GET_EMP_WORKSHIFTNO_QQ" (
+   in_person_id         VARCHAR2,
+   in_ar_date_str       VARCHAR2,
+   in_cpny_id           VARCHAR2
+)
+   RETURN NUMBER
+IS
+ var_shiftno    VARCHAR2(30);
+ VAR_WORK_SHIFTNO VARCHAR2(30);
+ VAR_XIUXI_FLAG             INT := 0;
+  VAR_YE_FLAG             INT := 0;
+
+   VAR_DANGTIAN_YE_FALG NUMBER ; --D当天的班次名称 是否是夜  大于1；夜  0：不是夜班
+
+ /* 取的员工非休息日的上班的班次 roby */
+ BEGIN
+VAR_DANGTIAN_YE_FALG:=   INSTR( GET_GLOBAL_NAME( GET_AR_SHIFTNO(in_person_id,
+                                         TO_CHAR(TO_DATE(in_ar_date_str,'YYYY-MM-DD') ,'YYYY/MM/DD'),
+                                         in_cpny_id), 'zh') ,'夜');
+     DECLARE
+
+             i int:=1;
+              begin
+              while i<= 30 loop
+                  VAR_WORK_SHIFTNO := GET_AR_SHIFTNO(in_person_id,
+                                         TO_CHAR(TO_DATE(in_ar_date_str,'YYYY-MM-DD') - i ,'YYYY/MM/DD'),
+                                         in_cpny_id);
+     SELECT   INSTR( GET_GLOBAL_NAME(VAR_WORK_SHIFTNO, 'zh'),'休息'）
+              INTO VAR_XIUXI_FLAG
+              FROM DUAL;
+     SELECT   INSTR( GET_GLOBAL_NAME(VAR_WORK_SHIFTNO, 'zh'),'夜'）
+              INTO VAR_YE_FLAG
+              FROM DUAL;
+
+             IF  VAR_XIUXI_FLAG = 0    --不等于休息班次的
+                and ( ( VAR_YE_FLAG > 0 and VAR_DANGTIAN_YE_FALG >0  ) or  ---当天是夜班 查找的也是夜班的班次
+                    ( VAR_YE_FLAG = 0 and VAR_DANGTIAN_YE_FALG = 0  )      ---当天是白班 查找的也是白班的班次
+                     )
+                          THEN
+                             var_shiftno:=VAR_WORK_SHIFTNO;
+                             EXIT;
+                          END IF ;
+                   i:=i+1;
+               end loop;
+            end;
+
+ if  var_shiftno = null or var_shiftno ='' then
+
+    if VAR_DANGTIAN_YE_FALG >0  then
+    ---夜班班次
+      SELECT     GET_AR_SHIFTNO(in_person_id,  ddate_str, in_cpny_id) into var_shiftno
+        FROM AR_CALENDER
+          WHERE ddate  < to_date(in_ar_date_str, 'yyyy/mm/dd')
+            AND cpny_id = in_cpny_id and
+            instr( GET_GLOBAL_NAME( GET_AR_SHIFTNO(in_person_id,  ddate_str, in_cpny_id) ,'zh'),'夜') > 0
+       and  instr( GET_GLOBAL_NAME( GET_AR_SHIFTNO(in_person_id,  ddate_str, in_cpny_id) ,'zh'),'休息') = 0
+       and rownum  = 1  order by ddate desc;
+
+
+   else
+     SELECT     GET_AR_SHIFTNO(in_person_id,  ddate_str, in_cpny_id) into var_shiftno
+        FROM AR_CALENDER
+          WHERE ddate  < to_date(in_ar_date_str, 'yyyy/mm/dd')
+            AND cpny_id = in_cpny_id and
+            instr( GET_GLOBAL_NAME( GET_AR_SHIFTNO(in_person_id,  ddate_str, in_cpny_id) ,'zh'),'夜') = 0
+       and  instr( GET_GLOBAL_NAME( GET_AR_SHIFTNO(in_person_id,  ddate_str, in_cpny_id) ,'zh'),'休息') = 0
+       and rownum  = 1  order by ddate desc;
+
+  end if;
+
+
+     if  var_shiftno = null or var_shiftno =''then
+
+      if VAR_DANGTIAN_YE_FALG >0  then
+          ---夜班班次
+            SELECT    shift_no   into var_shiftno
+              FROM AR_CALENDER
+                WHERE ddate   between to_date(in_ar_date_str, 'yyyy/mm/dd') - 15 and  to_date(in_ar_date_str, 'yyyy/mm/dd')
+                  AND cpny_id = in_cpny_id and
+                  instr( GET_GLOBAL_NAME( shift_no ,'zh'),'夜') > 0
+             and  instr( GET_GLOBAL_NAME( shift_no ,'zh'),'休息') = 0
+             and rownum  = 1  order by ddate desc;
+
+
+         else
+           SELECT  shift_no into var_shiftno
+              FROM AR_CALENDER
+                WHERE ddate between to_date(in_ar_date_str, 'yyyy/mm/dd') - 15 and to_date(in_ar_date_str, 'yyyy/mm/dd')
+                  AND cpny_id = in_cpny_id and
+                  instr( GET_GLOBAL_NAME( shift_no ,'zh'),'夜') = 0
+             and  instr( GET_GLOBAL_NAME( shift_no  ,'zh'),'休息') = 0
+             and rownum  = 1  order by ddate desc;
+
+        end if;
+
+   end if;
+ end if;
+
+
+
+    RETURN var_shiftno;
+END ;
+/
+

@@ -1,0 +1,64 @@
+﻿create table ESS_WAGEAPPLICATION
+(
+  id          NUMBER(30) not null,
+  appemp      VARCHAR2(30),
+  state       VARCHAR2(30),
+  title       VARCHAR2(255),
+  apptime     DATE,
+  result      VARCHAR2(30),
+  filename    VARCHAR2(50),
+  fileurl     VARCHAR2(100),
+  created_by  VARCHAR2(20),
+  create_date DATE,
+  updated_by  VARCHAR2(20),
+  update_date DATE,
+  orderno     NUMBER(20),
+  activity    NUMBER(1)
+)
+;
+comment on table ESS_WAGEAPPLICATION
+  is '申请记录表';
+comment on column ESS_WAGEAPPLICATION.appemp
+  is '申请人
+';
+comment on column ESS_WAGEAPPLICATION.state
+  is '申请状态
+';
+comment on column ESS_WAGEAPPLICATION.title
+  is '申请标题
+';
+comment on column ESS_WAGEAPPLICATION.apptime
+  is '申请日期
+';
+comment on column ESS_WAGEAPPLICATION.result
+  is '审批结果';
+comment on column ESS_WAGEAPPLICATION.filename
+  is '文件名称';
+comment on column ESS_WAGEAPPLICATION.fileurl
+  is '文件路径';
+comment on column ESS_WAGEAPPLICATION.created_by
+  is '创建人
+';
+comment on column ESS_WAGEAPPLICATION.create_date
+  is '创建时间
+';
+comment on column ESS_WAGEAPPLICATION.updated_by
+  is '修改人
+';
+comment on column ESS_WAGEAPPLICATION.update_date
+  is '修改时间
+';
+comment on column ESS_WAGEAPPLICATION.orderno
+  is '顺序号';
+comment on column ESS_WAGEAPPLICATION.activity
+  is '启用状态
+';
+alter table ESS_WAGEAPPLICATION
+  add constraint PK_ESS_WAGEAPPLICATION primary key (ID);
+alter table ESS_WAGEAPPLICATION
+  add constraint FK_ESS_WAGEAPPLICATION_RESULT foreign key (RESULT)
+  references SY_CODE (CODE_NO);
+alter table ESS_WAGEAPPLICATION
+  add constraint FK_ESS_WAGEAPPLICATION_STATE foreign key (STATE)
+  references SY_CODE (CODE_NO);
+

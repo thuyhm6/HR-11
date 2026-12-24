@@ -1,0 +1,32 @@
+﻿CREATE OR REPLACE FUNCTION "GET_OT_CONVERT"(IN_CPNY_ID  VARCHAR2,
+                                            IN_QUANTITY NUMBER)
+  RETURN NUMBER IS
+  VAR_QUANTITY NUMBER;
+  VAR_TEMP     NUMBER;
+
+  /*
+  加班折算
+  HTSV  以15分钟为计算单位,最小单位15分钟
+  
+  其他  "以15分钟为单位进行计算，15分钟以内的加班不计算，15分钟到45分钟计算为0.5小时，45分
+      钟以上计算为1小时。
+  */
+BEGIN
+  VAR_TEMP := MOD(IN_QUANTITY, 60);
+
+  IF IN_CPNY_ID = 'HTSV'  THEN
+      VAR_QUANTITY := TRUNC(IN_QUANTITY / 15) * 15;
+  ELSE
+    IF VAR_TEMP < 15 THEN
+      VAR_QUANTITY := TRUNC(IN_QUANTITY / 60) * 60;
+    ELSIF VAR_TEMP >= 15 AND VAR_TEMP < 45 THEN
+      VAR_QUANTITY := TRUNC(IN_QUANTITY / 60) * 60 + 30;
+    ELSE
+      VAR_QUANTITY := TRUNC(IN_QUANTITY / 60) * 60 + 60;
+    END IF;
+  END IF;
+
+  RETURN VAR_QUANTITY;
+END;
+/
+

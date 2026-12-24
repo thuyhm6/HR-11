@@ -1,0 +1,48 @@
+﻿create table ESS_WAGEAPPLICATION_DETAIL
+(
+  id          NUMBER(20) not null,
+  applyid     NUMBER(10),
+  costemp     VARCHAR2(10),
+  type        NUMBER(10),
+  start_date  DATE,
+  end_date    DATE,
+  money       VARCHAR2(10),
+  demo        VARCHAR2(100),
+  realstate   VARCHAR2(1),
+  cpny_id     VARCHAR2(10),
+  typename    VARCHAR2(50),
+  brotherid   NUMBER(20),
+  created_by  VARCHAR2(20),
+  create_date DATE,
+  updated_by  VARCHAR2(20),
+  update_date DATE,
+  activity    NUMBER(1)
+)
+;
+comment on table ESS_WAGEAPPLICATION_DETAIL
+  is '申请记录详情表';
+comment on column ESS_WAGEAPPLICATION_DETAIL.applyid
+  is '申请记录ID号';
+comment on column ESS_WAGEAPPLICATION_DETAIL.costemp
+  is '被申请的员工号';
+comment on column ESS_WAGEAPPLICATION_DETAIL.type
+  is '费用类型';
+comment on column ESS_WAGEAPPLICATION_DETAIL.start_date
+  is '费用发放开始时间';
+comment on column ESS_WAGEAPPLICATION_DETAIL.end_date
+  is '费用发放结束时间';
+comment on column ESS_WAGEAPPLICATION_DETAIL.money
+  is '费用金额';
+comment on column ESS_WAGEAPPLICATION_DETAIL.demo
+  is '备注';
+comment on column ESS_WAGEAPPLICATION_DETAIL.realstate
+  is 'Y是有效数据N是无效数据';
+comment on column ESS_WAGEAPPLICATION_DETAIL.cpny_id
+  is '法人标识';
+comment on column ESS_WAGEAPPLICATION_DETAIL.typename
+  is '费用类型名称';
+comment on column ESS_WAGEAPPLICATION_DETAIL.brotherid
+  is '撤销时，存放拆开数据的主键';
+alter table ESS_WAGEAPPLICATION_DETAIL
+  add constraint PK_ESS_WAGEAPPLICATION_DETAIL primary key (ID);
+

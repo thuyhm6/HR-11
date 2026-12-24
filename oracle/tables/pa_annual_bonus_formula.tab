@@ -1,0 +1,15 @@
+﻿create table PA_ANNUAL_BONUS_FORMULA
+(
+  cpny_id VARCHAR2(10) not null,
+  formula VARCHAR2(50)
+)
+;
+comment on table PA_ANNUAL_BONUS_FORMULA
+  is '年终奖公式';
+comment on column PA_ANNUAL_BONUS_FORMULA.cpny_id
+  is '法人ID';
+comment on column PA_ANNUAL_BONUS_FORMULA.formula
+  is '公式';
+alter table PA_ANNUAL_BONUS_FORMULA
+  add constraint PK_PA_ANNUAL_BONUS_FORMULA primary key (CPNY_ID);
+

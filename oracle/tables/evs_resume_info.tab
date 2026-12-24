@@ -1,0 +1,75 @@
+﻿create table EVS_RESUME_INFO
+(
+  seq            VARCHAR2(20) not null,
+  evs_type       VARCHAR2(20),
+  resume_name    VARCHAR2(200),
+  remark         VARCHAR2(2000),
+  evs_cycle      VARCHAR2(20),
+  evs_year       VARCHAR2(20),
+  evs_month      VARCHAR2(20),
+  standard_date  DATE,
+  evs_start_date VARCHAR2(20),
+  evs_end_date   VARCHAR2(20),
+  activity       VARCHAR2(1),
+  evs_level      VARCHAR2(20),
+  copy_object    VARCHAR2(20),
+  create_date    DATE,
+  created_ip     VARCHAR2(20),
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_ip     VARCHAR2(20),
+  updated_by     VARCHAR2(20),
+  cpny_id        VARCHAR2(10),
+  target_level   VARCHAR2(20),
+  order_no       NUMBER default 200
+)
+;
+comment on table EVS_RESUME_INFO
+  is '评价概要信息';
+comment on column EVS_RESUME_INFO.seq
+  is 'SEQ';
+comment on column EVS_RESUME_INFO.evs_type
+  is '评价类型';
+comment on column EVS_RESUME_INFO.resume_name
+  is '评价名';
+comment on column EVS_RESUME_INFO.remark
+  is '说明';
+comment on column EVS_RESUME_INFO.evs_cycle
+  is '评价周期';
+comment on column EVS_RESUME_INFO.evs_year
+  is '评价年度';
+comment on column EVS_RESUME_INFO.evs_month
+  is '评价月份';
+comment on column EVS_RESUME_INFO.standard_date
+  is '基准日期';
+comment on column EVS_RESUME_INFO.evs_start_date
+  is '开始日期';
+comment on column EVS_RESUME_INFO.evs_end_date
+  is '结束日期';
+comment on column EVS_RESUME_INFO.activity
+  is '0：删除  1：完成 2：准备3：进行 4：完成';
+comment on column EVS_RESUME_INFO.evs_level
+  is '评价人阶段数';
+comment on column EVS_RESUME_INFO.copy_object
+  is '复制对象';
+comment on column EVS_RESUME_INFO.create_date
+  is '创建日期';
+comment on column EVS_RESUME_INFO.created_ip
+  is '创建IP';
+comment on column EVS_RESUME_INFO.created_by
+  is '创建人';
+comment on column EVS_RESUME_INFO.update_date
+  is '更新日期';
+comment on column EVS_RESUME_INFO.updated_ip
+  is '更新IP';
+comment on column EVS_RESUME_INFO.updated_by
+  is '更新人';
+comment on column EVS_RESUME_INFO.cpny_id
+  is '法人代码';
+comment on column EVS_RESUME_INFO.target_level
+  is '目标评价人阶段数';
+comment on column EVS_RESUME_INFO.order_no
+  is '排序号';
+alter table EVS_RESUME_INFO
+  add constraint PK_EVS_RESUME_INFO primary key (SEQ);
+

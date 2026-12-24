@@ -1,0 +1,126 @@
+﻿create table HR_EDUCATION_APPLY
+(
+  educ_no              NUMBER(10) not null,
+  person_id            VARCHAR2(30) not null,
+  subject              VARCHAR2(100),
+  degree_code          VARCHAR2(20),
+  degree_type          VARCHAR2(20),
+  institution_name     VARCHAR2(200),
+  rank                 NUMBER(3),
+  educ_card_no         VARCHAR2(30),
+  school_address       VARCHAR2(100),
+  start_dates          DATE,
+  end_dates            DATE,
+  competent_department VARCHAR2(100),
+  subject_second       VARCHAR2(100),
+  particular_degree    VARCHAR2(20),
+  remarks              VARCHAR2(500),
+  subject_classify     VARCHAR2(20),
+  subject_classify_two VARCHAR2(20),
+  site_province        VARCHAR2(20),
+  site_city            VARCHAR2(20),
+  final_degree_whether VARCHAR2(20),
+  school_type          VARCHAR2(50),
+  degrees_code         VARCHAR2(50),
+  graduation_type      VARCHAR2(50),
+  edu_deg_num          VARCHAR2(50),
+  other_school_name    VARCHAR2(50),
+  gpa                  VARCHAR2(50),
+  create_date          DATE,
+  created_by           VARCHAR2(20),
+  update_date          DATE,
+  updated_by           VARCHAR2(20),
+  orderno              NUMBER(10),
+  activity             NUMBER(1),
+  update_educ_no       NUMBER,
+  apply_type           NUMBER,
+  updated_ip           VARCHAR2(20),
+  created_ip           VARCHAR2(20),
+  file_url             VARCHAR2(500),
+  file_name            VARCHAR2(500),
+  ess_type_code        VARCHAR2(20) default 14013923,
+  remark               VARCHAR2(500),
+  place                VARCHAR2(20),
+  study_experience     VARCHAR2(20),
+  site_country         VARCHAR2(20),
+  start_date           VARCHAR2(20),
+  end_date             VARCHAR2(20),
+  filenosstr           VARCHAR2(200),
+  earror               VARCHAR2(200),
+  callback             VARCHAR2(200),
+  apply_no             VARCHAR2(20)
+)
+;
+comment on table HR_EDUCATION_APPLY
+  is '毕业学校 ';
+comment on column HR_EDUCATION_APPLY.person_id
+  is '员工号';
+comment on column HR_EDUCATION_APPLY.subject
+  is '专业';
+comment on column HR_EDUCATION_APPLY.degree_code
+  is '学历';
+comment on column HR_EDUCATION_APPLY.degree_type
+  is '系别';
+comment on column HR_EDUCATION_APPLY.institution_name
+  is '学校名';
+comment on column HR_EDUCATION_APPLY.rank
+  is '等级';
+comment on column HR_EDUCATION_APPLY.educ_card_no
+  is '证书证号';
+comment on column HR_EDUCATION_APPLY.school_address
+  is '所在国家';
+comment on column HR_EDUCATION_APPLY.competent_department
+  is '主管部门';
+comment on column HR_EDUCATION_APPLY.subject_second
+  is '第二专业';
+comment on column HR_EDUCATION_APPLY.particular_degree
+  is '学制';
+comment on column HR_EDUCATION_APPLY.remarks
+  is '备注';
+comment on column HR_EDUCATION_APPLY.subject_classify
+  is '专业分类';
+comment on column HR_EDUCATION_APPLY.subject_classify_two
+  is '第二专业分类';
+comment on column HR_EDUCATION_APPLY.site_province
+  is '论文名称';
+comment on column HR_EDUCATION_APPLY.site_city
+  is '论文en名称';
+comment on column HR_EDUCATION_APPLY.final_degree_whether
+  is '最终学历与否(Y,N)';
+comment on column HR_EDUCATION_APPLY.school_type
+  is '学校类型';
+comment on column HR_EDUCATION_APPLY.degrees_code
+  is '学位名称';
+comment on column HR_EDUCATION_APPLY.graduation_type
+  is '毕业类型';
+comment on column HR_EDUCATION_APPLY.edu_deg_num
+  is '文化程度编号';
+comment on column HR_EDUCATION_APPLY.update_educ_no
+  is '修改专用';
+comment on column HR_EDUCATION_APPLY.apply_type
+  is '添加1修改2';
+comment on column HR_EDUCATION_APPLY.file_url
+  is '附件路径';
+comment on column HR_EDUCATION_APPLY.file_name
+  is '附件名称';
+comment on column HR_EDUCATION_APPLY.ess_type_code
+  is '申请类型 学历事项';
+comment on column HR_EDUCATION_APPLY.remark
+  is '备注';
+comment on column HR_EDUCATION_APPLY.place
+  is '地点';
+comment on column HR_EDUCATION_APPLY.study_experience
+  is '留学经历';
+comment on column HR_EDUCATION_APPLY.site_country
+  is '国家';
+comment on column HR_EDUCATION_APPLY.start_date
+  is '开始时间';
+comment on column HR_EDUCATION_APPLY.end_date
+  is '结束时间';
+comment on column HR_EDUCATION_APPLY.filenosstr
+  is '删除附件的ID';
+comment on column HR_EDUCATION_APPLY.earror
+  is '错误内容';
+comment on column HR_EDUCATION_APPLY.callback
+  is '回复信息';
+

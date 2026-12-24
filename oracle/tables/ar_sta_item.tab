@@ -1,0 +1,37 @@
+﻿create table AR_STA_ITEM
+(
+  item_no     VARCHAR2(30) not null,
+  unit        VARCHAR2(10),
+  datatype    VARCHAR2(20),
+  sta_item_id VARCHAR2(50),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER,
+  orderno     NUMBER,
+  show_yn     VARCHAR2(20),
+  show_order  NUMBER,
+  updated_ip  VARCHAR2(100),
+  created_ip  VARCHAR2(100)
+)
+;
+comment on table AR_STA_ITEM
+  is '汇总项目表';
+comment on column AR_STA_ITEM.item_no
+  is '考勤汇总项目编号';
+comment on column AR_STA_ITEM.unit
+  is '单位';
+comment on column AR_STA_ITEM.datatype
+  is '项目数据类型';
+comment on column AR_STA_ITEM.sta_item_id
+  is '考勤汇总项目ID';
+comment on column AR_STA_ITEM.show_yn
+  is '是否显示';
+comment on column AR_STA_ITEM.show_order
+  is '显示顺序';
+alter table AR_STA_ITEM
+  add constraint PK_AR_STA_ITEM primary key (ITEM_NO);
+alter table AR_STA_ITEM
+  add constraint UK_AR_STA_ITEM unique (STA_ITEM_ID);
+

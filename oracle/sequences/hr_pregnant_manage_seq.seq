@@ -1,0 +1,7 @@
+﻿create sequence HR_PREGNANT_MANAGE_SEQ
+minvalue 1
+maxvalue 999999
+start with 161
+increment by 1
+cache 20;
+

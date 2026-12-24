@@ -22,8 +22,8 @@ public class EmpWorkingTimefoListServiceImpl implements EmpWorkingTimefoListServ
     private static final Logger log = LoggerFactory.getLogger(EmpWorkingTimefoListServiceImpl.class);
     private static final DateTimeFormatter YMD = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-    /** Yêu cầu nghiệp vụ: chỉ lấy nhân viên có dữ liệu OUT liên tiếp từ 13 ngày trở lên. */
-    public static final int MIN_CONSECUTIVE_DAYS = 13;
+    /** Số ngày OUT liên tiếp mặc định khi người dùng không nhập (hoặc nhập không hợp lệ). */
+    public static final int DEFAULT_MIN_DAYS = 13;
 
     @Autowired
     private EmpWorkingTimefoListMapper mapper;
@@ -55,7 +55,7 @@ public class EmpWorkingTimefoListServiceImpl implements EmpWorkingTimefoListServ
         }
     }
 
-    /** Mặc định quét 2 tháng gần nhất (đủ rộng để bắt chuỗi 13+ ngày vắt qua đầu tháng) và ép minDays >= 13. */
+    /** Mặc định quét 2 tháng gần nhất; minDays lấy đúng giá trị người dùng nhập, chỉ dùng mặc định khi trống / < 1. */
     private void applyDefaults(EmpWorkingTimefoSearchDto params) {
         LocalDate today = LocalDate.now();
         if (params.getToDate() == null || params.getToDate().isBlank()) {
@@ -64,8 +64,8 @@ public class EmpWorkingTimefoListServiceImpl implements EmpWorkingTimefoListServ
         if (params.getFromDate() == null || params.getFromDate().isBlank()) {
             params.setFromDate(today.minusMonths(2).format(YMD));
         }
-        if (params.getMinDays() == null || params.getMinDays() < MIN_CONSECUTIVE_DAYS) {
-            params.setMinDays(MIN_CONSECUTIVE_DAYS);
+        if (params.getMinDays() == null || params.getMinDays() < 1) {
+            params.setMinDays(DEFAULT_MIN_DAYS);
         }
         if (params.getLength() <= 0) {
             params.setLength(25);

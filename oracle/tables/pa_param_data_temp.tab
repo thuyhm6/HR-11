@@ -1,0 +1,37 @@
+﻿create table PA_PARAM_DATA_TEMP
+(
+  param_no          VARCHAR2(30),
+  empid             VARCHAR2(50),
+  return_value      VARCHAR2(200),
+  start_month       VARCHAR2(30),
+  end_month         VARCHAR2(30),
+  batch_import_mark NUMBER,
+  is_apply          VARCHAR2(5),
+  apply_no          VARCHAR2(20),
+  remark            VARCHAR2(200),
+  cpny_id           VARCHAR2(30),
+  upload_date       DATE,
+  upload_by         VARCHAR2(20),
+  orderno           NUMBER,
+  activity          NUMBER(1),
+  upload_error_msg  VARCHAR2(1000),
+  line_id           NUMBER(20),
+  result_flag       VARCHAR2(1) default 'N',
+  local_name        VARCHAR2(300),
+  param_date_no     VARCHAR2(200),
+  param_item_no     VARCHAR2(30),
+  param_item_name   VARCHAR2(50),
+  created_ip        VARCHAR2(20),
+  created_by        VARCHAR2(20),
+  create_date       DATE,
+  post_grade_no     VARCHAR2(20),
+  wage_type         VARCHAR2(20),
+  start_date        DATE,
+  end_date          DATE
+)
+;
+comment on column PA_PARAM_DATA_TEMP.post_grade_no
+  is '职级';
+comment on column PA_PARAM_DATA_TEMP.wage_type
+  is '工资类型';
+

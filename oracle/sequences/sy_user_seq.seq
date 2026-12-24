@@ -1,0 +1,7 @@
+﻿create sequence SY_USER_SEQ
+minvalue 1
+maxvalue 99999999999999999999
+start with 4319989
+increment by 1
+cache 20;
+

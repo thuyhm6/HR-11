@@ -1,0 +1,103 @@
+﻿create table EDU_TRAIN_AGREEMENT
+(
+  agree_no         NUMBER not null,
+  person_id        VARCHAR2(30),
+  local_name       VARCHAR2(30),
+  empid            VARCHAR2(30),
+  agree_id         VARCHAR2(30),
+  agree_name       VARCHAR2(300),
+  ser_start_date   DATE,
+  ser_end_date     DATE,
+  total_fee        VARCHAR2(30),
+  exchange_rate    VARCHAR2(30),
+  hq_free          VARCHAR2(30),
+  cgfy_free        VARCHAR2(30),
+  jp_free          VARCHAR2(30),
+  zfbz_free        VARCHAR2(30),
+  cgbz_free        VARCHAR2(30),
+  cgbz_free_fact   VARCHAR2(30),
+  sybx_free        VARCHAR2(30),
+  yx_pay           VARCHAR2(30),
+  jt_free          VARCHAR2(30),
+  tx_free          VARCHAR2(30),
+  fact_pay         VARCHAR2(30),
+  study_start_date DATE,
+  study_end_date   DATE,
+  study_day        VARCHAR2(30),
+  service_year     VARCHAR2(30),
+  con_start_date   DATE,
+  con_end_date     DATE,
+  remark           VARCHAR2(1000),
+  activity         NUMBER default 1,
+  create_date      DATE,
+  created_by       VARCHAR2(30),
+  created_ip       VARCHAR2(30),
+  update_date      DATE,
+  updated_by       VARCHAR2(30),
+  updated_ip       VARCHAR2(30),
+  cpny_id          VARCHAR2(30),
+  left_date        DATE,
+  agree_start_date DATE,
+  agree_end_date   DATE,
+  training_fee     VARCHAR2(30) default 0
+)
+;
+comment on table EDU_TRAIN_AGREEMENT
+  is '培训教育------------培训设置-------------培训协议表';
+comment on column EDU_TRAIN_AGREEMENT.agree_id
+  is '协议编号';
+comment on column EDU_TRAIN_AGREEMENT.agree_name
+  is '协议名称';
+comment on column EDU_TRAIN_AGREEMENT.ser_start_date
+  is '服务开始时间';
+comment on column EDU_TRAIN_AGREEMENT.ser_end_date
+  is '服务结束时间';
+comment on column EDU_TRAIN_AGREEMENT.total_fee
+  is '总费用';
+comment on column EDU_TRAIN_AGREEMENT.exchange_rate
+  is '当月汇率';
+comment on column EDU_TRAIN_AGREEMENT.hq_free
+  is '护签费';
+comment on column EDU_TRAIN_AGREEMENT.cgfy_free
+  is '出国防疫费';
+comment on column EDU_TRAIN_AGREEMENT.jp_free
+  is '机票费';
+comment on column EDU_TRAIN_AGREEMENT.zfbz_free
+  is '住房补助';
+comment on column EDU_TRAIN_AGREEMENT.cgbz_free
+  is '出国补助';
+comment on column EDU_TRAIN_AGREEMENT.cgbz_free_fact
+  is '出国补助实际';
+comment on column EDU_TRAIN_AGREEMENT.sybx_free
+  is '商业保险费';
+comment on column EDU_TRAIN_AGREEMENT.yx_pay
+  is '研修工资';
+comment on column EDU_TRAIN_AGREEMENT.jt_free
+  is '交通费';
+comment on column EDU_TRAIN_AGREEMENT.tx_free
+  is '通信费';
+comment on column EDU_TRAIN_AGREEMENT.fact_pay
+  is '实际支付';
+comment on column EDU_TRAIN_AGREEMENT.study_start_date
+  is '研修开始日';
+comment on column EDU_TRAIN_AGREEMENT.study_end_date
+  is '研修结束日';
+comment on column EDU_TRAIN_AGREEMENT.study_day
+  is '研修天数(单位:天)';
+comment on column EDU_TRAIN_AGREEMENT.service_year
+  is '服务天数(单位:年)';
+comment on column EDU_TRAIN_AGREEMENT.con_start_date
+  is '合同开始日';
+comment on column EDU_TRAIN_AGREEMENT.con_end_date
+  is '合同结束日';
+comment on column EDU_TRAIN_AGREEMENT.left_date
+  is '预离职日期';
+comment on column EDU_TRAIN_AGREEMENT.agree_start_date
+  is '协议签订日期';
+comment on column EDU_TRAIN_AGREEMENT.agree_end_date
+  is '协议解除日期';
+comment on column EDU_TRAIN_AGREEMENT.training_fee
+  is 'SST培训费';
+alter table EDU_TRAIN_AGREEMENT
+  add constraint PK_EDU_TRAIN_AGREEMENT primary key (AGREE_NO);
+

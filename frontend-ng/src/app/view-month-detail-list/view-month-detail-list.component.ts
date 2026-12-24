@@ -15,6 +15,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { ViewMonthDetailListService } from './view-month-detail-list.service';
 import { AuthDeptNode, CodeItem, MonthDetailDate, MonthDetailRow } from './view-month-detail-list.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
 const NATIONALITY_PARENT_CODE = '870';
 const EMP_OFFICE_PARENT_CODE = '15118';
@@ -26,6 +27,7 @@ const WORKDAY_TYPE_ID = '1440';
 const PERIOD_OPTIONS = [
   { value: '', key: 'ess.viewMonthDetailList.PERIOD_STD.b', fallback: '25 tháng trước - 24 tháng này' },
   { value: '25_31', key: 'ess.viewMonthDetailList.PERIOD_25_END.b', fallback: '25 - cuối tháng này' },
+  { value: 'P25_31', key: 'ess.viewMonthDetailList.PERIOD_PREV25_END.b', fallback: '25 tháng trước - cuối tháng này' },
   { value: '01_31', key: 'ess.viewMonthDetailList.PERIOD_01_END.b', fallback: '01 - cuối tháng này' },
 ];
 
@@ -199,7 +201,7 @@ interface ViewRow {
 
 /**
  * Bản Angular của ess/tempEmp/viewMonthDetailList.jsp (Hanwha_HTSV) - Chi tiết chấm công tháng theo kỳ dữ liệu
- * (mặc định 25 tháng trước -> 24 tháng chọn; hoặc 25 -> cuối tháng / 01 -> cuối tháng): thông tin nhân viên, tổng hợp tăng ca/phụ cấp/ngày công/nghỉ phép và 3 nhóm
+ * (mặc định 25 tháng trước -> 24 tháng chọn; hoặc 25 -> cuối tháng / 25 tháng trước -> cuối tháng / 01 -> cuối tháng): thông tin nhân viên, tổng hợp tăng ca/phụ cấp/ngày công/nghỉ phép và 3 nhóm
  * cột chi tiết theo ngày (công, TC ngày, TC đêm). Dữ liệu lấy 1 lần từ /detail (cùng SQL với báo cáo 305),
  * lọc nhanh + sắp xếp + phân trang ở client như DataTables bản gốc. 4 cột đầu cố định khi cuộn ngang
  * (fixedColumns leftColumns: 4 bản gốc) bằng CSS sticky - pattern giống ViewArPersonalListComponent vì
@@ -208,7 +210,7 @@ interface ViewRow {
 @Component({
   selector: 'app-view-month-detail-list',
   standalone: true,
-  imports: [
+  imports: [EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -273,7 +275,6 @@ export class ViewMonthDetailListComponent implements OnInit {
     this.loadDeptTree();
     this.api.getCodeList(NATIONALITY_PARENT_CODE).subscribe((list) => this.nationalityOptions.set(list ?? []));
     this.api.getCodeList(EMP_OFFICE_PARENT_CODE).subscribe((list) => this.empOfficeOptions.set(list ?? []));
-    this.search();
   }
 
   search(): void {

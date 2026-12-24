@@ -1,0 +1,33 @@
+﻿create table INF_ZKNET_DEPT
+(
+  cpny_id        VARCHAR2(40) not null,
+  dept_no        VARCHAR2(30) not null,
+  dept_name      VARCHAR2(100),
+  parent_dept_no VARCHAR2(30),
+  create_date    DATE,
+  transfer_date  DATE,
+  transfer_flag  CHAR(1),
+  order_no       NUMBER(10)
+)
+;
+comment on table INF_ZKNET_DEPT
+  is '中控部门中间表';
+comment on column INF_ZKNET_DEPT.cpny_id
+  is '法人ID';
+comment on column INF_ZKNET_DEPT.dept_no
+  is '部门编码';
+comment on column INF_ZKNET_DEPT.dept_name
+  is '部门名称';
+comment on column INF_ZKNET_DEPT.parent_dept_no
+  is '父级部门编码   为0的为根节点';
+comment on column INF_ZKNET_DEPT.create_date
+  is '数据创建时间';
+comment on column INF_ZKNET_DEPT.transfer_date
+  is '数据传送时间';
+comment on column INF_ZKNET_DEPT.transfer_flag
+  is '数据传送标示';
+comment on column INF_ZKNET_DEPT.order_no
+  is '系统部门排序号';
+alter table INF_ZKNET_DEPT
+  add constraint PK_INF_ZKNET_DEPT primary key (CPNY_ID, DEPT_NO);
+

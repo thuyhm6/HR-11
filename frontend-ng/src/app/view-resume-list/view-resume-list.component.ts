@@ -18,6 +18,7 @@ import { DataTablesRequestPayload, OrgResumeInfoDto, OrgResumeSavePayload } from
 import { ViewResumeListService } from './view-resume-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - namespace "orgResume" dành riêng cho trang này,
  *  "common"/"alert.message" dùng chung với các trang khác - tải trước 1 lần ở ngOnInit. */
 const I18N_KEYS = [
@@ -64,7 +65,7 @@ const EMPTY_FORM: ResumeForm = {
 @Component({
   selector: 'app-view-resume-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -123,7 +124,6 @@ export class ViewResumeListComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {

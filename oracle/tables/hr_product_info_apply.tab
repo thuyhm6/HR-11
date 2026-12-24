@@ -1,0 +1,40 @@
+﻿create table HR_PRODUCT_INFO_APPLY
+(
+  person_id         VARCHAR2(20),
+  product_no        NUMBER,
+  product_type      VARCHAR2(30),
+  start_date        DATE,
+  end_date          DATE,
+  activity          NUMBER,
+  create_date       DATE,
+  update_date       DATE,
+  percent           NUMBER,
+  created_by        VARCHAR2(20),
+  updated_by        VARCHAR2(20),
+  update_product_no NUMBER,
+  apply_type        NUMBER,
+  created_ip        VARCHAR2(20),
+  updated_ip        VARCHAR2(20),
+  main_product      VARCHAR2(20),
+  ess_type_code     VARCHAR2(20) default 14013922
+)
+;
+comment on column HR_PRODUCT_INFO_APPLY.product_no
+  is '序号';
+comment on column HR_PRODUCT_INFO_APPLY.product_type
+  is '产品类型';
+comment on column HR_PRODUCT_INFO_APPLY.start_date
+  is '开始时间';
+comment on column HR_PRODUCT_INFO_APPLY.end_date
+  is '结合时间';
+comment on column HR_PRODUCT_INFO_APPLY.percent
+  is '百分之';
+comment on column HR_PRODUCT_INFO_APPLY.update_product_no
+  is '修改专用';
+comment on column HR_PRODUCT_INFO_APPLY.apply_type
+  is '添加1修改2';
+comment on column HR_PRODUCT_INFO_APPLY.main_product
+  is '主产品与否';
+comment on column HR_PRODUCT_INFO_APPLY.ess_type_code
+  is '产品类型 14013922 申请事项';
+

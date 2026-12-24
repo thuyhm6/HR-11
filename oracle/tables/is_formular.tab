@@ -1,0 +1,41 @@
+﻿create table IS_FORMULAR
+(
+  formular_no   NUMBER not null,
+  condition     VARCHAR2(4000),
+  formular      VARCHAR2(4000),
+  condition_seq NUMBER,
+  description   VARCHAR2(2000),
+  item_no       VARCHAR2(30),
+  cpny_id       VARCHAR2(20),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  orderno       NUMBER,
+  activity      NUMBER
+)
+;
+comment on table IS_FORMULAR
+  is '保险公式表';
+comment on column IS_FORMULAR.formular_no
+  is '序号';
+comment on column IS_FORMULAR.condition
+  is '条件';
+comment on column IS_FORMULAR.formular
+  is '公式';
+comment on column IS_FORMULAR.condition_seq
+  is '计算顺序';
+comment on column IS_FORMULAR.description
+  is '描述';
+comment on column IS_FORMULAR.item_no
+  is '计算项目号';
+comment on column IS_FORMULAR.cpny_id
+  is '公司ID';
+alter table IS_FORMULAR
+  add constraint PK_IS_FORMULAR primary key (FORMULAR_NO);
+alter table IS_FORMULAR
+  add constraint UK_IS_FORMULAR unique (ITEM_NO, CPNY_ID, CONDITION_SEQ);
+alter table IS_FORMULAR
+  add constraint FK_IS_FORMULAR foreign key (ITEM_NO)
+  references IS_ITEM (ITEM_NO);
+

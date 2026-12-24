@@ -31,7 +31,7 @@
         {{ 'evs.viewConfirmTarget2.totalEmp' | translate:'Nhân viên đánh giá đối tượng' }}: <strong>{{ recordsTotal() }}</strong>
       </div>
 
-      <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+      <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
                 [nzTotal]="recordsTotal()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
                 [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger
                 (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
@@ -51,7 +51,7 @@
           <tr *ngIf="!loading() && rows().length === 0">
             <td colspan="7" class="text-center text-muted">0</td>
           </tr>
-          <tr *ngFor="let row of rows(); let i = index"
+          <tr *ngFor="let row of qfTbl1.data; let i = index"
               [class.vct2-active]="currentObjectSeq() === row.seq"
               [class.vct2-clickable]="row.activity === CONFIRM_ACTIVITY"
               (click)="rowClick(row)">
@@ -101,7 +101,7 @@
       <!-- Objective Confirm (readonly) -->
       <div class="fw-bold mb-1">{{ 'evs.viewConfirmTarget2.objectiveConfirm' | translate:'Objective Confirm' }}</div>
       <div class="table-responsive mb-3">
-        <nz-table [nzData]="items()" [nzShowPagination]="false" nzSize="small">
+        <nz-table noQuickFilter [nzData]="items()" [nzShowPagination]="false" nzSize="small">
           <thead>
             <tr>
               <th class="text-center" style="width:48px;">{{ 'evs.viewConfirmTarget2.col.no' | translate:'No' }}</th>

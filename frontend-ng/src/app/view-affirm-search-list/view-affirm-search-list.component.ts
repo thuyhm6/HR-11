@@ -17,9 +17,12 @@ import { EmployeeOption } from '../view-affirm-special-list/view-affirm-special-
 import { ViewAffirmSpecialListService } from '../view-affirm-special-list/view-affirm-special-list.service';
 import { AffirmLineItem } from './view-affirm-search-list.model';
 import { ViewAffirmSearchListService } from './view-affirm-search-list.service';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
+  'common.search.empIdOrName',
   'common.empId', 'common.empName', 'common.deptName', 'common.search', 'common.clearFilter', 'common.noData',
   'common.loadFail', 'common.selectAll', 'common.placeholder.select',
   'sys.viewAffirmSearchList.XINXISHENQINGLEIXING.b', 'sys.viewAffirmSearchList.SHENQINGCHANGDU.b',
@@ -39,7 +42,7 @@ const DEFAULT_APPLY_LENGTH = '0';
 @Component({
   selector: 'app-view-affirm-search-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -93,30 +96,12 @@ export class ViewAffirmSearchListComponent implements OnInit, OnDestroy {
 
   // ==================== Chọn nhân viên ====================
 
+  /** Gõ lại từ khóa -> bỏ nhân viên đã chọn; chọn nhân viên qua nút kính lúp (app-emp-keyword-input). */
   onEmpKeywordChange(value: string): void {
     this.empKeyword = value;
-    // nz-autocomplete ghi nhãn option vào ô nhập (phát ngModelChange) ngay sau khi chọn -> không được xóa NV vừa chọn
     const current = this.selectedEmp();
     if (current && value === this.empLabel(current)) return;
-    // Giá trị trùng nhãn 1 gợi ý đang hiển thị -> coi như đã chọn NV đó (không phụ thuộc thứ tự sự kiện selectionChange)
-    const matched = this.empOptions().find((o) => this.empLabel(o) === value);
-    if (matched) {
-      this.selectedEmp.set(matched);
-      return;
-    }
     this.selectedEmp.set(null);
-    if (this.empTimer) clearTimeout(this.empTimer);
-    const keyword = (value ?? '').trim();
-    if (!keyword) {
-      this.empOptions.set([]);
-      return;
-    }
-    this.empTimer = setTimeout(() => {
-      this.empApi.searchEmployees(keyword).subscribe({
-        next: (list) => this.empOptions.set(list ?? []),
-        error: () => this.empOptions.set([]),
-      });
-    }, 300);
   }
 
   selectEmp(opt: EmployeeOption): void {

@@ -18,6 +18,7 @@ import { EvsResumeOption, EvsScoreDto, EvsScoreSavePayload } from './evs-distrib
 import { EvsDistributionRatePanelService } from './evs-distribution-rate-panel.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - toàn bộ key evs.manage.viewEvsDistributionRatePanel.*
  *  đã có sẵn (dùng chung với bản Thymeleaf cũ, không tạo mới - xem CLAUDE.md mục 3). Tải trước 1 lần ở
  *  ngOnInit (xem I18nService). */
@@ -89,7 +90,7 @@ const EMPTY_FORM: ScoreForm = {
 @Component({
   selector: 'app-evs-distribution-rate-panel',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

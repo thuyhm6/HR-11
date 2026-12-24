@@ -12,7 +12,9 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { DeptOtApplyInfoService } from './dept-ot-apply-info.service';
 import { EssDeptOtApplyInfoDto } from './dept-ot-apply-info.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 interface MonthColumn {
   key: string;
   labelKey: string;
@@ -51,7 +53,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-dept-ot-apply-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule, FormsModule, NzTableModule, NzSelectModule, NzInputModule,
     NzButtonModule, NzCardModule, NzAlertModule, TranslatePipe,
   ],
@@ -81,7 +83,6 @@ export class DeptOtApplyInfoComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {

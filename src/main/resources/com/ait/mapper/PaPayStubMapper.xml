@@ -68,9 +68,10 @@
                 #{deptNo, jdbcType=VARCHAR}
             </foreach>
         </if>
+        AND T.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="empSearch != null and empSearch != ''">
-            AND (T.EMPID = #{empSearch, jdbcType=VARCHAR}
-              OR CONVERTTOUNSIGN(UPPER(T.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empSearch, jdbcType=VARCHAR})) || '%')
+            AND (UPPER(T.EMPID) LIKE '%' || UPPER(#{empSearch, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(T.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empSearch, jdbcType=VARCHAR})) || '%')
         </if>
     </sql>
 
@@ -105,7 +106,7 @@
                T.SOCIAL_INSURANCE_NO AS SOCIAL_INSURANCE_NO
           FROM PA_SUMMARY_HTSV T
         <include refid="whereEmployeeCondition"/>
-        ORDER BY T.DEPT_ORDERNO, T.EMPID
+        ORDER BY T.EMPID ASC
     </select>
 
     <!-- Lấy thông tin nhân viên đang đăng nhập để xem phiếu lương của bản thân -->
@@ -177,17 +178,21 @@
                C.REMARK
           FROM PA_PARAM_ITEM_PARAM B,
                PA_PARAM_DATA       C,
-               PA_SUMMARY_HTSV    PA
+               PA_SUMMARY_HTSV    PA,
+               PA_PAY_SCHEDULE    PPS
          WHERE B.PARAM_NO  = C.PARAM_NO
+           AND PPS.PAY_SCHEDULE_NO = PA.PAY_SCHEDULE_NO
            AND C.PERSON_ID = PA.PERSON_ID
            AND B.PARAM_ITEM_NO IN ('540099', '90000496', '90000495', '90000494', '90000493')
            AND C.ACTIVITY  = '1'
            AND B.CPNY_ID          = #{cpnyId,        jdbcType=VARCHAR}
            AND PA.PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR}
            AND PA.PERSON_ID       = #{personId,      jdbcType=VARCHAR}
-           AND TO_DATE(TO_CHAR(TO_DATE(PA.PAY_DATE, 'YYYY-MM-DD'), 'MMYYYY'), 'MMYYYY')
-               BETWEEN TO_DATE(C.START_MONTH, 'MMYYYY')
-               AND NVL(TO_DATE(C.END_MONTH, 'MMYYYY'), TO_DATE('129999', 'MMYYYY'))
+           <!-- Lọc theo START_DATE/END_DATE giao với kỳ công AR_START_DATE..AR_END_DATE của kế hoạch trả lương,
+                không dùng START_MONTH/END_MONTH: dữ liệu nhập theo ngày (vd. 01/11-30/11 cho lương phát 12/2026)
+                có START_MONTH = 11/2026 sẽ bị loại. -->
+           AND C.START_DATE &lt;= PPS.AR_END_DATE
+           AND NVL(C.END_DATE, DATE '9999-12-31') &gt;= PPS.AR_START_DATE
          ORDER BY C.CREATE_DATE
     </select>
 

@@ -1,0 +1,27 @@
+﻿create table REPORT_CENTER
+(
+  cpny_id        VARCHAR2(20) not null,
+  report_no      VARCHAR2(30) not null,
+  report_type_no VARCHAR2(30),
+  url_jsp        VARCHAR2(80),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  orderno        NUMBER(10),
+  activity       NUMBER(1)
+)
+;
+comment on table REPORT_CENTER
+  is '报表中心主表';
+comment on column REPORT_CENTER.cpny_id
+  is '法人';
+comment on column REPORT_CENTER.report_no
+  is '报表NO';
+comment on column REPORT_CENTER.report_type_no
+  is '报表类型NO,sy_code';
+comment on column REPORT_CENTER.url_jsp
+  is 'jsp地址';
+alter table REPORT_CENTER
+  add constraint PK_REPORT_CENTER primary key (CPNY_ID, REPORT_NO);
+

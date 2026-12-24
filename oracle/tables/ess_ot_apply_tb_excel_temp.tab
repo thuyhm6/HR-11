@@ -1,0 +1,27 @@
+﻿create table ESS_OT_APPLY_TB_EXCEL_TEMP
+(
+  deptno           VARCHAR2(20),
+  empid            VARCHAR2(20),
+  apply_name       VARCHAR2(60),
+  apply_ot_date    VARCHAR2(20),
+  ot_from_date     VARCHAR2(20),
+  ot_from_time     VARCHAR2(20),
+  ot_to_date       VARCHAR2(20),
+  ot_to_time       VARCHAR2(20),
+  ot_apply_hour    VARCHAR2(20),
+  apply_ot_remark  VARCHAR2(1000),
+  affirm_flag      VARCHAR2(20),
+  upload_by        VARCHAR2(20),
+  upload_date      VARCHAR2(20),
+  cpny_id          VARCHAR2(20),
+  line_id          VARCHAR2(20),
+  upload_error_msg VARCHAR2(2000),
+  result_flag      VARCHAR2(20),
+  ot_type_code     VARCHAR2(20),
+  adjust_yn        VARCHAR2(20) default 0,
+  special_yn       VARCHAR2(20) default 0,
+  offset_yn        VARCHAR2(20) default 0,
+  deduct_yn        VARCHAR2(20) default 0
+)
+;
+

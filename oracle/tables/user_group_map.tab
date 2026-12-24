@@ -1,0 +1,16 @@
+﻿create table USER_GROUP_MAP
+(
+  user_id  NUMBER(10) not null,
+  group_id NUMBER(10) not null,
+  map_id   NUMBER(10) not null
+)
+;
+alter table USER_GROUP_MAP
+  add primary key (USER_ID, MAP_ID);
+alter table USER_GROUP_MAP
+  add constraint FKC49EBE8DF17134D foreign key (GROUP_ID)
+  references REPORT_GROUP (GROUP_ID);
+alter table USER_GROUP_MAP
+  add constraint FKC49EBE8E4B42987 foreign key (USER_ID)
+  references REPORT_USER (REPORTUSER_ID);
+

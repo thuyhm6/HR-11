@@ -1,0 +1,7 @@
+﻿create sequence SY_SUPERVISOR_NO_SEQ
+minvalue 1
+maxvalue 999999999999999999999999999
+start with 3393
+increment by 1
+nocache;
+

@@ -1,0 +1,158 @@
+﻿create table HR_EXPERIENCE_INSIDE_HISTORY
+(
+  exp_history_no              NUMBER not null,
+  exp_inside_no               VARCHAR2(40) not null,
+  trans_code                  VARCHAR2(30),
+  person_id                   VARCHAR2(30) not null,
+  start_date                  VARCHAR2(20),
+  end_date                    DATE,
+  remark                      VARCHAR2(300),
+  activity                    NUMBER default 1,
+  deptno                      VARCHAR2(50),
+  create_date                 DATE,
+  created_by                  VARCHAR2(20),
+  update_date                 DATE,
+  updated_by                  VARCHAR2(20),
+  created_ip                  VARCHAR2(40),
+  updated_ip                  VARCHAR2(40),
+  emp_type_code               VARCHAR2(30),
+  emp_common_type_code        VARCHAR2(30),
+  main_business               VARCHAR2(30),
+  standard_position           VARCHAR2(30),
+  post_grade_no               VARCHAR2(30),
+  s_band                      VARCHAR2(30),
+  level_grade                 VARCHAR2(40),
+  work_area                   VARCHAR2(300),
+  position_no                 VARCHAR2(30),
+  direct_indirect_distinction VARCHAR2(30),
+  cost_center                 VARCHAR2(30),
+  emp_office                  VARCHAR2(30),
+  trans_reason                VARCHAR2(30),
+  head_department             VARCHAR2(30),
+  shift_no                    VARCHAR2(30),
+  product_type                VARCHAR2(30),
+  experience_date             DATE,
+  test_not                    VARCHAR2(2),
+  probation_termination_date  DATE,
+  contract_start_date         DATE,
+  contract_end_date           DATE,
+  restoration_date            DATE,
+  pre_order                   VARCHAR2(2),
+  penalty_date                DATE,
+  personnel_card_inquiry      VARCHAR2(2),
+  penalty_score               VARCHAR2(40),
+  promote_use                 VARCHAR2(2),
+  penalty                     VARCHAR2(40),
+  paycut_start_date           DATE,
+  paycut_end_date             DATE,
+  bonus_penalty_office        VARCHAR2(40),
+  penalty_reason              VARCHAR2(30),
+  act_department              VARCHAR2(30),
+  paycut_rate                 VARCHAR2(30),
+  post_family                 VARCHAR2(30),
+  detailed_information        NVARCHAR2(1000),
+  employee_belong             VARCHAR2(30),
+  end_probation_date          VARCHAR2(20),
+  job_type                    VARCHAR2(30),
+  duty_no                     VARCHAR2(50),
+  work_hour_type              VARCHAR2(30),
+  wage_type                   VARCHAR2(30),
+  trans_resource              VARCHAR2(20),
+  pay_step_no                 VARCHAR2(200)
+)
+;
+comment on table HR_EXPERIENCE_INSIDE_HISTORY
+  is '发令历史数据表';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.exp_history_no
+  is '主键no';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.exp_inside_no
+  is '外键';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.trans_code
+  is '发令区分(ParentCodeNo14013956)';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.person_id
+  is '人员ID';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.start_date
+  is '开始日期(命令日期)';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.end_date
+  is '结束日期 ';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.remark
+  is '备注';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.activity
+  is '是否活动(活动:1 删除:0)';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.deptno
+  is '部门';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.emp_type_code
+  is '员工类型';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.emp_common_type_code
+  is '标准员工类型';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.main_business
+  is '主要业务';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.standard_position
+  is '标准职务';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.post_grade_no
+  is '职级NO(ParentCodeNo400001)';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.s_band
+  is 'S-Band';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.level_grade
+  is '级别';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.work_area
+  is '工作地';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.position_no
+  is '职责(职务)';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.direct_indirect_distinction
+  is '直间接区分';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.cost_center
+  is '成本中心';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.emp_office
+  is '在离职区分(任职状态)';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.trans_reason
+  is '发令原因';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.head_department
+  is '部门长';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.shift_no
+  is '班组类型';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.product_type
+  is '产品类型';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.experience_date
+  is '经历认定日期';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.test_not
+  is '试用与否(是:Y, 否;N)';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.probation_termination_date
+  is '试用期终止日';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.contract_start_date
+  is '合同开始日期';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.contract_end_date
+  is '合同结束日期';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.restoration_date
+  is '复制日期';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.pre_order
+  is '预先命令(是:Y, 否;N)';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.penalty_date
+  is '经惩罚解除日期';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.personnel_card_inquiry
+  is '人事卡查询与否(是:Y, 否;N)';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.penalty_score
+  is '惩罚分数';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.promote_use
+  is '提升(力度)活用与否(是:Y, 否;N)';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.penalty
+  is '罚款';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.paycut_start_date
+  is '减薪开始日';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.paycut_end_date
+  is '减薪结束日';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.bonus_penalty_office
+  is '奖惩机关名';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.penalty_reason
+  is '惩罚原因';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.act_department
+  is '担当部门';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.paycut_rate
+  is '减薪比率';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.post_family
+  is '职级';
+comment on column HR_EXPERIENCE_INSIDE_HISTORY.detailed_information
+  is '记录的详细信息';
+alter table HR_EXPERIENCE_INSIDE_HISTORY
+  add constraint PK_HR_EXP_INSIDE_HISTORY primary key (EXP_INSIDE_NO, EXP_HISTORY_NO);
+

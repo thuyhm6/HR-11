@@ -21,6 +21,7 @@ import { NzResizableModule, NzResizeEvent } from 'ng-zorro-antd/resizable';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
+import { LEGACY_TEMPLATE_EXPORT_I18N_KEYS, LegacyTemplateExportService } from '../shared/legacy-template-export.service';
 import { TabService } from '../shell/tab.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { LeaveApplyDetailComponent } from '../shared/leave-apply-detail/leave-apply-detail.component';
@@ -32,7 +33,10 @@ import { AttendanceExBatchInfoService } from '../attendance-ex-batch-info/attend
 import { AuthDeptNode, CodeItem, ShiftOption } from '../attendance-ex-batch-info/attendance-ex-batch-info.model';
 import { PiciLeaveAffirmBatchService } from './pici-leave-affirm-batch.service';
 import { PiciLeaveApiRow, PiciLeavePayload, PiciLeaveRow } from './pici-leave-affirm-batch.model';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ là key gốc của 2 JSP (viewApplyAttenanceBatchInfoList / viewApplyAttenanceManagentInfoList_new), đã có đủ 5 file properties. */
 const I18N_KEYS = [
   'hrm.empinfo.nameAndEmpid', 'hr.viewPersonalInfo.title.DEPTNAME', 'ess.infoApply.Period', 'pa.salary.title.date',
@@ -195,7 +199,7 @@ function buildTimes(): string[] {
 @Component({
   selector: 'app-pici-leave-affirm-batch',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -293,6 +297,9 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
   /** Dòng đang chọn nhân viên qua popup. */
   private pickerRow: PiciLeaveRow | null = null;
 
+  private readonly templateExport = inject(LegacyTemplateExportService);
+  readonly exportingTemplate = signal(false);
+
   constructor(
     private readonly api: PiciLeaveAffirmBatchService,
     private readonly leaveApi: ApplyAttendanceBatchInfoService,
@@ -305,7 +312,7 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.i18n.loadKeys(I18N_KEYS);
+    this.i18n.loadKeys([...I18N_KEYS, ...LEGACY_TEMPLATE_EXPORT_I18N_KEYS]);
     // Mặc định Từ ngày = Đến ngày = hôm nay - đúng START_DATE/END_DATE bản gốc.
     this.startDate = new Date();
     this.endDate = new Date();
@@ -317,7 +324,6 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
     if (this.isHr) {
       this.lookupApi.getCodeList(POST_FAMILY_PARENT_CODE).subscribe({ next: (list) => this.postFamilyOptions.set(list ?? []), error: () => undefined });
     }
-    this.search();
   }
 
   private t(key: string, fallback: string): string {
@@ -337,16 +343,7 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
     this.firstLoad = false;
     this.api
       .getList({
-        keyword: this.keyword.trim(),
-        deptNos: this.expandDeptSelection(this.deptNos).join(','),
-        startDate: this.formatDmy(this.startDate),
-        endDate: this.formatDmy(this.endDate),
-        shiftNo: this.shiftNo ?? '',
-        searchLeaveTypeCode: this.leaveTypeCode ?? '',
-        searchAffirmFlag: this.affirmFlag ?? '',
-        searchConfirmFlag: this.confirmFlag ?? '',
-        searchPostFamily: this.isHr ? this.postFamily ?? '' : '',
-        cancelFlag: this.cancelFlag ? '1' : '',
+        ...this.listFilter(),
         firstLoad: firstLoad ? '1' : '',
       })
       .subscribe({
@@ -858,6 +855,34 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
     });
   }
 
+  /** Bộ lọc hiện tại - dùng chung cho API list và nút "Xuất theo mẫu" (cùng tên field với tham số API list). */
+  private listFilter() {
+    return {
+      keyword: this.keyword.trim(),
+      deptNos: this.expandDeptSelection(this.deptNos).join(','),
+      startDate: this.formatDmy(this.startDate),
+      endDate: this.formatDmy(this.endDate),
+      shiftNo: this.shiftNo ?? '',
+      searchLeaveTypeCode: this.leaveTypeCode ?? '',
+      searchAffirmFlag: this.affirmFlag ?? '',
+      searchConfirmFlag: this.confirmFlag ?? '',
+      searchPostFamily: this.isHr ? this.postFamily ?? '' : '',
+      cancelFlag: this.cancelFlag ? '1' : '',
+    };
+  }
+
+  /**
+   * Xuất Excel theo file mẫu gốc Hanwha_HTSV templates/report/122.xlsx (bản gốc: SQL_SEQMEAN=122) - toàn bộ dữ liệu
+   * theo bộ lọc hiện tại, backend chạy lại query của màn hình (ScreenListReportDataProvider).
+   */
+  exportTemplate(): void {
+    this.exportingTemplate.set(true);
+    this.templateExport.export('122', this.listFilter()).subscribe({
+      next: () => this.exportingTemplate.set(false),
+      error: () => this.exportingTemplate.set(false),
+    });
+  }
+
   /** Xuất Excel danh sách đang hiển thị (client-side) - thay /disc/autoExcel/exportLOtImportExcel bản gốc. */
   exportExcel(): void {
     const cols = this.columns.filter((c) => c.key !== 'check');
@@ -874,7 +899,7 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
     const dayLabel = this.t(this.L.day[0], this.L.day[1]);
     switch (key) {
       case 'no': return i + 1;
-      case 'empId': return r.empId ?? '';
+      case 'empId': return empIdCell(r.empId ?? '');
       case 'name': return r.localName ?? '';
       case 'dept': return r.deptName ?? '';
       case 'shift': return r.shiftName ?? '';

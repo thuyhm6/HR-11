@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<!-- Danh mục sheet "TemplateCode" của file mẫu import - chuyển từ các câu SQL trong ExcelExportCtroller (Hanwha_HTSV) -->
+<mapper namespace="com.ait.sy.excel.mapper.LegacyExcelTemplateMapper">
+
+    <resultMap id="TemplateCodeItemMap" type="com.ait.sy.excel.dto.TemplateCodeItemDto">
+        <result column="DESCRIPTION" property="description" jdbcType="VARCHAR" />
+        <result column="CODE_NO" property="codeNo" jdbcType="VARCHAR" />
+        <result column="CODENAME" property="codeName" jdbcType="VARCHAR" />
+    </resultMap>
+
+    <select id="selectCodeByParents" resultMap="TemplateCodeItemMap">
+        SELECT <choose>
+                   <when test="useDescription">NVL(T.DESCRIPTION, T.CODE_NO)</when>
+                   <otherwise>T.CODE_NO</otherwise>
+               </choose> || ' > ' || SY.CONTENT AS DESCRIPTION,
+               T.CODE_NO,
+               SY.CONTENT AS CODENAME
+          FROM SY_CODE T, SY_CODE_PARAM SP, SY_GLOBAL_NAME SY
+         WHERE T.CODE_NO = SY.NO(+)
+           AND T.CODE_NO = SP.CODE_NO
+           AND SP.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND SY.LANGUAGE(+) = #{lang, jdbcType=VARCHAR}
+           AND T.ACTIVITY = 1
+           AND T.PARENT_CODE_NO IN
+           <foreach collection="parentCodes" item="p" open="(" separator="," close=")">#{p, jdbcType=VARCHAR}</foreach>
+         ORDER BY T.PARENT_CODE_NO, T.ORDERNO
+    </select>
+
+    <select id="selectCodeByGrandParent" resultMap="TemplateCodeItemMap">
+        SELECT NVL(T.DESCRIPTION, T.CODE_NO) || ' > ' || SY.CONTENT AS DESCRIPTION,
+               T.CODE_NO,
+               SY.CONTENT AS CODENAME
+          FROM SY_CODE T, SY_CODE_PARAM SP, SY_GLOBAL_NAME SY
+         WHERE T.CODE_NO = SY.NO(+)
+           AND T.CODE_NO = SP.CODE_NO
+           AND SP.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND SY.LANGUAGE(+) = #{lang, jdbcType=VARCHAR}
+           AND T.ACTIVITY = 1
+           AND T.PARENT_CODE_NO IN (SELECT CODE_NO FROM SY_CODE WHERE PARENT_CODE_NO = #{grandParentCode, jdbcType=VARCHAR})
+         ORDER BY T.PARENT_CODE_NO, T.ORDERNO
+    </select>
+
+    <select id="selectDeptList" resultMap="TemplateCodeItemMap">
+        SELECT DEPTNO || ' > ' || ORG_NAME_LOCAL AS DESCRIPTION,
+               DEPTNO AS CODE_NO,
+               ORG_NAME_LOCAL AS CODENAME
+          FROM HR_DEPARTMENT
+         WHERE CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+         ORDER BY ORDER_NO
+    </select>
+
+    <select id="selectCostCenterList" resultMap="TemplateCodeItemMap">
+        SELECT CODE_NO || ' > ' || CODE_NAME AS DESCRIPTION, CODE_NO, CODE_NAME AS CODENAME
+          FROM ORG_COST_CENTER
+         WHERE ACTIVITY = '14013912'
+           AND CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+         ORDER BY ORDERNO
+    </select>
+
+    <select id="selectWorkAreaList" resultMap="TemplateCodeItemMap">
+        SELECT CODE_NO || ' > ' || CODE_NAME AS DESCRIPTION, CODE_NO, CODE_NAME AS CODENAME
+          FROM ORG_WORK_AREA
+         WHERE ACTIVITY = '14013912'
+           AND CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+         ORDER BY ORDERNO
+    </select>
+
+    <select id="selectShiftList" resultMap="TemplateCodeItemMap">
+        SELECT T.SHIFT_NO || ' > ' || S.CONTENT AS DESCRIPTION, T.SHIFT_NO AS CODE_NO, S.CONTENT AS CODENAME
+          FROM AR_SHIFT010 T, SY_GLOBAL_NAME S
+         WHERE T.ACTIVITY = 1
+           AND T.SHIFT_NO = S.NO(+)
+           AND S.LANGUAGE(+) = #{lang, jdbcType=VARCHAR}
+           AND T.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+         ORDER BY T.ORDERNO
+    </select>
+
+    <select id="selectShopShiftItemList" resultMap="TemplateCodeItemMap">
+        SELECT ITEM_NO || '->' || ITEM_NAME AS DESCRIPTION, ITEM_NO AS CODE_NO, ITEM_NAME AS CODENAME
+          FROM AR_SHOP_SHIFT_ITEM
+         WHERE CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND EMP_TYPE = #{empType, jdbcType=VARCHAR}
+         ORDER BY ORDER_NO
+    </select>
+
+    <select id="selectPaParamItemList" resultMap="TemplateCodeItemMap">
+        SELECT DISTINCT GET_GLOBAL_NAME(T.PARAM_ITEM_NO, #{lang, jdbcType=VARCHAR}) AS DESCRIPTION,
+               T.PARAM_NO AS CODE_NO,
+               GET_GLOBAL_NAME(T.PARAM_ITEM_NO, #{lang, jdbcType=VARCHAR}) AS CODENAME
+          FROM PA_PARAM_ITEM_PARAM T
+         WHERE T.DISTINCT_FIELD = 'PERSON_ID'
+           AND T.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND T.PARAM_ITEM_NO IN
+           <foreach collection="paramItemNos" item="p" open="(" separator="," close=")">#{p, jdbcType=VARCHAR}</foreach>
+    </select>
+</mapper>

@@ -1,0 +1,81 @@
+<nz-modal [nzVisible]="visible()" nzWidth="1150px" [nzMaskClosable]="false" [nzFooter]="null"
+          [nzTitle]="config.titleKey | translate:config.titleFb"
+          (nzOnCancel)="visible.set(false)" (nzAfterClose)="closed.emit()">
+  <ng-container *nzModalContent>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      <span class="fw-semibold me-auto">{{ info.localName }} / {{ info.empId }} / {{ info.deptName }}</span>
+      <button nz-button nzType="primary" type="button" (click)="addNew()">
+        <i class="bx bx-plus me-1"></i>{{ 'common.addNew' | translate:'Thêm mới' }}
+      </button>
+      <button nz-button nzDanger type="button" (click)="deleteChecked()">
+        <i class="bx bx-trash me-1"></i>{{ 'common.delete' | translate:'Xóa' }}
+      </button>
+      <button nz-button type="button" [disabled]="rows().length === 0" (click)="exportExcel()">
+        <i class="bx bx-export me-1"></i>{{ 'common.export' | translate:'Xuất' }} Excel
+      </button>
+    </div>
+
+    <nz-table #vpiRecTable [nzData]="rows()" [nzLoading]="loading()" nzSize="small" nzBordered
+              [nzFrontPagination]="false" [nzShowPagination]="false" [nzScroll]="{ x: '1050px', y: '240px' }">
+      <thead>
+        <tr>
+          <th nzWidth="45px" [nzChecked]="allChecked" [nzIndeterminate]="!allChecked && checkedNos().size > 0"
+              (nzCheckedChange)="toggleAll($event)"></th>
+          <th class="text-center" nzWidth="55px">{{ 'empSearch.col.no' | translate:'STT' }}</th>
+          <th *ngFor="let f of config.fields">{{ f.i18n | translate:f.fb }}</th>
+          <th nzWidth="150px">{{ 'vpi.field.changedBy' | translate:'Người thay đổi' }}</th>
+          <th nzWidth="150px">{{ 'vpi.field.changedDate' | translate:'Thời gian thay đổi' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Bấm vào dòng để sửa ở form bên dưới -->
+        <tr *ngFor="let r of vpiRecTable.data; let idx = index" role="button" [class.table-active]="no(r) === editingNo()"
+            (click)="edit(r)">
+          <td [nzChecked]="checkedNos().has(no(r))" (nzCheckedChange)="toggleRow(r, $event)" (click)="$event.stopPropagation()"></td>
+          <td class="text-center">{{ idx + 1 }}</td>
+          <td *ngFor="let f of config.fields">{{ cellText(r, f) }}</td>
+          <td>{{ r[config.changedByKey] }}</td>
+          <td>{{ changedDate(r) }}</td>
+        </tr>
+      </tbody>
+    </nz-table>
+
+    <!-- ===== Form thêm / sửa ===== -->
+    <div class="border rounded p-3 mt-3">
+      <div class="fw-semibold mb-2">
+        <i class="bx me-1" [class.bx-plus]="!editingNo()" [class.bx-edit]="editingNo()"></i>
+        {{ editingNo() ? ('common.edit' | translate:'Sửa') : ('common.addNew' | translate:'Thêm mới') }}
+      </div>
+      <div class="row g-3">
+        <div *ngFor="let f of config.fields" [ngClass]="f.kind === 'area' ? 'col-12' : 'col-md-3'">
+          <label class="form-label" [attr.for]="'vpi-rec-' + f.key">
+            {{ f.i18n | translate:f.fb }} <span *ngIf="f.required" class="text-danger">*</span>
+          </label>
+          <ng-container [ngSwitch]="f.kind">
+            <input *ngSwitchCase="'text'" nz-input [id]="'vpi-rec-' + f.key" [(ngModel)]="form[f.key]" [attr.maxlength]="f.max">
+            <textarea *ngSwitchCase="'area'" nz-input [id]="'vpi-rec-' + f.key" rows="2" [(ngModel)]="form[f.key]"
+                      [attr.maxlength]="f.max"></textarea>
+            <nz-select *ngSwitchCase="'code'" class="w-100" [nzId]="'vpi-rec-' + f.key" [(ngModel)]="form[f.key]" nzAllowClear nzShowSearch>
+              <nz-option *ngFor="let c of codes()[f.key] ?? []" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+            <nz-date-picker *ngSwitchCase="'date'" class="w-100" [nzId]="'vpi-rec-' + f.key" [(ngModel)]="dates[f.key]"
+                            nzFormat="dd/MM/yyyy"></nz-date-picker>
+            <div *ngSwitchCase="'yn'">
+              <label nz-checkbox [ngModel]="form[f.key] === 'Y'" (ngModelChange)="form[f.key] = $event ? 'Y' : 'N'"></label>
+            </div>
+          </ng-container>
+        </div>
+        <div class="col-12">
+          <label class="form-label">{{ 'hrm.recruitManage.ATTACHED_FILE' | translate:'File đính kèm' }}</label>
+          <app-edu-file-attach [applyType]="type" [fileApi]="fileApi" [files]="files()"></app-edu-file-attach>
+        </div>
+      </div>
+      <div class="text-end mt-3">
+        <button nz-button type="button" class="me-2" (click)="visible.set(false)">{{ 'common.close' | translate:'Đóng' }}</button>
+        <button nz-button nzType="primary" type="button" [nzLoading]="saving()" (click)="save()">
+          <i class="bx bx-save me-1"></i>{{ 'common.save' | translate:'Lưu' }}
+        </button>
+      </div>
+    </div>
+  </ng-container>
+</nz-modal>

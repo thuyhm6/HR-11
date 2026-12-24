@@ -11,6 +11,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { PhotoImportResult } from './photo-import.model';
 import { PhotoImportService } from './photo-import.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'hrm.photoImport.title', 'hrm.photoImport.instruction', 'hrm.photoImport.filename.rule',
@@ -34,7 +35,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-photo-import',
   standalone: true,
-  imports: [CommonModule, NzButtonModule, NzCardModule, NzModalModule, NzTableModule, NzTagModule, TranslatePipe],
+  imports: [TableQuickFilterDirective, CommonModule, NzButtonModule, NzCardModule, NzModalModule, NzTableModule, NzTagModule, TranslatePipe],
   templateUrl: './photo-import.component.html',
   styleUrl: './photo-import.component.css',
 })

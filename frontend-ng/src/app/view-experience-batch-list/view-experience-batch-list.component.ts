@@ -15,7 +15,9 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { ExpBatchActionResult, ExpBatchItem, ExpBatchListParams, ExpBatchRegister } from './view-experience-batch-list.model';
 import { ViewExperienceBatchListService } from './view-experience-batch-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Message key dùng lại nguyên key của viewExperienceBatchList.jsp / viewAddRegisterInfo.jsp bản gốc (dự án HTSV). */
 const I18N_KEYS = [
   'hrm.empinfo.REGISTRATION_DATE', 'hrm.empinfo.REGISTRATION', 'ar.addempshift.title.downloadmodule',
@@ -41,7 +43,7 @@ const PAGE_SIZE = 100;
 @Component({
   selector: 'app-view-experience-batch-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -349,7 +351,7 @@ export class ViewExperienceBatchListComponent implements OnInit {
     ];
     const offset = (this.pageIndex - 1) * this.pageSize;
     const data = this.rows().map((r, i) => [
-      offset + i + 1, r.activity === '1' ? 'Y' : '', r.localName, r.empId, r.startDate, r.transCodeName,
+      offset + i + 1, r.activity === '1' ? 'Y' : '', r.localName, empIdCell(r.empId), r.startDate, r.transCodeName,
       r.transReasonName, r.deptName, r.postFamilyName, r.postGradeName, r.positionNoName, r.empTypeName,
       r.mainBusinessName, r.costCenterName || r.costCenter, r.remarks,
     ]);

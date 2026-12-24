@@ -1,0 +1,53 @@
+﻿create table ESS_OVERTIME_LIMIT_APPLY
+(
+  ot_limit_no        NUMBER not null,
+  person_id          VARCHAR2(30),
+  ar_month_str       VARCHAR2(30),
+  deptno             VARCHAR2(30),
+  post_grade_no      VARCHAR2(30),
+  default_time       NUMBER(6,2),
+  final_adjust_time  NUMBER(6,2),
+  adjust_reson       VARCHAR2(300),
+  affirm_flag        NUMBER(10),
+  activity           NUMBER,
+  create_date        DATE,
+  created_by         VARCHAR2(30),
+  created_ip         VARCHAR2(30),
+  update_date        DATE,
+  updated_by         VARCHAR2(30),
+  updated_ip         VARCHAR2(30),
+  div_gp             VARCHAR2(10),
+  lock_yn            VARCHAR2(10),
+  remove_yn          NUMBER default 1,
+  remove_adjust_time NUMBER(6,2),
+  lock_yn_100        VARCHAR2(10)
+)
+;
+comment on table ESS_OVERTIME_LIMIT_APPLY
+  is '加班上限申请表';
+comment on column ESS_OVERTIME_LIMIT_APPLY.person_id
+  is '员工编号PERSON_ID';
+comment on column ESS_OVERTIME_LIMIT_APPLY.ar_month_str
+  is '考勤月';
+comment on column ESS_OVERTIME_LIMIT_APPLY.deptno
+  is '部门';
+comment on column ESS_OVERTIME_LIMIT_APPLY.post_grade_no
+  is '职级';
+comment on column ESS_OVERTIME_LIMIT_APPLY.default_time
+  is '默认小时数';
+comment on column ESS_OVERTIME_LIMIT_APPLY.final_adjust_time
+  is '最后调整小时数';
+comment on column ESS_OVERTIME_LIMIT_APPLY.adjust_reson
+  is '调整原因';
+comment on column ESS_OVERTIME_LIMIT_APPLY.affirm_flag
+  is '决裁标志';
+comment on column ESS_OVERTIME_LIMIT_APPLY.div_gp
+  is 'G/P区分';
+comment on column ESS_OVERTIME_LIMIT_APPLY.lock_yn
+  is 'Y:锁定；N:不锁定';
+comment on column ESS_OVERTIME_LIMIT_APPLY.remove_yn
+  is '1：不去除；0去除';
+comment on column ESS_OVERTIME_LIMIT_APPLY.remove_adjust_time
+  is '例外的加班上限';
+create index ESS_OVERTIME_LIMIT_INDEX1 on ESS_OVERTIME_LIMIT_APPLY (PERSON_ID, DEPTNO, AR_MONTH_STR, OT_LIMIT_NO, AFFIRM_FLAG);
+

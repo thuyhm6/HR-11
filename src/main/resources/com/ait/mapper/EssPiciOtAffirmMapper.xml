@@ -150,9 +150,8 @@
           AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || HR.DEPTNO || ',') &gt; 0
         </if>
         <if test="keyword != null and keyword != ''">
-          AND (HR.EMPID LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
-               OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
-               OR UPPER(HR.ENGLISH_NAME) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%')
+          AND (UPPER(HR.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+               OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="searchOtTypeCode != null and searchOtTypeCode != ''">
           AND TO_CHAR(OT.OT_TYPE_CODE) = #{searchOtTypeCode, jdbcType=VARCHAR}

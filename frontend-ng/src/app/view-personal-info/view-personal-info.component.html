@@ -5,16 +5,14 @@
     <div class="card-body py-2">
       <div class="d-flex flex-wrap align-items-center gap-2">
         <label class="fw-semibold mb-0" for="vpi-keyword">{{ 'vpi.field.searchKey' | translate:'Mã nhân viên/Họ tên' }}</label>
-        <nz-input-wrapper class="vpi-search">
-          <input nz-input id="vpi-keyword" name="vpiKeyword" [(ngModel)]="keyword" (keydown.enter)="search()"
-                 [placeholder]="'vpi.field.searchKey' | translate:'Mã nhân viên/Họ tên'">
-          <i nzInputSuffix class="bx" [class.bx-search]="!searching()" [class.bx-loader-alt]="searching()"
-             [class.bx-spin]="searching()" role="button" (click)="search()"></i>
-        </nz-input-wrapper>
+        <!-- Enter: tìm theo từ khóa; kính lúp của ô: mở popup chọn nhân viên dùng chung -->
+        <app-emp-keyword-input class="vpi-search" inputId="vpi-keyword" name="vpiKeyword" [(ngModel)]="keyword"
+                               [placeholder]="'vpi.field.searchKey' | translate:'Mã nhân viên/Họ tên'"
+                               (keydown.enter)="search()" (picked)="selectEmployee($event)"></app-emp-keyword-input>
         <span class="vpi-summary ms-md-4" *ngIf="summaryTitle()">{{ summaryTitle() }}</span>
 
         <div class="ms-auto d-flex gap-2">
-          <button nz-button nzType="primary" type="button" (click)="reload()">
+          <button nz-button nzType="primary" type="button" [nzLoading]="searching() || infoLoading()" (click)="reload()">
             <i class="bx bx-search me-1"></i>{{ 'common.search' | translate:'Tìm kiếm' }}
           </button>
           <button nz-button type="button" (click)="openPersonnelCard()">
@@ -38,7 +36,12 @@
       <!-- ===== Thông tin cơ bản ===== -->
       <div class="card mb-3">
         <div class="card-header bg-light py-2">
-          <strong><i class="bx bx-user me-1"></i>{{ 'epi.section.basicInfo' | translate:'Thông tin cơ bản' }}</strong>
+          <div class="d-flex align-items-center justify-content-between">
+            <strong><i class="bx bx-user me-1"></i>{{ 'epi.section.basicInfo' | translate:'Thông tin cơ bản' }}</strong>
+            <button *ngIf="i.canEdit" nz-button nzSize="small" type="button" (click)="popup.set('basicInfo')">
+              <i class="bx bx-edit me-1"></i>{{ 'common.update' | translate:'Cập nhật' }}
+            </button>
+          </div>
         </div>
         <div class="card-body">
           <div class="d-flex flex-column flex-md-row gap-3">
@@ -106,7 +109,7 @@
             <nz-tab [nzTitle]="'epi.section.basicInfo' | translate:'Thông tin cơ bản'">
               <ng-template nz-tab>
                 <!-- Thông tin cá nhân -->
-                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.section.personalInfo' | translate:'Thông tin cá nhân'), icon: 'bx-id-card' }"></ng-container>
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.section.personalInfo' | translate:'Thông tin cá nhân'), icon: 'bx-id-card', popup: 'profile' }"></ng-container>
                 <div class="table-responsive mb-3">
                   <table class="table table-bordered table-sm align-middle mb-0 vpi-info-table">
                     <tbody>
@@ -386,7 +389,7 @@
                 </nz-table>
 
                 <!-- Trình độ ngoại ngữ -->
-                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.section.language' | translate:'Trình độ ngoại ngữ'), icon: 'bx-world' }"></ng-container>
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.section.language' | translate:'Trình độ ngoại ngữ'), icon: 'bx-world', popup: 'language' }"></ng-container>
                 <nz-table #vpiLangTable class="mb-3" [nzData]="data('ability').languages ?? []" [nzLoading]="isTabLoading('ability')"
                           [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered>
                   <thead>
@@ -493,7 +496,7 @@
             <!-- ========== Tab: Hạng mục đặc biệt ========== -->
             <nz-tab [nzTitle]="'vpi.tab.special' | translate:'Hạng mục đặc biệt'">
               <ng-template nz-tab>
-                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.tab.special' | translate:'Hạng mục đặc biệt'), icon: 'bx-star' }"></ng-container>
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.tab.special' | translate:'Hạng mục đặc biệt'), icon: 'bx-star', popup: 'special' }"></ng-container>
                 <nz-table #vpiSpecTable [nzData]="data('special').specialMatters ?? []" [nzLoading]="isTabLoading('special')"
                           [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered>
                   <thead>
@@ -521,7 +524,7 @@
             <!-- ========== Tab: Thông tin bằng cấp ========== -->
             <nz-tab [nzTitle]="'vpi.tab.document' | translate:'Thông tin bằng cấp'">
               <ng-template nz-tab>
-                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.tab.document' | translate:'Thông tin bằng cấp'), icon: 'bx-certification' }"></ng-container>
+                <ng-container *ngTemplateOutlet="vpiSecHeader; context: { title: ('vpi.tab.document' | translate:'Thông tin bằng cấp'), icon: 'bx-certification', popup: 'document' }"></ng-container>
                 <nz-table #vpiDocTable [nzData]="data('document').passports ?? []" [nzLoading]="isTabLoading('document')"
                           [nzShowPagination]="false" [nzFrontPagination]="false" nzSize="small" nzBordered [nzScroll]="{ x: '900px' }">
                   <thead>
@@ -558,11 +561,12 @@
   </nz-spin>
 </div>
 
-<!-- Tiêu đề 1 khối dữ liệu + nút "Cập nhật" (mở trang quản lý tương ứng - xem EDIT_ROUTES) -->
-<ng-template #vpiSecHeader let-title="title" let-icon="icon" let-edit="edit">
+<!-- Tiêu đề 1 khối dữ liệu + nút "Cập nhật": edit = mở trang quản lý (EDIT_ROUTES), popup = sửa trong popup -->
+<ng-template #vpiSecHeader let-title="title" let-icon="icon" let-edit="edit" let-popupKey="popup">
   <div class="vpi-sec-header">
     <strong><i class="bx me-1" [ngClass]="icon"></i>{{ title }}</strong>
-    <button *ngIf="edit" nz-button nzSize="small" type="button" (click)="openEdit(edit)">
+    <button *ngIf="(edit || popupKey) && info()?.canEdit" nz-button nzSize="small" type="button"
+            (click)="edit ? openEdit(edit) : popup.set(popupKey)">
       <i class="bx bx-edit me-1"></i>{{ 'common.update' | translate:'Cập nhật' }}
     </button>
   </div>
@@ -609,3 +613,13 @@
     </nz-table>
   </ng-container>
 </nz-modal>
+
+<!-- ===== Popup "Cập nhật" ===== -->
+<ng-container *ngIf="info() as i">
+  <ng-container *ngIf="popup() as p">
+    <app-vpi-profile-modal *ngIf="p === 'basicInfo' || p === 'profile'" [mode]="p" [info]="i"
+                           (saved)="reload()" (closed)="popup.set(null)"></app-vpi-profile-modal>
+    <app-vpi-record-modal *ngIf="p === 'language' || p === 'special' || p === 'document'" [type]="p" [info]="i"
+                          (changed)="reloadCurrentTab()" (closed)="popup.set(null)"></app-vpi-record-modal>
+  </ng-container>
+</ng-container>

@@ -5,8 +5,8 @@
       <form class="row g-3 align-items-end" (ngSubmit)="search()">
         <div class="col-md-3">
           <label class="form-label">{{ 'common.search.empIdOrName' | translate:'Mã nhân viên / Họ tên' }}</label>
-          <input nz-input [(ngModel)]="keyword" name="keyword"
-                 [placeholder]="'common.placeholder.enterEmpId' | translate:'Nhập mã hoặc họ tên'">
+          <app-emp-keyword-input [(ngModel)]="keyword" name="keyword"
+                 [placeholder]="'common.placeholder.enterEmpId' | translate:'Nhập mã hoặc họ tên'"></app-emp-keyword-input>
         </div>
         <div class="col-md-2">
           <label class="form-label">{{ 'common.fromDate' | translate:'Từ ngày' }}</label>
@@ -48,6 +48,9 @@
           <button nz-button nzType="default" type="button" (click)="exportExcel()">
             <i class="bx bx-export"></i> {{ 'common.exportExcel' | translate:'Xuất Excel' }}
           </button>
+          <button nz-button type="button" id="vacrd-btn-export-template" [nzLoading]="exportingTemplate()" (click)="exportTemplate()">
+            <i class="bx bx-spreadsheet"></i> {{ 'common.exportTemplate' | translate:'Xuất theo mẫu' }}
+          </button>
         </div>
       </form>
     </nz-card>
@@ -55,7 +58,7 @@
     <nz-card>
       <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
 
-      <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+      <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
                 [nzTotal]="recordsTotal()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
                 [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzShowTotal]="acrdTotalTpl"
                 (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
@@ -83,7 +86,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of rows(); let i = index">
+          <tr *ngFor="let row of qfTbl1.data; let i = index">
             <td class="text-center">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
             <td class="text-center" [attr.title]="row.empId || null">{{ row.empId }}</td>
             <td [attr.title]="row.localName || null">{{ row.localName }}</td>

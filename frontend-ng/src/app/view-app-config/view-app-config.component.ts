@@ -27,6 +27,7 @@ import {
 } from './view-app-config.model';
 import { ViewAppConfigService } from './view-app-config.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   'common.stt', 'common.action', 'common.status', 'common.active', 'common.inactive',
   'common.search', 'common.clearFilter', 'common.addNew', 'common.save', 'common.close',
@@ -73,7 +74,7 @@ const EMPTY_FORM: AppConfigForm = {
 @Component({
   selector: 'app-view-app-config',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule, FormsModule, NzTableModule, NzCardModule, NzInputModule, NzInputNumberModule, NzSelectModule,
     NzSwitchModule, NzCheckboxModule, NzButtonModule, NzModalModule, NzAlertModule, NzTagModule, TranslatePipe,
   ],
@@ -117,7 +118,6 @@ export class ViewAppConfigComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {

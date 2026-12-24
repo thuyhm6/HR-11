@@ -127,7 +127,6 @@ export class EduSystemManagerComponent implements OnInit {
       next: (list) => this.trainDiffOptions.set(list ?? []),
       error: () => this.trainDiffOptions.set([]),
     });
-    this.search();
   }
 
   // ==================== Tìm kiếm ====================

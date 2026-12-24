@@ -1,0 +1,48 @@
+﻿create table EDU_COST_MANAGER
+(
+  cost_no       NUMBER not null,
+  basic_no      NUMBER not null,
+  teacher_cost  VARCHAR2(30) default 0,
+  material_cost VARCHAR2(30) default 0,
+  field_cost    VARCHAR2(30) default 0,
+  food_cost     VARCHAR2(30) default 0,
+  stay_cost     VARCHAR2(30) default 0,
+  traffic_cost  VARCHAR2(30) default 0,
+  visa_cost     VARCHAR2(30) default 0,
+  other_cost    VARCHAR2(30) default 0,
+  remark        NVARCHAR2(1000),
+  activity      NUMBER default 1,
+  create_date   DATE,
+  created_by    VARCHAR2(30),
+  created_ip    VARCHAR2(30),
+  update_date   DATE,
+  updated_by    VARCHAR2(30),
+  updated_ip    VARCHAR2(30),
+  cpny_id       VARCHAR2(30)
+)
+;
+comment on table EDU_COST_MANAGER
+  is '培训信息---------费用管理表';
+comment on column EDU_COST_MANAGER.basic_no
+  is '基本信息表 外键';
+comment on column EDU_COST_MANAGER.teacher_cost
+  is '讲师费';
+comment on column EDU_COST_MANAGER.material_cost
+  is '教材费';
+comment on column EDU_COST_MANAGER.field_cost
+  is '场地费';
+comment on column EDU_COST_MANAGER.food_cost
+  is '餐饮费';
+comment on column EDU_COST_MANAGER.stay_cost
+  is '住宿费';
+comment on column EDU_COST_MANAGER.traffic_cost
+  is '交通费';
+comment on column EDU_COST_MANAGER.visa_cost
+  is '签证及相关费用';
+comment on column EDU_COST_MANAGER.other_cost
+  is '其它费用';
+comment on column EDU_COST_MANAGER.remark
+  is '备注';
+alter table EDU_COST_MANAGER
+  add constraint PK_EDU_COST_MANAGER primary key (COST_NO);
+

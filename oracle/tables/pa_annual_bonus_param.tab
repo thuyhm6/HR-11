@@ -1,0 +1,33 @@
+﻿create table PA_ANNUAL_BONUS_PARAM
+(
+  pay_seq      NUMBER not null,
+  cpny_id      VARCHAR2(10) not null,
+  year_flag    VARCHAR2(4) not null,
+  pay_rat      NUMBER,
+  payment_date VARCHAR2(6),
+  remark       VARCHAR2(200),
+  create_date  DATE,
+  created_by   VARCHAR2(10),
+  update_date  DATE,
+  updated_by   VARCHAR2(10),
+  orderno      NUMBER,
+  activity     CHAR(1)
+)
+;
+comment on table PA_ANNUAL_BONUS_PARAM
+  is '年终奖预提基准';
+comment on column PA_ANNUAL_BONUS_PARAM.pay_seq
+  is 'seq';
+comment on column PA_ANNUAL_BONUS_PARAM.cpny_id
+  is '法人代码 如：LGECH';
+comment on column PA_ANNUAL_BONUS_PARAM.year_flag
+  is '年份 如：2014';
+comment on column PA_ANNUAL_BONUS_PARAM.pay_rat
+  is '支付比例 如 100   200  330';
+comment on column PA_ANNUAL_BONUS_PARAM.payment_date
+  is '年终奖支付月 如：201405  201512';
+comment on column PA_ANNUAL_BONUS_PARAM.remark
+  is '修改备注';
+alter table PA_ANNUAL_BONUS_PARAM
+  add constraint PK_PA_ANNUAL_BONUS_PARAM primary key (PAY_SEQ);
+

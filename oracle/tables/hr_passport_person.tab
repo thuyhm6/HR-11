@@ -1,0 +1,61 @@
+﻿create table HR_PASSPORT_PERSON
+(
+  passper_no            NUMBER not null,
+  person_id             VARCHAR2(30) not null,
+  create_date           DATE,
+  created_by            VARCHAR2(30),
+  created_ip            VARCHAR2(30),
+  update_date           DATE,
+  updated_by            VARCHAR2(30),
+  updated_ip            VARCHAR2(30),
+  activity              NUMBER default 1,
+  passportnum           VARCHAR2(30),
+  passport_date         DATE,
+  idcard_no             VARCHAR2(30),
+  employee_num          VARCHAR2(30),
+  employee_date         DATE,
+  resi_permit_num       VARCHAR2(30),
+  resi_permit_date      DATE,
+  relation              VARCHAR2(30),
+  relation_name         VARCHAR2(30),
+  flag                  VARCHAR2(2),
+  remark                VARCHAR2(1000),
+  certificate_type_code VARCHAR2(30),
+  certificate_date      DATE,
+  certificate_num       VARCHAR2(50),
+  office_code           VARCHAR2(30)
+)
+;
+comment on column HR_PASSPORT_PERSON.passportnum
+  is '护照号码';
+comment on column HR_PASSPORT_PERSON.passport_date
+  is '护照有效期';
+comment on column HR_PASSPORT_PERSON.idcard_no
+  is '身份证号码';
+comment on column HR_PASSPORT_PERSON.employee_num
+  is '就业证号码';
+comment on column HR_PASSPORT_PERSON.employee_date
+  is '就业证有效期';
+comment on column HR_PASSPORT_PERSON.resi_permit_num
+  is '居留许可证号码';
+comment on column HR_PASSPORT_PERSON.resi_permit_date
+  is '居留许可证有效期';
+comment on column HR_PASSPORT_PERSON.relation
+  is '关系';
+comment on column HR_PASSPORT_PERSON.relation_name
+  is '关系姓名';
+comment on column HR_PASSPORT_PERSON.flag
+  is '区分个人和家庭的标志(个人:1, 家人:2)';
+comment on column HR_PASSPORT_PERSON.remark
+  is '备注';
+comment on column HR_PASSPORT_PERSON.certificate_type_code
+  is '证件名称（类型）';
+comment on column HR_PASSPORT_PERSON.certificate_date
+  is '证件有效日期';
+comment on column HR_PASSPORT_PERSON.certificate_num
+  is '证件号码';
+comment on column HR_PASSPORT_PERSON.office_code
+  is '发证机关';
+alter table HR_PASSPORT_PERSON
+  add constraint PK_HR_PASSPORTPERSON primary key (PASSPER_NO, PERSON_ID);
+

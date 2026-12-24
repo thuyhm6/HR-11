@@ -1,0 +1,27 @@
+﻿create table ESS_LEAVE_APPLY_PARAM_FINAL
+(
+  apply_param_no          NUMBER not null,
+  referencn_flag          NUMBER(1),
+  referencn_from_flag     NUMBER(1),
+  referencn_from_offset   NUMBER(3),
+  referencn_from_relation VARCHAR2(10),
+  referencn_to_flag       NUMBER(1),
+  referencn_to_offset     NUMBER(3),
+  referencn_to_relation   VARCHAR2(10),
+  apply_type              VARCHAR2(50),
+  deptno                  VARCHAR2(20),
+  cpny_id                 VARCHAR2(20) not null,
+  duty_no                 VARCHAR2(30),
+  affirm_level            VARCHAR2(10),
+  low_level               VARCHAR2(50),
+  high_level              VARCHAR2(50),
+  type                    VARCHAR2(5),
+  create_date             DATE,
+  created_by              VARCHAR2(20),
+  update_date             DATE,
+  updated_by              VARCHAR2(20),
+  orderno                 NUMBER,
+  activity                NUMBER(1)
+)
+;
+

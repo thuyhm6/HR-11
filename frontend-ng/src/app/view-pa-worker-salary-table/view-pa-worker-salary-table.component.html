@@ -1,0 +1,98 @@
+<div class="row">
+  <div class="col-12">
+    <!-- Điều kiện tìm kiếm - đứng im khi cuộn (xem .sticky-filter-card trong styles.css) -->
+    <nz-card class="mb-3 sticky-filter-card">
+      <form class="row g-3" (ngSubmit)="search()">
+        <div class="col-md-3">
+          <label class="form-label" for="vpwstSearchMonth">{{ 'zxc.pa.insurance.title.BASE_MONTH' | translate:'Tháng tiêu chuẩn' }}</label>
+          <nz-date-picker id="vpwstSearchMonth" class="w-100" nzMode="month" nzFormat="MM/yyyy"
+                          [(ngModel)]="searchMonth" name="vpwstSearchMonth"></nz-date-picker>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ 'org.title.status' | translate:'Trạng thái' }}</label>
+          <nz-select class="w-100" [(ngModel)]="searchActivity" name="vpwstSearchActivity">
+            <nz-option [nzValue]="1" [nzLabel]="'ess.affirmApply.title.remark.jinxingzhong' | translate:'Đang tiến hành'"></nz-option>
+            <nz-option [nzValue]="0" [nzLabel]="'ess.affirmApply.title.remark.yiquxiao' | translate:'Đã hủy'"></nz-option>
+          </nz-select>
+        </div>
+        <div class="col-md-6 d-flex align-items-end gap-2 flex-wrap">
+          <button nz-button nzType="primary" type="submit">
+            <i class="bx bx-search"></i> {{ 'common.search' | translate:'Tìm kiếm' }}
+          </button>
+          <button nz-button nzType="primary" type="button" [nzLoading]="saving()" (click)="updateAndSave()">
+            <i class="bx bx-save"></i> {{ 'button.updateAndSave' | translate:'Cập nhật và lưu' }}
+          </button>
+          <button nz-button type="button" class="vpwst-btn-add" [nzLoading]="saving()" (click)="addAndSave()">
+            <i class="bx bx-plus"></i> {{ 'button.addAndSave' | translate:'Thêm mới và lưu' }}
+          </button>
+        </div>
+      </form>
+    </nz-card>
+
+    <nz-card>
+      <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
+
+      <nz-table [nzData]="rows()" [nzLoading]="loading()" [nzPageSize]="25" [nzShowSizeChanger]="true"
+                [nzPageSizeOptions]="pageSizeOptions" [nzShowTotal]="vpwstTotalTpl"
+                [nzScroll]="{ x: '1300px', y: 'calc(100vh - 380px)' }" nzSize="small" #vpwstTable>
+        <thead>
+          <tr>
+            <th nzWidth="44px" [nzChecked]="allChecked()" [nzIndeterminate]="indeterminate()"
+                (nzCheckedChange)="onAllChecked($event)"></th>
+            <th class="text-center" nzWidth="120px">{{ 'pa.viewPaMain.PaWorkerSalaryTable.Division' | translate:'Phân loại' }}</th>
+            <th class="text-end" nzWidth="120px">{{ 'pa.viewPaMain.PaWorkerSalaryTable.Gross' | translate:'Tổng lương' }}</th>
+            <th class="text-center" nzWidth="150px">{{ 'pa.viewPaMain.PaWorkerSalaryTable.Basic' | translate:'Lương cơ bản' }}</th>
+            <th class="text-end" nzWidth="120px">{{ 'pa.viewPaMain.PaWorkerSalaryTable.TotalAllowance' | translate:'Tổng phụ cấp' }}</th>
+            <th class="text-center" nzWidth="140px">{{ 'pa.viewPaMain.PaWorkerSalaryTable.FullAttend' | translate:'Chuyên cần' }}</th>
+            <th class="text-center" nzWidth="140px">{{ 'pa.viewPaMain.PaWorkerSalaryTable.Transportation' | translate:'Đi lại' }}</th>
+            <th class="text-center" nzWidth="140px">{{ 'pa.viewPaMain.PaWorkerSalaryTable.Long_Attendance' | translate:'Thâm niên' }}</th>
+            <th class="text-center" nzWidth="140px">{{ 'pa.viewPaMain.PaWorkerSalaryTable.StartMonth' | translate:'Tháng bắt đầu' }}</th>
+            <th class="text-center" nzWidth="140px">{{ 'pa.viewPaMain.PaWorkerSalaryTable.EndMonth' | translate:'Tháng kết thúc' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="!loading() && rows().length === 0">
+            <td colspan="10" class="text-center text-muted">{{ 'pa.viewPaPayObj.MEIYOUCHAZHAODESHUJU.C' | translate:'Không tìm thấy dữ liệu' }}</td>
+          </tr>
+          <tr *ngFor="let row of vpwstTable.data" [class.vpwst-row-checked]="row.checked">
+            <td [nzChecked]="row.checked" (nzCheckedChange)="onItemChecked(row, $event)"></td>
+            <td class="text-center">{{ divisionLabel(row.division) }}</td>
+            <td class="text-end vpwst-calc">{{ gross(row) | number:'1.0-2' }}</td>
+            <td>
+              <nz-input-number class="w-100" [(ngModel)]="row.basic" [nzMin]="0" [nzStep]="1000"
+                               [nzFormatter]="formatterNumber" [nzParser]="parserNumber"
+                               (ngModelChange)="markChanged(row)"></nz-input-number>
+            </td>
+            <td class="text-end vpwst-calc">{{ totalAllowance(row) | number:'1.0-2' }}</td>
+            <td>
+              <nz-input-number class="w-100" [(ngModel)]="row.fullAttend" [nzMin]="0" [nzStep]="1000"
+                               [nzFormatter]="formatterNumber" [nzParser]="parserNumber"
+                               (ngModelChange)="markChanged(row)"></nz-input-number>
+            </td>
+            <td>
+              <nz-input-number class="w-100" [(ngModel)]="row.transportation" [nzMin]="0" [nzStep]="1000"
+                               [nzFormatter]="formatterNumber" [nzParser]="parserNumber"
+                               (ngModelChange)="markChanged(row)"></nz-input-number>
+            </td>
+            <td>
+              <nz-input-number class="w-100" [(ngModel)]="row.longAttendance" [nzMin]="0" [nzStep]="1000"
+                               [nzFormatter]="formatterNumber" [nzParser]="parserNumber"
+                               (ngModelChange)="markChanged(row)"></nz-input-number>
+            </td>
+            <td>
+              <nz-date-picker class="w-100" nzMode="month" nzFormat="MM/yyyy" [(ngModel)]="row.startDate"
+                              (ngModelChange)="markChanged(row)"></nz-date-picker>
+            </td>
+            <td>
+              <nz-date-picker class="w-100" nzMode="month" nzFormat="MM/yyyy" [(ngModel)]="row.endDate"
+                              (ngModelChange)="onEndMonthChange(row)"></nz-date-picker>
+            </td>
+          </tr>
+        </tbody>
+        <ng-template #vpwstTotalTpl let-total>
+          {{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}
+        </ng-template>
+      </nz-table>
+    </nz-card>
+  </div>
+</div>

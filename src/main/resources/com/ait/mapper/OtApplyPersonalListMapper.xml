@@ -106,12 +106,10 @@
         <if test="shiftNo != null and shiftNo != ''">
           AND HR.SHIFT_NO = #{shiftNo, jdbcType=VARCHAR}
         </if>
+        AND HR.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="keyword != null and keyword != ''">
-          AND (
-              HR.EMPID LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
-              OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
-              OR HR.ENGLISH_NAME LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
-          )
+          AND (UPPER(HR.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+               OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
         </if>
         ORDER BY HR.EMPID ASC
     </select>

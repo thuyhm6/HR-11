@@ -1,0 +1,28 @@
+﻿create table SY_LOGIN_INFO
+(
+  person_id   VARCHAR2(30),
+  ip          VARCHAR2(40),
+  login_date  DATE,
+  mac         VARCHAR2(40),
+  no          NUMBER,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER,
+  orderno     NUMBER
+)
+;
+comment on table SY_LOGIN_INFO
+  is '登陆信息日志';
+comment on column SY_LOGIN_INFO.person_id
+  is '工号';
+comment on column SY_LOGIN_INFO.ip
+  is 'IP';
+comment on column SY_LOGIN_INFO.login_date
+  is '登陆时间';
+comment on column SY_LOGIN_INFO.mac
+  is 'MAC地址';
+comment on column SY_LOGIN_INFO.no
+  is 'LOGIN_INFO_SEQ';
+

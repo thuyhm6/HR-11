@@ -21,6 +21,7 @@ import {
 import { ViewPaInputItemParamService } from './view-pa-input-item-param.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đã có sẵn đầy đủ ở namespace pa.inputItemParam.*
  *  và pa.salaryCode.itemType.* (dùng chung cho cả bản Thymeleaf gốc) và common.*. Tải trước 1 lần ở
  *  ngOnInit (xem I18nService). */
@@ -101,7 +102,7 @@ const EMPTY_FORM: EditForm = {
 @Component({
   selector: 'app-view-pa-input-item-param',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -159,7 +160,6 @@ export class ViewPaInputItemParamComponent implements OnInit {
       next: (list) => this.distinctOptions.set(list ?? []),
       error: () => this.distinctOptions.set([]),
     });
-    this.search();
   }
 
   itemTypeLabel(value: number): string {

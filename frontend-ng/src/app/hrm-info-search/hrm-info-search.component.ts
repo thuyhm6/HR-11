@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, WritableSignal, computed, signal } from '@angular/core';
+import { Component, OnInit, WritableSignal, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { NzTableModule } from 'ng-zorro-antd/table';
@@ -11,6 +11,7 @@ import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzTreeSelectModule } from 'ng-zorro-antd/tree-select';
 import { NzTreeNodeOptions } from 'ng-zorro-antd/tree';
+import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
@@ -28,6 +29,11 @@ import {
 } from './hrm-info-search.model';
 import { HrmInfoSearchService } from './hrm-info-search.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { exportCell } from '../shared/excel-export.util';
+import { RowSelection } from '../shared/row-selection';
+import { WorkExperienceFormModalComponent } from '../work-experience-info/work-experience-form-modal.component';
+import { WorkExperienceInfoService } from '../work-experience-info/work-experience-info.service';
 
 /** Các key message.properties dùng trong trang - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
@@ -39,6 +45,8 @@ const I18N_KEYS = [
   'his.companyName', 'his.expStartDate', 'his.expEndDate', 'his.payYear', 'his.dateLeft', 'his.leaveReason',
   'his.cellphone', 'his.qualName', 'his.qualLevel', 'his.dateObtained', 'his.validityDate', 'his.qualInstitute',
   'his.positionName', 'his.promotionDay',
+  'common.addNew', 'common.delete', 'common.confirm', 'common.cancel', 'common.deleteSuccess', 'common.deleteFail',
+  'evsParam.js.selectRow', 'hrm.empinfo.workexp.confirmDelete',
 ];
 
 interface HisFilterForm {
@@ -76,12 +84,17 @@ function emptyFilter(): HisFilterForm {
  *  - Ô chọn nhân viên dạng popup (viewEmpInfoListTanchu) thay bằng ô từ khóa Mã NV/Họ tên.
  *  - Các ô chọn danh mục dạng popup (searchTanchu) thay bằng nz-select nhiều lựa chọn.
  *  - Xuất Excel qua SQL master (SQL_SEQMEAN) thay bằng xuất .xlsx ở client từ dữ liệu đang hiển thị.
+ * Thêm/sửa/xóa (config.editable) hiện chỉ có ở trang kinh nghiệm làm việc, dùng lại modal + API của
+ * WorkExperienceInfoComponent.
  * Tiền tố id phần tử: "his".
  */
 @Component({
   selector: 'app-hrm-info-search',
   standalone: true,
   imports: [
+    EmpKeywordInputComponent,
+    WorkExperienceFormModalComponent,
+    NzModalModule,
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -126,6 +139,13 @@ export class HrmInfoSearchComponent implements OnInit {
 
   readonly scrollX: string;
 
+  // ── Thêm/sửa/xóa (chỉ khi config.editable) ──
+  private readonly workExpApi = inject(WorkExperienceInfoService);
+  private readonly formModal = viewChild(WorkExperienceFormModalComponent);
+  readonly selection = new RowSelection<HrInfoSearchResult>((r) => r.workExpNo!);
+  readonly deleteVisible = signal(false);
+  readonly deleting = signal(false);
+
   constructor(
     route: ActivatedRoute,
     private readonly api: HrmInfoSearchService,
@@ -169,7 +189,7 @@ export class HrmInfoSearchComponent implements OnInit {
           return;
         }
         this.rows.set(res.data ?? []);
-        this.pageIndex = 1;
+        this.selection.clear();
       },
       error: () => {
         this.loading.set(false);
@@ -207,6 +227,43 @@ export class HrmInfoSearchComponent implements OnInit {
 
   private fmt(d: Date | null): string {
     return d ? formatDate(d, 'dd/MM/yyyy', 'en-US') : '';
+  }
+
+  // ==================== Thêm / Sửa / Xóa ====================
+
+  openNew(): void {
+    this.formModal()?.openNew();
+  }
+
+  openEdit(row: HrInfoSearchResult): void {
+    if (!this.config.editable || !row.workExpNo) return;
+    this.workExpApi.getById(row.workExpNo).subscribe({
+      next: (detail) => this.formModal()?.openEdit(detail),
+      error: () => this.message.error(this.t('common.loadFail', 'Tải dữ liệu thất bại!')),
+    });
+  }
+
+  openDeleteConfirm(): void {
+    if (!this.selection.count()) {
+      this.message.warning(this.t('evsParam.js.selectRow', 'Vui lòng chọn ít nhất một dòng để xóa.'));
+      return;
+    }
+    this.deleteVisible.set(true);
+  }
+
+  confirmDelete(): void {
+    const total = this.selection.count();
+    this.deleting.set(true);
+    this.selection.deleteAll((id) => this.workExpApi.delete(id)).subscribe((failed) => {
+      this.deleting.set(false);
+      this.deleteVisible.set(false);
+      if (failed) {
+        this.message.error(`${this.t('common.deleteFail', 'Xóa thất bại!')} (${failed}/${total})`);
+      } else {
+        this.message.success(this.t('common.deleteSuccess', 'Xóa thành công!'));
+      }
+      this.search();
+    });
   }
 
   // ==================== Danh mục ====================
@@ -250,7 +307,7 @@ export class HrmInfoSearchComponent implements OnInit {
   exportExcel(): void {
     const cols = this.config.columns;
     const header = [this.t('common.stt', 'STT'), ...cols.map((c) => this.t(c.labelKey, c.fallback))];
-    const body = this.filteredRows().map((r, i) => [i + 1, ...cols.map((c) => r[c.field] ?? '')]);
+    const body = this.filteredRows().map((r, i) => [i + 1, ...cols.map((c) => exportCell(c.field, r[c.field] ?? ''))]);
     const sheet = XLSX.utils.aoa_to_sheet([header, ...body]);
     sheet['!cols'] = [{ wch: 6 }, ...cols.map((c) => ({ wch: Math.max(10, Math.round(parseInt(c.width, 10) / 7)) }))];
     const book = XLSX.utils.book_new();

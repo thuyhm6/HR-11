@@ -1,0 +1,40 @@
+﻿create table REC_INTERVIEW
+(
+  rec_interview_no  NUMBER not null,
+  rec_employee_no   NUMBER not null,
+  interview_status  NUMBER default 0,
+  final_confirm     NUMBER default 0,
+  final_remark      VARCHAR2(100),
+  hr_flag           NUMBER default 0,
+  create_date       DATE,
+  created_by        VARCHAR2(30),
+  update_date       DATE,
+  updated_by        VARCHAR2(30),
+  activity          NUMBER(1) default 1,
+  interview_time    DATE,
+  interview_address VARCHAR2(80)
+)
+;
+comment on table REC_INTERVIEW
+  is '面试';
+comment on column REC_INTERVIEW.rec_interview_no
+  is '面试编码';
+comment on column REC_INTERVIEW.rec_employee_no
+  is '面试人编码';
+comment on column REC_INTERVIEW.interview_status
+  is '面试状态¿¿¿¿¿¿0¿¿¿1¿¿¿2¿¿¿';
+comment on column REC_INTERVIEW.final_confirm
+  is '¿¿¿¿¿¿0¿¿¿1¿¿¿2¿¿¿';
+comment on column REC_INTERVIEW.final_remark
+  is '¿¿¿¿¿¿¿';
+comment on column REC_INTERVIEW.hr_flag
+  is '¿¿¿¿¿¿0¿¿¿1¿¿¿¿2¿¿¿¿';
+comment on column REC_INTERVIEW.activity
+  is '¿¿¿¿0';
+comment on column REC_INTERVIEW.interview_time
+  is '面试时间';
+comment on column REC_INTERVIEW.interview_address
+  is '面试地点';
+alter table REC_INTERVIEW
+  add constraint PK_REC_INTERVIEW primary key (REC_INTERVIEW_NO);
+

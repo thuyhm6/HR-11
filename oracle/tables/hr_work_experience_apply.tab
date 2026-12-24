@@ -1,0 +1,92 @@
+﻿create table HR_WORK_EXPERIENCE_APPLY
+(
+  work_exper_no        NUMBER(10) not null,
+  person_id            VARCHAR2(30) not null,
+  cpny_name            VARCHAR2(100),
+  dept_name            VARCHAR2(100),
+  position             VARCHAR2(50),
+  duty                 VARCHAR2(100),
+  payroll              NUMBER,
+  resign_reason        VARCHAR2(100),
+  witness              VARCHAR2(50),
+  tel                  VARCHAR2(50),
+  age_limit            NUMBER,
+  work_address         VARCHAR2(100),
+  seniority_response   VARCHAR2(10),
+  create_date          DATE,
+  created_by           VARCHAR2(20),
+  update_date          DATE,
+  updated_by           VARCHAR2(20),
+  orderno              NUMBER(10),
+  activity             NUMBER(1),
+  nationality          VARCHAR2(20),
+  en_position_name     VARCHAR2(20),
+  old_id               VARCHAR2(20),
+  pay_year             VARCHAR2(20),
+  created_ip           VARCHAR2(40),
+  updated_ip           VARCHAR2(40),
+  apply_type           NUMBER,
+  update_work_exper_no NUMBER,
+  ess_type_code        VARCHAR2(20) default 14013921,
+  remark               VARCHAR2(500),
+  overseas             VARCHAR2(20),
+  callback             VARCHAR2(100),
+  earror               VARCHAR2(100),
+  end_month            VARCHAR2(20),
+  start_month          VARCHAR2(20),
+  start_date           VARCHAR2(20),
+  end_date             VARCHAR2(20),
+  apply_no             VARCHAR2(20)
+)
+;
+comment on table HR_WORK_EXPERIENCE_APPLY
+  is '工作经验表';
+comment on column HR_WORK_EXPERIENCE_APPLY.person_id
+  is '员工号';
+comment on column HR_WORK_EXPERIENCE_APPLY.cpny_name
+  is '工作单位';
+comment on column HR_WORK_EXPERIENCE_APPLY.dept_name
+  is '部门名';
+comment on column HR_WORK_EXPERIENCE_APPLY.position
+  is '职位/职务';
+comment on column HR_WORK_EXPERIENCE_APPLY.duty
+  is '主要业务';
+comment on column HR_WORK_EXPERIENCE_APPLY.payroll
+  is '月工资';
+comment on column HR_WORK_EXPERIENCE_APPLY.resign_reason
+  is '离职事由';
+comment on column HR_WORK_EXPERIENCE_APPLY.witness
+  is '证明人';
+comment on column HR_WORK_EXPERIENCE_APPLY.tel
+  is '联系方式';
+comment on column HR_WORK_EXPERIENCE_APPLY.age_limit
+  is '年限（月）';
+comment on column HR_WORK_EXPERIENCE_APPLY.work_address
+  is '工作所在地';
+comment on column HR_WORK_EXPERIENCE_APPLY.seniority_response
+  is '司外工作年资反应与否(Y是,N否)';
+comment on column HR_WORK_EXPERIENCE_APPLY.nationality
+  is '国家 ';
+comment on column HR_WORK_EXPERIENCE_APPLY.en_position_name
+  is '职务英文名';
+comment on column HR_WORK_EXPERIENCE_APPLY.old_id
+  is '工号/前公司';
+comment on column HR_WORK_EXPERIENCE_APPLY.pay_year
+  is '年薪';
+comment on column HR_WORK_EXPERIENCE_APPLY.apply_type
+  is '申请类型 1，添加 2修改';
+comment on column HR_WORK_EXPERIENCE_APPLY.update_work_exper_no
+  is '修改 对应主表 标识';
+comment on column HR_WORK_EXPERIENCE_APPLY.ess_type_code
+  is '14013921 申请类型 经历事项';
+comment on column HR_WORK_EXPERIENCE_APPLY.remark
+  is '备注';
+comment on column HR_WORK_EXPERIENCE_APPLY.overseas
+  is '是否海外';
+comment on column HR_WORK_EXPERIENCE_APPLY.callback
+  is '回复信息';
+comment on column HR_WORK_EXPERIENCE_APPLY.earror
+  is '错误内容';
+alter table HR_WORK_EXPERIENCE_APPLY
+  add constraint PK_HR_WORK_EXPERIENCE_APPLY primary key (WORK_EXPER_NO);
+

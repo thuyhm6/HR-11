@@ -33,6 +33,7 @@ public class HrPunishment {
      * Mã loại kỷ luật (PUNISH_CODE) - Loại kỷ luật
      */
     private String punishCode;
+    private String punishCodeName; // Tên loại kỷ luật (từ get_global_name)
 
     /**
      * Lý do kỷ luật (PUNISH_REASON)
@@ -73,6 +74,7 @@ public class HrPunishment {
      * Mã loại lỗi (FAULT_TYPE_CODE)
      */
     private String faultTypeCode;
+    private String faultTypeName; // Tên loại lỗi (từ get_global_name)
 
     /**
      * Ghi chú (REMARKS)

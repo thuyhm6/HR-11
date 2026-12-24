@@ -1,0 +1,48 @@
+﻿create table ESS_APPLY_DIMISSION
+(
+  apply_no          NUMBER(10) not null,
+  person_id         VARCHAR2(30) not null,
+  apply_reason      VARCHAR2(300),
+  apply_time        DATE,
+  apply_leave_time  DATE,
+  leave_time        DATE,
+  leave_type        NUMBER,
+  current_affirm_id VARCHAR2(30),
+  affirm_flag       NUMBER(1),
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  activity          NUMBER(1),
+  orderno           NUMBER(10),
+  affirm_fg         NUMBER(1)
+)
+;
+comment on table ESS_APPLY_DIMISSION
+  is '申请离职表';
+comment on column ESS_APPLY_DIMISSION.apply_no
+  is '序号';
+comment on column ESS_APPLY_DIMISSION.person_id
+  is '工号';
+comment on column ESS_APPLY_DIMISSION.apply_reason
+  is '申请原因';
+comment on column ESS_APPLY_DIMISSION.apply_time
+  is '申请时间';
+comment on column ESS_APPLY_DIMISSION.apply_leave_time
+  is '预期离职时间';
+comment on column ESS_APPLY_DIMISSION.leave_time
+  is '离职时间';
+comment on column ESS_APPLY_DIMISSION.leave_type
+  is '离职申请类型   0被动   1主动';
+comment on column ESS_APPLY_DIMISSION.current_affirm_id
+  is '当前决裁者';
+comment on column ESS_APPLY_DIMISSION.affirm_flag
+  is '是否保存标志：-1-未提交；0-未决裁；1-已通过；2-已否决；3-已取消；4-决裁中';
+comment on column ESS_APPLY_DIMISSION.activity
+  is '人事确认标示';
+comment on column ESS_APPLY_DIMISSION.affirm_fg
+  is '交接项目  1已通过   2已终止';
+create unique index PK_ESS_APPLY_DIMISSION on ESS_APPLY_DIMISSION (APPLY_NO);
+alter table ESS_APPLY_DIMISSION
+  add constraint PK_ESS_DIMISSION primary key (APPLY_NO, PERSON_ID);
+

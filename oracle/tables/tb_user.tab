@@ -1,0 +1,37 @@
+﻿create table TB_USER
+(
+  user_no      VARCHAR2(10) not null,
+  user_name    VARCHAR2(20),
+  password     VARCHAR2(20),
+  local_name   VARCHAR2(20),
+  phone_number VARCHAR2(20),
+  email        VARCHAR2(20),
+  create_date  DATE,
+  created_by   VARCHAR2(20),
+  update_date  DATE,
+  updated_by   VARCHAR2(20),
+  activity     CHAR(1),
+  is_admin     CHAR(1)
+)
+;
+comment on table TB_USER
+  is '用户表';
+comment on column TB_USER.user_no
+  is 'SEQ';
+comment on column TB_USER.user_name
+  is '用户名';
+comment on column TB_USER.password
+  is '密码';
+comment on column TB_USER.local_name
+  is '昵称';
+comment on column TB_USER.phone_number
+  is '电话';
+comment on column TB_USER.email
+  is '邮箱';
+comment on column TB_USER.activity
+  is '状态';
+comment on column TB_USER.is_admin
+  is '是否管理员';
+alter table TB_USER
+  add constraint PK_TB_USER primary key (USER_NO);
+

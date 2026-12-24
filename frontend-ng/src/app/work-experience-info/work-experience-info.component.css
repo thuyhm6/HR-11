@@ -2,3 +2,13 @@
   color: #52c41a;
   border-color: #52c41a;
 }
+
+/* Bấm vào dòng để mở modal sửa */
+.wei-row {
+  cursor: pointer;
+}
+
+.wei-delete-list {
+  max-height: 240px;
+  overflow-y: auto;
+}

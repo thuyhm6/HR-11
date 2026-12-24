@@ -26,7 +26,9 @@ import {
 } from './evs-affirmor-setup.model';
 import { EvsAffirmorSetupService } from './evs-affirmor-setup.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Ô người đánh giá đang được sửa (chỉ hỗ trợ lần 1/2 - đúng phạm vi UI bản gốc). */
 type AffirmLevel = 1 | 2;
 
@@ -118,7 +120,7 @@ const EMPTY_ADD_FORM: AddObjectForm = {
 @Component({
   selector: 'app-evs-affirmor-setup',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,

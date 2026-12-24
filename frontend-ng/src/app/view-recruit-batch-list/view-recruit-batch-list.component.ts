@@ -25,6 +25,8 @@ import {
 } from './view-recruit-batch-list.model';
 import { ViewRecruitBatchListService } from './view-recruit-batch-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { empIdCell } from '../shared/excel-export.util';
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 
 /** Message key dùng lại nguyên key của viewRecruitBatchList.jsp / viewAddRegisterInfo.jsp bản gốc (dự án HTSV). */
 const I18N_KEYS = [
@@ -42,16 +44,17 @@ const I18N_KEYS = [
   'hrm.empinfo.MARITAL_STATUS_NAME', 'hrm.empinfo.GEREN_EMAIL.Z', 'hrm.empinfo.EagLem_ID.Z', 'hr.viewHire.title.HOME_PHONE',
   'hrm.empinfo.CELLPHONE', 'ess.empInfo.present_address', 'hrm.empinfo.HUJIDIZHI', 'hr.viewCondSql.title.QINGXUANZE',
   'hrm.alert.empinfo.Perform_operation', 'hrm.alert.empinfo.Sure.delete', 'hrm.empinfo.SAVE_CONFIRM',
-  'hrm.alert.empinfo.Choice_Perform_operation', 'liang.alert.message.org.execute_success',
+  'hrm.alert.empinfo.Choice_Perform_operation', 'liang.alert.message.org.execute_success', 'hrm.empinfo.NOTSAVE_DATA',
   'alert.message.add_success', 'alert.message.update_success', 'alert.message.add_fail',
   'alert.message.delete_success', 'alert.message.delete_fail', 'hrm.recruitManage.EMPID_EXISTENCE.Z',
-  'rbl.js.selectRegister', 'rbl.js.importSuccess', 'rbl.js.importFailed', 'rbl.modal.edit.title',
+  'rbl.js.selectRegister', 'rbl.js.importSuccess', 'rbl.js.importFailed', 'rbl.js.unsavedChanges',
   'common.total', 'common.noData', 'common.loadFail', 'common.error', 'mep.msg.loadDeptFailed',
 ];
 
 const PAGE_SIZE = 100;
 
-interface EditForm {
+/** Bản nháp của dòng đang sửa trên lưới (ngày tháng giữ dạng Date cho nz-date-picker). */
+interface RowDraft {
   seq: string;
   empId: string;
   vietnamName: string;
@@ -86,19 +89,29 @@ interface EditForm {
   telephone: string;
   addressContent: string;
   regPlace: string;
-  activity: string;
 }
 
+/** Các field gửi lên API lưu (khớp HrRecruitBatchDto, so sánh để biết dòng có thay đổi không). */
+const SAVE_FIELDS: (keyof RecruitBatchItem)[] = [
+  'empId', 'vietnamName', 'englishName', 'dob', 'dateStarted', 'endProbationDate', 'joinType', 'joinDetailType',
+  'deptno', 'postFamily', 'postGradeNo', 'mainBusiness', 'positionNo', 'empTypeCode', 'costCenter', 'finalDegreeCode',
+  'endDate', 'institutionName', 'subjectName', 'idcardNo', 'idcardSDate', 'issuingAuthority', 'sexcode',
+  'nationalityCode', 'nationCode', 'religionCode', 'maritalStatusCode', 'emailSecond', 'singId', 'homePhone',
+  'telephone', 'addressContent', 'regPlace',
+];
+
 /**
- * Nhận việc hàng loạt - bản Angular của hrm/recruitManage/viewRecruitBatchList (dự án HTSV): chọn "Ngày
- * tạo" (đợt đăng ký), import Excel hoặc Thêm dòng trống rồi sửa từng dòng (bản gốc sửa trực tiếp trên
- * lưới - ở đây sửa qua popup), Xóa các dòng đã chọn, Xác nhận cả đợt (PR_RECRUIT_EXECUTE type=CONFIRM_BATCH).
- * Đợt đã xử lý (ACTIVITY=1) chỉ còn nút Tra cứu. Ngày lưu dạng YYYY/MM/DD, ngày tốt nghiệp dạng MM/YYYY như bản gốc.
+ * Nhận việc hàng loạt - bản Angular của hrm/recruitManage/viewRecruitBatchList (dự án HTSV).
+ * Giữ nguyên luồng bản gốc: chọn "Ngày tạo" (đợt đăng ký) → import Excel / Thêm dòng trống → click dòng để
+ * sửa trực tiếp trên lưới → "Lưu" toàn bộ dòng đã sửa (addRecruitBatchInfo, kiểm tra trùng mã NV) → "Xác nhận"
+ * cả đợt (PR_RECRUIT_EXECUTE type=CONFIRM_BATCH). Đợt đã xử lý (ACTIVITY=1) chỉ còn nút Tra cứu.
+ * Ngày lưu dạng YYYY/MM/DD, ngày tốt nghiệp dạng MM/YYYY như bản gốc.
  */
 @Component({
   selector: 'app-view-recruit-batch-list',
   standalone: true,
   imports: [
+    TableQuickFilterDirective,
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -120,6 +133,7 @@ export class ViewRecruitBatchListComponent implements OnInit {
   @ViewChild('vrblExcelFileInput') excelFileInputRef?: ElementRef<HTMLInputElement>;
 
   pageSize = PAGE_SIZE;
+  pageIndex = 1;
 
   readonly registers = signal<RecruitBatchRegister[]>([]);
   readonly selectedRegisterSeq = signal<string | null>(null);
@@ -128,9 +142,15 @@ export class ViewRecruitBatchListComponent implements OnInit {
   readonly totalRecords = signal(0);
   readonly allProcessed = signal(false);
   readonly loading = signal(false);
-  pageIndex = 1;
-  readonly checkedSeqs = signal<Set<string>>(new Set());
+  readonly saving = signal(false);
+  readonly exporting = signal(false);
   readonly importing = signal(false);
+  readonly checkedSeqs = signal<Set<string>>(new Set());
+
+  /** Dòng đang sửa trên lưới + bản nháp; các dòng đã sửa nhưng chưa lưu. */
+  readonly activeSeq = signal<string | null>(null);
+  draft: RowDraft | null = null;
+  readonly dirtySeqs = signal<Set<string>>(new Set());
 
   /** Đợt đã xác nhận (bản gốc ACTIVITY eq '1') -> chỉ xem. */
   readonly readOnly = computed(() => {
@@ -143,14 +163,10 @@ export class ViewRecruitBatchListComponent implements OnInit {
   readonly registerSaving = signal(false);
   regDatePicker: Date | null = null;
 
-  // ==================== Popup sửa dòng ====================
-  readonly editModalVisible = signal(false);
-  readonly editSaving = signal(false);
-  editForm: EditForm = this.emptyEditForm();
-
   // ==================== Danh mục ====================
   readonly deptNodes = signal<NzTreeNodeOptions[]>([]);
   readonly deptTreeErrorMessage = signal<string | null>(null);
+  private deptNameMap = new Map<string, string>();
   readonly joinTypeOptions = signal<CodeItem[]>([]);
   readonly joinDetailTypeOptions = signal<CodeItem[]>([]);
   readonly postFamilyOptions = signal<CodeItem[]>([]);
@@ -183,8 +199,34 @@ export class ViewRecruitBatchListComponent implements OnInit {
   }
 
   private resultMessage(res: RecruitBatchActionResult, fallbackKey: string, fallbackText: string): string {
-    if (res.messageKey) return this.t(res.messageKey, res.message || fallbackText);
-    return res.message || this.t(fallbackKey, fallbackText);
+    const base = res.messageKey ? this.t(res.messageKey, res.message || fallbackText) : res.message || this.t(fallbackKey, fallbackText);
+    return res.empId ? `${base} (${res.empId})` : base;
+  }
+
+  // ==================== Kiểm soát dữ liệu chưa lưu ====================
+
+  get hasUnsaved(): boolean {
+    this.commitDraft();
+    return this.dirtySeqs().size > 0;
+  }
+
+  /** Có dòng sửa chưa lưu → hỏi trước khi thực hiện thao tác làm tải lại lưới. */
+  private guardUnsaved(proceed: () => void, onCancel?: () => void): void {
+    if (!this.hasUnsaved) {
+      proceed();
+      return;
+    }
+    this.modal.confirm({
+      nzTitle: this.t('rbl.js.unsavedChanges', 'Có dữ liệu đã sửa nhưng chưa lưu. Tiếp tục sẽ bỏ các thay đổi này?'),
+      nzOnOk: () => proceed(),
+      nzOnCancel: () => onCancel?.(),
+    });
+  }
+
+  private resetEditState(): void {
+    this.activeSeq.set(null);
+    this.draft = null;
+    this.dirtySeqs.set(new Set());
   }
 
   // ==================== Đợt đăng ký ====================
@@ -205,15 +247,31 @@ export class ViewRecruitBatchListComponent implements OnInit {
     });
   }
 
+  /** Bản gốc: đổi Ngày tạo là submit form tra cứu lại. */
   onRegisterChange(seq: string | null): void {
-    this.selectedRegisterSeq.set(seq);
-    this.pageIndex = 1;
-    this.search();
+    const prev = this.selectedRegisterSeq();
+    this.guardUnsaved(
+      () => {
+        this.selectedRegisterSeq.set(seq);
+        this.pageIndex = 1;
+        this.search();
+      },
+      () => {
+        // Trả nz-select về giá trị cũ
+        this.selectedRegisterSeq.set(null);
+        setTimeout(() => this.selectedRegisterSeq.set(prev));
+      },
+    );
+  }
+
+  onSearchClick(): void {
+    this.guardUnsaved(() => this.search());
   }
 
   search(): void {
     const registerSeq = this.selectedRegisterSeq();
     this.checkedSeqs.set(new Set());
+    this.resetEditState();
     if (!registerSeq) {
       this.rows.set([]);
       this.totalRecords.set(0);
@@ -242,14 +300,38 @@ export class ViewRecruitBatchListComponent implements OnInit {
   }
 
   onPageIndexChange(index: number): void {
-    this.pageIndex = index;
-    this.search();
+    const prev = this.pageIndex;
+    this.guardUnsaved(
+      () => {
+        this.pageIndex = index;
+        this.search();
+      },
+      () => this.revertPaging(prev, this.pageSize),
+    );
   }
 
   onPageSizeChange(size: number): void {
-    this.pageSize = size;
-    this.pageIndex = 1;
-    this.search();
+    const prevIndex = this.pageIndex;
+    const prevSize = this.pageSize;
+    this.guardUnsaved(
+      () => {
+        this.pageSize = size;
+        this.pageIndex = 1;
+        this.search();
+      },
+      () => this.revertPaging(prevIndex, prevSize),
+    );
+  }
+
+  /** nz-table đã tự đổi trang trên UI → đẩy lại giá trị cũ khi người dùng hủy. */
+  private revertPaging(index: number, size: number): void {
+    // Gán tạm giá trị khác để Angular nhận thay đổi input rồi trả lại giá trị cũ
+    this.pageIndex = index === 1 ? 2 : 1;
+    this.pageSize = size + 1;
+    setTimeout(() => {
+      this.pageIndex = index;
+      this.pageSize = size;
+    });
   }
 
   openRegisterModal(): void {
@@ -277,7 +359,7 @@ export class ViewRecruitBatchListComponent implements OnInit {
             if (res.success) {
               this.message.success(this.t('alert.message.add_success', 'Thêm thành công!'));
               this.registerModalVisible.set(false);
-              this.loadRegisterList(res.registerSeq);
+              this.guardUnsaved(() => this.loadRegisterList(res.registerSeq), () => this.loadRegistersOnly());
             } else {
               this.message.error(this.resultMessage(res, 'alert.message.add_fail', 'Lưu thất bại!'));
             }
@@ -289,6 +371,11 @@ export class ViewRecruitBatchListComponent implements OnInit {
         });
       },
     });
+  }
+
+  /** Chỉ làm mới danh sách đợt, giữ nguyên lưới đang sửa. */
+  private loadRegistersOnly(): void {
+    this.api.getRegisterList().subscribe((list) => this.registers.set(list ?? []));
   }
 
   // ==================== Chọn dòng ====================
@@ -313,185 +400,113 @@ export class ViewRecruitBatchListComponent implements OnInit {
     this.checkedSeqs.set(checked ? new Set(this.rows().map((r) => r.seq)) : new Set());
   }
 
-  // ==================== Xác nhận / Thêm / Xóa ====================
+  // ==================== Sửa trực tiếp trên lưới ====================
 
-  /** Bản gốc executeRecruitBatch('CONFIRM_BATCH'): empIds = SEQ đợt đăng ký. */
-  confirmExecute(): void {
-    const registerSeq = this.selectedRegisterSeq();
-    if (!registerSeq) {
-      this.message.warning(this.t('rbl.js.selectRegister', 'Vui lòng chọn Ngày đăng ký trước'));
-      return;
-    }
-    this.modal.confirm({
-      nzTitle: this.t('hrm.alert.empinfo.Perform_operation', 'Đồng ý thực hiện không?'),
-      nzOnOk: () => {
-        this.api.executeConfirmBatch(registerSeq).subscribe({
-          next: (res) => {
-            if (res.success) {
-              this.message.success(this.t('liang.alert.message.org.execute_success', 'Thực hiện thành công'));
-              this.loadRegisterList(registerSeq);
-            } else {
-              this.message.error(this.resultMessage(res, 'common.error', 'Lỗi'));
-            }
-          },
-          error: () => this.message.error(this.t('common.error', 'Lỗi')),
-        });
-      },
-    });
+  canEdit(row: RecruitBatchItem): boolean {
+    return !this.readOnly() && row.activity !== '1';
   }
 
-  /** Bản gốc viewRecruitBatchList?FLAG=ADD: thêm 1 dòng trống rồi nhập thông tin. */
-  addRow(): void {
-    const registerSeq = this.selectedRegisterSeq();
-    if (!registerSeq) {
-      this.message.warning(this.t('rbl.js.selectRegister', 'Vui lòng chọn Ngày đăng ký trước'));
-      return;
-    }
-    this.api.addBatchItem(registerSeq).subscribe({
-      next: (res) => {
-        if (res.success && res.seq) {
-          this.search();
-          this.openEditModal({ seq: res.seq, activity: '0' });
-        } else {
-          this.message.error(this.resultMessage(res, 'alert.message.add_fail', 'Lưu thất bại!'));
-        }
-      },
-      error: () => this.message.error(this.t('alert.message.add_fail', 'Lưu thất bại!')),
-    });
+  isActive(row: RecruitBatchItem): boolean {
+    return this.activeSeq() === row.seq && !!this.draft;
   }
 
-  deleteSelected(): void {
-    const seqs = Array.from(this.checkedSeqs());
-    if (!seqs.length) {
-      this.message.warning(this.t('hrm.alert.empinfo.Choice_Perform_operation', 'Xin chọn thao tác cần thực hiện'));
-      return;
-    }
-    this.modal.confirm({
-      nzTitle: this.t('hrm.alert.empinfo.Sure.delete', 'Đồng ý Xóa không?'),
-      nzOkDanger: true,
-      nzOnOk: () => {
-        let remaining = seqs.length;
-        let failed = false;
-        const done = () => {
-          remaining -= 1;
-          if (remaining > 0) return;
-          if (failed) this.message.error(this.t('alert.message.delete_fail', 'Xóa thất bại!'));
-          else this.message.success(this.t('alert.message.delete_success', 'Xóa thành công!'));
-          this.search();
-        };
-        seqs.forEach((seq) =>
-          this.api.deleteBatchItem(seq).subscribe({
-            next: (res) => {
-              if (!res.success) failed = true;
-              done();
-            },
-            error: () => {
-              failed = true;
-              done();
-            },
-          }),
-        );
-      },
-    });
+  isDirty(row: RecruitBatchItem): boolean {
+    return this.dirtySeqs().has(row.seq);
   }
 
-  // ==================== Mẫu / Import / Xuất Excel ====================
-
-  downloadTemplate(): void {
-    window.location.href = this.api.downloadTemplateUrl();
+  /** Click dòng → dòng đó chuyển sang chế độ sửa (bản gốc: click ô là sửa tại chỗ). */
+  activateRow(row: RecruitBatchItem): void {
+    if (!this.canEdit(row) || this.activeSeq() === row.seq) return;
+    this.commitDraft();
+    this.draft = this.toDraft(row);
+    this.activeSeq.set(row.seq);
+    this.loadJoinDetailOptions(this.draft.joinType);
+    this.loadPostGradeOptions(this.draft.postFamily);
   }
 
-  openImportPicker(): void {
-    if (!this.selectedRegisterSeq()) {
-      this.message.warning(this.t('rbl.js.selectRegister', 'Vui lòng chọn Ngày đăng ký trước'));
-      return;
-    }
-    this.excelFileInputRef?.nativeElement.click();
-  }
+  /** Ghi bản nháp vào dòng tương ứng (kèm tên hiển thị) và đánh dấu dòng đã sửa nếu có thay đổi. */
+  private commitDraft(): void {
+    const d = this.draft;
+    const seq = this.activeSeq();
+    if (!d || !seq) return;
+    const idx = this.rows().findIndex((r) => r.seq === seq);
+    if (idx < 0) return;
+    const old = this.rows()[idx];
+    const codeName = (list: CodeItem[], code: string | null, oldCode?: string | null, oldName?: string | null) =>
+      !code ? '' : (list.find((c) => c.codeNo === code)?.codeName ?? (code === oldCode ? (oldName ?? code) : code));
+    const deptName = (code: string | null, oldCode?: string | null, oldName?: string | null) =>
+      !code ? '' : (this.deptNameMap.get(code) ?? (code === oldCode ? (oldName ?? code) : code));
 
-  onExcelFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    const registerSeq = this.selectedRegisterSeq();
-    if (!file || !registerSeq) return;
-    this.importing.set(true);
-    this.api.importExcel(file, registerSeq).subscribe({
-      next: (res) => {
-        this.importing.set(false);
-        if (res.success) {
-          const msg = `${this.t('rbl.js.importSuccess', 'Nhập file thành công')} (${res.successCount ?? 0})`;
-          if (res.errorCount) this.message.warning(`${msg} - ${res.errors ?? ''}`, { nzDuration: 8000 });
-          else this.message.success(msg);
-        } else {
-          this.message.error(res.message || this.t('rbl.js.importFailed', 'Nhập file thất bại'));
-        }
-        this.search();
-      },
-      error: () => {
-        this.importing.set(false);
-        this.message.error(this.t('rbl.js.importFailed', 'Nhập file thất bại'));
-      },
-    });
-  }
-
-  exportExcel(): void {
-    if (!this.selectedRegisterSeq()) {
-      this.message.warning(this.t('rbl.js.selectRegister', 'Vui lòng chọn Ngày đăng ký trước'));
-      return;
-    }
-    const headers = [
-      'No.', this.t('hrm.empinfo.Already_processed', 'Đã xử lý'), this.t('hrm.empinfo.empid', 'Mã nhân viên'),
-      this.t('hrm.recruitManage.YUENAN_NAME.Z', 'Họ tên'), this.t('hr.empinfo.english.name', 'Tên tiếng Anh'),
-      this.t('hrm.empinfo.FAM_BORNDATE', 'Ngày sinh'), this.t('hrm.empinfo.DATE_STARTED', 'Ngày vào làm'),
-      this.t('hr.enpinfo.title.EMP.PROBATION_END_DATE', 'Ngày kết thúc thử việc'),
-      this.t('hrm.recruitManage.JOIN_TYPE.Z', 'Hình thức nhận việc'),
-      this.t('hrm.recruitManage.JOIN_DETAIL_TYPE.Z', 'Chi tiết nhận việc'), this.t('hrm.empinfo.ORG_NAME_LOCAL', 'Phòng ban'),
-      this.t('hrm.empinfo.POST_FAMILY', 'Nhóm nhân viên'), this.t('hrm.contract.Rank', 'Chức vụ'),
-      this.t('hrm.empinfo.MAIN_BUSINESS_NAME', 'Công việc'), this.t('hrm.contract.POSITION_NO', 'Chức danh'),
-      this.t('hrm.empinfo.EMP_TYPE_CODE_NAME', 'Loại nhân viên'), this.t('hrm.empinfo.COST_CENTER_NAME_LOCAL', 'Mã chi phí'),
-      this.t('ess.empInfo.final_education', 'Trình độ học vấn'), this.t('ess.empInfo.graduation_date', 'Ngày tốt nghiệp'),
-      this.t('hrm.recruitManage.INSTITUTION_SCHOOL', 'Trường tốt nghiệp'),
-      this.t('hr.viewPersonalInfo.title.SUBJECTNAME', 'Chuyên ngành'), this.t('pa.insurance.title.idNumber', 'CMND'),
-      this.t('hrm.recruitManage.IDCARD_QIANFA_DATE.Z', 'Ngày cấp'), this.t('hrm.recruitManage.IDCARD_QIANFA_JIGUAN.Z', 'Nơi cấp'),
-      this.t('hrm.empinfo.SEXCODE', 'Giới tính'), this.t('hrm.empinfo.NATIONALITY_CODE', 'Quốc tịch'),
-      this.t('hrm.empinfo.NATION_CODE', 'Dân tộc'), this.t('ess.empInfo.religion', 'Tôn giáo'),
-      this.t('hrm.empinfo.MARITAL_STATUS_NAME', 'Tình trạng hôn nhân'), this.t('hrm.empinfo.GEREN_EMAIL.Z', 'Email'),
-      this.t('hrm.empinfo.EagLem_ID.Z', 'EagleM ID'), this.t('hr.viewHire.title.HOME_PHONE', 'Điện thoại gia đình'),
-      this.t('hrm.empinfo.CELLPHONE', 'Điện thoại'), this.t('ess.empInfo.present_address', 'Địa chỉ tạm trú'),
-      this.t('hrm.empinfo.HUJIDIZHI', 'Hộ khẩu'),
-    ];
-    const offset = (this.pageIndex - 1) * this.pageSize;
-    const data = this.rows().map((r, i) => [
-      offset + i + 1, r.activity === '1' ? 'Y' : '', r.empId, r.vietnamName, r.englishName, this.displayDate(r.dob),
-      this.displayDate(r.dateStarted), this.displayDate(r.endProbationDate), r.joinTypeName, r.joinDetailTypeName,
-      r.deptName, r.postFamilyName, r.postGradeName, r.mainBusinessName, r.positionNoName, r.empTypeName,
-      r.costCenterName || r.costCenter, r.finalDegreeName, this.displayMonth(r.endDate), r.institutionName, r.subjectName,
-      r.idcardNo, this.displayDate(r.idcardSDate), r.issuingAuthority, r.sexName, r.nationalityName, r.nationName,
-      r.religionCode, r.maritalStatusName, r.emailSecond, r.singId, r.homePhone, r.telephone, r.addressContent, r.regPlace,
-    ]);
-    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...data]);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'RecruitBatch');
-    XLSX.writeFile(workbook, `RecruitBatch_${this.selectedRegisterSeq()}.xlsx`);
-  }
-
-  // ==================== Popup sửa dòng ====================
-
-  private emptyEditForm(): EditForm {
-    return {
-      seq: '', empId: '', vietnamName: '', englishName: '', dobPicker: null, dateStartedPicker: null,
-      endProbationDatePicker: null, joinType: null, joinDetailType: null, deptno: null, postFamily: null,
-      postGradeNo: null, mainBusiness: null, positionNo: null, empTypeCode: null, costCenter: null,
-      finalDegreeCode: null, endDatePicker: null, institutionName: '', subjectName: '', idcardNo: '',
-      idcardSDatePicker: null, issuingAuthority: '', sexcode: null, nationalityCode: null, nationCode: null,
-      religionCode: '', maritalStatusCode: null, emailSecond: '', singId: '', homePhone: '', telephone: '',
-      addressContent: '', regPlace: '', activity: '0',
+    const updated: RecruitBatchItem = {
+      ...old,
+      empId: d.empId.trim(),
+      vietnamName: d.vietnamName,
+      englishName: d.englishName,
+      dob: this.toYmd(d.dobPicker),
+      dateStarted: this.toYmd(d.dateStartedPicker),
+      endProbationDate: this.toYmd(d.endProbationDatePicker),
+      joinType: d.joinType,
+      joinTypeName: codeName(this.joinTypeOptions(), d.joinType, old.joinType, old.joinTypeName),
+      joinDetailType: d.joinDetailType,
+      joinDetailTypeName: codeName(this.joinDetailTypeOptions(), d.joinDetailType, old.joinDetailType, old.joinDetailTypeName),
+      deptno: d.deptno,
+      deptName: deptName(d.deptno, old.deptno, old.deptName),
+      postFamily: d.postFamily,
+      postFamilyName: codeName(this.postFamilyOptions(), d.postFamily, old.postFamily, old.postFamilyName),
+      postGradeNo: d.postGradeNo,
+      postGradeName: codeName(this.postGradeOptions(), d.postGradeNo, old.postGradeNo, old.postGradeName),
+      mainBusiness: d.mainBusiness,
+      mainBusinessName: codeName(this.mainBusinessOptions(), d.mainBusiness, old.mainBusiness, old.mainBusinessName),
+      positionNo: d.positionNo,
+      positionNoName: codeName(this.positionOptions(), d.positionNo, old.positionNo, old.positionNoName),
+      empTypeCode: d.empTypeCode,
+      empTypeName: codeName(this.empTypeOptions(), d.empTypeCode, old.empTypeCode, old.empTypeName),
+      costCenter: d.costCenter,
+      costCenterName: deptName(d.costCenter, old.costCenter, old.costCenterName),
+      finalDegreeCode: d.finalDegreeCode,
+      finalDegreeName: codeName(this.degreeOptions(), d.finalDegreeCode, old.finalDegreeCode, old.finalDegreeName),
+      endDate: d.endDatePicker ? formatDate(d.endDatePicker, 'MM/yyyy', 'en-US') : '',
+      institutionName: d.institutionName,
+      subjectName: d.subjectName,
+      idcardNo: d.idcardNo,
+      idcardSDate: this.toYmd(d.idcardSDatePicker),
+      issuingAuthority: d.issuingAuthority,
+      sexcode: d.sexcode,
+      sexName: codeName(this.sexOptions(), d.sexcode, old.sexcode, old.sexName),
+      nationalityCode: d.nationalityCode,
+      nationalityName: codeName(this.nationalityOptions(), d.nationalityCode, old.nationalityCode, old.nationalityName),
+      nationCode: d.nationCode,
+      nationName: codeName(this.nationOptions(), d.nationCode, old.nationCode, old.nationName),
+      religionCode: d.religionCode,
+      maritalStatusCode: d.maritalStatusCode,
+      maritalStatusName: codeName(this.maritalStatusOptions(), d.maritalStatusCode, old.maritalStatusCode, old.maritalStatusName),
+      emailSecond: d.emailSecond,
+      singId: d.singId,
+      homePhone: d.homePhone,
+      telephone: d.telephone,
+      addressContent: d.addressContent,
+      regPlace: d.regPlace,
     };
+    const norm = (v: unknown) => (v == null ? '' : String(v));
+    const changed = SAVE_FIELDS.some((k) => {
+      const before = k === 'endDate' ? this.displayMonth(old[k]) : this.isDateField(k) ? this.toYmd(this.parseDate(old[k] as string)) : old[k];
+      return norm(before) !== norm(updated[k]);
+    });
+    if (!changed) return;
+    const next = [...this.rows()];
+    next[idx] = updated;
+    this.rows.set(next);
+    const dirty = new Set(this.dirtySeqs());
+    dirty.add(seq);
+    this.dirtySeqs.set(dirty);
   }
 
-  openEditModal(row: RecruitBatchItem): void {
-    this.editForm = {
+  private isDateField(k: keyof RecruitBatchItem): boolean {
+    return k === 'dob' || k === 'dateStarted' || k === 'endProbationDate' || k === 'idcardSDate';
+  }
+
+  private toDraft(row: RecruitBatchItem): RowDraft {
+    return {
       seq: row.seq,
       empId: row.empId ?? '',
       vietnamName: row.vietnamName ?? '',
@@ -526,118 +541,284 @@ export class ViewRecruitBatchListComponent implements OnInit {
       telephone: row.telephone ?? '',
       addressContent: row.addressContent ?? '',
       regPlace: row.regPlace ?? '',
-      activity: row.activity ?? '0',
     };
-    this.loadJoinDetailOptions(this.editForm.joinType);
-    this.loadPostGradeOptions(this.editForm.postFamily);
-    this.editModalVisible.set(true);
-  }
-
-  closeEditModal(): void {
-    this.editModalVisible.set(false);
-  }
-
-  get canEditRow(): boolean {
-    return !this.readOnly() && this.editForm.activity !== '1';
   }
 
   /** Bản gốc: đổi phòng ban thì Mã chi phí lấy theo phòng ban. */
-  onEditDeptnoChange(value: string | null): void {
-    this.editForm.deptno = value;
-    this.editForm.costCenter = value;
+  onDraftDeptnoChange(value: string | null): void {
+    if (!this.draft) return;
+    this.draft.deptno = value;
+    this.draft.costCenter = value;
   }
 
-  onEditJoinTypeChange(value: string | null): void {
-    this.editForm.joinType = value;
-    this.editForm.joinDetailType = null;
+  onDraftJoinTypeChange(value: string | null): void {
+    if (!this.draft) return;
+    this.draft.joinType = value;
+    this.draft.joinDetailType = null;
     this.loadJoinDetailOptions(value);
   }
 
-  onEditPostFamilyChange(value: string | null): void {
-    this.editForm.postFamily = value;
-    this.editForm.postGradeNo = null;
+  onDraftPostFamilyChange(value: string | null): void {
+    if (!this.draft) return;
+    this.draft.postFamily = value;
+    this.draft.postGradeNo = null;
     this.loadPostGradeOptions(value);
   }
 
   private loadJoinDetailOptions(joinType: string | null): void {
-    if (!joinType) {
-      this.joinDetailTypeOptions.set([]);
-      return;
-    }
+    this.joinDetailTypeOptions.set([]);
+    if (!joinType) return;
     this.api.getCodeList(joinType).subscribe((list) => this.joinDetailTypeOptions.set(list ?? []));
   }
 
   private loadPostGradeOptions(postFamily: string | null): void {
-    if (!postFamily) {
-      this.postGradeOptions.set([]);
-      return;
-    }
+    this.postGradeOptions.set([]);
+    if (!postFamily) return;
     this.api.getCodeList(postFamily).subscribe((list) => this.postGradeOptions.set(list ?? []));
   }
 
-  saveEdit(): void {
-    if (!this.editForm.seq || !this.canEditRow) return;
-    const f = this.editForm;
-    const dto: RecruitBatchItem = {
-      seq: f.seq,
-      empId: f.empId,
-      vietnamName: f.vietnamName,
-      englishName: f.englishName,
-      dob: this.toYmd(f.dobPicker),
-      dateStarted: this.toYmd(f.dateStartedPicker),
-      endProbationDate: this.toYmd(f.endProbationDatePicker),
-      joinType: f.joinType,
-      joinDetailType: f.joinDetailType,
-      deptno: f.deptno,
-      postFamily: f.postFamily,
-      postGradeNo: f.postGradeNo,
-      mainBusiness: f.mainBusiness,
-      positionNo: f.positionNo,
-      empTypeCode: f.empTypeCode,
-      costCenter: f.costCenter,
-      finalDegreeCode: f.finalDegreeCode,
-      endDate: f.endDatePicker ? formatDate(f.endDatePicker, 'MM/yyyy', 'en-US') : '',
-      institutionName: f.institutionName,
-      subjectName: f.subjectName,
-      idcardNo: f.idcardNo,
-      idcardSDate: this.toYmd(f.idcardSDatePicker),
-      issuingAuthority: f.issuingAuthority,
-      sexcode: f.sexcode,
-      nationalityCode: f.nationalityCode,
-      nationCode: f.nationCode,
-      religionCode: f.religionCode,
-      maritalStatusCode: f.maritalStatusCode,
-      emailSecond: f.emailSecond,
-      singId: f.singId,
-      homePhone: f.homePhone,
-      telephone: f.telephone,
-      addressContent: f.addressContent,
-      regPlace: f.regPlace,
-    };
-    this.editSaving.set(true);
-    this.api.updateBatchItem(dto).subscribe({
+  /** Bản gốc viewRecruitBatchList_Save → addRecruitBatchInfo: lưu các dòng đã sửa. */
+  saveAll(): void {
+    this.commitDraft();
+    const dirty = this.dirtySeqs();
+    const list = this.rows()
+      .filter((r) => dirty.has(r.seq))
+      .map((r) => {
+        const dto: RecruitBatchItem = { seq: r.seq };
+        SAVE_FIELDS.forEach((k) => ((dto as unknown as Record<string, unknown>)[k] = r[k] ?? ''));
+        return dto;
+      });
+    if (!list.length) {
+      this.message.info(this.t('hrm.empinfo.NOTSAVE_DATA', 'Không có dữ liệu cần lưu'));
+      return;
+    }
+    this.modal.confirm({
+      nzTitle: this.t('hrm.empinfo.SAVE_CONFIRM', 'Đồng ý lưu không?'),
+      nzOnOk: () => {
+        this.saving.set(true);
+        this.api.saveBatchItems(list).subscribe({
+          next: (res) => {
+            this.saving.set(false);
+            if (res.success) {
+              this.message.success(this.t('alert.message.add_success', 'Thêm thành công!'));
+              this.search();
+            } else {
+              this.message.error(this.resultMessage(res, 'alert.message.add_fail', 'Lưu thất bại!'));
+            }
+          },
+          error: () => {
+            this.saving.set(false);
+            this.message.error(this.t('alert.message.add_fail', 'Lưu thất bại!'));
+          },
+        });
+      },
+    });
+  }
+
+  // ==================== Xác nhận / Thêm / Xóa ====================
+
+  /** Bản gốc executeRecruitBatch('CONFIRM_BATCH'): empIds = SEQ đợt đăng ký. */
+  confirmExecute(): void {
+    const registerSeq = this.selectedRegisterSeq();
+    if (!registerSeq) {
+      this.message.warning(this.t('rbl.js.selectRegister', 'Vui lòng chọn Ngày đăng ký trước'));
+      return;
+    }
+    this.guardUnsaved(() =>
+      this.modal.confirm({
+        nzTitle: this.t('hrm.alert.empinfo.Perform_operation', 'Đồng ý thực hiện không?'),
+        nzOnOk: () => {
+          this.api.executeConfirmBatch(registerSeq).subscribe({
+            next: (res) => {
+              if (res.success) {
+                this.message.success(this.t('liang.alert.message.org.execute_success', 'Thực hiện thành công'));
+                this.loadRegisterList(registerSeq);
+              } else {
+                this.message.error(this.resultMessage(res, 'common.error', 'Lỗi'));
+              }
+            },
+            error: () => this.message.error(this.t('common.error', 'Lỗi')),
+          });
+        },
+      }),
+    );
+  }
+
+  /** Bản gốc viewRecruitBatchList?FLAG=ADD: thêm 1 dòng trống ở cuối lưới rồi nhập trực tiếp. */
+  addRow(): void {
+    const registerSeq = this.selectedRegisterSeq();
+    if (!registerSeq) {
+      this.message.warning(this.t('rbl.js.selectRegister', 'Vui lòng chọn Ngày đăng ký trước'));
+      return;
+    }
+    this.api.addBatchItem(registerSeq).subscribe({
       next: (res) => {
-        this.editSaving.set(false);
-        if (res.success) {
-          this.message.success(this.t('alert.message.update_success', 'Sửa thành công!'));
-          this.editModalVisible.set(false);
-          this.search();
+        if (res.success && res.seq) {
+          const row: RecruitBatchItem = { seq: res.seq, registerSeq, activity: '0' };
+          this.rows.set([...this.rows(), row]);
+          this.totalRecords.set(this.totalRecords() + 1);
+          this.activateRow(row);
         } else {
           this.message.error(this.resultMessage(res, 'alert.message.add_fail', 'Lưu thất bại!'));
         }
       },
-      error: () => {
-        this.editSaving.set(false);
-        this.message.error(this.t('alert.message.add_fail', 'Lưu thất bại!'));
+      error: () => this.message.error(this.t('alert.message.add_fail', 'Lưu thất bại!')),
+    });
+  }
+
+  /** Bản gốc deleteRecruitBatch(): xóa các dòng đã tick; các dòng khác đang sửa dở vẫn giữ nguyên. */
+  deleteSelected(): void {
+    const seqs = Array.from(this.checkedSeqs());
+    if (!seqs.length) {
+      this.message.warning(this.t('hrm.alert.empinfo.Choice_Perform_operation', 'Xin chọn thao tác cần thực hiện'));
+      return;
+    }
+    this.modal.confirm({
+      nzTitle: this.t('hrm.alert.empinfo.Sure.delete', 'Đồng ý Xóa không?'),
+      nzOkDanger: true,
+      nzOnOk: () => {
+        this.commitDraft();
+        let remaining = seqs.length;
+        const deleted = new Set<string>();
+        const done = () => {
+          remaining -= 1;
+          if (remaining > 0) return;
+          if (deleted.size < seqs.length) this.message.error(this.t('alert.message.delete_fail', 'Xóa thất bại!'));
+          else this.message.success(this.t('alert.message.delete_success', 'Xóa thành công!'));
+          this.removeRowsLocally(deleted);
+        };
+        seqs.forEach((seq) =>
+          this.api.deleteBatchItem(seq).subscribe({
+            next: (res) => {
+              if (res.success) deleted.add(seq);
+              done();
+            },
+            error: () => done(),
+          }),
+        );
       },
     });
+  }
+
+  private removeRowsLocally(deleted: Set<string>): void {
+    if (!deleted.size) return;
+    this.rows.set(this.rows().filter((r) => !deleted.has(r.seq)));
+    this.totalRecords.set(Math.max(0, this.totalRecords() - deleted.size));
+    this.checkedSeqs.set(new Set([...this.checkedSeqs()].filter((s) => !deleted.has(s))));
+    this.dirtySeqs.set(new Set([...this.dirtySeqs()].filter((s) => !deleted.has(s))));
+    const active = this.activeSeq();
+    if (active && deleted.has(active)) {
+      this.activeSeq.set(null);
+      this.draft = null;
+    }
+  }
+
+  // ==================== Mẫu / Import / Xuất Excel ====================
+
+  downloadTemplate(): void {
+    window.location.href = this.api.downloadTemplateUrl();
+  }
+
+  openImportPicker(): void {
+    if (!this.selectedRegisterSeq()) {
+      this.message.warning(this.t('rbl.js.selectRegister', 'Vui lòng chọn Ngày đăng ký trước'));
+      return;
+    }
+    this.guardUnsaved(() => this.excelFileInputRef?.nativeElement.click());
+  }
+
+  onExcelFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    const registerSeq = this.selectedRegisterSeq();
+    if (!file || !registerSeq) return;
+    this.importing.set(true);
+    this.api.importExcel(file, registerSeq).subscribe({
+      next: (res) => {
+        this.importing.set(false);
+        if (res.success) {
+          const msg = `${this.t('rbl.js.importSuccess', 'Nhập file thành công')} (${res.successCount ?? 0})`;
+          if (res.errorCount) this.message.warning(`${msg} - ${res.errors ?? ''}`, { nzDuration: 8000 });
+          else this.message.success(msg);
+        } else {
+          this.message.error(res.message || this.t('rbl.js.importFailed', 'Nhập file thất bại'));
+        }
+        this.search();
+      },
+      error: () => {
+        this.importing.set(false);
+        this.message.error(this.t('rbl.js.importFailed', 'Nhập file thất bại'));
+      },
+    });
+  }
+
+  /** Bản gốc exportLOtImportExcel (SQL_SEQMEAN=38): xuất toàn bộ dòng của đợt (dữ liệu đã lưu), không chỉ trang hiện tại. */
+  exportExcel(): void {
+    const registerSeq = this.selectedRegisterSeq();
+    if (!registerSeq) {
+      this.message.warning(this.t('rbl.js.selectRegister', 'Vui lòng chọn Ngày đăng ký trước'));
+      return;
+    }
+    this.exporting.set(true);
+    this.api
+      .getBatchList({ draw: 1, start: 0, length: Math.max(this.totalRecords(), 1), registerSeq })
+      .subscribe({
+        next: (res) => {
+          this.exporting.set(false);
+          this.writeExcel(res.data ?? [], registerSeq);
+        },
+        error: () => {
+          this.exporting.set(false);
+          this.message.error(this.t('common.loadFail', 'Tải dữ liệu thất bại!'));
+        },
+      });
+  }
+
+  private writeExcel(list: RecruitBatchItem[], registerSeq: string): void {
+    const headers = [
+      'No.', this.t('hrm.empinfo.Already_processed', 'Đã xử lý'), this.t('hrm.empinfo.empid', 'Mã nhân viên'),
+      this.t('hrm.recruitManage.YUENAN_NAME.Z', 'Họ tên'), this.t('hr.empinfo.english.name', 'Tên tiếng Anh'),
+      this.t('hrm.empinfo.FAM_BORNDATE', 'Ngày sinh'), this.t('hrm.empinfo.DATE_STARTED', 'Ngày vào làm'),
+      this.t('hr.enpinfo.title.EMP.PROBATION_END_DATE', 'Ngày kết thúc thử việc'),
+      this.t('hrm.recruitManage.JOIN_TYPE.Z', 'Hình thức nhận việc'),
+      this.t('hrm.recruitManage.JOIN_DETAIL_TYPE.Z', 'Chi tiết nhận việc'), this.t('hrm.empinfo.ORG_NAME_LOCAL', 'Phòng ban'),
+      this.t('hrm.empinfo.POST_FAMILY', 'Nhóm nhân viên'), this.t('hrm.contract.Rank', 'Chức vụ'),
+      this.t('hrm.empinfo.MAIN_BUSINESS_NAME', 'Công việc'), this.t('hrm.contract.POSITION_NO', 'Chức danh'),
+      this.t('hrm.empinfo.EMP_TYPE_CODE_NAME', 'Loại nhân viên'), this.t('hrm.empinfo.COST_CENTER_NAME_LOCAL', 'Mã chi phí'),
+      this.t('ess.empInfo.final_education', 'Trình độ học vấn'), this.t('ess.empInfo.graduation_date', 'Ngày tốt nghiệp'),
+      this.t('hrm.recruitManage.INSTITUTION_SCHOOL', 'Trường tốt nghiệp'),
+      this.t('hr.viewPersonalInfo.title.SUBJECTNAME', 'Chuyên ngành'), this.t('pa.insurance.title.idNumber', 'CMND'),
+      this.t('hrm.recruitManage.IDCARD_QIANFA_DATE.Z', 'Ngày cấp'), this.t('hrm.recruitManage.IDCARD_QIANFA_JIGUAN.Z', 'Nơi cấp'),
+      this.t('hrm.empinfo.SEXCODE', 'Giới tính'), this.t('hrm.empinfo.NATIONALITY_CODE', 'Quốc tịch'),
+      this.t('hrm.empinfo.NATION_CODE', 'Dân tộc'), this.t('ess.empInfo.religion', 'Tôn giáo'),
+      this.t('hrm.empinfo.MARITAL_STATUS_NAME', 'Tình trạng hôn nhân'), this.t('hrm.empinfo.GEREN_EMAIL.Z', 'Email'),
+      this.t('hrm.empinfo.EagLem_ID.Z', 'EagleM ID'), this.t('hr.viewHire.title.HOME_PHONE', 'Điện thoại gia đình'),
+      this.t('hrm.empinfo.CELLPHONE', 'Điện thoại'), this.t('ess.empInfo.present_address', 'Địa chỉ tạm trú'),
+      this.t('hrm.empinfo.HUJIDIZHI', 'Hộ khẩu'),
+    ];
+    const data = list.map((r, i) => [
+      i + 1, r.activity === '1' ? 'Y' : '', empIdCell(r.empId), r.vietnamName, r.englishName, this.displayDate(r.dob),
+      this.displayDate(r.dateStarted), this.displayDate(r.endProbationDate), r.joinTypeName, r.joinDetailTypeName,
+      r.deptName, r.postFamilyName, r.postGradeName, r.mainBusinessName, r.positionNoName, r.empTypeName,
+      r.costCenterName || r.costCenter, r.finalDegreeName, this.displayMonth(r.endDate), r.institutionName, r.subjectName,
+      r.idcardNo, this.displayDate(r.idcardSDate), r.issuingAuthority, r.sexName, r.nationalityName, r.nationName,
+      r.religionCode, r.maritalStatusName, r.emailSecond, r.singId, r.homePhone, r.telephone, r.addressContent, r.regPlace,
+    ]);
+    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...data]);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'RecruitBatch');
+    XLSX.writeFile(workbook, `RecruitBatch_${registerSeq}.xlsx`);
   }
 
   // ==================== Danh mục + cây phòng ban ====================
 
   private loadDeptTree(): void {
     this.api.getAuthorizedDepartments().subscribe({
-      next: (list) => this.deptNodes.set(this.buildDeptTree(list ?? [])),
+      next: (list) => {
+        this.deptNameMap = new Map((list ?? []).map((d) => [d.id, d.text]));
+        this.deptNodes.set(this.buildDeptTree(list ?? []));
+      },
       error: () => this.deptTreeErrorMessage.set(this.t('mep.msg.loadDeptFailed', 'Lỗi khi tải danh sách phòng ban')),
     });
   }

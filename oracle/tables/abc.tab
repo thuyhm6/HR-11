@@ -1,0 +1,15 @@
+﻿create table ABC
+(
+  empid      VARCHAR2(100),
+  person_id  VARCHAR2(100),
+  deptno     VARCHAR2(100),
+  start_date VARCHAR2(100),
+  end_date   VARCHAR2(100),
+  seq        VARCHAR2(100),
+  g          VARCHAR2(100),
+  h          VARCHAR2(100),
+  i          VARCHAR2(100),
+  j          VARCHAR2(100)
+)
+;
+

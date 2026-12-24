@@ -1,0 +1,37 @@
+﻿create table PA_WITHHOLDING_OBJ
+(
+  pqd_no               NUMBER(36) not null,
+  pqd_faren            VARCHAR2(50) not null,
+  pqd_bumen_id         VARCHAR2(50),
+  pqd_renyuanleixingzu VARCHAR2(50) not null,
+  pqd_shifoucanyuyuti  VARCHAR2(50) not null,
+  pqd_001              VARCHAR2(30),
+  pqd_002              VARCHAR2(30),
+  pqd_003              VARCHAR2(30),
+  pqd_004              VARCHAR2(30),
+  pay_area_cd          VARCHAR2(30),
+  create_date          DATE,
+  created_by           VARCHAR2(20),
+  update_date          DATE,
+  updated_by           VARCHAR2(20),
+  orderno              NUMBER(10),
+  activity             NUMBER(1)
+)
+;
+comment on table PA_WITHHOLDING_OBJ
+  is '预提对象管理';
+comment on column PA_WITHHOLDING_OBJ.pqd_no
+  is '序号';
+comment on column PA_WITHHOLDING_OBJ.pqd_faren
+  is '所属法人';
+comment on column PA_WITHHOLDING_OBJ.pqd_bumen_id
+  is '部门id';
+comment on column PA_WITHHOLDING_OBJ.pqd_renyuanleixingzu
+  is '人员类型组';
+comment on column PA_WITHHOLDING_OBJ.pqd_shifoucanyuyuti
+  is '是否参与预提';
+alter table PA_WITHHOLDING_OBJ
+  add constraint PA_WITHHOLDING_OBJ_PRI primary key (PQD_FAREN, PQD_RENYUANLEIXINGZU, PAY_AREA_CD)
+  disable
+  novalidate;
+

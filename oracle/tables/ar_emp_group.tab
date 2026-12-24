@@ -1,0 +1,21 @@
+﻿create table AR_EMP_GROUP
+(
+  person_id   VARCHAR2(30) not null,
+  group_no    VARCHAR2(30) not null,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER default 1,
+  orderno     NUMBER
+)
+;
+comment on table AR_EMP_GROUP
+  is '动态组人员关系表';
+comment on column AR_EMP_GROUP.person_id
+  is '工号';
+comment on column AR_EMP_GROUP.group_no
+  is '动态组号';
+alter table AR_EMP_GROUP
+  add constraint PK_AR_EMP_GROUP primary key (PERSON_ID, GROUP_NO);
+

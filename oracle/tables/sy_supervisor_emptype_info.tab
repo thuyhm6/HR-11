@@ -1,0 +1,21 @@
+﻿create table SY_SUPERVISOR_EMPTYPE_INFO
+(
+  ar_supervisor_no NUMBER not null,
+  person_id        VARCHAR2(30) not null,
+  emp_type_code    VARCHAR2(50) not null,
+  create_date      DATE,
+  created_by       VARCHAR2(20),
+  update_date      DATE,
+  updated_by       VARCHAR2(20),
+  orderno          NUMBER(10),
+  activity         NUMBER(1)
+)
+;
+comment on table SY_SUPERVISOR_EMPTYPE_INFO
+  is '权限与人员类型';
+create index SUPERVISOR_EMPTYPE_IDX1 on SY_SUPERVISOR_EMPTYPE_INFO (PERSON_ID);
+alter table SY_SUPERVISOR_EMPTYPE_INFO
+  add constraint PK_SY_SUPERVISOR_EMPTYPE_INFO primary key (PERSON_ID, EMP_TYPE_CODE);
+alter table SY_SUPERVISOR_EMPTYPE_INFO
+  add constraint UQ_SY_SUPERVISOR_EMPTYPE_INFO unique (AR_SUPERVISOR_NO);
+

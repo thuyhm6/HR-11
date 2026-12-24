@@ -1,0 +1,21 @@
+﻿create table SY_LANGUAGE
+(
+  language    VARCHAR2(30) not null,
+  description VARCHAR2(500),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER(10),
+  activity    NUMBER(1)
+)
+;
+comment on table SY_LANGUAGE
+  is '国际化语言';
+comment on column SY_LANGUAGE.language
+  is '语言';
+comment on column SY_LANGUAGE.description
+  is '描述';
+alter table SY_LANGUAGE
+  add constraint PK_SY_LANGUAGE primary key (LANGUAGE);
+

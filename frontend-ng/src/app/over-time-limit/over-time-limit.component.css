@@ -1,0 +1,37 @@
+/* Header 2 hàng (rowspan/colspan) nên không dùng nzScroll - tự cố định thead + giới hạn chiều cao
+   trên .ant-table-container (DOM nội bộ nz-table nên cần ::ng-deep), giống ot-month-limit-list. */
+::ng-deep .votl-table .ant-table-container {
+  max-height: calc(100vh - 520px);
+  min-height: 240px;
+  overflow: auto;
+}
+::ng-deep .votl-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+::ng-deep .votl-table thead th {
+  background-color: #fafafa;
+}
+
+.votl-table .votl-col-check {
+  width: 40px;
+  text-align: center;
+}
+
+.votl-table .votl-num {
+  min-width: 80px;
+}
+
+.votl-flag-select {
+  width: 90px;
+}
+
+.votl-row-checked > td {
+  background-color: #e6f4ff;
+}
+
+.votl-btn-export {
+  color: #52c41a;
+  border-color: #52c41a;
+}

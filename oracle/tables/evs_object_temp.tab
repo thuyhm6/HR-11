@@ -1,0 +1,24 @@
+﻿create table EVS_OBJECT_TEMP
+(
+  cpny_id            VARCHAR2(4),
+  evaluation_name    VARCHAR2(256),
+  evaluation_type    VARCHAR2(4000),
+  evaluation_year    VARCHAR2(4),
+  evaluation_month   VARCHAR2(4000),
+  person_id          VARCHAR2(20),
+  local_name         VARCHAR2(256),
+  dept_name          VARCHAR2(256),
+  post_grade_name    VARCHAR2(256),
+  position_name      VARCHAR2(256),
+  evaluation_obj     VARCHAR2(2048),
+  evaluation_objdet  VARCHAR2(4000),
+  evaluation_weight  NUMBER,
+  evaluation_score_0 NUMBER,
+  evaluation_score_1 NUMBER,
+  update_date        DATE,
+  updated_by         VARCHAR2(256),
+  resume_seq         VARCHAR2(256),
+  evs_object_seq     VARCHAR2(256)
+)
+;
+

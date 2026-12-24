@@ -1,0 +1,34 @@
+﻿create table AR_DETAIL_FOR_CHANGE_TSTO_TEMP
+(
+  ar_date_str   VARCHAR2(10),
+  empid         VARCHAR2(20),
+  person_id     VARCHAR2(20),
+  deptno        VARCHAR2(20),
+  deptname      VARCHAR2(50),
+  post_grade_no VARCHAR2(20),
+  post_grade    VARCHAR2(20),
+  iweek_name    VARCHAR2(20),
+  iweek         VARCHAR2(20),
+  typeid        VARCHAR2(20),
+  typename      VARCHAR2(20),
+  shift_no      VARCHAR2(20),
+  from_date_str VARCHAR2(20),
+  to_date_str   VARCHAR2(20),
+  from_time_str VARCHAR2(20),
+  to_time_str   VARCHAR2(20),
+  from_time     DATE,
+  to_time       DATE,
+  length_first  VARCHAR2(20),
+  length_second VARCHAR2(20),
+  quantity      NUMBER(6,2),
+  reason        VARCHAR2(500),
+  affirm_flag   NUMBER(10),
+  affirm_temp   VARCHAR2(20),
+  item_name     VARCHAR2(20),
+  item_no       VARCHAR2(30),
+  change_flag   NUMBER default 0
+)
+;
+comment on table AR_DETAIL_FOR_CHANGE_TSTO_TEMP
+  is '转换老系统考勤到新系统';
+

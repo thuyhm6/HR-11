@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    Dữ liệu bổ sung cho báo cáo AutoExcel đặc biệt (IS_SPECIAL = 'Y') - chuyển từ các nhánh
+    RetrieveMasterListCtroller.runForSqlWrite của dự án Hanwha_HTSV. Kết quả trả dạng Map theo đúng alias cột của câu
+    SQL gốc vì file mẫu templates/report/<SQL_SEQ>.xlsx đọc theo tên cột (vd ${reports.STAFF_DAY}).
+    #{cpnyId}, #{lang} do LanguageParameterInterceptor tự thêm.
+-->
+<mapper namespace="com.ait.disc.autoExcel.mapper.AutoExcelSpecialMapper">
+
+    <!-- Map theo alias cột (Oracle trả tên cột chữ hoa) - template đọc trực tiếp theo tên cột. -->
+    <resultMap id="RowMap" type="java.util.LinkedHashMap" autoMapping="true"/>
+
+    <!-- Báo cáo 315 (Day_Overtime): điều kiện "NV văn phòng (EMP_OFFICE 15119) có đơn tăng ca ngày AR_DATE" -->
+    <sql id="dayOtEmpCond">
+               HRE.DEPTNO = HR.DEPTNO
+           AND HRE.EMP_OFFICE = 15119
+           AND HRE.PERSON_ID IN (SELECT ESS.PERSON_ID
+                                   FROM ESS_APPLY_OT ESS
+                                  WHERE TO_CHAR(ESS.APPLY_OT_DATE, 'DD/MM/YYYY') = #{arDate, jdbcType=VARCHAR})
+    </sql>
+
+    <!-- Ca đêm: get_ar_shiftno của ngày AR_DATE thuộc nhóm ca đêm (14015595, 90000447) -->
+    <sql id="dayOtShiftNo">
+        GET_AR_SHIFTNO(HRE.PERSON_ID, TO_CHAR(TO_DATE(#{arDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD'), HRE.CPNY_ID)
+    </sql>
+
+    <!--
+        Bản gốc: ess.tempEmp.getDateDetailPersonOtList. Tổng hợp số NV tăng ca ngày AR_DATE của nhóm phòng ban deptNos
+        (1 dòng): STAFF = cấp bậc khác 90000324/90000325, WORKER = 2 cấp bậc đó; DAY/NIGHT theo ca của ngày.
+    -->
+    <select id="selectDayOvertimeSummary" parameterType="map" resultMap="RowMap">
+        SELECT MAX(HR.ORG_NAME_LOCAL) ORG_NAME_LOCAL,
+               SUM((SELECT COUNT(1) FROM HR_EMPLOYEE HRE
+                     WHERE <include refid="dayOtEmpCond"/>
+                       AND HRE.POST_GRADE_NO NOT IN ('90000324', '90000325')
+                       AND <include refid="dayOtShiftNo"/> IN ('14015595', '90000447'))) STAFF_NIGHT,
+               SUM((SELECT COUNT(1) FROM HR_EMPLOYEE HRE
+                     WHERE <include refid="dayOtEmpCond"/>
+                       AND HRE.POST_GRADE_NO NOT IN ('90000324', '90000325')
+                       AND <include refid="dayOtShiftNo"/> NOT IN ('14015595', '90000447'))) STAFF_DAY,
+               SUM((SELECT COUNT(1) FROM HR_EMPLOYEE HRE
+                     WHERE <include refid="dayOtEmpCond"/>
+                       AND HRE.POST_GRADE_NO IN ('90000324', '90000325')
+                       AND <include refid="dayOtShiftNo"/> NOT IN ('14015595', '90000447'))) WORKER_DAY,
+               SUM((SELECT COUNT(1) FROM HR_EMPLOYEE HRE
+                     WHERE <include refid="dayOtEmpCond"/>
+                       AND HRE.POST_GRADE_NO IN ('90000324', '90000325')
+                       AND <include refid="dayOtShiftNo"/> IN ('14015595', '90000447'))) WORKER_NIGHT,
+               SUM((SELECT COUNT(1) FROM HR_EMPLOYEE HRE
+                     WHERE <include refid="dayOtEmpCond"/>)) GRAND_TOTAL
+          FROM HR_DEPARTMENT HR
+         WHERE HR.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND HR.DEPT_LEVEL NOT IN ('1', '2')
+           AND HR.DEPTNO IN
+        <foreach collection="deptNos" item="d" open="(" separator="," close=")">#{d, jdbcType=VARCHAR}</foreach>
+    </select>
+
+    <!--
+        Báo cáo 312 (SALARY) - bản gốc: pa.viewpaparam.getPayDetailList (nhánh interCpnyID = HTSV). Bảng lương chi tiết
+        theo kỳ lương PAY_SCHEDULE_NO, lọc thêm danh sách phòng ban nếu có.
+    -->
+    <select id="selectPayDetailList" parameterType="map" resultMap="RowMap">
+
+        SELECT PA.PERSON_ID,
+               PA.EMPID,
+               PA.LOCAL_NAME,
+               PA.DEPTNO,
+               GET_DEPT_NAME(PA.DEPTNO,#{lang, jdbcType=VARCHAR}) DEPT_NAME,
+               PA.POST_FAMILY_NO,
+               GET_GLOBAL_NAME(PA.POST_FAMILY_NO,#{lang, jdbcType=VARCHAR}) POST_FAMILY_NAME,
+               PA.POST_GRADE_NO,
+               GET_GLOBAL_NAME(PA.POST_GRADE_NO,#{lang, jdbcType=VARCHAR}) POST_GRADE_NAME,
+               PA.POSITION_NO,
+               GET_GLOBAL_NAME(PA.POSITION_NO,#{lang, jdbcType=VARCHAR}) POSITION_NAME,
+               PA.DEPT_ORDERNO,
+               TO_CHAR(PA.DATE_STARTED,'DD-MM-YYYY') DATE_STARTED,
+               TO_CHAR(PA.END_PROBATION_DATE, 'DD-MM-YYYY') END_PROBATION_DATE,
+               TO_CHAR(PA.DATE_LEFT,'DD-MM-YYYY') DATE_LEFT,
+               PA.PROBATION_DAYS,
+               PA.REGULAR_DAYS,
+               PA.WORK_SCHEDULE_DAYS,
+               PA.PROB_NIGHT_SHIFT_COUNT,
+               PA.NIGHT_SHIFT_COUNT,
+               PA.PROB_WORKDAYOT150_HOURS,
+               PA.WORKDAYOT150_HOURS,
+               PA.PROB_WORKDAYOT200_HOURS,
+               PA.WORKDAYOT200_HOURS,
+               PA.PROB_WORKDAYOT210_HOURS,
+               PA.WORKDAYOT210_HOURS,
+               PA.PROB_SATURDAYOT200_HOURS,
+               PA.SATURDAYOT200_HOURS,
+               PA.PROB_SATURDAYOT270_HOURS,
+               PA.SATURDAYOT270_HOURS,
+               PA.PROB_WEEKLYOT200_HOURS,
+               PA.WEEKLYOT200_HOURS,
+               PA.PROB_WEEKLYOT270_HOURS,
+               PA.WEEKLYOT270_HOURS,
+               PA.PROB_HOLIDAYOT300_HOURS,
+               PA.HOLIDAYOT300_HOURS,
+               PA.PROB_HOLIDAYOT390_HOURS,
+               PA.HOLIDAYOT390_HOURS,
+               PA.RESIGN_ANNUALLEAVE_PAY_DAYS,
+               PA.PROB_PERSONALLEAVE_DAYS,
+               PA.PERSONALLEAVE_DAYS,
+               PA.PROB_SICKLEAVE_DAYS,
+               PA.SICKLEAVE_DAYS,
+               PA.PROB_CHILD_SICKLEAVE_DAYS,
+               PA.CHILD_SICKLEAVE_DAYS,
+               PA.PROB_LONG_SICKLEAVE_DAYS,
+               PA.LONG_SICKLEAVE_DAYS,
+               PA.MATERNITYLEAVE_DAYS,
+               PA.PROB_ABSENTEEISM_DAYS,
+               PA.ABSENTEEISM_DAYS,
+               PA.PROB_LATE_ARRIVE_MINUTES,
+               PA.LATE_ARRIVE_MINUTES,
+               PA.PROB_EARLY_LEAVE_MINUTES,
+               PA.EARLY_LEAVE_MINUTES,
+               PA.UNPAIDLEAVE_DAYS,           
+               PA.BASIC_SALARY,
+               PA.POSITION_ALLOWANCE,
+               PA.POSITIONALLOW_CAL,
+               PA.TRANSPORTATION_ALLOWANCE,
+               PA.LONG_ATTENDANCE,
+               PA.FULL_ATTENDANCE_BONUS,
+               PA.NIGHTSHIFT_ALLOWANCE,
+               PA.EVALUATION_GRADE,
+               PA.EVALUATION_BONUS,
+               PA.PROB_OT_HOUR_SALARY,
+               PA.OT_HOUR_SALARY,
+               PA.PROB_WORKDAYOT150_FEE,
+               PA.WORKDAYOT150_FEE,
+               PA.PROB_WORKDAYOT200_FEE,
+               PA.WORKDAYOT200_FEE,
+               PA.PROB_WORKDAYOT210_FEE,
+               PA.WORKDAYOT210_FEE,
+               PA.WORKDAYOT_FEE_TOTAL,
+               PA.PROB_SATURDAYOT200_FEE,
+               PA.SATURDAYOT200_FEE,
+               PA.PROB_SATURDAYOT270_FEE,
+               PA.SATURDAYOT270_FEE,
+               PA.SATURDAYOT_FEE_TOTAL,
+               PA.PROB_WEEKLYOT200_FEE,
+               PA.WEEKLYOT200_FEE,
+               PA.PROB_WEEKLYOT270_FEE,
+               PA.WEEKLYOT270_FEE,
+               PA.WEEKLYOT_FEE_TOTAL,
+               PA.PROB_HOLIDAYOT300_FEE,
+               PA.HOLIDAYOT300_FEE,
+               PA.PROB_HOLIDAYOT390_FEE,
+               PA.HOLIDAYOT390_FEE,
+               PA.HOLIDAYOT_FEE_TOTAL,
+               PA.OT_FEE_TOTAL,
+               PA.ANNUALLEAVE_CLEAR_PAY,
+               PA.RESIGN_ANNUALLEAVE_PAY,
+               PA.PROB_LEAVE_DAYS_SALARY,
+               PA.LEAVE_DAYS_SALARY,
+               PA.PROB_PERSONALLEAVE_DEDUCT,
+               PA.PERSONALLEAVE_DEDUCT,
+               PA.PROB_SICKLEAVE_DEDUCT,
+               PA.SICKLEAVE_DEDUCT,
+               PA.MATERNITYLEAVE_DEDUCT,
+               PA.PROB_ABSENT_DEDUCT,
+               PA.ABSENT_DEDUCT,
+               PA.PROB_LATEEARLY_DEDUCT,           
+               PA.LATEEARLY_DEDUCT,
+               PA.ATT_DEDUCT_TOTAL,
+               PA.INCOME_BEFORE_TAX,
+               CASE WHEN PA.TAXABLE_INCOME &lt; 0 THEN 0 ELSE PA.TAXABLE_INCOME END TAXABLE_INCOME,
+               PA.PERSONAL_TAX,
+               PA.PIT_SETTLEMENT,
+               PA.SEVERANCE_ALLOWANCE,
+               PA.REAL_WAGES,
+               PA.TRADE_UNION,
+               PA.TRADE_UNION_CORP,
+               PA.INSURANCE_BASE,
+               PA.SOCIAL_INS_PERSONAL,
+               PA.MEDICAL_INS_PERSONAL,
+               PA.UNEMPLOYMENT_INS_PERSONAL,
+               PA.PERSONAL_INS_TOTAL,
+               PA.SOCIAL_INS_COMPANY,
+               PA.MEDICAL_INS_COMPANY,
+               PA.UNEMPLOYMENT_INS_COMPANY,
+               PA.COMPANY_INS_TOTAL,
+               PA.PT_TAX_RATE,
+               PA.QUICK_DEDUCTION_TAX,
+               PA.OT_SALARY_NOT_PIT,
+               PA.SOCIAL_SICK_INS_COMPANY,
+               PA.P_BASIC_SALARY_STD,
+               PA.P_PROB_BASIC_SALARY_STD,
+               PA.P_POSITION_ALLOWANCE_STD,
+               PA.P_TRANSP_ALLOW_PROB_STD,
+               PA.P_TRANSPORTATION_ALLOW_STD,
+               PA.P_LONG_ATTENDANCE_ALLOW_STD,
+               PA.P_FULL_ATTENDANCE_ALLOW_STD,
+               PA.P_OTHER_PLUS,
+               PA.P_WELFARE,
+               PA.P_BONUS,
+               PA.P_PRE_TAX_PLUS,
+               PA.P_PRE_TAX_MINUS,
+               PA.P_TAX_DEDUCT_STD,
+               PA.P_TAX_FAMILY_DEDUCT_COUNT,
+               PA.SOCIAL_INSURANCE_NO,
+               PA.P_ONLY_FOR_DEDUCT_TAX,
+               PA.P_AFTER_TAX_PLUS,
+               PA.P_AFTER_TAX_MINUS,
+               GET_GLOBAL_NAME(AC.ACCOUNT_TYPE,#{lang, jdbcType=VARCHAR}) ACCOUNT_TYPE,
+               AC.ACCOUNT_NAME,
+               AC.ACCOUNT_NO ACCOUNT_NO
+          FROM PA_SUMMARY_HTSV PA,PA_EMP_ACCOUNT AC
+         WHERE PA.PERSON_ID = AC.PERSON_ID(+)
+           AND PA.PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR}
+        <if test="deptNos != null and deptNos.size() > 0">
+           AND PA.DEPTNO IN
+            <foreach collection="deptNos" item="d" open="(" separator="," close=")">#{d, jdbcType=VARCHAR}</foreach>
+        </if>
+         ORDER BY PA.EMPID ASC
+    </select>
+
+    <!-- Báo cáo 312: tháng công của kỳ lương (MM.YYYY) - bản gốc pa.viewpaparam.getPayScheduleArDate -->
+    <select id="selectPayScheduleArMonth" parameterType="map" resultType="string">
+        SELECT TO_CHAR(SC.AR_END_DATE, 'MM.YYYY') AR_END_DATE
+          FROM PA_PAY_SCHEDULE SC
+         WHERE SC.PAY_SCHEDULE_NO = #{payScheduleNo, jdbcType=VARCHAR}
+    </select>
+</mapper>

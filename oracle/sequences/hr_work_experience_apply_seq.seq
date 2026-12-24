@@ -1,0 +1,7 @@
+﻿create sequence HR_WORK_EXPERIENCE_APPLY_SEQ
+minvalue 1
+maxvalue 99999999999999
+start with 1343
+increment by 1
+cache 20;
+

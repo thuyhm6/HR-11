@@ -1,5 +1,6 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -14,6 +15,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { AuthService } from '../auth/auth.service';
 import { I18nService } from '../i18n/i18n.service';
+import { EmpHandoffService } from '../shared/emp-handoff.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import {
   AuthDeptNode,
@@ -23,7 +25,9 @@ import {
   StartPointEmployee,
 } from './view-start-point.model';
 import { ViewStartPointService } from './view-start-point.service';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Message key dùng lại nguyên key của JSP bản gốc (viewStartPoint.jsp / viewSingleStartPoint.jsp - dự án HTSV). */
 const I18N_KEYS = [
   'hr.viewContractByInsert.title.EMPIDANDLOCALNAME', 'button.search', 'button.add', 'button.delete',
@@ -88,7 +92,7 @@ function emptyForm(personId: string): DecisionForm {
 @Component({
   selector: 'app-view-start-point',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -142,6 +146,9 @@ export class ViewStartPointComponent implements OnInit {
     return [e.localName, e.empId, e.postGradeName, e.empOfficeName].filter((v) => !!v).join(' / ');
   });
 
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly handoff = inject(EmpHandoffService);
+
   constructor(
     private readonly api: ViewStartPointService,
     private readonly auth: AuthService,
@@ -156,7 +163,11 @@ export class ViewStartPointComponent implements OnInit {
     this.loadCodeOptions();
     // Bản gốc: mở trang mặc định hiển thị quyết định của chính user đăng nhập
     const personId = this.auth.currentUser()?.personId;
-    if (personId) this.loadEmployee(personId);
+    if (personId && !this.handoff.has('/view-start-point')) this.loadEmployee(personId);
+    // Mở từ nút "Cập nhật" / "Thẻ nhân sự" của trang Tổng hợp thông tin nhân viên -> tìm sẵn nhân viên đó
+    this.handoff.receive('/view-start-point').pipe(takeUntilDestroyed(this.destroyRef)).subscribe((emp) => {
+      this.loadEmployee(emp.personId);
+    });
   }
 
   private t(key: string, fallback: string): string {
@@ -199,7 +210,7 @@ export class ViewStartPointComponent implements OnInit {
     this.empPickerVisible.set(false);
   }
 
-  private loadEmployee(personId: string): void {
+  loadEmployee(personId: string): void {
     this.api.getEmployeeInfo(personId).subscribe({
       next: (emp) => {
         this.employee.set(emp);

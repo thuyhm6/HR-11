@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -13,10 +13,13 @@ import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
+import { LEGACY_TEMPLATE_EXPORT_I18N_KEYS, LegacyTemplateExportService } from '../shared/legacy-template-export.service';
 import { ViewArCardRecordMealService } from './view-ar-card-record-meal.service';
 import { ArMacRecordEatDto, AuthDeptNode, ImportDeviceResult } from './view-ar-card-record-meal.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới đã có sẵn trong messages.properties/messages_vi_VN.properties (namespace "acrm"
  *  dùng riêng cho trang này, "acr.imp.result.*" tái sử dụng từ trang chị em ViewArCardRecordComponent vì
  *  cùng nội dung kết quả đọc dữ liệu từ máy chủ, "common"/"mep" dùng chung) - không cần bổ sung key mới. */
@@ -46,7 +49,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-ar-card-record-meal',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -92,16 +95,18 @@ export class ViewArCardRecordMealComponent implements OnInit {
   /** id -> danh sách id con trực tiếp - dùng để mở rộng lựa chọn cây phòng ban khi tra cứu (xem search()). */
   private deptChildrenMap = new Map<string, string[]>();
 
+  private readonly templateExport = inject(LegacyTemplateExportService);
+  readonly exportingTemplate = signal(false);
+
   constructor(
     private readonly api: ViewArCardRecordMealService,
     private readonly i18n: I18nService,
   ) {}
 
   ngOnInit(): void {
-    this.i18n.loadKeys(I18N_KEYS);
+    this.i18n.loadKeys([...I18N_KEYS, ...LEGACY_TEMPLATE_EXPORT_I18N_KEYS]);
     this.initDefaultDateRange();
     this.loadDeptTree();
-    this.search();
   }
 
   private initDefaultDateRange(): void {
@@ -141,11 +146,7 @@ export class ViewArCardRecordMealComponent implements OnInit {
     this.errorMessage.set(null);
     this.api
       .getPageList({
-        keyword: this.keyword.trim(),
-        deptNos: this.expandDeptSelection(this.deptNos).join(','),
-        fromDate: this.formatYmd(this.fromDate),
-        toDate: this.formatYmd(this.toDate),
-        eatDate: this.eatDate ?? '',
+        ...this.listFilter(),
         draw: this.pageIndex,
         start: (this.pageIndex - 1) * this.pageSize,
         length: this.pageSize,
@@ -173,14 +174,31 @@ export class ViewArCardRecordMealComponent implements OnInit {
 
   // ==================== Xuất excel (server-side, toàn bộ dữ liệu theo điều kiện lọc - xem docblock class) ====================
 
-  exportExcel(): void {
-    window.location.href = this.api.exportExcelUrl({
+  /** Bộ lọc hiện tại - dùng chung cho API list và nút "Xuất theo mẫu" (cùng tên field với tham số API list). */
+  private listFilter() {
+    return {
       keyword: this.keyword.trim(),
       deptNos: this.expandDeptSelection(this.deptNos).join(','),
       fromDate: this.formatYmd(this.fromDate),
       toDate: this.formatYmd(this.toDate),
       eatDate: this.eatDate ?? '',
+    };
+  }
+
+  /**
+   * Xuất Excel theo file mẫu gốc Hanwha_HTSV templates/report/58.xlsx (bản gốc: SQL_SEQMEAN=58) - toàn bộ dữ liệu
+   * theo bộ lọc hiện tại, backend chạy lại query của màn hình (ScreenListReportDataProvider).
+   */
+  exportTemplate(): void {
+    this.exportingTemplate.set(true);
+    this.templateExport.export('58', this.listFilter()).subscribe({
+      next: () => this.exportingTemplate.set(false),
+      error: () => this.exportingTemplate.set(false),
     });
+  }
+
+  exportExcel(): void {
+    window.location.href = this.api.exportExcelUrl(this.listFilter());
   }
 
   // ==================== Đọc dữ liệu suất ăn từ máy chủ ====================

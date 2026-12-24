@@ -1,0 +1,21 @@
+﻿create table ESS_ANNUAL_LEAVE_APPLY_BATCH
+(
+  apply_no            NUMBER not null,
+  person_id           VARCHAR2(30),
+  annual_leave_reason VARCHAR2(2000),
+  apply_tanshu        VARCHAR2(20),
+  create_date         DATE,
+  created_by          VARCHAR2(20),
+  updated_by          VARCHAR2(20),
+  update_date         DATE,
+  orderno             NUMBER,
+  activity            NUMBER,
+  batch_apply_no      NUMBER
+)
+;
+comment on table ESS_ANNUAL_LEAVE_APPLY_BATCH
+  is '年假调整批量';
+create index IDX_ESS_ANNUAL_BATCH on ESS_ANNUAL_LEAVE_APPLY_BATCH (PERSON_ID);
+alter table ESS_ANNUAL_LEAVE_APPLY_BATCH
+  add constraint PK_ESS_ANNUAL_BATCH primary key (APPLY_NO);
+

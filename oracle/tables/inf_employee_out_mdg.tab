@@ -1,0 +1,145 @@
+﻿create table INF_EMPLOYEE_OUT_MDG
+(
+  empid      VARCHAR2(20) not null,
+  epid       VARCHAR2(50),
+  singleid   CHAR(30),
+  name       VARCHAR2(50),
+  engname    VARCHAR2(50),
+  emptype    VARCHAR2(20),
+  deptcd     VARCHAR2(30),
+  compcd     VARCHAR2(20),
+  corpcd     CHAR(4),
+  ktl_emp    VARCHAR2(32),
+  workplc    VARCHAR2(20),
+  jobcd      VARCHAR2(20),
+  jobdutycd  VARCHAR2(20),
+  jobgrdcd   VARCHAR2(20),
+  gjobcd     VARCHAR2(20),
+  gjobdutycd VARCHAR2(20),
+  gjobgrdcd  VARCHAR2(20),
+  lvabsence  CHAR(1),
+  dispatch   CHAR(1),
+  dpstartdt  VARCHAR2(8),
+  dpenddt    VARCHAR2(8),
+  orgdeptcd  VARCHAR2(30),
+  orgcorpcd  VARCHAR2(20),
+  valfromdt  VARCHAR2(8),
+  valtodt    VARCHAR2(8),
+  sex        VARCHAR2(1),
+  bscaddr    CHAR(200),
+  dtladdr    CHAR(200),
+  dtladdr2   CHAR(200),
+  pstlcode   CHAR(10),
+  wfrequire  VARCHAR2(1),
+  hrmanage   CHAR(1),
+  singlrq    CHAR(1),
+  sojrnemp   CHAR(1),
+  zprflg     CHAR(1),
+  srcsys     CHAR(1),
+  trgsys     CHAR(10),
+  countrycd  VARCHAR2(20),
+  del_cd     VARCHAR2(1),
+  insert_uid VARCHAR2(50),
+  insert_dt  DATE,
+  update_uid VARCHAR2(50),
+  update_dt  DATE,
+  eai_yn     VARCHAR2(1),
+  eai_msg    VARCHAR2(4000),
+  jobclass   VARCHAR2(20)
+)
+;
+comment on column INF_EMPLOYEE_OUT_MDG.empid
+  is '社号';
+comment on column INF_EMPLOYEE_OUT_MDG.epid
+  is 'EPID';
+comment on column INF_EMPLOYEE_OUT_MDG.singleid
+  is 'single ID';
+comment on column INF_EMPLOYEE_OUT_MDG.name
+  is '姓名';
+comment on column INF_EMPLOYEE_OUT_MDG.engname
+  is '英文名';
+comment on column INF_EMPLOYEE_OUT_MDG.emptype
+  is '人力类型';
+comment on column INF_EMPLOYEE_OUT_MDG.deptcd
+  is '部门编号';
+comment on column INF_EMPLOYEE_OUT_MDG.compcd
+  is '公司编号';
+comment on column INF_EMPLOYEE_OUT_MDG.corpcd
+  is '法人编号';
+comment on column INF_EMPLOYEE_OUT_MDG.ktl_emp
+  is 'costcenter编号';
+comment on column INF_EMPLOYEE_OUT_MDG.workplc
+  is '工作处编号';
+comment on column INF_EMPLOYEE_OUT_MDG.jobcd
+  is '职务编号';
+comment on column INF_EMPLOYEE_OUT_MDG.jobdutycd
+  is '职责编号';
+comment on column INF_EMPLOYEE_OUT_MDG.jobgrdcd
+  is '职级编号';
+comment on column INF_EMPLOYEE_OUT_MDG.gjobcd
+  is 'global编号';
+comment on column INF_EMPLOYEE_OUT_MDG.gjobdutycd
+  is 'global职责';
+comment on column INF_EMPLOYEE_OUT_MDG.gjobgrdcd
+  is 'global职级';
+comment on column INF_EMPLOYEE_OUT_MDG.lvabsence
+  is '休职者与否';
+comment on column INF_EMPLOYEE_OUT_MDG.dispatch
+  is '派遣者与否';
+comment on column INF_EMPLOYEE_OUT_MDG.dpstartdt
+  is '驻在员派遣开始日';
+comment on column INF_EMPLOYEE_OUT_MDG.dpenddt
+  is '驻在员派遣结束日';
+comment on column INF_EMPLOYEE_OUT_MDG.orgdeptcd
+  is '派遣者意愿部门编号';
+comment on column INF_EMPLOYEE_OUT_MDG.orgcorpcd
+  is '派遣者意愿法人编号';
+comment on column INF_EMPLOYEE_OUT_MDG.valfromdt
+  is '入社日';
+comment on column INF_EMPLOYEE_OUT_MDG.valtodt
+  is '退社日';
+comment on column INF_EMPLOYEE_OUT_MDG.sex
+  is '性别';
+comment on column INF_EMPLOYEE_OUT_MDG.bscaddr
+  is '地址';
+comment on column INF_EMPLOYEE_OUT_MDG.dtladdr
+  is '详细地址1';
+comment on column INF_EMPLOYEE_OUT_MDG.dtladdr2
+  is '详细地址2';
+comment on column INF_EMPLOYEE_OUT_MDG.pstlcode
+  is '邮编';
+comment on column INF_EMPLOYEE_OUT_MDG.wfrequire
+  is '正规非正规与否';
+comment on column INF_EMPLOYEE_OUT_MDG.hrmanage
+  is '人事系统中社员存在与否';
+comment on column INF_EMPLOYEE_OUT_MDG.singlrq
+  is 'single ID必要与否';
+comment on column INF_EMPLOYEE_OUT_MDG.sojrnemp
+  is '驻在员与否';
+comment on column INF_EMPLOYEE_OUT_MDG.zprflg
+  is '无条件以 X 传送';
+comment on column INF_EMPLOYEE_OUT_MDG.srcsys
+  is '国内人事/海外人事系统与否';
+comment on column INF_EMPLOYEE_OUT_MDG.trgsys
+  is '对象系统';
+comment on column INF_EMPLOYEE_OUT_MDG.countrycd
+  is 'COUNTRYCD';
+comment on column INF_EMPLOYEE_OUT_MDG.del_cd
+  is '删除与否';
+comment on column INF_EMPLOYEE_OUT_MDG.insert_uid
+  is '输入者';
+comment on column INF_EMPLOYEE_OUT_MDG.insert_dt
+  is '输入日';
+comment on column INF_EMPLOYEE_OUT_MDG.update_uid
+  is '修改者';
+comment on column INF_EMPLOYEE_OUT_MDG.update_dt
+  is '修改日';
+comment on column INF_EMPLOYEE_OUT_MDG.eai_yn
+  is 'EAI处理与否';
+comment on column INF_EMPLOYEE_OUT_MDG.eai_msg
+  is 'EAI错误信息';
+comment on column INF_EMPLOYEE_OUT_MDG.jobclass
+  is '员工职位信息';
+alter table INF_EMPLOYEE_OUT_MDG
+  add constraint PK_INF_EMPLOYEE_OUT_MDG primary key (EMPID);
+

@@ -22,6 +22,8 @@ import { buildDeptTree } from '../manage-emp-position-info/dept-tree.util';
 import { EduTrainArchive } from './edu-train-archives.model';
 import { EduTrainArchivesService } from './edu-train-archives.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
 /** Key message.properties dùng trong trang - dùng lại key sẵn có của bản JSP gốc (trainArchives.jsp). */
 const I18N_KEYS = [
@@ -46,7 +48,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-edu-train-archives',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzCardModule, NzTableModule, NzInputModule, NzButtonModule, NzAlertModule,
+  imports: [EmpKeywordInputComponent, CommonModule, FormsModule, NzCardModule, NzTableModule, NzInputModule, NzButtonModule, NzAlertModule,
     NzDatePickerModule, NzTreeSelectModule, NzTagModule, TranslatePipe],
   templateUrl: './edu-train-archives.component.html',
   styleUrl: './edu-train-archives.component.css',
@@ -91,7 +93,6 @@ export class EduTrainArchivesComponent implements OnInit {
       next: (list) => this.deptNodes.set(buildDeptTree(list ?? []).nodes),
       error: () => this.deptNodes.set([]),
     });
-    this.search();
   }
 
   search(): void {
@@ -159,7 +160,7 @@ export class EduTrainArchivesComponent implements OnInit {
       this.i18n.t('edu.trainArchives.PEIXUNFEI.a', 'Phí đào tạo'),
       this.i18n.t('edu.trainArchives.BAOGAOSHU.a', 'Báo cáo'),
     ];
-    const data = this.filteredRows().map((r, i) => [i + 1, r.empId, r.localName ?? '', r.sexName ?? '', r.deptName ?? '',
+    const data = this.filteredRows().map((r, i) => [i + 1, empIdCell(r.empId), r.localName ?? '', r.sexName ?? '', r.deptName ?? '',
       r.postGradeName ?? '', r.dateStarted ?? '', this.courseTitle(r), r.trainContent ?? '', this.period(r), this.classHour(r),
       r.departManaCodeName ?? '', r.trainAddress ?? '', r.evaResult ?? '', r.allCost ?? '',
       (r.files ?? []).map((f) => f.fileName).join(', ')]);

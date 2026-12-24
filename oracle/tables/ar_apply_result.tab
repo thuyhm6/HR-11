@@ -1,0 +1,49 @@
+﻿create table AR_APPLY_RESULT
+(
+  apply_no     NUMBER not null,
+  person_id    VARCHAR2(30) not null,
+  apply_type   VARCHAR2(30),
+  apply_date   DATE,
+  from_time    DATE,
+  to_time      DATE,
+  apply_deduct NUMBER,
+  quantity     NUMBER(6,2),
+  unit         VARCHAR2(20),
+  create_date  DATE,
+  created_by   VARCHAR2(20),
+  update_date  DATE,
+  updated_by   VARCHAR2(20),
+  activity     NUMBER,
+  orderno      NUMBER,
+  detail_type  VARCHAR2(20),
+  deduct_yn    NUMBER
+)
+;
+comment on table AR_APPLY_RESULT
+  is '考勤申请数据记录表';
+comment on column AR_APPLY_RESULT.apply_no
+  is 'ESS申请号';
+comment on column AR_APPLY_RESULT.person_id
+  is '员工号';
+comment on column AR_APPLY_RESULT.apply_type
+  is '申请类型';
+comment on column AR_APPLY_RESULT.apply_date
+  is '申请日期';
+comment on column AR_APPLY_RESULT.from_time
+  is '开始时间';
+comment on column AR_APPLY_RESULT.to_time
+  is '结束时间';
+comment on column AR_APPLY_RESULT.apply_deduct
+  is '减除数(不使用)';
+comment on column AR_APPLY_RESULT.quantity
+  is 'CH加班分钟数';
+comment on column AR_APPLY_RESULT.unit
+  is '时间单位';
+comment on column AR_APPLY_RESULT.detail_type
+  is '申请类型分类的小项目code';
+comment on column AR_APPLY_RESULT.deduct_yn
+  is '只针对加班是否扣除吃饭时间0.5小时';
+create unique index AR_RESULT_INDEX on AR_APPLY_RESULT (PERSON_ID, APPLY_TYPE, APPLY_DATE, APPLY_NO);
+alter table AR_APPLY_RESULT
+  add constraint PK_AR_APPLY_RESULT primary key (PERSON_ID, APPLY_NO);
+

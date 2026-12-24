@@ -1,0 +1,34 @@
+﻿create table AR_SHIFTGROUP_MANAGEMENT
+(
+  ar_shiftgroup_manage_no NUMBER not null,
+  person_id               VARCHAR2(30) not null,
+  befor_shift_no          VARCHAR2(30),
+  shift_no                VARCHAR2(30),
+  start_date              DATE,
+  remark                  VARCHAR2(100),
+  create_date             DATE,
+  created_by              VARCHAR2(20),
+  created_ip              VARCHAR2(20),
+  update_date             DATE,
+  updated_by              VARCHAR2(20),
+  updated_ip              VARCHAR2(20),
+  activity                NUMBER
+)
+;
+comment on table AR_SHIFTGROUP_MANAGEMENT
+  is '班组记录管理页面';
+comment on column AR_SHIFTGROUP_MANAGEMENT.ar_shiftgroup_manage_no
+  is 'SEQ';
+comment on column AR_SHIFTGROUP_MANAGEMENT.person_id
+  is '个人ID,HR_PERSON_ID_SEQ生成';
+comment on column AR_SHIFTGROUP_MANAGEMENT.befor_shift_no
+  is '之前班组类型No(ParentCode400223)';
+comment on column AR_SHIFTGROUP_MANAGEMENT.shift_no
+  is '改变后班组类型No(ParentCode400223)';
+comment on column AR_SHIFTGROUP_MANAGEMENT.start_date
+  is '改变日期';
+comment on column AR_SHIFTGROUP_MANAGEMENT.remark
+  is '备注';
+alter table AR_SHIFTGROUP_MANAGEMENT
+  add constraint AR_SHIFTGROUP_MANAGEMENT_PK primary key (AR_SHIFTGROUP_MANAGE_NO);
+

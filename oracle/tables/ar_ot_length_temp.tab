@@ -1,0 +1,21 @@
+﻿create table AR_OT_LENGTH_TEMP
+(
+  seq         VARCHAR2(20) not null,
+  person_id   VARCHAR2(20) not null,
+  ar_date_str VARCHAR2(20) not null,
+  ot_sum      NUMBER
+)
+;
+comment on table AR_OT_LENGTH_TEMP
+  is '计算加班时长临时表';
+comment on column AR_OT_LENGTH_TEMP.seq
+  is '唯一序列';
+comment on column AR_OT_LENGTH_TEMP.person_id
+  is '工号';
+comment on column AR_OT_LENGTH_TEMP.ar_date_str
+  is '日期';
+comment on column AR_OT_LENGTH_TEMP.ot_sum
+  is '申请之前当天已申请加班';
+alter table AR_OT_LENGTH_TEMP
+  add constraint UNIQUE_SEQ unique (SEQ);
+

@@ -1,0 +1,47 @@
+﻿create table IS_ITEM_PARAM
+(
+  param_no          VARCHAR2(30) not null,
+  item_no           VARCHAR2(30),
+  cpny_id           VARCHAR2(20),
+  pa_relevance_flag NUMBER(1) default 0,
+  calcu_order       NUMBER,
+  pricision         NUMBER,
+  carry_bit         NUMBER,
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  orderno           NUMBER,
+  activity          NUMBER,
+  map_code          VARCHAR2(10),
+  to_finance_flag   VARCHAR2(2)
+)
+;
+comment on table IS_ITEM_PARAM
+  is '保险计算项目参数表';
+comment on column IS_ITEM_PARAM.param_no
+  is '参数序号';
+comment on column IS_ITEM_PARAM.item_no
+  is '奖金计算项目号';
+comment on column IS_ITEM_PARAM.cpny_id
+  is '公司ID';
+comment on column IS_ITEM_PARAM.pa_relevance_flag
+  is '是否与工资有关联';
+comment on column IS_ITEM_PARAM.calcu_order
+  is '计算顺序';
+comment on column IS_ITEM_PARAM.pricision
+  is '精度';
+comment on column IS_ITEM_PARAM.carry_bit
+  is '进位';
+comment on column IS_ITEM_PARAM.map_code
+  is '和老系统保险项目的mapping关系';
+comment on column IS_ITEM_PARAM.to_finance_flag
+  is '是否财务传递1是0否';
+alter table IS_ITEM_PARAM
+  add constraint PK_IS_ITEM_PARAM primary key (PARAM_NO);
+alter table IS_ITEM_PARAM
+  add constraint UK_IS_ITEM_PARAM unique (ITEM_NO, CPNY_ID);
+alter table IS_ITEM_PARAM
+  add constraint FK_IS_ITEM_PARAM_1 foreign key (ITEM_NO)
+  references IS_ITEM (ITEM_NO);
+

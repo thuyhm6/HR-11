@@ -23,6 +23,8 @@ import {
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { LeaveApplyDetailComponent } from '../shared/leave-apply-detail/leave-apply-detail.component';
 import { LeaveApplyDetail } from '../shared/leave-apply-detail/leave-apply-detail.model';
+import { SstApplyAttendanceComponent } from '../sst-apply-attendance/sst-apply-attendance.component';
+import { SstLeaveEditData } from '../sst-apply-attendance/sst-apply-attendance.model';
 
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
@@ -38,11 +40,14 @@ const I18N_KEYS = [
   'al.js.day', 'al.js.hour', 'al.js.selectRowAlert', 'al.js.cancelConfirm', 'al.js.cancelSuccess',
   'al.js.cancelFail', 'al.js.cancelError', 'al.js.noApprovalData', 'al.js.loadApprovalFail',
   'common.selectAll', 'common.stt', 'common.totalRows', 'common.status',
+  'common.edit', 'common.action', 'ess.applyEdit.titleLeave',
 ];
 
 /** applyNo chỉ hủy được khi AFFIRM_FLAG thuộc nhóm này (Gửi/Đang duyệt/Đã duyệt) - đúng
  *  _al_cancelableFlags của bản gốc. */
 const CANCELABLE_FLAGS = ['14014306', '14014307', '14014308'];
+/** Chỉ sửa được đơn ở trạng thái Gửi (chưa ai duyệt) - backend kiểm tra lại (countMyEditableLeaveApply). */
+const EDITABLE_FLAG = '14014306';
 
 /**
  * Bản Angular của ess/infoApplyAttendance/viewApplyAttendanceInfoList.html (Thymeleaf + jQuery) -
@@ -72,6 +77,7 @@ const CANCELABLE_FLAGS = ['14014306', '14014307', '14014308'];
     NzAlertModule,
     NzSpinModule,
     LeaveApplyDetailComponent,
+    SstApplyAttendanceComponent,
     TranslatePipe,
   ],
   templateUrl: './apply-attendance-info-list.component.html',
@@ -113,6 +119,9 @@ export class ApplyAttendanceInfoListComponent implements OnInit {
   readonly detailData = signal<LeaveApplyDetail | null>(null);
   @ViewChild(LeaveApplyDetailComponent) private ladDetail?: LeaveApplyDetailComponent;
 
+  /** Đơn đang sửa (modal "Sửa đơn xin nghỉ phép" - nhúng form SstApplyAttendanceComponent ở chế độ sửa). */
+  readonly editData = signal<SstLeaveEditData | null>(null);
+
   leaveTypeCode: string | null = null;
   affirmFlag: string | null = null;
   fromDate: Date | null = null;
@@ -132,7 +141,6 @@ export class ApplyAttendanceInfoListComponent implements OnInit {
     this.api.getCodeList('21').subscribe((list) => this.leaveTypeOptions.set(list ?? []));
     this.api.getCodeList('14014304').subscribe((list) => this.affirmFlagOptions.set(list ?? []));
     this.initDefaultDateRange();
-    this.search();
   }
 
   search(): void {
@@ -208,7 +216,11 @@ export class ApplyAttendanceInfoListComponent implements OnInit {
     this.tabs.openTab('/sst-apply-attendance', this.i18n.t('al.btn.applyLeave', 'Xin nghỉ phép'), 'route');
   }
 
+  /** Dòng đang mở popup chi tiết - dùng cho nút "Sửa" ở footer popup. */
+  private detailRow: MyLeaveApplyDisplayRow | null = null;
+
   openDetail(row: MyLeaveApplyDisplayRow): void {
+    this.detailRow = row;
     this.detailVisible.set(true);
     this.detailLoading.set(true);
     this.detailErrorMessage.set(null);
@@ -227,6 +239,44 @@ export class ApplyAttendanceInfoListComponent implements OnInit {
 
   closeDetail(): void {
     this.detailVisible.set(false);
+  }
+
+  isEditable(row: { affirmFlag?: string | null } | null | undefined): boolean {
+    return !!row && String(row.affirmFlag) === EDITABLE_FLAG;
+  }
+
+  /** Đơn đang mở trong popup chi tiết có sửa được không (nút "Sửa" ở footer popup). */
+  detailEditable(): boolean {
+    return this.isEditable(this.detailRow);
+  }
+
+  /** Mở modal sửa đơn: điền sẵn loại nghỉ, ngày giờ bắt đầu/kết thúc, lý do của đơn cũ. */
+  openEdit(row: MyLeaveApplyDisplayRow): void {
+    if (!this.isEditable(row)) return;
+    this.detailVisible.set(false);
+    this.editData.set({
+      applyNo: String(row.applyNo),
+      leaveTypeCode: row.leaveTypeCode,
+      fromDate: row.leaveFromDate,
+      fromTime: row.leaveFromTimeOnly,
+      toDate: row.leaveToDate,
+      toTime: row.leaveToTimeOnly,
+      reason: row.leaveReason,
+    });
+  }
+
+  editDetailRow(): void {
+    if (this.detailRow) this.openEdit(this.detailRow);
+  }
+
+  closeEdit(): void {
+    this.editData.set(null);
+  }
+
+  /** Xin phép lại thành công (đơn cũ đã bị thay) - đóng modal và tải lại danh sách. */
+  onEditSaved(): void {
+    this.editData.set(null);
+    this.search();
   }
 
   /** In popup chi tiết (nút In - printDialog() bản gốc). */

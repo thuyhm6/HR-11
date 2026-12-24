@@ -56,4 +56,9 @@ export class SstOtApplyInfoService {
   save(payload: Record<string, unknown>): Observable<SaveResult> {
     return this.http.post<SaveResult>('/ar/attendanceMintenance/api/overtime/save', payload, { withCredentials: true });
   }
+
+  /** Sửa đơn đã gửi: payload.applyNo = số đơn cũ - backend xóa đơn cũ và tạo đơn mới thay thế. */
+  resubmit(payload: Record<string, unknown>): Observable<SaveResult> {
+    return this.http.post<SaveResult>('/ess/infoApply/api/myOtApply/resubmit', payload, { withCredentials: true });
+  }
 }

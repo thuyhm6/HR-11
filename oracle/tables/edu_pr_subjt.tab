@@ -1,0 +1,52 @@
+﻿create table EDU_PR_SUBJT
+(
+  subsd_cd      VARCHAR2(8) not null,
+  subjt_gr_id   VARCHAR2(10) not null,
+  subjt_id      VARCHAR2(20) not null,
+  subjt_nm      VARCHAR2(100),
+  standard_c    NUMBER(5,1),
+  rgst_dtime    DATE default SYSDATE,
+  updt_dtime    DATE default SYSDATE,
+  updt_user     VARCHAR2(10),
+  use_yn        VARCHAR2(1) default 'Y',
+  subjt_desc    VARCHAR2(200),
+  subjt_prod    VARCHAR2(10),
+  edu_from_date VARCHAR2(20),
+  edu_to_date   VARCHAR2(20),
+  online_state  VARCHAR2(10)
+)
+;
+comment on table EDU_PR_SUBJT
+  is 'PROMOTER SUBJECT ';
+comment on column EDU_PR_SUBJT.subsd_cd
+  is 'SUBSIDIARY_CODE';
+comment on column EDU_PR_SUBJT.subjt_gr_id
+  is 'SUBJECT_GROUP_IDENTIFICATION';
+comment on column EDU_PR_SUBJT.subjt_id
+  is 'SUBJECT_IDENTIFICATION';
+comment on column EDU_PR_SUBJT.subjt_nm
+  is 'SUBJECT_NAME';
+comment on column EDU_PR_SUBJT.standard_c
+  is 'STANDARD CLASS';
+comment on column EDU_PR_SUBJT.rgst_dtime
+  is 'REGISTRATION_DATE_TIME';
+comment on column EDU_PR_SUBJT.updt_dtime
+  is 'UPDATE_DATE_TIME';
+comment on column EDU_PR_SUBJT.updt_user
+  is 'UPDATE_USER';
+comment on column EDU_PR_SUBJT.use_yn
+  is 'USE_YES_OR_NO';
+comment on column EDU_PR_SUBJT.subjt_desc
+  is 'SUBJT_DESCRIPTION';
+comment on column EDU_PR_SUBJT.subjt_prod
+  is 'SUBJT PRODUCT';
+comment on column EDU_PR_SUBJT.edu_from_date
+  is 'EDU_FROM_DATE';
+comment on column EDU_PR_SUBJT.edu_to_date
+  is 'EDU_TO_DATE';
+comment on column EDU_PR_SUBJT.online_state
+  is 'ON LINE OR OFF LINE OR OTHER';
+create index EDU_PR_SUBJT_IDX1 on EDU_PR_SUBJT (SUBSD_CD, SUBJT_GR_ID, SUBJT_ID, SUBJT_PROD);
+alter table EDU_PR_SUBJT
+  add constraint PK_EDU_PR_SUBJT primary key (SUBSD_CD, SUBJT_GR_ID, SUBJT_ID);
+

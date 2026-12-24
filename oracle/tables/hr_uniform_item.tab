@@ -1,0 +1,19 @@
+﻿create table HR_UNIFORM_ITEM
+(
+  item_no      NUMBER(10) not null,
+  cpny_id      VARCHAR2(20) not null,
+  item_name    VARCHAR2(200) not null,
+  has_size     CHAR(1) default 'Y',
+  has_quantity CHAR(1) default 'Y',
+  orderno      NUMBER(5) default 0,
+  remark       VARCHAR2(500),
+  activity     NUMBER(1) default 1,
+  create_date  DATE default SYSDATE,
+  created_by   VARCHAR2(50),
+  update_date  DATE default SYSDATE,
+  updated_by   VARCHAR2(50)
+)
+;
+alter table HR_UNIFORM_ITEM
+  add constraint PK_HR_UNIFORM_ITEM primary key (ITEM_NO);
+

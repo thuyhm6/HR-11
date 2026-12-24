@@ -1,0 +1,22 @@
+﻿create table PA_TEMP_SELLER_EVENT_TEMP
+(
+  start_date       DATE,
+  end_date         DATE,
+  pay_date         VARCHAR2(20),
+  event_deptno     VARCHAR2(50),
+  event_store_code VARCHAR2(50),
+  remark           VARCHAR2(200),
+  common_empid     VARCHAR2(20),
+  event_content    VARCHAR2(200),
+  upload_error_msg VARCHAR2(1000),
+  line_id          NUMBER(20),
+  result_flag      VARCHAR2(1) default 'N',
+  upload_by        VARCHAR2(10),
+  upload_date      DATE,
+  cpny_id          VARCHAR2(8),
+  product_code     VARCHAR2(20)
+)
+;
+comment on table PA_TEMP_SELLER_EVENT_TEMP
+  is '临促人员工资记录临时表';
+

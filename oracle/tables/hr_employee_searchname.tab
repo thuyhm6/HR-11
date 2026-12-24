@@ -1,0 +1,20 @@
+﻿create table HR_EMPLOYEE_SEARCHNAME
+(
+  search_name_no NUMBER not null,
+  search_name    VARCHAR2(1000),
+  orderno        NUMBER,
+  searchno       NUMBER not null,
+  name_no        VARCHAR2(30)
+)
+;
+comment on column HR_EMPLOYEE_SEARCHNAME.search_name
+  is '追加结果表头';
+comment on column HR_EMPLOYEE_SEARCHNAME.orderno
+  is '排序no';
+comment on column HR_EMPLOYEE_SEARCHNAME.searchno
+  is '外键';
+comment on column HR_EMPLOYEE_SEARCHNAME.name_no
+  is '表头对应的列名';
+alter table HR_EMPLOYEE_SEARCHNAME
+  add constraint PK_HR_EMPLOYEE_SEARCHNAMENO primary key (SEARCH_NAME_NO, SEARCHNO);
+

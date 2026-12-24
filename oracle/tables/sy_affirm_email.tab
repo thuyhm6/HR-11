@@ -1,0 +1,92 @@
+﻿create table SY_AFFIRM_EMAIL
+(
+  seq               VARCHAR2(20) not null,
+  affirm_type       VARCHAR2(20),
+  apply_no          VARCHAR2(20),
+  apply_type        VARCHAR2(20),
+  apply_person_id   VARCHAR2(20),
+  affirm_person_id  VARCHAR2(20),
+  title             VARCHAR2(200),
+  affirm_level      VARCHAR2(20),
+  affirm_flag       VARCHAR2(20),
+  affirm_url        VARCHAR2(200),
+  activity          VARCHAR2(1),
+  create_date       DATE,
+  created_ip        VARCHAR2(20),
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_ip        VARCHAR2(20),
+  updated_by        VARCHAR2(20),
+  apply_type_code   VARCHAR2(20),
+  apply_person_info VARCHAR2(200),
+  apply_affirm_flag VARCHAR2(20),
+  apply_flag        VARCHAR2(1) default 0,
+  affirm_date       DATE,
+  read_flag         VARCHAR2(1) default 0,
+  email_title       VARCHAR2(200),
+  email_content     VARCHAR2(4000),
+  send_flag         VARCHAR2(1),
+  affirm_content    VARCHAR2(2000)
+)
+;
+comment on table SY_AFFIRM_EMAIL
+  is '审批信息表';
+comment on column SY_AFFIRM_EMAIL.seq
+  is 'SEQ';
+comment on column SY_AFFIRM_EMAIL.affirm_type
+  is '审批类型';
+comment on column SY_AFFIRM_EMAIL.apply_no
+  is 'APPLY_NO';
+comment on column SY_AFFIRM_EMAIL.apply_type
+  is '详细类型';
+comment on column SY_AFFIRM_EMAIL.apply_person_id
+  is '申请人';
+comment on column SY_AFFIRM_EMAIL.affirm_person_id
+  is '裁决者';
+comment on column SY_AFFIRM_EMAIL.title
+  is '标题';
+comment on column SY_AFFIRM_EMAIL.affirm_level
+  is '审批等级';
+comment on column SY_AFFIRM_EMAIL.affirm_flag
+  is '该审批人的操作状态';
+comment on column SY_AFFIRM_EMAIL.affirm_url
+  is '审批地址';
+comment on column SY_AFFIRM_EMAIL.activity
+  is '0待审批    1审批完成    2删除    3未到审批';
+comment on column SY_AFFIRM_EMAIL.create_date
+  is '创建日期';
+comment on column SY_AFFIRM_EMAIL.created_ip
+  is '创建IP';
+comment on column SY_AFFIRM_EMAIL.created_by
+  is '创建人';
+comment on column SY_AFFIRM_EMAIL.update_date
+  is '更新日期';
+comment on column SY_AFFIRM_EMAIL.updated_ip
+  is '更新IP';
+comment on column SY_AFFIRM_EMAIL.updated_by
+  is '更新人';
+comment on column SY_AFFIRM_EMAIL.apply_type_code
+  is '加班/考勤';
+comment on column SY_AFFIRM_EMAIL.apply_person_info
+  is '申请人信息';
+comment on column SY_AFFIRM_EMAIL.apply_affirm_flag
+  is '申请数据的审批状态';
+comment on column SY_AFFIRM_EMAIL.apply_flag
+  is '0:事前  1:事后';
+comment on column SY_AFFIRM_EMAIL.affirm_date
+  is '审批时间';
+comment on column SY_AFFIRM_EMAIL.read_flag
+  is '0:未读  1:已读';
+comment on column SY_AFFIRM_EMAIL.email_title
+  is '邮件标题';
+comment on column SY_AFFIRM_EMAIL.email_content
+  is '邮件内容';
+comment on column SY_AFFIRM_EMAIL.send_flag
+  is '1,已发送成功 ，0.待发送 ，3.需要先根据模板填充数据 2.不需要发送 4.发送失败';
+comment on column SY_AFFIRM_EMAIL.affirm_content
+  is '审批备注';
+create index IDX2_SY_AFFIRM_EMAIL on SY_AFFIRM_EMAIL (AFFIRM_PERSON_ID, ACTIVITY);
+create index IDX_SY_AFFIRM_EMAIL on SY_AFFIRM_EMAIL (APPLY_NO, APPLY_TYPE);
+alter table SY_AFFIRM_EMAIL
+  add constraint PK_SY_AFFIRM_EMAIL primary key (SEQ);
+

@@ -24,6 +24,13 @@ public interface PaPayObjMapper {
 
     void updateIncludeType(PaPayObjDto dto);
 
+    /** ACTIVITY của bản ghi (null nếu chưa có) - upload dùng để phân biệt chưa có / đang hoạt động / đã xóa mềm. */
+    Integer selectActivityByKey(@Param("payScheduleNo") String payScheduleNo,
+                                @Param("empId") String empId);
+
+    /** Kích hoạt lại bản ghi đã xóa mềm (ACTIVITY=0) khi upload lại nhân viên đó. */
+    void reactivate(PaPayObjDto dto);
+
     void deleteByKey(@Param("payScheduleNo") String payScheduleNo,
                      @Param("empId") String empId);
 }

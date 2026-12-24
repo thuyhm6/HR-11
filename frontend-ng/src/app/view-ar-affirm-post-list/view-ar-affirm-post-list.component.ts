@@ -16,6 +16,7 @@ import { ArAffirmPostRow } from './view-ar-affirm-post-list.model';
 import { ViewArAffirmPostListService } from './view-ar-affirm-post-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'common.stt', 'common.action', 'common.addNew', 'common.refresh', 'common.edit', 'common.delete', 'common.save',
@@ -35,7 +36,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-ar-affirm-post-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

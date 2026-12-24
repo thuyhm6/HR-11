@@ -1,0 +1,16 @@
+﻿create table AR_MANAGEMENT_GROUP
+(
+  group_no            VARCHAR2(30) not null,
+  cpny_id             VARCHAR2(20) not null,
+  description         VARCHAR2(200),
+  dept_distinguish_no NUMBER,
+  create_date         DATE,
+  created_by          VARCHAR2(20),
+  update_date         DATE,
+  updated_by          VARCHAR2(20),
+  activity            NUMBER,
+  orderno             NUMBER,
+  hours_limit         NUMBER
+)
+;
+

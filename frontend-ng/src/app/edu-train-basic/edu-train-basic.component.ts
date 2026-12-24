@@ -142,7 +142,6 @@ export class EduTrainBasicComponent implements OnInit {
       next: (list) => this.deptNodes.set(buildDeptTree(list ?? []).nodes),
       error: () => this.deptNodes.set([]),
     });
-    this.search(this.lastSearch);
   }
 
   search(criteria: EduTrainBasicSearch): void {

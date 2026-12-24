@@ -1,0 +1,7 @@
+﻿create sequence HR_EMPLOYEE_RECRUIT_BATCH_SEQ
+minvalue 1
+maxvalue 9999999999999999999999999999
+start with 29583
+increment by 1
+cache 20;
+

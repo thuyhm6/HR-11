@@ -50,7 +50,7 @@
       <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
 
       <!-- nzWidth khai báo cho từng cột để đồng bộ độ rộng header/body khi dùng nzScroll. -->
-      <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+      <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
                 [nzTotal]="recordsFiltered()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
                 [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzShowTotal]="vrlTotalTpl"
                 (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
@@ -72,7 +72,7 @@
           <tr *ngIf="!loading() && rows().length === 0">
             <td colspan="9" class="text-center text-muted">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
           </tr>
-          <tr *ngFor="let row of rows(); let i = index">
+          <tr *ngFor="let row of qfTbl1.data; let i = index">
             <td class="text-center">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
             <td>{{ row.no }}</td>
             <td [attr.title]="row.resumeName || null">{{ row.resumeName }}</td>

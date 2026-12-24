@@ -1,0 +1,10 @@
+﻿create table ABC_TEMP
+(
+  a VARCHAR2(100),
+  b VARCHAR2(100),
+  c VARCHAR2(4000),
+  d NUMBER,
+  e NUMBER
+)
+;
+

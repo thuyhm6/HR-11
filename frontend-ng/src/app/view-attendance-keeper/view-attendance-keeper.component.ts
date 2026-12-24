@@ -19,7 +19,9 @@ import { AuthDeptNode, CodeItem, EmployeeSearchDto } from '../change-user/change
 import { ChangeUserService } from '../change-user/change-user.service';
 import { ArSupervisorDto, ArSupervisorSavePayload, DeptTreeNode } from './view-attendance-keeper.model';
 import { ViewAttendanceKeeperService } from './view-attendance-keeper.service';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tái dùng nguyên namespace arSupervisor.* (đã có
  *  sẵn đủ cho đúng trang này từ bản Thymeleaf gốc, kể cả các chuỗi từng nằm trong biến JS _i18n) cộng
  *  thêm các key empSearch.* và common.* dùng chung với modal tìm nhân viên của ChangeUserComponent
@@ -71,7 +73,7 @@ const EMPTY_FORM: ArSupervisorForm = { personId: null, empDisplay: '', orderno: 
 @Component({
   selector: 'app-view-attendance-keeper',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzCardModule,

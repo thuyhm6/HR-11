@@ -13,6 +13,7 @@ import { PaPayPeriodComponent } from '../pa-salary-check/pa-pay-period.component
 import { PaMonthDifItem, PaSalaryCheckQuery, apiError, displayDate } from '../pa-salary-check/pa-salary-check.model';
 import { PaSalaryCheckService } from '../pa-salary-check/pa-salary-check.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Cột số có thể bấm để xem danh sách NV - giá trị = SELECT_TYPE của bản gốc. */
 type ChainSelectType = 'PERSON_NUM_PRO' | 'PERSON_NUM' | 'COUNT_UP' | 'COUNT_LOW' | 'PERSON_UP' | 'PERSON_LOW';
 
@@ -33,7 +34,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-pa-month-chain',
   standalone: true,
-  imports: [CommonModule, NzCardModule, NzButtonModule, NzTableModule, NzModalModule, TranslatePipe,
+  imports: [TableQuickFilterDirective, CommonModule, NzCardModule, NzButtonModule, NzTableModule, NzModalModule, TranslatePipe,
     PaPayPeriodComponent, PaMonthDifDetailComponent],
   templateUrl: './view-pa-month-chain.component.html',
   styleUrl: './view-pa-month-chain.component.css',

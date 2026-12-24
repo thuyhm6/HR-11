@@ -1,0 +1,41 @@
+﻿create table SY_AFFIRM_RELATION_SPECIAL
+(
+  affirm_relation_no NUMBER,
+  cpny_id            VARCHAR2(20),
+  affirmor_id        VARCHAR2(30),
+  affirm_type_id     VARCHAR2(50) not null,
+  affirm_level       NUMBER not null,
+  affirm_object      VARCHAR2(30) not null,
+  affirm_flag        NUMBER,
+  appoint            VARCHAR2(20),
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_by         VARCHAR2(20),
+  orderno            NUMBER,
+  activity           NUMBER
+)
+;
+comment on table SY_AFFIRM_RELATION_SPECIAL
+  is '决裁关系表';
+comment on column SY_AFFIRM_RELATION_SPECIAL.affirm_relation_no
+  is '序号';
+comment on column SY_AFFIRM_RELATION_SPECIAL.cpny_id
+  is '公司ID';
+comment on column SY_AFFIRM_RELATION_SPECIAL.affirmor_id
+  is '决裁者工号';
+comment on column SY_AFFIRM_RELATION_SPECIAL.affirm_type_id
+  is '决裁类型';
+comment on column SY_AFFIRM_RELATION_SPECIAL.affirm_level
+  is '决裁级别';
+comment on column SY_AFFIRM_RELATION_SPECIAL.affirm_object
+  is '决裁对象';
+comment on column SY_AFFIRM_RELATION_SPECIAL.affirm_flag
+  is '决裁标示';
+alter table SY_AFFIRM_RELATION_SPECIAL
+  add constraint SY_AFFIRM_RELATION_SPECIAL_PK primary key (AFFIRM_OBJECT, AFFIRM_LEVEL, AFFIRM_TYPE_ID)
+  disable
+  novalidate;
+alter table SY_AFFIRM_RELATION_SPECIAL
+  add constraint SY_AFFIRM_SPECIAL_UNIQUE unique (AFFIRM_RELATION_NO);
+

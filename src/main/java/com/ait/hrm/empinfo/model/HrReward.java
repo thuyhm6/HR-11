@@ -28,6 +28,7 @@ public class HrReward {
      * Loại hình khen thưởng (REWARD_TYPE)
      */
     private String rewardType;
+    private String rewardTypeName; // Tên loại khen thưởng (từ get_global_name)
 
     /**
      * Ngày khen thưởng (REWARD_DATE)

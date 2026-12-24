@@ -23,6 +23,7 @@ import { RecAffirmListComponent } from '../shared/recruit/rec-affirm-list/rec-af
 import { RecEmployee, RecSearchCriteria } from './resume-search.model';
 import { ResumeSearchService } from './resume-search.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   ...REC_COMMON_I18N_KEYS,
   'hr.viewWorkInfo.title.CPNY_NAME', 'sys.affirm.title.euqal', 'sys.affirm.title.moreThanEqualTo',
@@ -39,7 +40,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-resume-search',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule, FormsModule, NzTableModule, NzCardModule, NzInputModule, NzSelectModule, NzButtonModule,
     NzDatePickerModule, NzTagModule, TranslatePipe, RecCandidateDetailComponent, RecAffirmListComponent,
   ],
@@ -90,7 +91,6 @@ export class ResumeSearchComponent implements OnInit {
     this.common.getCpnyId().subscribe((c) => this.cpnyId.set(c));
     this.common.getCodes('postType').subscribe((l) => this.postTypeOptions.set(l));
     this.common.getCodes('finalEdu').subscribe((l) => this.finalEduOptions.set(l));
-    this.search();
   }
 
   get isHae(): boolean {

@@ -1,0 +1,18 @@
+﻿create table EDU_PR_EVAL_CHANNEL_MAPPING
+(
+  subsd_cd   VARCHAR2(8) not null,
+  channel1   VARCHAR2(20),
+  channel2   VARCHAR2(8),
+  channel_nm VARCHAR2(50)
+)
+;
+comment on column EDU_PR_EVAL_CHANNEL_MAPPING.subsd_cd
+  is '法人';
+comment on column EDU_PR_EVAL_CHANNEL_MAPPING.channel1
+  is '渠道1';
+comment on column EDU_PR_EVAL_CHANNEL_MAPPING.channel2
+  is '渠道2';
+comment on column EDU_PR_EVAL_CHANNEL_MAPPING.channel_nm
+  is '渠道名称';
+create index CHANNEL_MAPPING_INDEX on EDU_PR_EVAL_CHANNEL_MAPPING (SUBSD_CD, CHANNEL1, CHANNEL2);
+

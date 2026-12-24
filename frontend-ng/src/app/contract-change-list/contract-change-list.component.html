@@ -9,9 +9,9 @@
                  [placeholder]="'hrm.viewContract.title.contractNoPlaceholder' | translate:'Nhập số hợp đồng'">
         </div>
         <div class="col-md-2">
-          <label class="form-label">{{ 'hrm.viewContract.title.empId' | translate:'Mã nhân viên' }}</label>
-          <input nz-input [(ngModel)]="empId" name="cclEmpId"
-                 [placeholder]="'hrm.viewContract.title.empIdPlaceholder' | translate:'Nhập mã nhân viên'">
+          <label class="form-label">{{ 'common.search.empIdOrName' | translate:'Mã nhân viên / Họ tên' }}</label>
+          <app-emp-keyword-input [(ngModel)]="empId" name="cclEmpId"
+                 [placeholder]="'empSearch.placeholder.keyword' | translate:'Nhập mã NV hoặc họ tên...'"></app-emp-keyword-input>
         </div>
         <div class="col-md-2">
           <label class="form-label">{{ 'hrm.viewContract.title.contractType' | translate:'Loại hợp đồng' }}</label>
@@ -84,7 +84,7 @@
     <nz-card>
       <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
 
-      <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+      <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
                 [nzTotal]="recordsFiltered()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
                 [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzShowTotal]="cclTotalTpl"
                 (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
@@ -110,7 +110,7 @@
           <tr *ngIf="!loading() && rows().length === 0">
             <td colspan="13" class="text-center text-muted">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
           </tr>
-          <tr *ngFor="let row of rows(); let i = index" class="ccl-row-clickable" (click)="openEdit(row)">
+          <tr *ngFor="let row of qfTbl1.data; let i = index" class="ccl-row-clickable" (click)="openEdit(row)">
             <td class="text-center">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
             <td>{{ row.contractNo }}</td>
             <td>{{ row.empId }}</td>

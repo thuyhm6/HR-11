@@ -1,5 +1,6 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -13,17 +14,24 @@ import { NzAutocompleteModule } from 'ng-zorro-antd/auto-complete';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
+import { EmpHandoffService } from '../shared/emp-handoff.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
-import { EmployeeOption, HrRewardDto, RewardSavePayload } from './recognition-info.model';
+import { CodeItem, EmployeeOption, HrRewardDto, RewardSavePayload } from './recognition-info.model';
 import { RecognitionInfoService } from './recognition-info.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
+import { isoToDisplay } from '../shared/iso-date.util';
+import { RowSelection } from '../shared/row-selection';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đều đã có sẵn (hrm.empinfo.reward.* dành riêng
  *  cho trang này, cộng các key chung), tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
-  'common.stt', 'common.empId', 'common.empName', 'common.deptName', 'common.action', 'common.addNew', 'common.edit',
+  'common.search.empIdOrName',
+  'common.stt', 'common.empId', 'common.empName', 'common.deptName', 'common.addNew', 'evsParam.js.selectRow',
   'common.delete', 'common.save', 'common.close', 'common.confirm', 'common.cancel', 'common.yes', 'common.no',
-  'common.saveSuccess', 'common.saveFail', 'common.deleteSuccess', 'common.deleteFail',
+  'common.placeholder.select', 'common.saveSuccess', 'common.saveFail', 'common.deleteSuccess', 'common.deleteFail',
   'common.loadFail', 'common.noData', 'common.totalRows', 'common.placeholder.enterEmpId', 'common.placeholder.enterEmpName',
   'essDept.search', 'essDept.clearFilter', 'essDept.exportExcel', 'hrm.empinfo.workexp.selectEmp',
   'hrm.empinfo.reward.addTitle', 'hrm.empinfo.reward.editTitle', 'hrm.empinfo.reward.employee',
@@ -35,13 +43,16 @@ const I18N_KEYS = [
   'hrm.empinfo.reward.confirmDelete', 'hrm.empinfo.reward.pleaseSelectEmp',
 ];
 
+/** SY_CODE cha của Loại hình khen thưởng (giống recognitionSearch.jsp bản gốc). */
+const REWARD_TYPE_PARENT_CODE = '14014334';
+
 interface RewardForm {
   rewardNo: number | null;
   personId: string;
   empId: string;
   localName: string;
   deptName: string;
-  rewardType: string;
+  rewardType: string | null;
   rewardDate: Date | null;
   rewardCnpy: string;
   reward: string;
@@ -55,7 +66,7 @@ interface RewardForm {
 }
 
 const EMPTY_FORM: RewardForm = {
-  rewardNo: null, personId: '', empId: '', localName: '', deptName: '', rewardType: '',
+  rewardNo: null, personId: '', empId: '', localName: '', deptName: '', rewardType: null,
   rewardDate: null, rewardCnpy: '', reward: '', rewardTypeCode: '', rewardPayDate: null,
   personnelCardInquiry: 'N', payAppearIsnot: 'N', lineId: '', otherType: '', remarks: '',
 };
@@ -69,7 +80,7 @@ const EMPTY_FORM: RewardForm = {
  * nz-autocomplete thay cho EmployeeSearchModal jQuery toàn cục (giống các trang empinfo khác đã
  * migrate) - mapper update() có cập nhật PERSON_ID nên form cho đổi nhân viên cả khi sửa. Không có
  * field nào được BE resolve tên qua GET_GLOBAL_NAME (xem HrRewardMapper.xml) nên giữ nguyên text input
- * như bản gốc, không đổi sang nz-select (khác các trang address/family/education). rewardDate/
+ * như bản gốc. rewardDate/
  * rewardPayDate là LocalDate nên dùng nz-date-picker (khác educationSearch: startDate/endDate ở đó là
  * String "YYYYMMDD"). Bản gốc chưa làm xuất Excel (nút "Xuất Excel" chỉ alert "đang phát triển") - nay
  * làm luôn client-side bằng xlsx (SheetJS) theo đúng quy ước xuất .xlsx của các trang khác (xem
@@ -78,7 +89,7 @@ const EMPTY_FORM: RewardForm = {
 @Component({
   selector: 'app-recognition-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -100,11 +111,17 @@ export class RecognitionInfoComponent implements OnInit {
 
   readonly rows = signal<HrRewardDto[]>([]);
   readonly loading = signal(false);
+  pageIndex = 1;
+  pageSize = 25;
   readonly errorMessage = signal<string | null>(null);
 
   searchEmpId = '';
   searchLocalName = '';
-  searchRewardType = '';
+  searchRewardType: string | null = null;
+
+  readonly rewardTypeOptions = signal<CodeItem[]>([]);
+  /** Loại hình trên form: thêm giá trị hiện tại nếu không có trong danh mục (dữ liệu cũ lưu thẳng tên). */
+  readonly formRewardTypes = signal<CodeItem[]>([]);
 
   readonly modalVisible = signal(false);
   readonly saving = signal(false);
@@ -122,7 +139,13 @@ export class RecognitionInfoComponent implements OnInit {
 
   readonly deleteVisible = signal(false);
   readonly deleting = signal(false);
-  private deleteTarget: HrRewardDto | null = null;
+  /** Các dòng đã tick - dùng cho nút Xóa. */
+  readonly selection = new RowSelection<HrRewardDto>((r) => r.rewardNo);
+  /** Dòng đang sửa (null = thêm mới). */
+  private editingRow: HrRewardDto | null = null;
+
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly handoff = inject(EmpHandoffService);
 
   constructor(
     private readonly api: RecognitionInfoService,
@@ -132,17 +155,25 @@ export class RecognitionInfoComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
+    this.api.getCodeList(REWARD_TYPE_PARENT_CODE).subscribe((list) => this.rewardTypeOptions.set(list ?? []));
+    // Mở từ nút "Cập nhật" / "Thẻ nhân sự" của trang Tổng hợp thông tin nhân viên -> tìm sẵn nhân viên đó
+    this.handoff.receive('/recognition-info').pipe(takeUntilDestroyed(this.destroyRef)).subscribe((emp) => {
+      this.searchEmpId = emp.empId;
+      this.searchLocalName = '';
+      this.searchRewardType = null;
+      this.search();
+    });
   }
 
   search(): void {
     this.loading.set(true);
     this.errorMessage.set(null);
     this.api
-      .search({ empId: this.searchEmpId, localName: this.searchLocalName, rewardType: this.searchRewardType })
+      .search({ empId: this.searchEmpId, localName: this.searchLocalName, rewardType: this.searchRewardType ?? '' })
       .subscribe({
         next: (rows) => {
           this.rows.set(rows ?? []);
+          this.selection.clear();
           this.loading.set(false);
         },
         error: () => {
@@ -154,9 +185,10 @@ export class RecognitionInfoComponent implements OnInit {
   }
 
   clearSearch(): void {
+    this.pageIndex = 1;
     this.searchEmpId = '';
     this.searchLocalName = '';
-    this.searchRewardType = '';
+    this.searchRewardType = null;
     this.search();
   }
 
@@ -164,6 +196,8 @@ export class RecognitionInfoComponent implements OnInit {
 
   openAddModal(): void {
     this.isNew.set(true);
+    this.editingRow = null;
+    this.formRewardTypes.set(this.rewardTypeOptions());
     this.form = { ...EMPTY_FORM };
     this.empKeyword = '';
     this.empOptions.set([]);
@@ -172,13 +206,20 @@ export class RecognitionInfoComponent implements OnInit {
 
   openEditModal(row: HrRewardDto): void {
     this.isNew.set(false);
+    this.editingRow = row;
+    const types = this.rewardTypeOptions();
+    this.formRewardTypes.set(
+      !row.rewardType || types.some((c) => c.codeNo === row.rewardType)
+        ? types
+        : [{ codeNo: row.rewardType, codeName: row.rewardTypeName }, ...types],
+    );
     this.form = {
       rewardNo: row.rewardNo,
       personId: row.personId,
       empId: row.empId || '',
       localName: row.localName || '',
       deptName: row.deptName || '',
-      rewardType: row.rewardType || '',
+      rewardType: row.rewardType || null,
       rewardDate: row.rewardDate ? new Date(row.rewardDate) : null,
       rewardCnpy: row.rewardCnpy || '',
       reward: row.reward || '',
@@ -199,7 +240,12 @@ export class RecognitionInfoComponent implements OnInit {
     this.modalVisible.set(false);
   }
 
-  onEmpKeywordChange(value: string): void {
+  /** nz-autocomplete trả về chính option khi chọn, trả về chuỗi khi gõ. */
+  onEmpKeywordChange(value: string | EmployeeOption): void {
+    if (typeof value !== 'string') {
+      this.onEmpSelected(value);
+      return;
+    }
     this.empKeyword = value;
     this.form.personId = '';
     if (this.empSearchTimer) clearTimeout(this.empSearchTimer);
@@ -231,9 +277,11 @@ export class RecognitionInfoComponent implements OnInit {
       return;
     }
     const payload: RewardSavePayload = {
+      // Giữ nguyên các cột không có trên form (mapper update() ghi đè toàn bộ cột)
+      ...this.editingRow,
       rewardNo: this.form.rewardNo,
       personId: this.form.personId,
-      rewardType: this.form.rewardType,
+      rewardType: this.form.rewardType ?? '',
       rewardDate: this.formatYmd(this.form.rewardDate),
       rewardCnpy: this.form.rewardCnpy,
       reward: this.form.reward,
@@ -263,8 +311,11 @@ export class RecognitionInfoComponent implements OnInit {
 
   // ==================== Xóa ====================
 
-  openDeleteConfirm(row: HrRewardDto): void {
-    this.deleteTarget = row;
+  openDeleteConfirm(): void {
+    if (!this.selection.count()) {
+      this.message.warning(this.i18n.t('evsParam.js.selectRow', 'Vui lòng chọn ít nhất một dòng để xóa.'));
+      return;
+    }
     this.deleteVisible.set(true);
   }
 
@@ -272,24 +323,18 @@ export class RecognitionInfoComponent implements OnInit {
     this.deleteVisible.set(false);
   }
 
-  get deleteTargetName(): string {
-    return this.deleteTarget ? `${this.deleteTarget.empId} - ${this.deleteTarget.localName} (${this.deleteTarget.rewardType})` : '';
-  }
-
   confirmDelete(): void {
-    if (!this.deleteTarget?.rewardNo) return;
+    const total = this.selection.count();
     this.deleting.set(true);
-    this.api.delete(this.deleteTarget.rewardNo).subscribe({
-      next: () => {
-        this.deleting.set(false);
-        this.deleteVisible.set(false);
+    this.selection.deleteAll((id) => this.api.delete(id)).subscribe((failed) => {
+      this.deleting.set(false);
+      this.deleteVisible.set(false);
+      if (failed) {
+        this.message.error(`${this.i18n.t('common.deleteFail', 'Xóa thất bại!')} (${failed}/${total})`);
+      } else {
         this.message.success(this.i18n.t('common.deleteSuccess', 'Xóa thành công!'));
-        this.search();
-      },
-      error: () => {
-        this.deleting.set(false);
-        this.message.error(this.i18n.t('common.deleteFail', 'Xóa thất bại!'));
-      },
+      }
+      this.search();
     });
   }
 
@@ -310,7 +355,7 @@ export class RecognitionInfoComponent implements OnInit {
       this.i18n.t('hrm.empinfo.reward.remarks', 'Ghi chú'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, r.rewardType, r.rewardDate, r.rewardCnpy, r.reward, r.remarks,
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, r.rewardTypeName, isoToDisplay(r.rewardDate), r.rewardCnpy, r.reward, r.remarks,
     ]);
 
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);

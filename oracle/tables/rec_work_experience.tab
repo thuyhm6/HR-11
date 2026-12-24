@@ -1,0 +1,40 @@
+﻿create table REC_WORK_EXPERIENCE
+(
+  rec_work_exper_no      NUMBER(10) not null,
+  rec_employee_no        NUMBER(10),
+  cpny_name              VARCHAR2(100),
+  start_date             DATE,
+  end_date               DATE,
+  duty                   VARCHAR2(100),
+  mian_business          VARCHAR2(100),
+  graduation_achievement VARCHAR2(50),
+  language_ability       VARCHAR2(50),
+  create_date            DATE,
+  created_by             VARCHAR2(50),
+  update_date            DATE,
+  updated_by             VARCHAR2(50),
+  activity               NUMBER(1),
+  remark                 VARCHAR2(100),
+  updated_ip             VARCHAR2(50),
+  created_ip             VARCHAR2(50)
+)
+;
+comment on table REC_WORK_EXPERIENCE
+  is '招聘 工作经验表';
+comment on column REC_WORK_EXPERIENCE.cpny_name
+  is '公司名';
+comment on column REC_WORK_EXPERIENCE.start_date
+  is '开始日期';
+comment on column REC_WORK_EXPERIENCE.end_date
+  is '结束日期';
+comment on column REC_WORK_EXPERIENCE.duty
+  is '岗位';
+comment on column REC_WORK_EXPERIENCE.mian_business
+  is '主要业务';
+comment on column REC_WORK_EXPERIENCE.graduation_achievement
+  is '毕业成绩';
+comment on column REC_WORK_EXPERIENCE.language_ability
+  is '外语能力';
+comment on column REC_WORK_EXPERIENCE.remark
+  is '备注';
+

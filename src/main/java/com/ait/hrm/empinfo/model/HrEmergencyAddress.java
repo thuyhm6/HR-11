@@ -75,6 +75,7 @@ public class HrEmergencyAddress {
      * Quốc gia (NATIONALITY)
      */
     private String nationality;
+    private String nationalityName; // Tên quốc gia (từ get_global_name)
 
     /**
      * Di động (EMER_CELLPHONE)

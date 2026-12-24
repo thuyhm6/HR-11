@@ -15,7 +15,7 @@ public class NeoHrWsImplServiceLocator extends org.apache.axis.client.Service
     }
 
     // Endpoint mặc định (Dev) — override bằng setEndpoint trong Proxy
-    private java.lang.String NeoHrWsImplPort_address = "https://epdev.cleverse.kr/soap/org/neoHrWs";
+    private java.lang.String NeoHrWsImplPort_address = "https://ep.cleverse.kr/soap/org/neoHrWs";
 
     public java.lang.String getNeoHrWsImplPortAddress() {
         return NeoHrWsImplPort_address;

@@ -1,0 +1,48 @@
+﻿create table ORG_WORK_AREA
+(
+  seq         VARCHAR2(20) not null,
+  cpny_id     VARCHAR2(20),
+  code_no     VARCHAR2(20),
+  code_name   VARCHAR2(20),
+  remark      VARCHAR2(20),
+  start_date  VARCHAR2(20),
+  end_date    VARCHAR2(20),
+  country     VARCHAR2(20),
+  address     VARCHAR2(20),
+  activity    VARCHAR2(20),
+  orderno     NUMBER,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  created_ip  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  updated_ip  VARCHAR2(20)
+)
+;
+comment on table ORG_WORK_AREA
+  is '工作地管理';
+comment on column ORG_WORK_AREA.seq
+  is 'SEQ';
+comment on column ORG_WORK_AREA.cpny_id
+  is '法人区分';
+comment on column ORG_WORK_AREA.code_no
+  is '代码';
+comment on column ORG_WORK_AREA.code_name
+  is '名称';
+comment on column ORG_WORK_AREA.remark
+  is '说明';
+comment on column ORG_WORK_AREA.start_date
+  is '生成日';
+comment on column ORG_WORK_AREA.end_date
+  is '废弃日期';
+comment on column ORG_WORK_AREA.country
+  is '国家';
+comment on column ORG_WORK_AREA.address
+  is '地址';
+comment on column ORG_WORK_AREA.activity
+  is '状态';
+comment on column ORG_WORK_AREA.orderno
+  is '排序号';
+alter table ORG_WORK_AREA
+  add constraint PK_ORG_WORK_AREA primary key (SEQ);
+

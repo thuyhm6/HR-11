@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, ViewChild, computed, effect, signal } from '@angular/core';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Title } from '@angular/platform-browser';
 import { filter } from 'rxjs';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import { NzMenuModule } from 'ng-zorro-antd/menu';
@@ -14,7 +15,6 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { ChangePasswordModalComponent } from './change-password-modal.component';
 import { ExternalTabComponent } from './external-tab.component';
 import { ForcePasswordChangeModalComponent } from './force-password-change-modal.component';
-import { IconifyPreloadService } from './iconify-preload.service';
 import { LanguageSwitcherComponent } from './language-switcher.component';
 import { LockScreenOverlayComponent } from './lock-screen-overlay.component';
 import { LockScreenService } from './lock-screen.service';
@@ -22,6 +22,7 @@ import { NotificationsDropdownComponent } from './notifications-dropdown.compone
 import { TabItem, TabService } from './tab.service';
 import { ThemeSettingsComponent } from './theme-settings.component';
 import { ThemeService } from './theme.service';
+import { ESS_APP_TITLE, HRM_APP_TITLE } from '../shared/app-title.constants';
 
 /** Các key message.properties dùng cho menu chuột phải trên tab-strip + menu user dropdown - tải trước ở ngOnInit. */
 const I18N_KEYS = [
@@ -97,9 +98,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
   private static readonly MIGRATED_ROUTES: Record<string, string> = {
     '/ess/infoApply/viewDeptOtApplyInfo': '/dept-ot-apply-info',
     '/ess/infoApply/viewOverTimeLimtShenPiList': '/ot-month-limit-list',
+    '/ar/attendanceMintenance/viewOverTimeLimit': '/over-time-limit',
     '/ess/viewDept/ManageEmpPositionInfoList': '/manage-emp-position-info',
     '/ess/viewDept/viewDeptPersonalInfoManageList': '/view-dept-personal-info',
     '/ess/viewDept/ManageCountInfoList': '/manage-count-info',
+    '/ess/viewDept/monthCountInfoList': '/month-count-info-list',
     '/evs/manage/viewEvsResultEmp': '/evs-result-emp',
     '/ess/viewDept/viewManageEvsResultEmpList': '/manage-evs-result-emp',
     '/hrm/empinfo/viewHTSVCardInfoList': '/hr-card-info',
@@ -112,6 +115,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     '/hrm/empinfo/educationSearch': '/education-info',
     '/hrm/empinfo/recognitionSearch': '/recognition-info',
     '/hrm/empinfo/punishmentSearch': '/punishment-info',
+    '/hrm/empinfo/ComplianceSearch': '/compliance-info',
     '/hrm/empinfo/viewQualification': '/manage-qualification-info',
     '/pa/salary/viewPaMonthPersonInfoEssList': '/pa-month-person-info',
     '/pa/salary/viewPaFormula': '/view-pa-formula',
@@ -126,6 +130,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     '/ess/empinfo/viewEssApplyInfo': '/apply-info',
     '/ess/empinfo/essViewGoAbroad': '/ess-view-go-abroad',
     '/ess/empinfo/essViewGoAbroads': '/ess-view-go-abroad',
+    '/ess/empinfo/essViewEmpEdu': '/ess-view-emp-edu',
     '/hrm/approve/viewEssApplyInfo': '/hrm-approve-apply-info',
     '/ess/infoApply/viewPiciOtAffirmLBatchList': '/pici-ot-affirm-batch',
     '/ar/attendanceMintenance/viewArOvertimeManagent_fast': '/ot-apply-fast',
@@ -153,6 +158,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     '/pa/workManagement/viewPaWorkFlow': '/view-pa-work-flow',
     '/pa/workManagement/viewPaArSummaryForManageList': '/view-pa-ar-summary-manage',
     '/pa/workManagement/viewPaPayObj': '/view-pa-pay-obj',
+    '/pa/workManagement/viewPaWorkerSalaryTable': '/view-pa-worker-salary-table',
     '/pa/workManagement/viewPaEmpAccount': '/view-pa-emp-account',
     '/pa/workManagement/payStub': '/view-pa-pay-stub',
     '/pa/workManagement/detailmonthCountInfoLeft': '/detail-month-count-info',
@@ -245,6 +251,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
     '/hrm/recruit/interviewScheduleConfirm': '/interview-schedule-confirm',
     '/hrm/recruit/interviewProcess': '/interview-process',
     '/hrm/recruit/recHrConfirm': '/rec-hr-confirm',
+    '/hrm/empinfo/employeeSearch': '/employee-search',
+    '/hrm/approve/ManageCountInfoList': '/hrm-manage-count-info-list',
     '/hrm/empinfo/experienceSearch': '/experience-search',
     '/hrm/empinfo/retireSearch': '/retire-search',
     '/hrm/empinfo/bidSearch': '/bid-search',
@@ -252,6 +260,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     '/hrm/empinfo/photoImport': '/photo-import',
     '/ess/arConfirm/viewAttendanceExConfirm': '/attendance-ex-confirm',
     '/ess/arConfirm/viewLeaveConfirmList': '/leave-confirm',
+    '/ess/arConfirm/viewSickLeaveProofConfirmList': '/sick-leave-proof-confirm',
     '/org/orgManage/viewResumeList': '/view-resume-list',
     '/org/orgManage/viewResumeProcess': '/view-resume-process',
     '/org/orgManage/viewComposeOrg': '/view-compose-org',
@@ -261,9 +270,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
     '/org/orgManage/viewCurrentOrgInfo': '/view-current-org-info',
     '/org/orgManage/viewOrgInfo': '/view-org-info',
     '/org/orgManage/viewHistoryOrgInfo': '/view-history-org-info',
+    '/org/orgManage/viewCommonOrgTreeInfo': '/view-common-org-tree-info',
+    '/org/orgManage/viewCommonOrgTreeInfo?targetRel=viewChangeInfoList': '/view-common-org-tree-info',
+    '/org/orgManage/viewCommonOrgTreeInfo?targetRel=viewOrgChangePanel': '/view-common-org-tree-history',
+    '/org/orgManage/viewCommonOrgTreeInfo?targetRel=viewBusinessManagerInfo': '/view-common-org-tree-business',
+    '/org/orgManage/viewCostCenterManagerInfo': '/view-cost-center-manager-info',
     '/sys/menu/viewMenuList': '/view-menu-list',
     '/sys/menu/viewMenuParamList': '/view-menu-param-list',
     '/sys/appConfig/viewAppConfig': '/view-app-config',
+    '/sys/essParam/viewEssCheckParamList': '/view-ess-check-param-list',
     '/sys/basicMaintenance/viewCodeManage': '/view-code-manage',
     '/sys/basicMaintenance/viewCodePamers': '/view-code-param-list',
     '/sys/basicMaintenance/viewCompany': '/view-company',
@@ -309,7 +324,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     private readonly theme: ThemeService,
     private readonly message: NzMessageService,
     private readonly router: Router,
-    private readonly iconifyPreload: IconifyPreloadService
+    private readonly title: Title
   ) {
     // Đồng bộ menu ngữ cảnh trên topbar mỗi khi tab active đổi menuNo - không chỉ lúc vừa bấm menu
     // (openMenuTab) mà cả khi người dùng chuyển qua lại giữa các tab đã mở sẵn ở tab-strip, đúng hành
@@ -330,6 +345,16 @@ export class AppShellComponent implements OnInit, OnDestroy {
     // nguyên query string khi trả về route Angular vì có trang (vd viewRegPersonalTarget) đọc tham số
     // evsType từ URL để lọc dữ liệu bắt buộc - mất tham số này trang sẽ không tải được dữ liệu gì.
     const [path, query] = menuUrl.split('?');
+    // viewCommonOrgTreeInfo: 1 URL gốc mở nhiều màn hình theo targetRel, mỗi màn hình là 1 route riêng;
+    // targetRel chưa migrate thì coi như menu chưa migrate, không mở nhầm sang màn hình khác.
+    const params = new URLSearchParams(query);
+    const targetRel = params.get('targetRel');
+    if (targetRel) {
+      const targetRoute = AppShellComponent.MIGRATED_ROUTES[`${path}?targetRel=${targetRel}`];
+      if (!targetRoute) return null;
+      params.delete('targetRel');
+      return params.size ? `${targetRoute}?${params}` : targetRoute;
+    }
     const route = AppShellComponent.MIGRATED_ROUTES[path];
     if (!route) return null;
     return query ? `${route}?${query}` : route;
@@ -506,18 +531,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
     if (sysType === this.currentMenuSysType) return;
     this.currentMenuSysType = sysType;
     this.menuSysType.set(sysType);
+    // Title tab trình duyệt theo chế độ: ESS (mặc định sau đăng nhập) / HR Management System (tab riêng).
+    this.title.setTitle(sysType === '0' ? HRM_APP_TITLE : ESS_APP_TITLE);
     // Tab Trang chủ đi theo chế độ: đóng hết tab ở HR Management System phải quay về /hrm-dashboard
     // (giữ menu SYS_TYPE=0), không phải /dashboard (route sysType '1' -> sẽ kéo sidebar về menu ESS).
     this.tabs.setHomePath(sysType === '0' ? '/hrm-dashboard' : '/dashboard');
     const menu = await this.auth.getMenu(sysType);
-    // Nạp sẵn SVG icon menu (MENU_IMG trong DB) chưa có trong assets/js/iconify-icons.js qua API nội bộ
-    // trước khi render -> sidebar hiện đủ icon khi server không có Internet.
-    await this.iconifyPreload.preload(this.collectMenuIcons(menu));
+    // Sidebar không dùng MENU_IMG trong DB nữa - chỉ dùng icon cố định đã gói sẵn (iconify-icons.js),
+    // nên không cần nạp trước SVG icon menu qua API.
     this.menu.set(menu);
-  }
-
-  private collectMenuIcons(items: MenuItem[] | null): string[] {
-    return (items ?? []).flatMap(item => [item.menuImg ?? '', ...this.collectMenuIcons(item.children)]);
   }
 
   ngOnDestroy(): void {

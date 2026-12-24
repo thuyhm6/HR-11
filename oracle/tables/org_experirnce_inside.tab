@@ -1,0 +1,98 @@
+﻿create table ORG_EXPERIRNCE_INSIDE
+(
+  seq             VARCHAR2(20) not null,
+  resume_no       VARCHAR2(20),
+  cpny_id         VARCHAR2(20),
+  person_id       VARCHAR2(20),
+  empid           VARCHAR2(20),
+  local_name      VARCHAR2(30),
+  deptno          VARCHAR2(20),
+  deptname        VARCHAR2(100),
+  experience_type VARCHAR2(20),
+  cost_center     VARCHAR2(20),
+  business_id     VARCHAR2(20),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  updated_ip      VARCHAR2(20),
+  post_grade_no   VARCHAR2(20),
+  post_grade_name VARCHAR2(50),
+  emp_office      VARCHAR2(20),
+  start_date      VARCHAR2(20),
+  activity        VARCHAR2(1) default '1',
+  work_area       VARCHAR2(20),
+  remark          VARCHAR2(1000),
+  trans_reason    VARCHAR2(1000),
+  is_confirm      VARCHAR2(1) default '1',
+  old_deptno      VARCHAR2(20),
+  old_deptname    VARCHAR2(200),
+  old_cost_center VARCHAR2(20),
+  old_word_area   VARCHAR2(20),
+  duty_no         VARCHAR2(500),
+  old_duty_no     VARCHAR2(500),
+  exp_no          VARCHAR2(20)
+)
+;
+comment on table ORG_EXPERIRNCE_INSIDE
+  is '组织概要改编 生产的人员发令信息表';
+comment on column ORG_EXPERIRNCE_INSIDE.seq
+  is 'SEQ';
+comment on column ORG_EXPERIRNCE_INSIDE.resume_no
+  is '发令改编NO';
+comment on column ORG_EXPERIRNCE_INSIDE.cpny_id
+  is '法人区分';
+comment on column ORG_EXPERIRNCE_INSIDE.person_id
+  is '员工系统唯一标示';
+comment on column ORG_EXPERIRNCE_INSIDE.empid
+  is '工号';
+comment on column ORG_EXPERIRNCE_INSIDE.local_name
+  is '姓名';
+comment on column ORG_EXPERIRNCE_INSIDE.deptno
+  is '部门号';
+comment on column ORG_EXPERIRNCE_INSIDE.deptname
+  is '部门名称';
+comment on column ORG_EXPERIRNCE_INSIDE.experience_type
+  is '发令类型';
+comment on column ORG_EXPERIRNCE_INSIDE.cost_center
+  is '成本中心';
+comment on column ORG_EXPERIRNCE_INSIDE.business_id
+  is '主要业务';
+comment on column ORG_EXPERIRNCE_INSIDE.update_date
+  is '变更时间';
+comment on column ORG_EXPERIRNCE_INSIDE.updated_by
+  is '变更者';
+comment on column ORG_EXPERIRNCE_INSIDE.updated_ip
+  is '变更IP';
+comment on column ORG_EXPERIRNCE_INSIDE.post_grade_no
+  is '等级NO';
+comment on column ORG_EXPERIRNCE_INSIDE.post_grade_name
+  is '等级名称';
+comment on column ORG_EXPERIRNCE_INSIDE.emp_office
+  is '任职状态';
+comment on column ORG_EXPERIRNCE_INSIDE.start_date
+  is '发令日期';
+comment on column ORG_EXPERIRNCE_INSIDE.activity
+  is '状态1：有效  0：已删除';
+comment on column ORG_EXPERIRNCE_INSIDE.work_area
+  is '工作地代码';
+comment on column ORG_EXPERIRNCE_INSIDE.remark
+  is '发令原因(用)';
+comment on column ORG_EXPERIRNCE_INSIDE.trans_reason
+  is '发令原因';
+comment on column ORG_EXPERIRNCE_INSIDE.old_deptno
+  is '变更前部门';
+comment on column ORG_EXPERIRNCE_INSIDE.old_deptname
+  is '变更前部门';
+comment on column ORG_EXPERIRNCE_INSIDE.old_cost_center
+  is '变更前成本中心';
+comment on column ORG_EXPERIRNCE_INSIDE.old_word_area
+  is '变更前工作地';
+comment on column ORG_EXPERIRNCE_INSIDE.duty_no
+  is '职(岗)位NO';
+comment on column ORG_EXPERIRNCE_INSIDE.old_duty_no
+  is '变更前职(岗)位NO';
+comment on column ORG_EXPERIRNCE_INSIDE.exp_no
+  is 'HR_EXPERIENCE_INSIDE表seq';
+create index INDEX_ORG_EXPERIRNCE_INSIDE on ORG_EXPERIRNCE_INSIDE (RESUME_NO, CPNY_ID);
+alter table ORG_EXPERIRNCE_INSIDE
+  add constraint PK_ORG_EXPERIRNCE_INSIDE primary key (SEQ);
+

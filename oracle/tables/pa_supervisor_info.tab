@@ -1,0 +1,18 @@
+﻿create table PA_SUPERVISOR_INFO
+(
+  pa_supervisor_no NUMBER,
+  person_id        VARCHAR2(30) not null,
+  deptno           VARCHAR2(50) not null,
+  create_date      DATE,
+  created_by       VARCHAR2(20),
+  update_date      DATE,
+  updated_by       VARCHAR2(20),
+  orderno          NUMBER(10),
+  activity         NUMBER(1)
+)
+;
+comment on table PA_SUPERVISOR_INFO
+  is '考勤员信息';
+alter table PA_SUPERVISOR_INFO
+  add constraint PK_PA_SUPERVISOR_INFO primary key (PERSON_ID, DEPTNO);
+

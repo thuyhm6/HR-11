@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION PA_BUILD_PARAM_UPDATE_F(IN_TABLE_NAME         VARCHAR2, -- Bảng tạm tính lương T_PA_xxx
+﻿CREATE OR REPLACE FUNCTION PA_BUILD_PARAM_UPDATE_F(IN_TABLE_NAME         VARCHAR2, -- Bảng tạm tính lương T_PA_xxx
                                                    IN_CPNY_ID            VARCHAR2,
                                                    IN_SALARY_DISTIN_NO   VARCHAR2,
                                                    IN_PARAM_NO           VARCHAR2,
@@ -89,3 +89,4 @@ BEGIN
          '), ''' || IN_DEFAULT_VAL || ''')';
 END;
 /
+

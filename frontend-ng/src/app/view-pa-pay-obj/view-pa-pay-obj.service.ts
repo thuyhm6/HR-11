@@ -8,6 +8,8 @@ import {
   PaPayObjAddPayload,
   PaPayObjDeleteKey,
   PaPayObjDto,
+  PaPayObjImportPayload,
+  PaPayObjImportResult,
   PaPayObjSearchParams,
   PaPayObjUpdatePayload,
   PaPayScheduleOption,
@@ -38,6 +40,10 @@ export class ViewPaPayObjService {
 
   saveList(items: PaPayObjUpdatePayload[]): Observable<{ success: boolean; message: string }> {
     return this.http.post<{ success: boolean; message: string }>(`${API_BASE}/saveList`, items, { withCredentials: true });
+  }
+
+  importEmployees(payload: PaPayObjImportPayload): Observable<PaPayObjImportResult> {
+    return this.http.post<PaPayObjImportResult>(`${API_BASE}/import`, payload, { withCredentials: true });
   }
 
   deleteList(keys: PaPayObjDeleteKey[]): Observable<{ success: boolean; message: string }> {

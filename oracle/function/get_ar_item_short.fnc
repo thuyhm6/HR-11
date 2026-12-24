@@ -1,0 +1,37 @@
+﻿create or replace function GET_AR_ITEM_SHORT(IN_ITEM_NO VARCHAR)
+       return VARCHAR2 is
+
+VAR_ITEM_NAME VARCHAR(255);
+
+begin
+  IF IN_ITEM_NO = '141443'  THEN 
+    VAR_ITEM_NAME := '旷';
+  ELSIF  IN_ITEM_NO = '141464'  THEN 
+    VAR_ITEM_NAME := '病';
+  ELSIF  IN_ITEM_NO = '141462' OR  IN_ITEM_NO = '14013787' THEN 
+    VAR_ITEM_NAME := '哺' ;
+  ELSIF  IN_ITEM_NO = '141461'  THEN 
+    VAR_ITEM_NAME := '产假';
+  ELSIF  IN_ITEM_NO = '141460'  THEN 
+    VAR_ITEM_NAME := '产检';
+  ELSIF  IN_ITEM_NO = '141456'  THEN 
+    VAR_ITEM_NAME := '年';
+  ELSIF  IN_ITEM_NO = '141458'  THEN 
+    VAR_ITEM_NAME := '婚'  ;
+  ELSIF  IN_ITEM_NO = '141459'  THEN 
+    VAR_ITEM_NAME := '丧'  ;
+  ELSIF  IN_ITEM_NO = '141454'  THEN 
+    VAR_ITEM_NAME := '事' ;
+  ELSIF  IN_ITEM_NO = '141440'  THEN 
+    VAR_ITEM_NAME := '休' ;
+  ELSIF  IN_ITEM_NO = '141465'  THEN 
+    VAR_ITEM_NAME := '工伤' ;
+  ELSIF  IN_ITEM_NO = '141439'  THEN 
+    VAR_ITEM_NAME := '' ;
+  ELSE
+     VAR_ITEM_NAME := SUBSTR(get_global_name(IN_ITEM_NO,'zh'),0,2) ;
+  END IF;    
+  return(VAR_ITEM_NAME);
+end GET_AR_ITEM_SHORT;
+/
+

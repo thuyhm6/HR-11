@@ -1,0 +1,101 @@
+﻿create table HR_DEPARTMENT
+(
+  deptid                    VARCHAR2(50),
+  cpny_id                   VARCHAR2(20) not null,
+  date_created              DATE,
+  date_ended                DATE,
+  dept_level                NUMBER,
+  manager_emp_id            VARCHAR2(30),
+  deptno                    VARCHAR2(50) not null,
+  parent_dept_no            VARCHAR2(50),
+  work_area                 VARCHAR2(30),
+  dept_type                 VARCHAR2(30),
+  org_name_eng              VARCHAR2(240),
+  org_name_local            VARCHAR2(150),
+  org_level                 NUMBER,
+  cost_center               VARCHAR2(200),
+  use_yn                    VARCHAR2(1),
+  create_date               DATE,
+  created_by                VARCHAR2(20),
+  update_date               DATE,
+  updated_by                VARCHAR2(20),
+  orderno                   NUMBER(10),
+  activity                  NUMBER(1),
+  is_dept                   CHAR(1),
+  is_part_time              CHAR(1),
+  product_type              VARCHAR2(20),
+  created_ip                VARCHAR2(20),
+  updated_ip                VARCHAR2(20),
+  resume_no                 VARCHAR2(20),
+  remark                    VARCHAR2(500),
+  fee_standard              VARCHAR2(20),
+  dept_distinguish_standard VARCHAR2(20),
+  prep_manager_emp_id       VARCHAR2(30),
+  order_no                  NUMBER(10),
+  org_name_ko               VARCHAR2(240),
+  org_name_vi               VARCHAR2(240)
+)
+;
+comment on table HR_DEPARTMENT
+  is '部门表';
+comment on column HR_DEPARTMENT.deptid
+  is '部门ID(seq by cpny_Id)';
+comment on column HR_DEPARTMENT.cpny_id
+  is '法人（HQ Corporation）';
+comment on column HR_DEPARTMENT.date_created
+  is '开始时间';
+comment on column HR_DEPARTMENT.date_ended
+  is '结束时间';
+comment on column HR_DEPARTMENT.dept_level
+  is '部门级别(部门树)';
+comment on column HR_DEPARTMENT.manager_emp_id
+  is '部门领导工号';
+comment on column HR_DEPARTMENT.deptno
+  is '部门序号';
+comment on column HR_DEPARTMENT.parent_dept_no
+  is '父级部门NO  部门树和系统真实字段';
+comment on column HR_DEPARTMENT.work_area
+  is '工作地';
+comment on column HR_DEPARTMENT.dept_type
+  is '组织类型';
+comment on column HR_DEPARTMENT.org_name_eng
+  is '部门英文名';
+comment on column HR_DEPARTMENT.org_name_local
+  is '部门名';
+comment on column HR_DEPARTMENT.org_level
+  is '部门水平（非部门树）';
+comment on column HR_DEPARTMENT.cost_center
+  is '成本中心';
+comment on column HR_DEPARTMENT.use_yn
+  is '是否使用的标志';
+comment on column HR_DEPARTMENT.orderno
+  is '同等级排序号';
+comment on column HR_DEPARTMENT.is_dept
+  is '部门与否';
+comment on column HR_DEPARTMENT.is_part_time
+  is '是否兼职';
+comment on column HR_DEPARTMENT.product_type
+  is '产品类型';
+comment on column HR_DEPARTMENT.resume_no
+  is '当前版本';
+comment on column HR_DEPARTMENT.remark
+  is '备注';
+comment on column HR_DEPARTMENT.fee_standard
+  is '费用标准';
+comment on column HR_DEPARTMENT.dept_distinguish_standard
+  is '部门区分标准';
+comment on column HR_DEPARTMENT.prep_manager_emp_id
+  is '部门预备领导工号';
+comment on column HR_DEPARTMENT.order_no
+  is '系统部门排序号';
+comment on column HR_DEPARTMENT.org_name_ko
+  is '部门韩文名称';
+comment on column HR_DEPARTMENT.org_name_vi
+  is '部门越南语名称';
+create index INX_HR_DEPARTMENT2 on HR_DEPARTMENT (PARENT_DEPT_NO, DEPTNO, CPNY_ID);
+create index INX_HR_DEPARTMENT3 on HR_DEPARTMENT (CPNY_ID, MANAGER_EMP_ID);
+create index INX_HR_DEPARTMENT4 on HR_DEPARTMENT (CPNY_ID, DEPT_TYPE);
+create index INX_HR_DEPARTMENT5 on HR_DEPARTMENT (DEPTID);
+alter table HR_DEPARTMENT
+  add constraint PK_HR_DEPARTMENT primary key (DEPTNO, CPNY_ID);
+

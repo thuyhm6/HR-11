@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * Backend cho giao diện Angular /emp-working-timefo-list (URL menu cũ /ar/countAttendance/empWorkingTimefoList)
- * - Theo dõi tình trạng quẹt thẻ: nhân viên có dữ liệu OUT ở AR_MAC_RECORDS_HTSV liên tiếp từ 13 ngày trở lên
+ * - Theo dõi tình trạng quẹt thẻ: nhân viên có dữ liệu OUT ở AR_MAC_RECORDS_HTSV liên tiếp từ N ngày trở lên (N do người dùng nhập)
  * và có dữ liệu ở AR_DETAIL_HTSV trong chuỗi ngày đó.
  */
 @Controller

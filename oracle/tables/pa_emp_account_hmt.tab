@@ -1,0 +1,23 @@
+﻿create table PA_EMP_ACCOUNT_HMT
+(
+  pa_emp_account_no NUMBER,
+  person_id         VARCHAR2(30) not null,
+  account_type      NUMBER,
+  account_address   VARCHAR2(100),
+  account_no        VARCHAR2(2000),
+  account_name      VARCHAR2(50),
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  created_ip        VARCHAR2(70),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  updated_ip        VARCHAR2(20),
+  activity          NUMBER,
+  security_no       VARCHAR2(50),
+  fund_no           VARCHAR2(50),
+  security_pay_date VARCHAR2(50),
+  fund_pay_date     VARCHAR2(50),
+  tax_no            VARCHAR2(50)
+)
+;
+

@@ -11,7 +11,7 @@ public class EmpWorkingTimefoSearchDto {
     /** Khoảng ngày công cần quét (YYYY-MM-DD). */
     private String fromDate;
     private String toDate;
-    /** Số ngày OUT liên tiếp tối thiểu - không nhỏ hơn EmpWorkingTimefoListServiceImpl.MIN_CONSECUTIVE_DAYS. */
+    /** Số ngày OUT liên tiếp tối thiểu - người dùng nhập (>= 1); trống thì dùng EmpWorkingTimefoListServiceImpl.DEFAULT_MIN_DAYS. */
     private Integer minDays;
 
     private int draw;

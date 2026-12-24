@@ -1,0 +1,82 @@
+﻿create table EVS_SCORE
+(
+  seq             VARCHAR2(20) not null,
+  resume_seq      VARCHAR2(20),
+  score_type      VARCHAR2(20),
+  no              VARCHAR2(20),
+  name            VARCHAR2(100),
+  deptno          VARCHAR2(20),
+  deptname        VARCHAR2(60),
+  post_grade_no   VARCHAR2(20),
+  post_grade_name VARCHAR2(60),
+  a               NUMBER default 0,
+  b               NUMBER default 0,
+  c               NUMBER default 0,
+  d               NUMBER default 0,
+  e               NUMBER default 0,
+  n               NUMBER default 0,
+  o               NUMBER default 0,
+  sum             NUMBER default 0,
+  activity        VARCHAR2(1),
+  create_date     DATE,
+  created_ip      VARCHAR2(20),
+  created_by      VARCHAR2(20),
+  update_date     DATE,
+  updated_ip      VARCHAR2(20),
+  updated_by      VARCHAR2(20)
+)
+;
+comment on table EVS_SCORE
+  is '评价分配率';
+comment on column EVS_SCORE.seq
+  is 'SEQ';
+comment on column EVS_SCORE.resume_seq
+  is '考核概要seq';
+comment on column EVS_SCORE.score_type
+  is 'CPNY,CPNY_EMP,GROUP,GROUP_EMP,EMP';
+comment on column EVS_SCORE.no
+  is '日程NO';
+comment on column EVS_SCORE.name
+  is '日程名称';
+comment on column EVS_SCORE.deptno
+  is '类型为个人日程时  部门号';
+comment on column EVS_SCORE.deptname
+  is '类型为个人日程时  部门名称';
+comment on column EVS_SCORE.post_grade_no
+  is '类型为个人日程时  职级NO';
+comment on column EVS_SCORE.post_grade_name
+  is '类型为个人日程时  职级名称';
+comment on column EVS_SCORE.a
+  is 'A';
+comment on column EVS_SCORE.b
+  is 'B';
+comment on column EVS_SCORE.c
+  is 'C';
+comment on column EVS_SCORE.d
+  is 'D';
+comment on column EVS_SCORE.e
+  is 'E';
+comment on column EVS_SCORE.n
+  is 'N';
+comment on column EVS_SCORE.o
+  is 'O';
+comment on column EVS_SCORE.sum
+  is 'SUM';
+comment on column EVS_SCORE.activity
+  is '状态';
+comment on column EVS_SCORE.create_date
+  is '创建日期';
+comment on column EVS_SCORE.created_ip
+  is '创建IP';
+comment on column EVS_SCORE.created_by
+  is '创建人';
+comment on column EVS_SCORE.update_date
+  is '更新日期';
+comment on column EVS_SCORE.updated_ip
+  is '更新IP';
+comment on column EVS_SCORE.updated_by
+  is '更新人';
+create index IDX_EVS_SCORE on EVS_SCORE (RESUME_SEQ, SCORE_TYPE);
+alter table EVS_SCORE
+  add constraint PK_EVS_SCORE primary key (SEQ);
+

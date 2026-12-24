@@ -168,6 +168,10 @@
   padding: 0 1rem;
   background: #fff;
   overflow-x: auto;
+  /* overflow-x: auto khiến overflow-y tự thành auto; nav-link của Bootstrap có margin-bottom: -1px
+     (đè lên border nav-tabs) -> tràn 1px theo chiều dọc và hiện thanh cuộn dọc khi có tab active
+     (vd mở tab từ dropdown thông báo). Chặn cuộn dọc, chỉ giữ cuộn ngang khi nhiều tab. */
+  overflow-y: hidden;
   flex-wrap: nowrap;
   position: sticky;
   top: 0;

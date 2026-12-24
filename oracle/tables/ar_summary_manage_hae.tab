@@ -1,0 +1,20 @@
+﻿create table AR_SUMMARY_MANAGE_HAE
+(
+  ar_summary_manage_no NUMBER not null,
+  pay_schedule_no      VARCHAR2(10) not null,
+  person_id            VARCHAR2(20) not null,
+  item_no              VARCHAR2(30) not null,
+  item_id              VARCHAR2(50),
+  item_name            VARCHAR2(50),
+  cal_value            NUMBER,
+  final_value          NUMBER,
+  remark               VARCHAR2(100),
+  create_date          DATE,
+  created_by           VARCHAR2(20),
+  created_ip           VARCHAR2(50),
+  update_date          DATE,
+  updated_by           VARCHAR2(20),
+  updated_ip           VARCHAR2(20)
+)
+;
+

@@ -173,9 +173,10 @@ BEGIN
   WHERE PPS.PAY_SCHEDULE_NO = IN_PAY_SCHEDULE_NO
   AND PPS.ACTIVITY = 1;
 
-  /* Kỳ hiệu lực tham số lương: kỳ HR của lương thường trong tháng PAY_DATE (xem PA_MONTH_CAL_P) */
-  VAR_PARAM_START_DATE := TO_CHAR(PA_GET_PERIOD_DATE_F(TO_CHAR(TO_DATE(VAR_PAY_DATE,'YYYY-MM-DD'),'MMYYYY'), IN_CPNY_ID, 'S'), 'YYYY/MM/DD');
-  VAR_PARAM_END_DATE   := TO_CHAR(PA_GET_PERIOD_DATE_F(TO_CHAR(TO_DATE(VAR_PAY_DATE,'YYYY-MM-DD'),'MMYYYY'), IN_CPNY_ID, 'E'), 'YYYY/MM/DD');
+  /* Kỳ hiệu lực tham số lương = kỳ công của kế hoạch trả lương (AR_START_DATE..AR_END_DATE)
+     [2026/12/04] Thay PA_GET_PERIOD_DATE_F (kỳ HR) - thống nhất với màn hình nhập liệu / phiếu lương */
+  VAR_PARAM_START_DATE := VAR_DATE_START;
+  VAR_PARAM_END_DATE   := VAR_DATE_END;
 
   /* Kiểm tra dữ liệu tham số chia theo ngày bị chồng lấn (chỉ nhân viên đang tính) */
   V_CHECK_MSG := PA_CHECK_PARAM_OVERLAP_F(IN_PAY_SCHEDULE_NO, IN_CPNY_ID, IN_PERSON_ID,
@@ -811,3 +812,4 @@ BEGIN
 
 END;
 /
+

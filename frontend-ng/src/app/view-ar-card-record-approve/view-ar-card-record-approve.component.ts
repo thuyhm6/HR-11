@@ -21,7 +21,9 @@ import { ViewArCardRecordService } from '../view-ar-card-record/view-ar-card-rec
 import { ArCardRecordDto, AuthDeptNode, INSERT_BY_PENDING } from '../view-ar-card-record/view-ar-card-record.model';
 import { ViewArCardRecordApproveService } from './view-ar-card-record-approve.service';
 import { ArCardRecordApproveStatus } from './view-ar-card-record-approve.model';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   'common.search.empIdOrName', 'common.placeholder.enterEmpId', 'common.fromDate', 'common.toDate',
   'common.deptName', 'common.search', 'common.clearFilter', 'common.select', 'common.stt', 'common.empId',
@@ -45,7 +47,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-ar-card-record-approve',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -100,7 +102,6 @@ export class ViewArCardRecordApproveComponent implements OnInit {
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
     this.loadDeptTree();
-    this.search();
   }
 
   // ==================== Tìm kiếm + phân trang server-side ====================

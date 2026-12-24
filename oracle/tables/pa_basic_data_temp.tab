@@ -1,0 +1,20 @@
+﻿create table PA_BASIC_DATA_TEMP
+(
+  param_no          VARCHAR2(30),
+  empid             VARCHAR2(30),
+  start_date        VARCHAR2(30),
+  return_value      VARCHAR2(50),
+  remark            VARCHAR2(200),
+  cpny_id           VARCHAR2(20),
+  batch_import_mark NUMBER,
+  upload_date       DATE,
+  upload_by         VARCHAR2(20),
+  orderno           NUMBER,
+  activity          NUMBER(1),
+  upload_error_msg  VARCHAR2(500),
+  line_id           NUMBER(20),
+  result_flag       VARCHAR2(1) default 'N',
+  local_name        VARCHAR2(30)
+)
+;
+

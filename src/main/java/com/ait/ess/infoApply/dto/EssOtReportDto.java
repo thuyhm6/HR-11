@@ -3,7 +3,7 @@ package com.ait.ess.infoApply.dto;
 import lombok.Data;
 
 /**
- * Báo cáo tăng ca theo tháng, dữ liệu lấy từ view V_HR_OT_REPORT kết hợp HR_EMPLOYEE.
+ * Báo cáo tăng ca theo khoảng ngày, dữ liệu lấy từ view V_HR_OT_REPORT (mức ngày) kết hợp HR_EMPLOYEE.
  */
 @Data
 public class EssOtReportDto {
@@ -54,8 +54,21 @@ public class EssOtReportDto {
     // Tham số tìm kiếm
     private String keyword;
     private String deptNos;
-    private String month;
-    private String year;
+    /** Từ ngày (DD/MM/YYYY) - người dùng chọn. */
+    private String fromDate;
+    /** Đến ngày (DD/MM/YYYY) - người dùng chọn. */
+    private String toDate;
+
+    // Tham số tính sẵn ở EssOtReportServiceImpl#resolvePeriod (YYYY/MM/DD), dùng trong EssOtReportMapper.xml
+    private String fromDateStr;
+    private String toDateStr;
+    /** Tháng dương lịch trước tháng chứa toDate - "Tổng tăng ca tháng trước". */
+    private String prevMonthFromStr;
+    private String prevMonthToStr;
+    /** 01/01 năm của toDate - "Tổng tăng ca năm". */
+    private String yearFromStr;
+    /** Ngày sớm nhất cần đọc từ V_HR_OT_REPORT = min(fromDate, đầu tháng trước, 01/01). */
+    private String dataFromDateStr;
 
     // Phân trang
     private int draw;

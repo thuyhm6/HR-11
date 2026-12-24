@@ -20,11 +20,15 @@ import { ChangeUserService } from '../change-user/change-user.service';
 import { ArScheduleHtsvDto, ArScheduleHtsvSavePayload, ShiftOption } from './add-emp-shift.model';
 import { AddEmpShiftService } from './add-emp-shift.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới đã có sẵn trong message.properties (namespace "addShift.x" dùng riêng cho
  *  trang này, "common.x" dùng chung) - không cần bổ sung key mới. Các key cho popup tìm nhân viên
  *  (empSearch.x, arSupervisor.x) tái dùng đúng namespace của ViewAttendanceKeeperComponent. */
 const I18N_KEYS = [
+  'common.search.empIdOrName',
   'addShift.title', 'addShift.month', 'addShift.employee', 'addShift.placeholder.empIdOrName',
   'addShift.shiftDate', 'addShift.shift', 'addShift.dayType', 'addShift.selectShift',
   'addShift.modal.title.add', 'addShift.modal.title.edit', 'addShift.selectEmployee',
@@ -76,7 +80,7 @@ const EMPTY_FORM: ShiftForm = {
 @Component({
   selector: 'app-add-emp-shift',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -138,7 +142,6 @@ export class AddEmpShiftComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
     this.api.getShiftList().subscribe((list) => this.shiftOptions.set(list ?? []));
     this.empApi.getCodeList(DAY_TYPE_PARENT_CODE).subscribe((list) => this.dayTypeOptions.set(list ?? []));
     this.empApi.getAuthorizedDepartments().subscribe({
@@ -296,7 +299,7 @@ export class AddEmpShiftComponent implements OnInit {
       this.i18n.t('common.remark', 'Ghi chú'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, this.toDmy(r.arDateStr), r.empId, r.localName, r.shiftName, r.typeName, r.remark,
+      i + 1, this.toDmy(r.arDateStr), empIdCell(r.empId), r.localName, r.shiftName, r.typeName, r.remark,
     ]);
 
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);

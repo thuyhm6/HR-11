@@ -1,0 +1,40 @@
+﻿create table PA_WORKER_SALARY_TABLE
+(
+  seq             NUMBER not null,
+  division        NUMBER,
+  basic           NUMBER,
+  full_attend     NUMBER,
+  transportation  NUMBER,
+  long_attendance NUMBER,
+  start_month     VARCHAR2(6),
+  end_month       VARCHAR2(6),
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  created_ip      VARCHAR2(20),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  updated_ip      VARCHAR2(20),
+  activity        NUMBER,
+  start_date      DATE,
+  end_date        DATE
+)
+;
+comment on table PA_WORKER_SALARY_TABLE
+  is 'WORKER_SALARY_TABLE HTSV';
+comment on column PA_WORKER_SALARY_TABLE.division
+  is '1.Probation2.2-6months3.7-12months4.1year～5.2year～6.3year～7.4year～8.5year～';
+comment on column PA_WORKER_SALARY_TABLE.basic
+  is 'Basic Salary';
+comment on column PA_WORKER_SALARY_TABLE.full_attend
+  is 'Full Attendance Allowance';
+comment on column PA_WORKER_SALARY_TABLE.transportation
+  is 'TRANSPORTATION Allowance';
+comment on column PA_WORKER_SALARY_TABLE.long_attendance
+  is 'Long Attendance Bonus';
+comment on column PA_WORKER_SALARY_TABLE.start_month
+  is '工资支付日所在的年月 例如:022018';
+comment on column PA_WORKER_SALARY_TABLE.end_month
+  is '工资支付日所在的年月 例如:022018';
+alter table PA_WORKER_SALARY_TABLE
+  add constraint PK_WORKER_SALARY_TABLE primary key (SEQ);
+

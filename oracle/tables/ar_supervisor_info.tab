@@ -1,0 +1,28 @@
+﻿create table AR_SUPERVISOR_INFO
+(
+  ar_supervisor_no NUMBER not null,
+  person_id        VARCHAR2(30),
+  deptno           VARCHAR2(50),
+  create_date      DATE,
+  created_by       VARCHAR2(20),
+  update_date      DATE,
+  updated_by       VARCHAR2(20),
+  activity         NUMBER(1),
+  orderno          NUMBER(10),
+  created_ip       VARCHAR2(100),
+  updated_ip       VARCHAR2(100)
+)
+;
+comment on table AR_SUPERVISOR_INFO
+  is '考勤员权限表';
+comment on column AR_SUPERVISOR_INFO.ar_supervisor_no
+  is '考勤员编号';
+comment on column AR_SUPERVISOR_INFO.person_id
+  is '工号';
+comment on column AR_SUPERVISOR_INFO.deptno
+  is '部门序号';
+create index AR_SUPERVISOR_INFO_INDEX on AR_SUPERVISOR_INFO (PERSON_ID);
+create index AR_SUPERVISOR_INFO_INDEX2 on AR_SUPERVISOR_INFO (PERSON_ID, DEPTNO);
+alter table AR_SUPERVISOR_INFO
+  add constraint PK_AR_SUPERVISOR_INFO primary key (AR_SUPERVISOR_NO);
+

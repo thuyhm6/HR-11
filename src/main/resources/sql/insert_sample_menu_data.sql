@@ -13,17 +13,17 @@ INSERT INTO sy_menu (MENU_NO, MENU_PARENT_NO, MENU_CODE, MENU_IMG, DEPTH, MENU_U
 -- Menu con của Quản lý nhân viên (depth = 2)
 ('M001001', 'M001', 'EMPLOYEE_LIST', 'solar:user-bold-duotone', 2, '/employees', 1, 1, 'SYSTEM'),
 ('M001002', 'M001', 'EMPLOYEE_ADD', 'solar:user-plus-bold-duotone', 2, '/employees/add', 2, 1, 'SYSTEM'),
-('M001003', 'M001', 'EMPLOYEE_EDIT', 'solar:user-edit-bold-duotone', 2, '/employees/edit', 3, 1, 'SYSTEM'),
+('M001003', 'M001', 'EMPLOYEE_EDIT', 'solar:user-id-bold-duotone', 2, '/employees/edit', 3, 1, 'SYSTEM'),
 ('M001004', 'M001', 'EMPLOYEE_DETAIL', 'solar:user-check-bold-duotone', 2, '/employees/detail', 4, 1, 'SYSTEM'),
 
 -- Menu con của Quản lý phòng ban (depth = 2)
 ('M002001', 'M002', 'DEPARTMENT_LIST', 'solar:buildings-bold-duotone', 2, '/departments', 1, 1, 'SYSTEM'),
-('M002002', 'M002', 'DEPARTMENT_ADD', 'solar:buildings-plus-bold-duotone', 2, '/departments/add', 2, 1, 'SYSTEM'),
-('M002003', 'M002', 'DEPARTMENT_EDIT', 'solar:buildings-edit-bold-duotone', 2, '/departments/edit', 3, 1, 'SYSTEM'),
+('M002002', 'M002', 'DEPARTMENT_ADD', 'solar:buildings-3-bold-duotone', 2, '/departments/add', 2, 1, 'SYSTEM'),
+('M002003', 'M002', 'DEPARTMENT_EDIT', 'solar:buildings-bold-duotone', 2, '/departments/edit', 3, 1, 'SYSTEM'),
 
 -- Menu con của Quản lý công ty (depth = 2)
 ('M003001', 'M003', 'COMPANY_INFO', 'solar:buildings-2-bold-duotone', 2, '/company', 1, 1, 'SYSTEM'),
-('M003002', 'M003', 'COMPANY_EDIT', 'solar:buildings-2-edit-bold-duotone', 2, '/company/edit', 2, 1, 'SYSTEM'),
+('M003002', 'M003', 'COMPANY_EDIT', 'solar:buildings-2-bold-duotone', 2, '/company/edit', 2, 1, 'SYSTEM'),
 
 -- Menu con của Báo cáo (depth = 2)
 ('M004001', 'M004', 'REPORT_EMPLOYEES', 'solar:chart-2-bold-duotone', 2, '/reports/employees', 1, 1, 'SYSTEM'),
@@ -34,7 +34,7 @@ INSERT INTO sy_menu (MENU_NO, MENU_PARENT_NO, MENU_CODE, MENU_IMG, DEPTH, MENU_U
 ('M005001', 'M005', 'USER_MANAGEMENT', 'solar:user-speak-rounded-bold-duotone', 2, '/settings/users', 1, 1, 'SYSTEM'),
 ('M005002', 'M005', 'ROLE_MANAGEMENT', 'solar:user-speak-rounded-bold-duotone', 2, '/settings/roles', 2, 1, 'SYSTEM'),
 ('M005003', 'M005', 'PERMISSION_MANAGEMENT', 'solar:checklist-minimalistic-bold-duotone', 2, '/settings/permissions', 3, 1, 'SYSTEM'),
-('M005004', 'M005', 'MULTILINGUAL_SETTINGS', 'solar:translate-bold-duotone', 2, '/multilingual/management', 4, 1, 'SYSTEM');
+('M005004', 'M005', 'MULTILINGUAL_SETTINGS', 'solar:translation-bold-duotone', 2, '/multilingual/management', 4, 1, 'SYSTEM');
 
 -- Insert dữ liệu mẫu cho sy_global_name (tên menu đa ngôn ngữ)
 INSERT INTO sy_global_name (NO, LANGUAGE, CONTENT, CREATED_BY, ACTIVITY, ORDERNO) VALUES

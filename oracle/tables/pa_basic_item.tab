@@ -1,0 +1,31 @@
+﻿create table PA_BASIC_ITEM
+(
+  item_no     VARCHAR2(30) not null,
+  item_id     VARCHAR2(50),
+  data_type   VARCHAR2(50),
+  descr       VARCHAR2(200),
+  order_no    NUMBER,
+  map_code    VARCHAR2(20),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER,
+  activity    NUMBER
+)
+;
+comment on table PA_BASIC_ITEM
+  is '基础项目表';
+comment on column PA_BASIC_ITEM.item_no
+  is '基础项目号';
+comment on column PA_BASIC_ITEM.item_id
+  is '基础项目ID';
+comment on column PA_BASIC_ITEM.data_type
+  is '数据类型';
+comment on column PA_BASIC_ITEM.descr
+  is '描述';
+alter table PA_BASIC_ITEM
+  add constraint PK_PA_BASIC_ITEM primary key (ITEM_NO);
+alter table PA_BASIC_ITEM
+  add constraint UK_PA_BASIC_ITEM unique (ITEM_ID);
+

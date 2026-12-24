@@ -1,0 +1,65 @@
+﻿create table AR_CALENDER
+(
+  ddate          DATE not null,
+  iyear          NUMBER(10),
+  imonth         NUMBER(10),
+  iday           NUMBER(10),
+  iweek          NUMBER(10),
+  workdayflag    NUMBER(10),
+  ddate_str      VARCHAR2(20),
+  cpny_id        VARCHAR2(20) not null,
+  shift_no       VARCHAR2(30),
+  typeid         VARCHAR2(30),
+  overtypeid     VARCHAR2(30),
+  typeid_default VARCHAR2(30),
+  operation_id   VARCHAR2(2),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  activity       NUMBER,
+  orderno        NUMBER,
+  updated_ip     VARCHAR2(100),
+  created_ip     VARCHAR2(100),
+  statutory_flag NUMBER,
+  remark         VARCHAR2(500)
+)
+;
+comment on table AR_CALENDER
+  is '公司日历';
+comment on column AR_CALENDER.ddate
+  is '日期';
+comment on column AR_CALENDER.iyear
+  is '年';
+comment on column AR_CALENDER.imonth
+  is '月';
+comment on column AR_CALENDER.iday
+  is '日';
+comment on column AR_CALENDER.iweek
+  is '第几周';
+comment on column AR_CALENDER.workdayflag
+  is '是否工作标志';
+comment on column AR_CALENDER.ddate_str
+  is 'YYYY/MM/DD';
+comment on column AR_CALENDER.cpny_id
+  is '法人区分';
+comment on column AR_CALENDER.shift_no
+  is '班次号';
+comment on column AR_CALENDER.typeid
+  is '日历类型';
+comment on column AR_CALENDER.overtypeid
+  is '加班类型';
+comment on column AR_CALENDER.typeid_default
+  is '默认日期类型';
+comment on column AR_CALENDER.operation_id
+  is '国家ID';
+comment on column AR_CALENDER.statutory_flag
+  is '是否是从法定节假日修改的1:是0:否,用于查询法定节假日添加修改的数据';
+comment on column AR_CALENDER.remark
+  is '备注';
+create index AR_CALENDER_IDX1 on AR_CALENDER (CPNY_ID, DDATE, IWEEK, TYPEID);
+create index AR_CALENDER_IDX2 on AR_CALENDER (CPNY_ID, IYEAR, IMONTH, IDAY);
+create index INDEX_DATE_STR on AR_CALENDER (CPNY_ID, DDATE_STR);
+alter table AR_CALENDER
+  add constraint PK_AR_CALENDER primary key (CPNY_ID, DDATE);
+

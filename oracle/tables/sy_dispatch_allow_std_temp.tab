@@ -1,0 +1,48 @@
+﻿create table SY_DISPATCH_ALLOW_STD_TEMP
+(
+  pqd_no                NUMBER(36),
+  pqd_faren             VARCHAR2(50),
+  pqd_zhize             VARCHAR2(50),
+  pqd_chengshidengji    VARCHAR2(50),
+  pqd_diqumingcheng     VARCHAR2(50),
+  pqd_shuzhi            VARCHAR2(50),
+  pqd_defult_zhi        NUMBER(10,2),
+  pqd_shengfen          VARCHAR2(50),
+  pqd_chengshimingcheng VARCHAR2(50),
+  pqd_001               VARCHAR2(300),
+  pqd_002               VARCHAR2(30),
+  pqd_003               VARCHAR2(30),
+  pqd_004               VARCHAR2(30),
+  pqd_daoru_result      VARCHAR2(30),
+  pqd_beizhu            VARCHAR2(300),
+  create_date           DATE,
+  created_by            VARCHAR2(20),
+  update_date           DATE,
+  updated_by            VARCHAR2(20),
+  orderno               NUMBER(10),
+  activity              NUMBER(1)
+)
+;
+comment on table SY_DISPATCH_ALLOW_STD_TEMP
+  is '派遣津贴标准临时表';
+comment on column SY_DISPATCH_ALLOW_STD_TEMP.pqd_no
+  is '序号';
+comment on column SY_DISPATCH_ALLOW_STD_TEMP.pqd_faren
+  is '所属法人';
+comment on column SY_DISPATCH_ALLOW_STD_TEMP.pqd_chengshidengji
+  is '城市等级';
+comment on column SY_DISPATCH_ALLOW_STD_TEMP.pqd_shuzhi
+  is '数值';
+comment on column SY_DISPATCH_ALLOW_STD_TEMP.pqd_defult_zhi
+  is '默认值--0';
+comment on column SY_DISPATCH_ALLOW_STD_TEMP.pqd_shengfen
+  is '省份';
+comment on column SY_DISPATCH_ALLOW_STD_TEMP.pqd_chengshimingcheng
+  is '城市名称';
+comment on column SY_DISPATCH_ALLOW_STD_TEMP.pqd_001
+  is '验证结果';
+comment on column SY_DISPATCH_ALLOW_STD_TEMP.pqd_daoru_result
+  is '导入结果';
+comment on column SY_DISPATCH_ALLOW_STD_TEMP.pqd_beizhu
+  is '备注';
+

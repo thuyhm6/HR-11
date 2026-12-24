@@ -54,7 +54,7 @@
     <nz-card [nzTitle]="'yuif.section.vacInfo' | translate:'Thông tin nghỉ phép năm'" class="mb-3">
       <div class="text-danger small mb-2" *ngIf="vacErrorMessage()">{{ vacErrorMessage() }}</div>
       <div style="overflow-x:auto;">
-        <nz-table [nzData]="vacRows()" [nzLoading]="vacLoading()" [nzShowPagination]="false"
+        <nz-table noQuickFilter [nzData]="vacRows()" [nzLoading]="vacLoading()" [nzShowPagination]="false"
                   nzSize="small" style="white-space:nowrap;">
           <thead>
             <tr>

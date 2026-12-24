@@ -50,3 +50,14 @@ export interface SaveResult {
   message?: string;
   error?: string;
 }
+
+/** Dữ liệu đơn cũ khi mở form ở chế độ sửa (từ trang Chi tiết tăng ca - ot-apply-info-list).
+ *  applyOtDate dạng DD/MM/YYYY; otFromTime/otToTime dạng 'yyyy-MM-dd HH:mm[:ss]' - đúng GET /api/myOtApply/list. */
+export interface SstOtEditData {
+  applyNo: string;
+  applyOtDate: string;
+  otFromTime: string;
+  otToTime: string;
+  deductYn: string;
+  reason: string;
+}

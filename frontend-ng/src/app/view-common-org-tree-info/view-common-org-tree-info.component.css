@@ -1,0 +1,13 @@
+.vcoti-tree {
+  max-height: 560px;
+  min-height: 200px;
+  overflow: auto;
+}
+
+.vcoti-row {
+  cursor: pointer;
+}
+
+.vcoti-row-selected > td {
+  background-color: #e6f4ff;
+}

@@ -1,0 +1,64 @@
+﻿create table PA_VACATION_SALARY
+(
+  year            VARCHAR2(4),
+  pa_month        NUMBER(6),
+  cpny_id         VARCHAR2(10),
+  person_id       VARCHAR2(20),
+  empid           VARCHAR2(10),
+  local_name      VARCHAR2(50),
+  deptno          VARCHAR2(10),
+  deptname        VARCHAR2(60),
+  emp_type_code   VARCHAR2(10),
+  emp_type_name   VARCHAR2(30),
+  base_salary     NUMBER(10,2),
+  day_salary      NUMBER(10,2),
+  total_vac       NUMBER(5,2),
+  month_vac       NUMBER(5,2),
+  use_vac         NUMBER(6,2),
+  leave_vac       NUMBER(6,2),
+  leave_month_vac NUMBER(6,2),
+  salary          NUMBER(10,2),
+  create_date     DATE
+)
+;
+comment on table PA_VACATION_SALARY
+  is '年假预提';
+comment on column PA_VACATION_SALARY.year
+  is '年份';
+comment on column PA_VACATION_SALARY.pa_month
+  is '预提月份';
+comment on column PA_VACATION_SALARY.cpny_id
+  is '法人代码';
+comment on column PA_VACATION_SALARY.person_id
+  is 'seq';
+comment on column PA_VACATION_SALARY.empid
+  is '社编';
+comment on column PA_VACATION_SALARY.local_name
+  is '姓名';
+comment on column PA_VACATION_SALARY.deptno
+  is '部门号';
+comment on column PA_VACATION_SALARY.deptname
+  is '部门名称';
+comment on column PA_VACATION_SALARY.emp_type_code
+  is '人员类型';
+comment on column PA_VACATION_SALARY.emp_type_name
+  is '人员类型名称';
+comment on column PA_VACATION_SALARY.base_salary
+  is '基本工资';
+comment on column PA_VACATION_SALARY.day_salary
+  is '日工资';
+comment on column PA_VACATION_SALARY.total_vac
+  is '总年假';
+comment on column PA_VACATION_SALARY.month_vac
+  is '月年假 TOTAL_VAC /12 * month';
+comment on column PA_VACATION_SALARY.use_vac
+  is '已使用';
+comment on column PA_VACATION_SALARY.leave_vac
+  is '剩余年假';
+comment on column PA_VACATION_SALARY.leave_month_vac
+  is '月剩余年假 MONTH_VAC - USE_VAC';
+comment on column PA_VACATION_SALARY.salary
+  is '预提工资';
+comment on column PA_VACATION_SALARY.create_date
+  is '创建时间';
+

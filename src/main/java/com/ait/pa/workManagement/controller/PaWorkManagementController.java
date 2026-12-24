@@ -5,6 +5,7 @@ import com.ait.pa.workManagement.dto.PaArSummaryManageSaveDto;
 import com.ait.pa.workManagement.dto.PaArSummaryManageSearchDto;
 import com.ait.pa.workManagement.dto.PaEmpAccountDto;
 import com.ait.pa.workManagement.dto.PaPayObjDto;
+import com.ait.pa.workManagement.dto.PaPayObjImportDto;
 import com.ait.pa.workManagement.dto.PaPayScheduleDto;
 import com.ait.pa.workManagement.dto.PaPayStubDto;
 import com.ait.pa.workManagement.dto.PaWorkFlowDto;
@@ -483,6 +484,19 @@ public class PaWorkManagementController {
             return ResponseEntity.ok(Map.of("success", true, "message", "Lưu thành công " + items.size() + " bản ghi"));
         } catch (Exception e) {
             log.error("Lỗi khi lưu danh sách đối tượng nhận lương: {}", e.getMessage(), e);
+            return ResponseEntity.internalServerError().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/api/payObj/import")
+    @ResponseBody
+    public ResponseEntity<?> importPayObj(@RequestBody PaPayObjImportDto request) {
+        try {
+            return ResponseEntity.ok(paPayObjService.importEmployees(request));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        } catch (Exception e) {
+            log.error("Lỗi khi upload đối tượng nhận lương: {}", e.getMessage(), e);
             return ResponseEntity.internalServerError().body(Map.of("error", e.getMessage()));
         }
     }

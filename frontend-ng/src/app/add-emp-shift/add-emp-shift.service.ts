@@ -5,6 +5,11 @@ import { ArScheduleHtsvDto, ArScheduleHtsvSavePayload, ShiftOption } from './add
 
 const API_BASE = '/ar/attendanceMintenance/api/scheduleHtsv';
 const EXCEL_TEMPLATE_NAME = 'AR_SCHEDULE_HTSV_Template';
+/**
+ * File mẫu gốc dự án Hanwha_HTSV (templates/HTSV/EmpCalendar_Temp.xlsx, có sheet TemplateCode + dropdown danh mục).
+ * Import vẫn gọi endpoint cũ - backend tự nhận dạng file theo mẫu gốc hoặc mẫu AR_SCHEDULE_HTSV_Template.
+ */
+const LEGACY_TEMPLATE_URL = '/sy/excel/api/legacyTemplate?file=EmpCalendar_Temp';
 
 /** Gọi lại nguyên các API JSON đã có sẵn ở ArScheduleHtsvController (không đổi backend). Ca làm việc
  *  tái dùng GET /ar/attendanceSettings/api/shift (giống ViewArCardRecordService.getShiftList) -
@@ -41,7 +46,7 @@ export class AddEmpShiftService {
   }
 
   downloadTemplateUrl(): string {
-    return `/sy/excel/api/downloadTemplate?templateName=${EXCEL_TEMPLATE_NAME}`;
+    return LEGACY_TEMPLATE_URL;
   }
 
   uploadExcel(file: File): Observable<{ success: boolean; message?: string; errors?: string[] }> {

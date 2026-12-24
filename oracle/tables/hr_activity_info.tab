@@ -1,0 +1,41 @@
+﻿create table HR_ACTIVITY_INFO
+(
+  seq           NUMBER not null,
+  name          VARCHAR2(200),
+  start_date    VARCHAR2(20),
+  end_date      VARCHAR2(20),
+  remark        VARCHAR2(4000),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  created_ip    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  updated_ip    VARCHAR2(20),
+  activity      VARCHAR2(1) default 1,
+  cpny_id       VARCHAR2(20),
+  email_content VARCHAR2(4000),
+  participants  VARCHAR2(1000),
+  person_number VARCHAR2(20)
+)
+;
+comment on table HR_ACTIVITY_INFO
+  is '社会活动';
+comment on column HR_ACTIVITY_INFO.seq
+  is 'SEQ';
+comment on column HR_ACTIVITY_INFO.name
+  is '活动名称';
+comment on column HR_ACTIVITY_INFO.start_date
+  is '开始时间';
+comment on column HR_ACTIVITY_INFO.end_date
+  is '结束时间';
+comment on column HR_ACTIVITY_INFO.remark
+  is '录入活动总结';
+comment on column HR_ACTIVITY_INFO.email_content
+  is '邮件内容';
+comment on column HR_ACTIVITY_INFO.participants
+  is '参加人';
+comment on column HR_ACTIVITY_INFO.person_number
+  is '人数';
+alter table HR_ACTIVITY_INFO
+  add constraint PK_HR_ACTIVITY_INFO primary key (SEQ);
+

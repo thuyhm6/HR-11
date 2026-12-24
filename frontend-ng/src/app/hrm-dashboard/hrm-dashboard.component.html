@@ -1,75 +1,285 @@
-<div class="py-3 hrm-dashboard">
-  <div class="card bg-primary text-white mb-3">
-    <div class="card-body py-3 d-flex align-items-center gap-3">
-      <i class="bx bx-building-house fs-1"></i>
+<div class="py-3 hd-root">
+  <!-- Tiêu đề -->
+  <div class="hd-header mb-3">
+    <div class="d-flex align-items-center gap-3">
+      <span class="hd-header-icon"><i class="bx bx-building-house"></i></span>
       <div>
-        <h5 class="mb-1 text-white">{{ 'hrm.welcome.title' | translate:'Chào mừng đến với HR Management System' }}</h5>
-        <p class="mb-0 opacity-75 small">Chào mừng {{ auth.currentUser()?.employeeName }} đến với hệ thống HR!</p>
+        <h5 class="mb-1">{{ 'hrm.welcome.title' | translate:'Chào mừng đến với HR Management System' }}</h5>
+        <div class="text-muted small">
+          {{ auth.currentUser()?.employeeName }} ·
+          {{ 'hrm.dash.subtitle' | translate:'Tổng quan nhân sự đến ngày' }} {{ today | date:'dd/MM/yyyy' }}
+        </div>
+      </div>
+    </div>
+    <button nz-button nzType="default" (click)="refresh()" [nzLoading]="loading()">
+      <i class="bx bx-refresh me-1"></i>{{ 'common.refresh' | translate:'Làm mới' }}
+    </button>
+  </div>
+
+  <!-- KPI -->
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="hd-kpi">
+        <div class="hd-kpi-label"><i class="bx bx-group hd-kpi-icon hd-tone-blue"></i>{{ 'hrm.dash.kpi.totalActive' | translate:'Nhân sự đang làm việc' }}</div>
+        <div class="hd-kpi-value">{{ fmt(kpi()?.totalActive) }}</div>
+        <div class="hd-kpi-sub">&nbsp;</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="hd-kpi">
+        <div class="hd-kpi-label"><i class="bx bx-user-plus hd-kpi-icon hd-tone-green"></i>{{ 'hrm.dash.kpi.newThisMonth' | translate:'Vào làm tháng này' }}</div>
+        <div class="hd-kpi-value">{{ fmt(kpi()?.newThisMonth) }}</div>
+        <div class="hd-kpi-sub">{{ 'hrm.dash.kpi.ytd' | translate:'Từ đầu năm' }}: {{ fmt(kpi()?.newYtd) }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="hd-kpi">
+        <div class="hd-kpi-label"><i class="bx bx-user-minus hd-kpi-icon hd-tone-orange"></i>{{ 'hrm.dash.kpi.leftThisMonth' | translate:'Nghỉ việc tháng này' }}</div>
+        <div class="hd-kpi-value">{{ fmt(kpi()?.leftThisMonth) }}</div>
+        <div class="hd-kpi-sub">{{ 'hrm.dash.kpi.ytd' | translate:'Từ đầu năm' }}: {{ fmt(kpi()?.leftYtd) }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="hd-kpi" [title]="'hrm.dash.kpi.turnoverHint' | translate:'Số nghỉ việc từ đầu năm / nhân sự bình quân'">
+        <div class="hd-kpi-label"><i class="bx bx-trending-down hd-kpi-icon hd-tone-orange"></i>{{ 'hrm.dash.kpi.turnoverYtd' | translate:'Tỷ lệ nghỉ việc từ đầu năm' }}</div>
+        <div class="hd-kpi-value">{{ turnoverYtd() === null ? '-' : fmt(turnoverYtd(), 1) + '%' }}</div>
+        <div class="hd-kpi-sub">{{ 'hrm.dash.kpi.turnoverHint' | translate:'Số nghỉ việc từ đầu năm / nhân sự bình quân' }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="hd-kpi">
+        <div class="hd-kpi-label"><i class="bx bx-time-five hd-kpi-icon hd-tone-blue"></i>{{ 'hrm.dash.kpi.probation' | translate:'Đang thử việc' }}</div>
+        <div class="hd-kpi-value">{{ fmt(kpi()?.probationCount) }}</div>
+        <div class="hd-kpi-sub">&nbsp;</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="hd-kpi">
+        <div class="hd-kpi-label"><i class="bx bx-medal hd-kpi-icon hd-tone-blue"></i>{{ 'hrm.dash.kpi.avgTenure' | translate:'Thâm niên bình quân' }}</div>
+        <div class="hd-kpi-value">{{ fmt(kpi()?.avgTenureYears, 1) }} <small>{{ 'hrm.dash.unit.years' | translate:'năm' }}</small></div>
+        <div class="hd-kpi-sub">{{ 'hrm.dash.kpi.avgAge' | translate:'Tuổi bình quân' }}: {{ fmt(kpi()?.avgAge, 1) }}</div>
       </div>
     </div>
   </div>
 
-  <div class="row g-3">
-    <div class="col-lg-4">
-      <nz-card [nzTitle]="alertsTitle" class="h-100">
-        <ng-template #alertsTitle>
-          <i class="bx bx-bell text-warning me-1"></i>{{ 'hrm.alerts.title' | translate:'Cảnh báo' }}
-        </ng-template>
-        <nz-table [nzShowPagination]="false" nzSize="small">
-          <thead>
-            <tr>
-              <th style="width:65%">{{ 'common.name' | translate:'Tên' }}</th>
-              <th style="width:15%">{{ 'dashboard.col.quantity' | translate:'Số lượng' }}</th>
-              <th style="width:20%">{{ 'common.status' | translate:'Trạng thái' }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-                <a href="javascript:void(0)" (click)="openExpiredContractTab()">
-                  {{ 'dashboard.contract.expiringDetail' | translate:'Hợp đồng sắp hết hạn (7 ngày tới)' }}
-                </a>
-              </td>
-              <td>{{ expiringContractsCount() === null ? '-' : (expiringContractsCount() === 'error' ? '?' : expiringContractsCount()) }}</td>
-              <td>
-                <nz-tag *ngIf="isPositive(expiringContractsCount())" nzColor="error">{{ 'dashboard.status.needAction' | translate:'Cần xử lý' }}</nz-tag>
-                <nz-tag *ngIf="expiringContractsCount() === 0" nzColor="success">{{ 'dashboard.status.stable' | translate:'Ổn định' }}</nz-tag>
-              </td>
-            </tr>
-            <tr>
-              <td>
-                <a href="javascript:void(0)" (click)="openNoContractTab()">
-                  {{ 'hrm.alert.noContract' | translate:'Nhân viên chưa có hợp đồng' }}
-                </a>
-              </td>
-              <td>{{ noContractCount() === null ? '-' : (noContractCount() === 'error' ? '-' : noContractCount()) }}</td>
-              <td>
-                <nz-tag *ngIf="isPositive(noContractCount())" nzColor="warning">{{ 'dashboard.status.needAction' | translate:'Cần xử lý' }}</nz-tag>
-                <nz-tag *ngIf="noContractCount() === 0" nzColor="success">{{ 'dashboard.status.stable' | translate:'Ổn định' }}</nz-tag>
-              </td>
-            </tr>
-          </tbody>
-        </nz-table>
+  <!-- Việc cần xử lý + Biến động nhân sự -->
+  <div class="row g-3 mb-3">
+    <div class="col-xl-4">
+      <nz-card [nzTitle]="todoTitle" class="h-100" [nzBodyStyle]="{ padding: '8px 16px' }">
+        <ng-template #todoTitle><i class="bx bx-task text-warning me-1"></i>{{ 'hrm.dash.todo.title' | translate:'Việc cần xử lý' }}</ng-template>
+        <ul class="hd-todo list-unstyled mb-0">
+          <li (click)="openPending('/leave-confirm', 'topbar.notification.leave', 'Nghỉ phép')">
+            <span><i class="bx bx-calendar-minus"></i>{{ 'hrm.dash.todo.leavePending' | translate:'Đơn nghỉ phép chờ xác nhận' }}</span>
+            <ng-container *ngTemplateOutlet="countTag; context: { $implicit: notifications.counts().leave, tone: 'error' }"></ng-container>
+          </li>
+          <li (click)="openPending('/attendance-ex-confirm', 'topbar.notification.anomaly', 'Nghỉ bất thường')">
+            <span><i class="bx bx-error-alt"></i>{{ 'hrm.dash.todo.anomalyPending' | translate:'Bất thường chấm công chờ xác nhận' }}</span>
+            <ng-container *ngTemplateOutlet="countTag; context: { $implicit: notifications.counts().anomaly, tone: 'error' }"></ng-container>
+          </li>
+          <li (click)="openPending('/hrm-approve-apply-info', 'topbar.notification.personalChange', 'Chi tiết thay đổi thông tin')">
+            <span><i class="bx bx-edit"></i>{{ 'hrm.dash.todo.personalChangePending' | translate:'Thay đổi thông tin chờ phê duyệt' }}</span>
+            <ng-container *ngTemplateOutlet="countTag; context: { $implicit: notifications.counts().personalChange, tone: 'error' }"></ng-container>
+          </li>
+          <li (click)="openExpiredContractTab()">
+            <span><i class="bx bx-file"></i>{{ 'hrm.dash.todo.contractExpiring' | translate:'Hợp đồng hết hạn trong 30 ngày tới' }}</span>
+            <ng-container *ngTemplateOutlet="countTag; context: { $implicit: kpi()?.contractExpiringCount, tone: 'warning' }"></ng-container>
+          </li>
+          <li (click)="openNoContractTab()">
+            <span><i class="bx bx-file-blank"></i>{{ 'hrm.alert.noContract' | translate:'Nhân viên chưa có hợp đồng' }}</span>
+            <ng-container *ngTemplateOutlet="countTag; context: { $implicit: kpi()?.noContractCount, tone: 'warning' }"></ng-container>
+          </li>
+          <li class="hd-todo-static">
+            <span><i class="bx bx-user-check"></i>{{ 'hrm.dash.todo.probationEnding' | translate:'Sắp hết thử việc trong 30 ngày tới' }}</span>
+            <ng-container *ngTemplateOutlet="countTag; context: { $implicit: kpi()?.probationEndingCount, tone: 'warning' }"></ng-container>
+          </li>
+          <li class="hd-todo-static">
+            <span><i class="bx bx-cake"></i>{{ 'hrm.dash.birthday' | translate:'Sinh nhật trong tháng' }}</span>
+            <nz-tag nzColor="processing">{{ fmt(kpi()?.birthdayThisMonth) }}</nz-tag>
+          </li>
+        </ul>
       </nz-card>
     </div>
 
-    <div class="col-lg-8">
+    <div class="col-xl-8">
       <nz-card [nzTitle]="chartTitle" [nzExtra]="chartExtra" class="h-100">
-        <ng-template #chartTitle>
-          <i class="bx bx-bar-chart-alt-2 text-primary me-1"></i>{{ 'hrm.chart.personnel.title' | translate:'Tình hình nhân sự' }}
-        </ng-template>
+        <ng-template #chartTitle><i class="bx bx-bar-chart-alt-2 text-primary me-1"></i>{{ 'hrm.chart.personnel.title' | translate:'Tình hình nhân sự' }}</ng-template>
         <ng-template #chartExtra>
           <div class="d-flex align-items-center gap-2">
             <nz-select [ngModel]="selectedYear()" (ngModelChange)="onYearChange($event)" style="width:90px">
-              <nz-option *ngFor="let y of years" [nzLabel]="y.toString()" [nzValue]="y"></nz-option>
+              @for (y of years; track y) {
+                <nz-option [nzLabel]="y.toString()" [nzValue]="y"></nz-option>
+              }
             </nz-select>
             <a [href]="exportUrl()" nz-button nzType="default" nzSize="small">
               <i class="bx bx-download me-1"></i>{{ 'hrm.chart.export' | translate:'Xuất Excel' }}
             </a>
           </div>
         </ng-template>
-        <div #chartEl></div>
+        <div class="row g-2">
+          <div class="col-md-6">
+            <div class="hd-sub-title">{{ 'hrm.dash.chart.headcount' | translate:'Tổng nhân viên cuối tháng' }}</div>
+            <div #headcountEl></div>
+          </div>
+          <div class="col-md-6">
+            <div class="hd-sub-title">{{ 'hrm.dash.chart.movement' | translate:'Vào làm / nghỉ việc theo tháng' }}</div>
+            <div #movementEl></div>
+          </div>
+        </div>
       </nz-card>
     </div>
   </div>
+
+  <!-- Cơ cấu nhân sự -->
+  <div class="row g-3 mb-3">
+    <div class="col-xl-6">
+      <nz-card [nzTitle]="'hrm.dash.chart.byDept' | translate:'Nhân sự theo phòng ban'" class="h-100">
+        <div #deptEl></div>
+      </nz-card>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <nz-card [nzTitle]="'hrm.dash.chart.byGender' | translate:'Cơ cấu giới tính'" class="h-100">
+        <div #genderEl></div>
+      </nz-card>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <nz-card [nzTitle]="'hrm.dash.chart.byEmpType' | translate:'Theo loại nhân viên'" class="h-100">
+        <div #empTypeEl></div>
+      </nz-card>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6 col-xl-4">
+      <nz-card [nzTitle]="'hrm.dash.chart.byAge' | translate:'Theo độ tuổi'" class="h-100">
+        <div #ageEl></div>
+      </nz-card>
+    </div>
+    <div class="col-md-6 col-xl-4">
+      <nz-card [nzTitle]="'hrm.dash.chart.byTenure' | translate:'Theo thâm niên'" class="h-100">
+        <div #tenureEl></div>
+      </nz-card>
+    </div>
+    <div class="col-xl-4">
+      <nz-card [nzTitle]="'hrm.dash.chart.byDegree' | translate:'Theo trình độ học vấn'" class="h-100">
+        <div #degreeEl></div>
+      </nz-card>
+    </div>
+  </div>
+
+  <!-- Xu hướng chấm công -->
+  <div class="row g-3 mb-3">
+    <div class="col-12">
+      <nz-card [nzTitle]="'hrm.dash.chart.attTrend' | translate:'Tình hình chấm công 14 ngày gần nhất (số nhân viên)'">
+        <div #trendEl></div>
+      </nz-card>
+    </div>
+  </div>
+
+  <!-- Danh sách theo dõi -->
+  <nz-card [nzTitle]="'hrm.dash.list.title' | translate:'Danh sách theo dõi'">
+    <nz-tabs nzSize="small">
+      <nz-tab [nzTitle]="('dashboard.contract.expiring' | translate:'Hợp đồng sắp hết hạn') + ' (' + (summary()?.expiringContracts?.length ?? 0) + ')'">
+        <nz-table #contractTable [nzData]="summary()?.expiringContracts ?? []" nzSize="small" [nzPageSize]="10"
+                  [nzHideOnSinglePage]="true" [nzLoading]="loading()">
+          <thead>
+            <tr>
+              <th>{{ 'common.empId' | translate:'Mã nhân viên' }}</th>
+              <th>{{ 'hrm.dash.col.name' | translate:'Họ tên' }}</th>
+              <th>{{ 'common.deptName' | translate:'Phòng ban' }}</th>
+              <th>{{ 'hrm.dash.col.contractType' | translate:'Loại hợp đồng' }}</th>
+              <th>{{ 'hrm.dash.col.endDate' | translate:'Ngày hết hạn' }}</th>
+              <th class="text-center">{{ 'hrm.dash.col.daysLeft' | translate:'Còn lại (ngày)' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of contractTable.data; track r.personId + r.dateValue) {
+              <tr>
+                <td>{{ r.empId }}</td>
+                <td>{{ r.localName }}</td>
+                <td>{{ r.deptName }}</td>
+                <td>{{ r.extra }}</td>
+                <td>{{ r.dateValue }}</td>
+                <td class="text-center"><nz-tag [nzColor]="daysTagColor(r.daysLeft)">{{ r.daysLeft }}</nz-tag></td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      </nz-tab>
+
+      <nz-tab [nzTitle]="('hrm.dash.list.probation' | translate:'Sắp hết thử việc') + ' (' + (summary()?.probationEnding?.length ?? 0) + ')'">
+        <nz-table #probationTable [nzData]="summary()?.probationEnding ?? []" nzSize="small" [nzPageSize]="10"
+                  [nzHideOnSinglePage]="true" [nzLoading]="loading()">
+          <thead>
+            <tr>
+              <th>{{ 'common.empId' | translate:'Mã nhân viên' }}</th>
+              <th>{{ 'hrm.dash.col.name' | translate:'Họ tên' }}</th>
+              <th>{{ 'common.deptName' | translate:'Phòng ban' }}</th>
+              <th>{{ 'hrm.dash.col.startDate' | translate:'Ngày vào làm' }}</th>
+              <th>{{ 'hrm.dash.col.probationEnd' | translate:'Ngày hết thử việc' }}</th>
+              <th class="text-center">{{ 'hrm.dash.col.daysLeft' | translate:'Còn lại (ngày)' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of probationTable.data; track r.personId) {
+              <tr>
+                <td>{{ r.empId }}</td>
+                <td>{{ r.localName }}</td>
+                <td>{{ r.deptName }}</td>
+                <td>{{ r.extra }}</td>
+                <td>{{ r.dateValue }}</td>
+                <td class="text-center"><nz-tag [nzColor]="daysTagColor(r.daysLeft)">{{ r.daysLeft }}</nz-tag></td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      </nz-tab>
+
+      <nz-tab [nzTitle]="('hrm.dash.birthday' | translate:'Sinh nhật trong tháng') + ' (' + (summary()?.birthdays?.length ?? 0) + ')'">
+        <nz-table #birthdayTable [nzData]="summary()?.birthdays ?? []" nzSize="small" [nzPageSize]="10"
+                  [nzHideOnSinglePage]="true" [nzLoading]="loading()">
+          <thead>
+            <tr>
+              <th>{{ 'common.empId' | translate:'Mã nhân viên' }}</th>
+              <th>{{ 'hrm.dash.col.name' | translate:'Họ tên' }}</th>
+              <th>{{ 'common.deptName' | translate:'Phòng ban' }}</th>
+              <th>{{ 'hrm.dash.col.birthday' | translate:'Sinh nhật' }}</th>
+              <th class="text-center">{{ 'hrm.dash.col.age' | translate:'Tuổi' }}</th>
+              <th class="text-center">{{ 'common.status' | translate:'Trạng thái' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of birthdayTable.data; track r.personId) {
+              <tr [class.hd-row-muted]="(r.daysLeft ?? 0) < 0">
+                <td>{{ r.empId }}</td>
+                <td>{{ r.localName }}</td>
+                <td>{{ r.deptName }}</td>
+                <td>{{ r.dateValue }}</td>
+                <td class="text-center">{{ r.extra }}</td>
+                <td class="text-center">
+                  @if (r.daysLeft === 0) {
+                    <nz-tag nzColor="magenta"><i class="bx bx-cake me-1"></i>{{ 'hrm.dash.today' | translate:'Hôm nay' }}</nz-tag>
+                  } @else if ((r.daysLeft ?? 0) < 0) {
+                    <span class="text-muted small">{{ 'hrm.dash.passed' | translate:'Đã qua' }}</span>
+                  } @else {
+                    <nz-tag nzColor="processing">+{{ r.daysLeft }}</nz-tag>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      </nz-tab>
+    </nz-tabs>
+  </nz-card>
 </div>
+
+<!-- Số lượng + trạng thái của 1 dòng "Việc cần xử lý" -->
+<ng-template #countTag let-count let-tone="tone">
+  @if (count == null) {
+    <span class="text-muted">-</span>
+  } @else if (count > 0) {
+    <nz-tag [nzColor]="tone"><b>{{ fmt(count) }}</b> · {{ 'dashboard.status.needAction' | translate:'Cần xử lý' }}</nz-tag>
+  } @else {
+    <nz-tag nzColor="success">0 · {{ 'dashboard.status.stable' | translate:'Ổn định' }}</nz-tag>
+  }
+</ng-template>

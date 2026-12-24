@@ -1,0 +1,22 @@
+﻿create table MB_REFRESH_TOKEN
+(
+  token_no     NUMBER(15) not null,
+  token_hash   VARCHAR2(64) not null,
+  user_name    VARCHAR2(50) not null,
+  person_id    VARCHAR2(50) not null,
+  cpny_id      VARCHAR2(20),
+  device_id    VARCHAR2(100) not null,
+  expire_date  DATE not null,
+  revoked_yn   CHAR(1) default 'N' not null,
+  replaced_by  NUMBER(15),
+  create_date  DATE default SYSDATE,
+  create_ip    VARCHAR2(50),
+  revoked_date DATE
+)
+;
+create index IDX_MB_REFRESH_TOKEN_P on MB_REFRESH_TOKEN (PERSON_ID, DEVICE_ID, REVOKED_YN);
+alter table MB_REFRESH_TOKEN
+  add constraint PK_MB_REFRESH_TOKEN primary key (TOKEN_NO);
+alter table MB_REFRESH_TOKEN
+  add constraint UK_MB_REFRESH_TOKEN_HASH unique (TOKEN_HASH);
+

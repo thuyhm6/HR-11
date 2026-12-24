@@ -1,0 +1,20 @@
+﻿create table TB_PA_AR_XP
+(
+  empid           VARCHAR2(20),
+  chuqin_days     NUMBER,
+  bingjia_days    NUMBER,
+  shijia_days     NUMBER,
+  kuanggong_days  NUMBER,
+  chanjia_days    NUMBER,
+  pingshi_ot      NUMBER,
+  zhoumo_days     NUMBER,
+  fading_days     NUMBER,
+  cpny_id         VARCHAR2(50),
+  pay_schedule_no NUMBER,
+  person_id       VARCHAR2(20),
+  no_work_days    NUMBER
+)
+;
+comment on table TB_PA_AR_XP
+  is '对工资临时用(xp)';
+

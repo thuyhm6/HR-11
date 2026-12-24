@@ -41,6 +41,12 @@ export const RPH_IMPORT_COLUMNS_HTSV: RphImportColumn[] = [
   { field: 'workExperience', labelKey: 'hrm.addRecPage.workExperience.k', fallback: 'Kinh nghiệm', type: 'number', width: 12 },
 ];
 
+/**
+ * Cột Excel (0-based) của từng cột {@link RPH_IMPORT_COLUMNS_HTSV} trong file mẫu gốc AddBatch_RecPage
+ * (importRecPageTemp bản gốc): cột danh mục gồm 3 ô "mã > tên" / mã / tên - đọc ô mã.
+ */
+export const RPH_LEGACY_HTSV_COLUMN_INDEX = [0, 2, 4, 5, 6, 7, 8, 10, 13, 16, 19, 21, 23, 25, 26, 27, 28];
+
 /** Cột file import mẫu HAE. */
 export const RPH_IMPORT_COLUMNS_HAE: RphImportColumn[] = [
   { field: 'empName', labelKey: 'alert.pa.pasalarycanshu.xingming', fallback: 'Họ tên', type: 'text', width: 22 },

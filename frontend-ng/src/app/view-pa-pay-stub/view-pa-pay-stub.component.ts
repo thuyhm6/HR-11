@@ -15,6 +15,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { ChangeUserService } from '../change-user/change-user.service';
 import { AuthDeptNode, CodeItem, PaPayScheduleDto, PaPayStubDto } from './view-pa-pay-stub.model';
 import { ViewPaPayStubService } from './view-pa-pay-stub.service';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
 /** Các key message.properties dùng trong trang này - namespace pa.payStub.* đã có sẵn đầy đủ (dùng
  *  chung với bản Thymeleaf gốc payStub.html), chỉ bổ sung thêm 3 key cảnh báo/xác nhận còn thiếu
@@ -50,7 +51,7 @@ const EMP_OFFICE_PARENT_CODE = '15118';
 @Component({
   selector: 'app-view-pa-pay-stub',
   standalone: true,
-  imports: [
+  imports: [EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzCardModule,

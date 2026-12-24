@@ -88,8 +88,9 @@
                              START WITH D.DEPTNO = #{deptNo, jdbcType=VARCHAR}
                            CONNECT BY PRIOR D.DEPTNO = D.PARENT_DEPT_NO)
         </if>
+        AND A.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="keyword != null and keyword != ''">
-           AND (A.EMPID = #{keyword, jdbcType=VARCHAR}
+           AND (UPPER(A.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
                 OR CONVERTTOUNSIGN(UPPER(A.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="conStartDate != null and conStartDate != ''">

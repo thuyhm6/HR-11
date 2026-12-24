@@ -1,0 +1,34 @@
+﻿create table ESS_CHECK
+(
+  ess_check_no  NUMBER not null,
+  ess_affirm_no NUMBER not null,
+  check_reason  VARCHAR2(200),
+  checkor_id    VARCHAR2(10),
+  check_flag    NUMBER,
+  check_level   NUMBER,
+  check_content VARCHAR2(200),
+  created_date  DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  activity      NUMBER(1),
+  orderno       NUMBER
+)
+;
+comment on table ESS_CHECK
+  is 'CHECK信息表';
+comment on column ESS_CHECK.ess_check_no
+  is 'seq';
+comment on column ESS_CHECK.ess_affirm_no
+  is 'ess_affirm表里的no';
+comment on column ESS_CHECK.check_reason
+  is '添加check人的原因或者要求';
+comment on column ESS_CHECK.checkor_id
+  is 'check者的ID';
+comment on column ESS_CHECK.check_flag
+  is '是否完成check';
+comment on column ESS_CHECK.check_level
+  is 'check等级';
+comment on column ESS_CHECK.check_content
+  is 'check内容';
+

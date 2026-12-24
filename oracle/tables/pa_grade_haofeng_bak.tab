@@ -1,0 +1,56 @@
+﻿create table PA_GRADE_HAOFENG_BAK
+(
+  cpny_id           VARCHAR2(8) not null,
+  pay_grade         VARCHAR2(30) not null,
+  pay_step          VARCHAR2(50) not null,
+  pay_step_strt_mon VARCHAR2(6) not null,
+  pay_step_end_mon  VARCHAR2(6),
+  base_pay          NUMBER(20,2),
+  qita_pay          NUMBER(20,2),
+  rgst_dtime        DATE default SYSDATE,
+  updt_dtime        DATE default SYSDATE,
+  updt_user         VARCHAR2(10),
+  use_yn            VARCHAR2(1) default 'Y',
+  grade_no          NUMBER(20,2),
+  day_mon           VARCHAR2(20),
+  post_family       VARCHAR2(50) not null,
+  bian_pay          VARCHAR2(30),
+  fxd_alown2        VARCHAR2(30),
+  fxd_alown3        VARCHAR2(30),
+  fxd_alown4        VARCHAR2(30),
+  fxd_alown5        VARCHAR2(30)
+)
+;
+comment on table PA_GRADE_HAOFENG_BAK
+  is '工资号奉职级';
+comment on column PA_GRADE_HAOFENG_BAK.cpny_id
+  is '法人';
+comment on column PA_GRADE_HAOFENG_BAK.pay_grade
+  is '职级,20160816';
+comment on column PA_GRADE_HAOFENG_BAK.pay_step
+  is '号俸,20160816';
+comment on column PA_GRADE_HAOFENG_BAK.pay_step_strt_mon
+  is '开始月份';
+comment on column PA_GRADE_HAOFENG_BAK.pay_step_end_mon
+  is '结束月份';
+comment on column PA_GRADE_HAOFENG_BAK.base_pay
+  is '基本工资';
+comment on column PA_GRADE_HAOFENG_BAK.qita_pay
+  is '基本津贴,20160816';
+comment on column PA_GRADE_HAOFENG_BAK.rgst_dtime
+  is '创建时间';
+comment on column PA_GRADE_HAOFENG_BAK.updt_dtime
+  is 'UPDATE_DATE_TIME';
+comment on column PA_GRADE_HAOFENG_BAK.updt_user
+  is 'UPDATE_USER';
+comment on column PA_GRADE_HAOFENG_BAK.use_yn
+  is '启用状态,启用是Y，未启用是N';
+comment on column PA_GRADE_HAOFENG_BAK.grade_no
+  is '自增长主键';
+comment on column PA_GRADE_HAOFENG_BAK.day_mon
+  is '日月别区分，日别是D，月别是M';
+comment on column PA_GRADE_HAOFENG_BAK.post_family
+  is '职群,20160816';
+alter table PA_GRADE_HAOFENG_BAK
+  add constraint PA_GRADE_HAOFENG_PK1 primary key (CPNY_ID, PAY_GRADE, PAY_STEP, PAY_STEP_STRT_MON, POST_FAMILY);
+

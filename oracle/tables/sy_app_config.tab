@@ -1,0 +1,21 @@
+﻿create table SY_APP_CONFIG
+(
+  config_key   VARCHAR2(200) not null,
+  config_value VARCHAR2(2000),
+  config_group VARCHAR2(50) default 'OTHER' not null,
+  value_type   VARCHAR2(20) default 'TEXT' not null,
+  env_name     VARCHAR2(100),
+  description  VARCHAR2(1000),
+  use_yn       VARCHAR2(1) default 'Y' not null,
+  sort_no      NUMBER(5) default 0,
+  create_date  DATE,
+  created_by   VARCHAR2(50),
+  create_ip    VARCHAR2(50),
+  update_date  DATE,
+  updated_by   VARCHAR2(50),
+  update_ip    VARCHAR2(50)
+)
+;
+alter table SY_APP_CONFIG
+  add constraint PK_SY_APP_CONFIG primary key (CONFIG_KEY);
+

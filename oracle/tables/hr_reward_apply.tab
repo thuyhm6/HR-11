@@ -1,0 +1,49 @@
+﻿create table HR_REWARD_APPLY
+(
+  person_id        VARCHAR2(20),
+  reward_no        NUMBER,
+  reward_type      VARCHAR2(30),
+  reward_date      DATE,
+  reward_cnpy      VARCHAR2(30),
+  reward           VARCHAR2(30),
+  created_by       VARCHAR2(30),
+  create_date      DATE,
+  updated_date     DATE,
+  updated_by       VARCHAR2(30),
+  activity         NUMBER,
+  created_ip       VARCHAR2(30),
+  updated_ip       VARCHAR2(30),
+  update_reward_no NUMBER,
+  apply_type       NUMBER,
+  remarks          VARCHAR2(500),
+  reward_type_code VARCHAR2(20),
+  ess_type_code    VARCHAR2(20) default 14013925,
+  earror           VARCHAR2(200),
+  callback         VARCHAR2(200)
+)
+;
+comment on table HR_REWARD_APPLY
+  is '表彰事项';
+comment on column HR_REWARD_APPLY.reward_type
+  is '表彰类型';
+comment on column HR_REWARD_APPLY.reward_date
+  is '表彰日期';
+comment on column HR_REWARD_APPLY.reward_cnpy
+  is '授奖机构';
+comment on column HR_REWARD_APPLY.reward
+  is '奖品/奖金';
+comment on column HR_REWARD_APPLY.update_reward_no
+  is '修改 对应所修改的编号';
+comment on column HR_REWARD_APPLY.apply_type
+  is '添加1修改2';
+comment on column HR_REWARD_APPLY.remarks
+  is '备注';
+comment on column HR_REWARD_APPLY.reward_type_code
+  is '奖金支付类型代码';
+comment on column HR_REWARD_APPLY.ess_type_code
+  is '表彰事项  申请类型';
+comment on column HR_REWARD_APPLY.earror
+  is '错误内容';
+comment on column HR_REWARD_APPLY.callback
+  is '回复信息';
+

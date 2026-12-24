@@ -6,3 +6,8 @@
 .vppo-row-clickable {
   cursor: pointer;
 }
+
+.vppo-import-errors {
+  max-height: 360px;
+  overflow-y: auto;
+}

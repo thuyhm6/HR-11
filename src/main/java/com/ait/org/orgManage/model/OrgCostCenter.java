@@ -30,4 +30,10 @@ public class OrgCostCenter {
     private String profitCenter;
     private String codeKoreanName;
     private String codeVietnameseName;
+
+    // Field hiển thị của trang viewCostCenterManagerInfo (không phải cột của ORG_COST_CENTER)
+    private String activityName;
+    private String updatedEmpId;
+    private String updatedName;
+    private String updateDateStr; // DD/MM/YYYY HH24:MI
 }

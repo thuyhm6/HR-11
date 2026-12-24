@@ -1,0 +1,48 @@
+﻿create table HR_ACTIVITY_OBJECT
+(
+  seq             NUMBER not null,
+  activity_seq    NUMBER,
+  person_id       VARCHAR2(20),
+  empid           VARCHAR2(20),
+  local_name      VARCHAR2(20),
+  deptno          VARCHAR2(20),
+  deptname        VARCHAR2(200),
+  post_grade_no   VARCHAR2(20),
+  post_grade_name VARCHAR2(200),
+  date_started    VARCHAR2(20),
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  created_ip      VARCHAR2(20),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  updated_ip      VARCHAR2(20),
+  activity        VARCHAR2(1) default 1,
+  line_id         NUMBER
+)
+;
+comment on table HR_ACTIVITY_OBJECT
+  is '活动参与对象';
+comment on column HR_ACTIVITY_OBJECT.seq
+  is 'SEQ';
+comment on column HR_ACTIVITY_OBJECT.activity_seq
+  is '活动seq';
+comment on column HR_ACTIVITY_OBJECT.person_id
+  is 'SEQ';
+comment on column HR_ACTIVITY_OBJECT.empid
+  is '社号';
+comment on column HR_ACTIVITY_OBJECT.local_name
+  is '姓名';
+comment on column HR_ACTIVITY_OBJECT.deptno
+  is '部门号';
+comment on column HR_ACTIVITY_OBJECT.deptname
+  is '部门名称';
+comment on column HR_ACTIVITY_OBJECT.post_grade_no
+  is '职级';
+comment on column HR_ACTIVITY_OBJECT.post_grade_name
+  is '职级名称';
+comment on column HR_ACTIVITY_OBJECT.date_started
+  is '入社日期';
+create index IDX_HR_ACTIVITY_OBJECT on HR_ACTIVITY_OBJECT (ACTIVITY_SEQ);
+alter table HR_ACTIVITY_OBJECT
+  add constraint PK_HR_ACTIVITY_OBJECT primary key (SEQ);
+

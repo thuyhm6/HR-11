@@ -1,0 +1,40 @@
+﻿create table AR_STA_ITEM_PARAM
+(
+  param_no    VARCHAR2(30) not null,
+  item_no     VARCHAR2(30),
+  cpny_id     VARCHAR2(20),
+  unit        VARCHAR2(30),
+  min_unit    NUMBER,
+  cal_order   NUMBER,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER(1),
+  orderno     NUMBER,
+  updated_ip  VARCHAR2(100),
+  created_ip  VARCHAR2(100),
+  manage_flag NUMBER default 0
+)
+;
+comment on table AR_STA_ITEM_PARAM
+  is '考勤汇总项目参数表';
+comment on column AR_STA_ITEM_PARAM.param_no
+  is '序号';
+comment on column AR_STA_ITEM_PARAM.item_no
+  is '考勤汇总项目编号';
+comment on column AR_STA_ITEM_PARAM.cpny_id
+  is '公司ID';
+comment on column AR_STA_ITEM_PARAM.unit
+  is '单位(天,小时,分钟)';
+comment on column AR_STA_ITEM_PARAM.min_unit
+  is '最小单位';
+comment on column AR_STA_ITEM_PARAM.cal_order
+  is '计算顺序';
+comment on column AR_STA_ITEM_PARAM.manage_flag
+  is '考勤总计管理标示';
+alter table AR_STA_ITEM_PARAM
+  add constraint PK_AR_STA_ITEM_PARAM primary key (PARAM_NO);
+alter table AR_STA_ITEM_PARAM
+  add constraint UK_AR_STA_ITEM_PARAM unique (ITEM_NO, CPNY_ID);
+

@@ -1,0 +1,51 @@
+﻿create table EVS_FORMULA
+(
+  seq         VARCHAR2(20) not null,
+  code_no     VARCHAR2(20),
+  code_name   VARCHAR2(200),
+  formula     VARCHAR2(4000),
+  remark      VARCHAR2(4000),
+  activity    VARCHAR2(1),
+  create_date DATE,
+  created_ip  VARCHAR2(20),
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_ip  VARCHAR2(20),
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER,
+  cpny_id     VARCHAR2(20)
+)
+;
+comment on table EVS_FORMULA
+  is '考核基准式';
+comment on column EVS_FORMULA.seq
+  is 'SEQ';
+comment on column EVS_FORMULA.code_no
+  is '代码';
+comment on column EVS_FORMULA.code_name
+  is '名称';
+comment on column EVS_FORMULA.formula
+  is '公式';
+comment on column EVS_FORMULA.remark
+  is '备注';
+comment on column EVS_FORMULA.activity
+  is '状态';
+comment on column EVS_FORMULA.create_date
+  is '创建日期';
+comment on column EVS_FORMULA.created_ip
+  is '创建IP';
+comment on column EVS_FORMULA.created_by
+  is '创建人';
+comment on column EVS_FORMULA.update_date
+  is '更新日期';
+comment on column EVS_FORMULA.updated_ip
+  is '更新IP';
+comment on column EVS_FORMULA.updated_by
+  is '更新人';
+comment on column EVS_FORMULA.orderno
+  is '排序号';
+comment on column EVS_FORMULA.cpny_id
+  is '法人代码';
+alter table EVS_FORMULA
+  add constraint PK_EVS_FORMULA primary key (SEQ);
+

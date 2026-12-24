@@ -1,0 +1,34 @@
+﻿create table ESS_CARD_APPLY_TB_BATCH
+(
+  apply_no       NUMBER not null,
+  person_id      VARCHAR2(30) not null,
+  apply_reason   VARCHAR2(100),
+  item_no        VARCHAR2(30),
+  ar_date_str    VARCHAR2(30),
+  from_time      DATE,
+  to_time        DATE,
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  activity       NUMBER,
+  lastmonth_yn   CHAR(1),
+  batch_apply_no NUMBER,
+  cpny_id        VARCHAR2(20)
+)
+;
+comment on table ESS_CARD_APPLY_TB_BATCH
+  is '考勤异常批量申请';
+comment on column ESS_CARD_APPLY_TB_BATCH.apply_no
+  is '与主表关联';
+comment on column ESS_CARD_APPLY_TB_BATCH.item_no
+  is '考勤类型';
+comment on column ESS_CARD_APPLY_TB_BATCH.ar_date_str
+  is '考勤日期 (YYYY/MM/DD)';
+comment on column ESS_CARD_APPLY_TB_BATCH.lastmonth_yn
+  is 'Y:追溯申请，N或者空：不是追溯申请';
+comment on column ESS_CARD_APPLY_TB_BATCH.batch_apply_no
+  is '批次号';
+comment on column ESS_CARD_APPLY_TB_BATCH.cpny_id
+  is '法人';
+

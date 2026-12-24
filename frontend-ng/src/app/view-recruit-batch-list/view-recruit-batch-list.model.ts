@@ -86,6 +86,8 @@ export interface RecruitBatchActionResult {
   seq?: string;
   registerSeq?: string;
   registerDate?: string;
+  /** Mã NV bị trùng (API lưu hàng loạt). */
+  empId?: string;
 }
 
 export interface RecruitBatchImportResult {

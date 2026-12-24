@@ -7,9 +7,11 @@ import com.ait.disc.autoExcel.dto.AutoExcelRunDto;
 import com.ait.disc.autoExcel.dto.AutoExcelSessionContext;
 import com.ait.disc.autoExcel.mapper.AutoExcelMapper;
 import com.ait.disc.autoExcel.service.AutoExcelExportService;
+import com.ait.disc.autoExcel.service.AutoExcelSpecialDataProvider;
 import com.ait.disc.autoExcel.util.AutoExcelSqlParser;
 import com.ait.disc.autoExcel.util.AutoExcelSqlParser.PreparedSql;
 import com.ait.exception.BusinessException;
+import com.ait.util.LegacyJxlsTransformer;
 import jakarta.annotation.PostConstruct;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -18,10 +20,12 @@ import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.PreparedStatementSetter;
 import org.springframework.jdbc.core.ResultSetExtractor;
@@ -32,21 +36,32 @@ import org.springframework.util.StringUtils;
 
 import javax.sql.DataSource;
 import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.sql.Clob;
 import java.sql.ResultSetMetaData;
 import java.sql.Types;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.ait.util.ExcelCellUtil;
 
 /**
- * Chạy báo cáo - chuyển phần chung của RetrieveMasterListCtroller.runForSqlWrite + SqlParamSerImpl.writeExcel (dự án
- * Hanwha_HTSV). Không port: template jXLS riêng của báo cáo IS_SPECIAL = 'Y' và các nhánh xử lý hardcode theo mã báo
- * cáo - mọi báo cáo đều xuất dạng bảng chung (tên cột = alias cột SQL, "_" đổi thành khoảng trắng như bản gốc).
+ * Chạy báo cáo - chuyển RetrieveMasterListCtroller.runForSqlWrite + SqlParamSerImpl.writeExcel (dự án Hanwha_HTSV):
+ * <ul>
+ *   <li>Báo cáo thường: xuất dạng bảng chung (tên cột = alias cột SQL, "_" đổi thành khoảng trắng như bản gốc).</li>
+ *   <li>Báo cáo đặc biệt (IS_SPECIAL = 'Y') có file mẫu {@code templates/report/<SQL_SEQ>.xlsx} (bản gốc
+ *       {@code resources/template/report/<SQL_SEQ>.xls}, đã chuyển sang .xlsx): điền dữ liệu vào mẫu bằng
+ *       {@link LegacyJxlsTransformer} với các biến giống bản gốc - {@code ValueList} (kết quả SQL), {@code NameList}
+ *       (tên cột), {@code searchMap} (tham số), {@code SQL_NM}, {@code SQL_SEQ}, {@code CPNY_ID}. Biến bổ sung của
+ *       từng báo cáo (nhánh hardcode theo mã báo cáo ở bản gốc) do các bean {@link AutoExcelSpecialDataProvider}
+ *       cung cấp. Không có file mẫu thì xuất dạng bảng chung.</li>
+ * </ul>
  */
 @Service
 public class AutoExcelExportServiceImpl implements AutoExcelExportService {
@@ -56,6 +71,9 @@ public class AutoExcelExportServiceImpl implements AutoExcelExportService {
     private static final int MAX_ROWS = 1_048_575;
     private static final int QUERY_TIMEOUT_SECONDS = 300;
     private static final int MAX_CELL_LENGTH = 32_767;
+    /** Báo cáo theo mẫu dựng workbook trong bộ nhớ (XSSF) - giới hạn thấp hơn bảng chung (SXSSF). */
+    private static final int MAX_TEMPLATE_ROWS = 100_000;
+    private static final String REPORT_TEMPLATE_DIR = "templates/report/";
 
     /**
      * Báo cáo mà câu SQL chỉ trả về 1 câu SQL khác (cột đầu tiên, vd SELECT GENERATE_ACCOUNT_REPORT(...) SQLVALUE FROM
@@ -68,6 +86,9 @@ public class AutoExcelExportServiceImpl implements AutoExcelExportService {
 
     @Autowired
     private DataSource dataSource;
+
+    @Autowired(required = false)
+    private List<AutoExcelSpecialDataProvider> specialDataProviders = List.of();
 
     private JdbcTemplate jdbcTemplate;
 
@@ -102,8 +123,9 @@ public class AutoExcelExportServiceImpl implements AutoExcelExportService {
         }
 
         PreparedSql prepared;
+        Map<String, String> values = buildValues(master.getSqlStmt(), paramDefs, dto, ctx);
         try {
-            prepared = AutoExcelSqlParser.prepare(master.getSqlStmt(), buildValues(master.getSqlStmt(), paramDefs, dto, ctx));
+            prepared = AutoExcelSqlParser.prepare(master.getSqlStmt(), values);
         } catch (IllegalArgumentException e) {
             log.warn("export - unsafe raw param value, param={}", e.getMessage());
             throw new BusinessException("AUTO_EXCEL_INVALID_PARAM", "autoExcel.msg.invalidParam");
@@ -113,7 +135,10 @@ public class AutoExcelExportServiceImpl implements AutoExcelExportService {
             if (SQL_RETURNING_REPORTS.contains(master.getSqlSeq())) {
                 prepared = resolveGeneratedSql(prepared);
             }
-            AutoExcelExportResult result = writeWorkbook(master, prepared);
+            ClassPathResource template = specialTemplate(master);
+            AutoExcelExportResult result = template != null
+                    ? writeTemplateWorkbook(master, prepared, template, values, dto, ctx)
+                    : writeWorkbook(master, prepared);
             log.info("export - sqlSeq={}, rows={}", master.getSqlSeq(), result == null ? 0 : result.rowCount());
             return result;
         } catch (BusinessException e) {
@@ -169,6 +194,93 @@ public class AutoExcelExportServiceImpl implements AutoExcelExportService {
         return AutoExcelSqlParser.prepare(generated, Map.of());
     }
 
+    /** File mẫu của báo cáo đặc biệt; null nếu không phải báo cáo đặc biệt hoặc chưa có mẫu .xlsx. */
+    private ClassPathResource specialTemplate(AutoExcelMasterDto master) {
+        if (!"Y".equalsIgnoreCase(master.getIsSpecial()) || !master.getSqlSeq().matches("[A-Za-z0-9_]+")) {
+            return null;
+        }
+        ClassPathResource resource = new ClassPathResource(REPORT_TEMPLATE_DIR + master.getSqlSeq() + ".xlsx");
+        if (!resource.exists()) {
+            log.warn("export - báo cáo đặc biệt sqlSeq={} chưa có file mẫu {}, xuất dạng bảng chung",
+                    master.getSqlSeq(), resource.getPath());
+            return null;
+        }
+        return resource;
+    }
+
+    /**
+     * Báo cáo đặc biệt: chạy SQL lấy toàn bộ dòng rồi điền vào file mẫu (bản gốc: ExcelTemplateUtil.transformXLS với
+     * datamap = SqlParamSerImpl.writeExcel + searchMap).
+     */
+    private AutoExcelExportResult writeTemplateWorkbook(AutoExcelMasterDto master, PreparedSql prepared,
+                                                        ClassPathResource template, Map<String, String> values,
+                                                        AutoExcelRunDto dto, AutoExcelSessionContext ctx) throws Exception {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        jdbcTemplate.query(prepared.sql(), bind(prepared.args()), (RowCallbackHandler) rs -> {
+            ResultSetMetaData meta = rs.getMetaData();
+            int columns = meta.getColumnCount();
+            if (names.isEmpty()) {
+                for (int c = 1; c <= columns; c++) {
+                    names.add(meta.getColumnLabel(c).replace("_", " "));
+                }
+            }
+            if (rows.size() >= MAX_TEMPLATE_ROWS) {
+                throw new TooManyRowsException();
+            }
+            Map<String, Object> row = new org.springframework.util.LinkedCaseInsensitiveMap<>(columns);
+            for (int c = 1; c <= columns; c++) {
+                row.put(meta.getColumnLabel(c), readValue(rs, c, meta.getColumnType(c)));
+            }
+            rows.add(row);
+        });
+
+        Map<String, Object> data = new HashMap<>(values);
+        // Tham số cho provider: như values nhưng giữ cả giá trị client gửi mà câu SQL chính không dùng (bộ lọc màn
+        // hình) - tham số hệ thống trong values vẫn lấy từ phiên, không bị client ghi đè.
+        Map<String, String> providerParams = new HashMap<>(values);
+        dto.getParams().forEach((k, v) -> {
+            if (v != null && !AutoExcelSqlParser.isSystemParam(k)) {
+                providerParams.putIfAbsent(k, v.trim());
+            }
+        });
+        Map<String, Object> searchMap = new LinkedHashMap<>(providerParams);
+        data.put("searchMap", searchMap);
+        data.put("ValueList", rows);
+        data.put("NameList", names);
+        data.put("SQL_NM", master.getSqlNm());
+        data.put("SQL_SEQ", master.getSqlSeq());
+        data.put("CPNY_ID", ctx.cpnyId());
+        boolean contributed = false;
+        for (AutoExcelSpecialDataProvider provider : specialDataProviders) {
+            if (provider.sqlSeqs().contains(master.getSqlSeq())) {
+                provider.contribute(master.getSqlSeq(), providerParams, ctx, data);
+                contributed = true;
+            }
+        }
+        if ((rows.isEmpty() && !contributed) || Boolean.TRUE.equals(data.get(AutoExcelSpecialDataProvider.NO_DATA))) {
+            return null;
+        }
+
+        try (InputStream is = template.getInputStream();
+             Workbook wb = LegacyJxlsTransformer.transform(is, data)) {
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            wb.write(bos);
+            Object suffix = data.get(AutoExcelSpecialDataProvider.FILE_NAME_SUFFIX);
+            String fileName = master.getSqlSeq() + "_" + master.getSqlNm() + (suffix == null ? "" : suffix) + ".xlsx";
+            return new AutoExcelExportResult(bos.toByteArray(), fileName, rows.size());
+        }
+    }
+
+    /** DATE/TIMESTAMP đọc dạng java.sql.Timestamp, CLOB đọc dạng chuỗi (tránh kiểu riêng của driver Oracle). */
+    private Object readValue(java.sql.ResultSet rs, int c, int sqlType) throws java.sql.SQLException {
+        return switch (sqlType) {
+            case Types.DATE, Types.TIMESTAMP, Types.TIMESTAMP_WITH_TIMEZONE -> rs.getTimestamp(c);
+            case Types.CLOB, Types.NCLOB -> rs.getString(c);
+            default -> rs.getObject(c);
+        };
+    }
+
     private AutoExcelExportResult writeWorkbook(AutoExcelMasterDto master, PreparedSql prepared) throws Exception {
         try (SXSSFWorkbook wb = new SXSSFWorkbook(200)) {
             Sheet sheet = wb.createSheet(sanitizeSheetName(master.getSqlNm()));
@@ -196,7 +308,12 @@ public class AutoExcelExportServiceImpl implements AutoExcelExportService {
                 }
                 Row row = sheet.createRow(rowIdx[0]++);
                 for (int c = 1; c <= columns; c++) {
-                    writeCell(row.createCell(c - 1), rs.getObject(c), dateFmt, dateTimeFmt);
+                    if (ExcelCellUtil.isEmpIdColumn(meta.getColumnLabel(c))) {
+                        // Mã nhân viên ghi dạng number
+                        ExcelCellUtil.setEmpIdCell(row.createCell(c - 1), rs.getObject(c));
+                    } else {
+                        writeCell(row.createCell(c - 1), rs.getObject(c), dateFmt, dateTimeFmt);
+                    }
                 }
             });
 

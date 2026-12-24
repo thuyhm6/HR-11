@@ -1,0 +1,77 @@
+﻿create table HR_TEMP_EMPLOYEE
+(
+  seq          NUMBER not null,
+  person_id    VARCHAR2(20),
+  cpny_id      VARCHAR2(10),
+  empid        VARCHAR2(10),
+  local_name   VARCHAR2(30),
+  deptno       VARCHAR2(20),
+  id_card_no   VARCHAR2(20),
+  dob          VARCHAR2(8),
+  sexcode      VARCHAR2(30),
+  emp_office   VARCHAR2(30) default 15119,
+  date_started VARCHAR2(8),
+  date_left    VARCHAR2(8),
+  create_date  DATE,
+  created_by   VARCHAR2(20),
+  created_ip   VARCHAR2(30),
+  update_date  DATE,
+  updated_by   VARCHAR2(20),
+  updated_ip   VARCHAR2(30),
+  activity     NUMBER(1) default 0,
+  line_id      VARCHAR2(10) default 1,
+  confirm_date DATE,
+  confirm_by   VARCHAR2(20),
+  confirm_ip   VARCHAR2(30),
+  phone        VARCHAR2(20),
+  bank_no      VARCHAR2(30)
+)
+;
+comment on table HR_TEMP_EMPLOYEE
+  is '临时工入职';
+comment on column HR_TEMP_EMPLOYEE.seq
+  is 'SEQ';
+comment on column HR_TEMP_EMPLOYEE.person_id
+  is 'SEQ';
+comment on column HR_TEMP_EMPLOYEE.cpny_id
+  is '法人';
+comment on column HR_TEMP_EMPLOYEE.empid
+  is '社号';
+comment on column HR_TEMP_EMPLOYEE.local_name
+  is '姓名';
+comment on column HR_TEMP_EMPLOYEE.deptno
+  is '部门';
+comment on column HR_TEMP_EMPLOYEE.id_card_no
+  is '身份证号';
+comment on column HR_TEMP_EMPLOYEE.dob
+  is '出生日期';
+comment on column HR_TEMP_EMPLOYEE.sexcode
+  is '性别';
+comment on column HR_TEMP_EMPLOYEE.emp_office
+  is '员工状态';
+comment on column HR_TEMP_EMPLOYEE.date_started
+  is '入职日期';
+comment on column HR_TEMP_EMPLOYEE.date_left
+  is '退社日期';
+comment on column HR_TEMP_EMPLOYEE.created_ip
+  is '创建者的ip地址';
+comment on column HR_TEMP_EMPLOYEE.updated_ip
+  is '变更者的ip地址';
+comment on column HR_TEMP_EMPLOYEE.activity
+  is '1:已生效，0：待确认';
+comment on column HR_TEMP_EMPLOYEE.line_id
+  is 'excel导入的行号';
+comment on column HR_TEMP_EMPLOYEE.confirm_ip
+  is '创建者的ip地址';
+comment on column HR_TEMP_EMPLOYEE.phone
+  is '手机号';
+comment on column HR_TEMP_EMPLOYEE.bank_no
+  is '银行帐号';
+create index IDX2_HR_TEMP_EMPLOYEE on HR_TEMP_EMPLOYEE (DATE_STARTED);
+create index IDX3_HR_TEMP_EMPLOYEE on HR_TEMP_EMPLOYEE (DATE_LEFT);
+create index IDX_HR_TEMP_EMPLOYEE on HR_TEMP_EMPLOYEE (DEPTNO);
+alter table HR_TEMP_EMPLOYEE
+  add constraint PK_HR_TEMP_EMPLOYEE primary key (SEQ);
+alter table HR_TEMP_EMPLOYEE
+  add constraint UQ_HR_TEMP_EMPLOYEE unique (EMPID);
+

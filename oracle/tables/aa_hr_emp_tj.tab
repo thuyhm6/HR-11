@@ -1,0 +1,60 @@
+﻿create table AA_HR_EMP_TJ
+(
+  person_id           VARCHAR2(40),
+  local_name          VARCHAR2(40),
+  filenumber          VARCHAR2(50),
+  date_started        VARCHAR2(40),
+  empid               VARCHAR2(20),
+  deptno              VARCHAR2(50),
+  emp_type_code       VARCHAR2(30),
+  sexcode             VARCHAR2(30),
+  cellphone           VARCHAR2(40),
+  idcard_no           VARCHAR2(30),
+  dob                 VARCHAR2(40),
+  home_address        VARCHAR2(200),
+  duty_no             VARCHAR2(500),
+  post_grade_no       VARCHAR2(40),
+  emp_office          VARCHAR2(40),
+  contract_start_date VARCHAR2(40),
+  contract_end_date   VARCHAR2(40),
+  position_no         VARCHAR2(500),
+  position            VARCHAR2(50),
+  post_family         VARCHAR2(50),
+  dept_no             VARCHAR2(50)
+)
+;
+comment on table AA_HR_EMP_TJ
+  is '天津人员导入';
+comment on column AA_HR_EMP_TJ.filenumber
+  is '档案编号';
+comment on column AA_HR_EMP_TJ.date_started
+  is '入职日期';
+comment on column AA_HR_EMP_TJ.empid
+  is '社号';
+comment on column AA_HR_EMP_TJ.deptno
+  is '部门序号';
+comment on column AA_HR_EMP_TJ.emp_type_code
+  is '员工类型';
+comment on column AA_HR_EMP_TJ.sexcode
+  is '性别';
+comment on column AA_HR_EMP_TJ.cellphone
+  is '手机';
+comment on column AA_HR_EMP_TJ.idcard_no
+  is '证件号（身份证、护照）';
+comment on column AA_HR_EMP_TJ.dob
+  is '生日';
+comment on column AA_HR_EMP_TJ.home_address
+  is '现住址(邮编)';
+comment on column AA_HR_EMP_TJ.duty_no
+  is '岗位NO';
+comment on column AA_HR_EMP_TJ.post_grade_no
+  is '职级NO(ParentCodeNo400001)';
+comment on column AA_HR_EMP_TJ.emp_office
+  is '在离职区分';
+comment on column AA_HR_EMP_TJ.position_no
+  is '职责NO(ParentCodeNo13813)';
+comment on column AA_HR_EMP_TJ.position
+  is '职种';
+comment on column AA_HR_EMP_TJ.post_family
+  is '职群';
+

@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION PA_CHECK_PARAM_OVERLAP_F(IN_PAY_SCHEDULE_NO NUMBER,
+﻿CREATE OR REPLACE FUNCTION PA_CHECK_PARAM_OVERLAP_F(IN_PAY_SCHEDULE_NO NUMBER,
                                                     IN_CPNY_ID         VARCHAR2,
                                                     IN_PERSON_ID       VARCHAR2, -- NULL = toàn bộ đối tượng nhận lương
                                                     IN_START_DATE      DATE,
@@ -99,3 +99,4 @@ BEGIN
   RETURN NULL;
 END;
 /
+

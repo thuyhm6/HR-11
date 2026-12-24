@@ -1,0 +1,70 @@
+﻿create table PA_ANNUAL_BONUS
+(
+  bonus_month        VARCHAR2(10) not null,
+  person_id          VARCHAR2(20),
+  local_name         VARCHAR2(50),
+  empid              VARCHAR2(20) not null,
+  cpny_id            VARCHAR2(8) not null,
+  deptno             VARCHAR2(10),
+  dept_name          VARCHAR2(150),
+  base_salary        NUMBER default 0 not null,
+  pay_rat            NUMBER,
+  bonus_pay          NUMBER default 0 not null,
+  payment_date       VARCHAR2(10),
+  au_code            VARCHAR2(10),
+  emptype_group_no   VARCHAR2(20),
+  emptype_group_name VARCHAR2(50),
+  emp_type_code      VARCHAR2(20),
+  emp_type_name      VARCHAR2(50),
+  create_date        DATE,
+  created_by         VARCHAR2(10),
+  update_date        DATE,
+  updated_by         VARCHAR2(10),
+  activity           CHAR(1),
+  pay_area_cd        VARCHAR2(10),
+  pay_area_no        VARCHAR2(10)
+)
+;
+comment on table PA_ANNUAL_BONUS
+  is '年终奖预提';
+comment on column PA_ANNUAL_BONUS.bonus_month
+  is '月份';
+comment on column PA_ANNUAL_BONUS.person_id
+  is '员工seq';
+comment on column PA_ANNUAL_BONUS.local_name
+  is '姓名';
+comment on column PA_ANNUAL_BONUS.empid
+  is '社号';
+comment on column PA_ANNUAL_BONUS.cpny_id
+  is '法人编码';
+comment on column PA_ANNUAL_BONUS.deptno
+  is '部门号';
+comment on column PA_ANNUAL_BONUS.dept_name
+  is '部门名称';
+comment on column PA_ANNUAL_BONUS.base_salary
+  is '计算基数';
+comment on column PA_ANNUAL_BONUS.pay_rat
+  is '基准';
+comment on column PA_ANNUAL_BONUS.bonus_pay
+  is '计提金额';
+comment on column PA_ANNUAL_BONUS.payment_date
+  is '年终奖支付月';
+comment on column PA_ANNUAL_BONUS.au_code
+  is '部门表中的ACC_DIV_CODE';
+comment on column PA_ANNUAL_BONUS.emptype_group_no
+  is '人员类型组号';
+comment on column PA_ANNUAL_BONUS.emptype_group_name
+  is '人员类型组名称';
+comment on column PA_ANNUAL_BONUS.emp_type_code
+  is '人员类型';
+comment on column PA_ANNUAL_BONUS.emp_type_name
+  is '人员类型名称';
+comment on column PA_ANNUAL_BONUS.pay_area_cd
+  is '大区编码';
+comment on column PA_ANNUAL_BONUS.pay_area_no
+  is '大区ID';
+alter table PA_ANNUAL_BONUS
+  add constraint PK_PA_ANNUAL_BONUS primary key (BONUS_MONTH, EMPID, CPNY_ID);
+alter table PA_ANNUAL_BONUS
+  add constraint UQ_PA_ANNUAL_BONUS unique (PERSON_ID, BONUS_MONTH);
+

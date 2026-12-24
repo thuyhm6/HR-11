@@ -11,8 +11,8 @@
         <li *ngIf="item.children?.length" nz-submenu [nzIcon]="null" [attr.data-menu-no]="item.menuNo" [attr.data-menu-url]="item.menuUrl"
             [nzOpen]="openTopMenuNo() === item.menuNo" (nzOpenChange)="onTopSubmenuOpenChange(item.menuNo, $event)">
           <div title class="d-flex align-items-center gap-2">
-            <iconify-icon *ngIf="item.menuImg" [attr.icon]="item.menuImg"></iconify-icon>
-            <iconify-icon *ngIf="!item.menuImg" icon="solar:folder-bold-duotone"></iconify-icon>
+            <!-- Không dùng MENU_IMG trong DB - chỉ dùng icon cố định đã gói sẵn trong assets/js/iconify-icons.js (chạy offline) -->
+            <iconify-icon icon="solar:folder-bold-duotone"></iconify-icon>
             <span>{{ item.menuName }}</span>
           </div>
           <ul>
@@ -43,8 +43,7 @@
             [attr.data-menu-no]="item.menuNo" [attr.data-menu-url]="item.menuUrl"
             (click)="openMenuTab(item.menuUrl, item.menuName, item.menuNo)">
           <span class="d-flex align-items-center gap-2">
-            <iconify-icon *ngIf="item.menuImg" [attr.icon]="item.menuImg"></iconify-icon>
-            <iconify-icon *ngIf="!item.menuImg" icon="solar:menu-dots-bold-duotone"></iconify-icon>
+            <iconify-icon icon="solar:menu-dots-bold-duotone"></iconify-icon>
             <span *ngIf="!sidebarCollapsed()">{{ item.menuName }}</span>
           </span>
         </li>

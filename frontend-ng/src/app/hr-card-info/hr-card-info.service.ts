@@ -1,39 +1,24 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import {
-  AuthDeptNode,
-  CodeItem,
-  HrCardDetailDto,
-  HrCardListRowDto,
-  HrCardSearchParams,
-} from './hr-card-info.model';
+import { AuthDeptNode, CodeItem, HrCardDto, HrCardEmployeeDto, HrCardSearchCriteria } from './hr-card-info.model';
 
-const LIST_API = '/ess/viewDept/api/manageEmpPositionInfo/list';
-const CARD_API = '/hrm/empinfo/api/hrCard/detail';
+const API_BASE = '/hrm/empinfo/api/hrCardInfo';
 
 /**
- * Gọi lại nguyên các API JSON đã có sẵn ở backend mà viewHTSVCardInfoList.html (Thymeleaf) đang dùng
- * - không đổi backend. Danh sách nhân viên dùng chung endpoint manageEmpPositionInfo/list (đúng như
- * bản gốc), chi tiết thẻ nhân sự gọi /hrm/empinfo/api/hrCard/detail (HrEmpinfoController.getHrCardDetail).
+ * API trang Thẻ nhân sự (HrCardInfoController) - chuyển từ hrm/empinfo/viewHTSVCardInfoList (dự án HTSV).
+ * Danh mục code (/sys/api/getCode/list) và cây phòng ban được phân quyền dùng lại API có sẵn.
  */
 @Injectable({ providedIn: 'root' })
 export class HrCardInfoService {
   constructor(private readonly http: HttpClient) {}
 
-  getList(params: HrCardSearchParams): Observable<HrCardListRowDto[]> {
-    let httpParams = new HttpParams();
-    for (const [key, value] of Object.entries(params)) {
-      if (value) httpParams = httpParams.set(key, value);
-    }
-    return this.http.get<HrCardListRowDto[]>(LIST_API, { params: httpParams, withCredentials: true });
+  searchEmployees(criteria: HrCardSearchCriteria): Observable<HrCardEmployeeDto[]> {
+    return this.http.post<HrCardEmployeeDto[]>(`${API_BASE}/list`, criteria, { withCredentials: true });
   }
 
-  getCardDetail(empId: string): Observable<HrCardDetailDto> {
-    return this.http.get<HrCardDetailDto>(CARD_API, {
-      params: new HttpParams().set('empId', empId),
-      withCredentials: true,
-    });
+  getCards(personIds: string[]): Observable<HrCardDto[]> {
+    return this.http.post<HrCardDto[]>(`${API_BASE}/cards`, personIds, { withCredentials: true });
   }
 
   getCodeList(parentCodeNo: string): Observable<CodeItem[]> {

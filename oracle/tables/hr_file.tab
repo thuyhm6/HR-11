@@ -1,0 +1,24 @@
+﻿create table HR_FILE
+(
+  hr_file_no     NUMBER,
+  created_by     VARCHAR2(50),
+  create_date    DATE,
+  created_ip     VARCHAR2(50),
+  view_number    NUMBER,
+  updated_ip     VARCHAR2(50),
+  updated_by     VARCHAR2(50),
+  update_date    DATE,
+  remark         VARCHAR2(1000),
+  theme_name     VARCHAR2(500),
+  activity       NUMBER,
+  cpny_id        VARCHAR2(20),
+  file_flag_code VARCHAR2(30)
+)
+;
+comment on column HR_FILE.created_ip
+  is '文件夹';
+comment on column HR_FILE.view_number
+  is '被查看次数';
+comment on column HR_FILE.file_flag_code
+  is '文件分类';
+

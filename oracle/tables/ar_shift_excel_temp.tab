@@ -1,0 +1,36 @@
+﻿create table AR_SHIFT_EXCEL_TEMP
+(
+  empid            VARCHAR2(20),
+  local_name       VARCHAR2(50),
+  ar_date_str      VARCHAR2(10),
+  shift_from_time  VARCHAR2(20),
+  shift_to_time    VARCHAR2(20),
+  minus_length     VARCHAR2(20),
+  item_no          VARCHAR2(20),
+  upload_error_msg VARCHAR2(1000),
+  line_id          NUMBER(20),
+  result_flag      VARCHAR2(1) default 'N',
+  upload_by        VARCHAR2(10),
+  upload_date      DATE,
+  cpny_id          VARCHAR2(8),
+  type             VARCHAR2(8),
+  working_hour     VARCHAR2(8)
+)
+;
+comment on table AR_SHIFT_EXCEL_TEMP
+  is '店铺员工排班';
+comment on column AR_SHIFT_EXCEL_TEMP.empid
+  is '社号';
+comment on column AR_SHIFT_EXCEL_TEMP.local_name
+  is '姓名';
+comment on column AR_SHIFT_EXCEL_TEMP.ar_date_str
+  is '考勤日期 YYYYMMDD';
+comment on column AR_SHIFT_EXCEL_TEMP.shift_from_time
+  is '上班时间';
+comment on column AR_SHIFT_EXCEL_TEMP.shift_to_time
+  is '下班时间';
+comment on column AR_SHIFT_EXCEL_TEMP.minus_length
+  is '班次相减';
+comment on column AR_SHIFT_EXCEL_TEMP.item_no
+  is '考勤类型';
+

@@ -25,6 +25,7 @@ import {
 } from './personal-info.model';
 import { PersonalInfoService } from './personal-info.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'essEmpCard.localName', 'essEmpCard.empId', 'essEmpCard.deptName', 'essEmpCard.headDept',
@@ -137,7 +138,7 @@ const EMPTY_EMERGENCY_FORM: EmergencyForm = {
 @Component({
   selector: 'app-personal-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

@@ -1,0 +1,46 @@
+﻿CREATE OR REPLACE FUNCTION "GET_DUTY_DAY" (IN_CPNY_ID  IN VARCHAR2,
+                                        IN_PERSONID IN VARCHAR2,
+                                        IN_DAY      IN VARCHAR2)
+  RETURN NUMBER IS
+  V_RETURN   NUMBER;
+  V_DUTY     VARCHAR2(100);
+  V_DEPT     VARCHAR2(50);
+  V_EMP_TYPE VARCHAR2(50);
+BEGIN
+
+  BEGIN
+    --取生效日当天部门、职责
+    SELECT T.DUTY_NO, T.DEPTNO, T.EMP_TYPE_CODE
+      INTO V_DUTY, V_DEPT, V_EMP_TYPE
+      FROM hr_emp_history_status T
+     WHERE T.CPNY_ID = IN_CPNY_ID
+       AND T.PERSON_ID = IN_PERSONID
+       AND T.DATE_STR = IN_DAY --格式：YYYY/MM/DD
+       AND ROWNUM = 1;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      V_DUTY     := '';
+      V_DEPT     := '';
+      V_EMP_TYPE := '';
+  END;
+
+  BEGIN
+    --取职责津贴标准（按照部门、职责别）
+    SELECT T.POSITION_ALLOWANCE
+      INTO V_RETURN
+      FROM HR_ALLOWANCE_GROUP T
+     WHERE T.CPNY_NAME = IN_CPNY_ID
+       AND T.DEPT_ID = V_DEPT
+       AND T.DUTY_ALLOWANCE = V_DUTY
+       AND T.TYPE_ALLOWANCE = V_EMP_TYPE
+          --AND T.ACTIVITY = 1 该表该字段维护
+       AND ROWNUM = 1;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      V_RETURN := 0;
+  END;
+
+  RETURN V_RETURN;
+END;
+/
+

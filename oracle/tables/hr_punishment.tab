@@ -1,0 +1,49 @@
+﻿create table HR_PUNISHMENT
+(
+  punish_no              NUMBER not null,
+  person_id              VARCHAR2(30) not null,
+  create_date            DATE,
+  created_by             VARCHAR2(30),
+  created_ip             VARCHAR2(50),
+  update_date            DATE,
+  updated_by             VARCHAR2(30),
+  updated_ip             VARCHAR2(30),
+  punish_date            DATE,
+  punish_code            VARCHAR2(30),
+  punish_reason          VARCHAR2(1000),
+  release_date           DATE,
+  punish_department      VARCHAR2(100),
+  punish_score           VARCHAR2(30),
+  paycut_start_date      DATE,
+  paycut_end_date        DATE,
+  activity               NUMBER default 1,
+  personnel_card_inquiry VARCHAR2(1) default 'N',
+  fault_type_code        VARCHAR2(30),
+  remarks                VARCHAR2(200)
+)
+;
+comment on column HR_PUNISHMENT.punish_date
+  is '惩罚日';
+comment on column HR_PUNISHMENT.punish_code
+  is '惩罚类型（惩罚代码）';
+comment on column HR_PUNISHMENT.punish_reason
+  is '惩罚原因';
+comment on column HR_PUNISHMENT.release_date
+  is '解除日期';
+comment on column HR_PUNISHMENT.punish_department
+  is '惩罚机关';
+comment on column HR_PUNISHMENT.punish_score
+  is '惩罚分数';
+comment on column HR_PUNISHMENT.paycut_start_date
+  is '减薪开始日期';
+comment on column HR_PUNISHMENT.paycut_end_date
+  is '减薪结束日期';
+comment on column HR_PUNISHMENT.personnel_card_inquiry
+  is '人事卡查询与否(是:Y, 否;N)';
+comment on column HR_PUNISHMENT.fault_type_code
+  is '过失类型';
+comment on column HR_PUNISHMENT.remarks
+  is '备注';
+alter table HR_PUNISHMENT
+  add constraint PK_HR_PUNISHMENT primary key (PUNISH_NO, PERSON_ID);
+

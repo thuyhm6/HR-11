@@ -19,6 +19,7 @@ import { RecCandidateDetailComponent } from '../shared/recruit/rec-candidate-det
 import { RecEmployee, RecSearchCriteria } from './resume-selection.model';
 import { ResumeSelectionService } from './resume-selection.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   ...REC_COMMON_I18N_KEYS,
   'hr.viewContractByInsert.title.EMPIDANDLOCALNAME', 'hr.hrm.empinfo.mianshiyufou', 'hr.hrm.empinfo.jianlitype',
@@ -36,7 +37,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-resume-selection',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule, FormsModule, NzTableModule, NzCardModule, NzInputModule, NzSelectModule, NzButtonModule,
     NzModalModule, TranslatePipe, RecCandidateDetailComponent,
   ],
@@ -96,7 +97,6 @@ export class ResumeSelectionComponent implements OnInit {
     this.common.getCodes('interviewedYn').subscribe((l) => this.interviewedOptions.set(l));
     this.common.getCodes('languageAbility').subscribe((l) => this.languageOptions.set(l));
     this.common.getCodes('graduationAchievement').subscribe((l) => this.gradAchOptions.set(l));
-    this.search();
   }
 
   get isHae(): boolean {

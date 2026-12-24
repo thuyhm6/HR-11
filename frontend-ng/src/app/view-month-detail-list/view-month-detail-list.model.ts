@@ -27,7 +27,8 @@ export interface MonthDetailSearchParams {
   deptNos: string;
   nationalityCode: string;
   empOffice: string;
-  /** Kỳ dữ liệu: '' = 25 tháng trước -> 24 tháng này (mặc định), '25_31' = 25 -> cuối tháng, '01_31' = 01 -> cuối tháng. */
+  /** Kỳ dữ liệu: '' = 25 tháng trước -> 24 tháng này (mặc định), '25_31' = 25 -> cuối tháng, '01_31' = 01 -> cuối tháng,
+   *  'P25_31' = 25 tháng trước -> cuối tháng này (ngày 25..31 tháng này có key DATE_C25.. để không trùng tháng trước). */
   periodType: string;
 }
 

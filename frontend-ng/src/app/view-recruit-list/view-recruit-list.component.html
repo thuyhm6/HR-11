@@ -44,7 +44,7 @@
   <div class="col-xl-5">
     <nz-card [nzBodyStyle]="{ padding: '8px' }">
       <div class="small fw-semibold mb-1">{{ 'common.total' | translate:'Tổng' }}: {{ employees().length }}</div>
-      <nz-table [nzData]="employees()" [nzFrontPagination]="false" [nzShowPagination]="false" [nzLoading]="loadingList()"
+      <nz-table #qfTbl1 [nzData]="employees()" [nzFrontPagination]="false" [nzShowPagination]="false" [nzLoading]="loadingList()"
                 [nzScroll]="{ x: '1500px', y: 'calc(100vh - 290px)' }" nzSize="small" class="table-nowrap">
         <thead>
           <tr>
@@ -66,7 +66,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of employees(); let i = index" class="vrl-row"
+          <tr *ngFor="let row of qfTbl1.data; let i = index" class="vrl-row"
               [class.vrl-row-active]="row.personId === selectedPersonId()" (click)="selectEmployee(row)">
             <td class="text-center" nzLeft>{{ i + 1 }}</td>
             <td class="text-center" nzLeft (click)="$event.stopPropagation()">
@@ -457,7 +457,7 @@
             <div class="col-md-6 small text-muted">{{ 'hrm.empinfo.UPDATED_BY' | translate:'Người thay đổi' }}: {{ eduForm.updatedBy }}</div>
             <div class="col-md-6 small text-muted">{{ 'hrm.empinfo.UPDATE_DATE' | translate:'Thời gian thay đổi' }}: {{ eduForm.updateDate }}</div>
           </fieldset>
-          <nz-table class="mt-2 table-nowrap" [nzData]="eduRows()" [nzFrontPagination]="false" [nzShowPagination]="false"
+          <nz-table #qfTbl2 class="mt-2 table-nowrap" [nzData]="eduRows()" [nzFrontPagination]="false" [nzShowPagination]="false"
                     [nzScroll]="{ x: '900px' }" nzSize="small">
             <thead>
               <tr>
@@ -473,7 +473,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let r of eduRows(); let i = index" class="vrl-row" [class.vrl-row-active]="r.seq === eduForm.seq"
+              <tr *ngFor="let r of qfTbl2.data; let i = index" class="vrl-row" [class.vrl-row-active]="r.seq === eduForm.seq"
                   (click)="selectEdu(r)">
                 <td class="text-center">{{ i + 1 }}</td>
                 <td>{{ r.degreeName }}</td>
@@ -534,7 +534,7 @@
             <div class="col-md-6 small text-muted">{{ 'hrm.empinfo.UPDATED_BY' | translate:'Người thay đổi' }}: {{ workForm.updatedBy }}</div>
             <div class="col-md-6 small text-muted">{{ 'hrm.empinfo.UPDATE_DATE' | translate:'Thời gian thay đổi' }}: {{ workForm.updateDate }}</div>
           </fieldset>
-          <nz-table class="mt-2 table-nowrap" [nzData]="workRows()" [nzFrontPagination]="false" [nzShowPagination]="false"
+          <nz-table #qfTbl3 class="mt-2 table-nowrap" [nzData]="workRows()" [nzFrontPagination]="false" [nzShowPagination]="false"
                     [nzScroll]="{ x: '1000px' }" nzSize="small">
             <thead>
               <tr>
@@ -550,7 +550,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let r of workRows(); let i = index" class="vrl-row" [class.vrl-row-active]="r.seq === workForm.seq"
+              <tr *ngFor="let r of qfTbl3.data; let i = index" class="vrl-row" [class.vrl-row-active]="r.seq === workForm.seq"
                   (click)="selectWork(r)">
                 <td class="text-center">{{ i + 1 }}</td>
                 <td>{{ r.cpnyName }}</td>
@@ -633,7 +633,7 @@
             <div class="col-md-6 small text-muted">{{ 'hrm.empinfo.UPDATED_BY' | translate:'Người thay đổi' }}: {{ familyForm.updatedBy }}</div>
             <div class="col-md-6 small text-muted">{{ 'hrm.empinfo.UPDATE_DATE' | translate:'Thời gian thay đổi' }}: {{ familyForm.updateDate }}</div>
           </fieldset>
-          <nz-table class="mt-2 table-nowrap" [nzData]="familyRows()" [nzFrontPagination]="false" [nzShowPagination]="false"
+          <nz-table #qfTbl4 class="mt-2 table-nowrap" [nzData]="familyRows()" [nzFrontPagination]="false" [nzShowPagination]="false"
                     [nzScroll]="{ x: '1000px' }" nzSize="small">
             <thead>
               <tr>
@@ -649,7 +649,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let r of familyRows(); let i = index" class="vrl-row" [class.vrl-row-active]="r.seq === familyForm.seq"
+              <tr *ngFor="let r of qfTbl4.data; let i = index" class="vrl-row" [class.vrl-row-active]="r.seq === familyForm.seq"
                   (click)="selectFamily(r)">
                 <td class="text-center">{{ i + 1 }}</td>
                 <td>{{ r.famName }}</td>

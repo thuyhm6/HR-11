@@ -1,0 +1,145 @@
+﻿create table ORG_EMPLOYEE
+(
+  resume_no                   VARCHAR2(20) not null,
+  empid                       VARCHAR2(20),
+  chinese_pinyin              VARCHAR2(40),
+  english_name                VARCHAR2(50),
+  position_no                 VARCHAR2(500),
+  duty_no                     VARCHAR2(500),
+  post_no                     VARCHAR2(300),
+  status_code                 VARCHAR2(30),
+  date_started                DATE,
+  date_left                   DATE,
+  end_probation_date          DATE,
+  emp_type_code               VARCHAR2(30),
+  cpny_id                     VARCHAR2(20),
+  person_id                   VARCHAR2(30) not null,
+  deptno                      VARCHAR2(50),
+  local_name                  VARCHAR2(50),
+  work_area                   VARCHAR2(30),
+  id_card_no                  VARCHAR2(30),
+  shift_no                    VARCHAR2(30),
+  emp_office                  VARCHAR2(20),
+  create_date                 DATE,
+  created_by                  VARCHAR2(30),
+  update_date                 DATE,
+  updated_by                  VARCHAR2(30),
+  activity                    NUMBER(1) default 1,
+  main_business               VARCHAR2(100),
+  experience                  VARCHAR2(30),
+  incumbency                  VARCHAR2(30),
+  promotion_day               VARCHAR2(30),
+  updated_ip                  VARCHAR2(100),
+  created_ip                  VARCHAR2(100),
+  korean_name                 VARCHAR2(50),
+  standard_position           VARCHAR2(30),
+  emp_common_type_code        VARCHAR2(30),
+  affirm_work_age             VARCHAR2(30),
+  work_hour_type              VARCHAR2(30),
+  direct_indirect_distinction VARCHAR2(30),
+  recruit_type                VARCHAR2(30),
+  insurance_type              VARCHAR2(50),
+  insurance_area              VARCHAR2(50),
+  filenumber                  VARCHAR2(50),
+  employee_owned              VARCHAR2(50),
+  wage_type                   VARCHAR2(50),
+  position                    VARCHAR2(50),
+  date_last_up                VARCHAR2(50),
+  post_grade_no               VARCHAR2(50),
+  post_family                 VARCHAR2(30),
+  old_deptno                  VARCHAR2(30)
+)
+;
+comment on table ORG_EMPLOYEE
+  is '改编概要 人员表';
+comment on column ORG_EMPLOYEE.resume_no
+  is '改编概要NO';
+comment on column ORG_EMPLOYEE.empid
+  is '社号';
+comment on column ORG_EMPLOYEE.chinese_pinyin
+  is '英文拼音';
+comment on column ORG_EMPLOYEE.english_name
+  is '英文姓名';
+comment on column ORG_EMPLOYEE.position_no
+  is '职责NO(ParentCodeNo13813)';
+comment on column ORG_EMPLOYEE.duty_no
+  is '岗位NO';
+comment on column ORG_EMPLOYEE.post_no
+  is '职务NO';
+comment on column ORG_EMPLOYEE.status_code
+  is '员工状态ID(C系统)';
+comment on column ORG_EMPLOYEE.date_started
+  is '入职日期';
+comment on column ORG_EMPLOYEE.date_left
+  is '退社日期';
+comment on column ORG_EMPLOYEE.end_probation_date
+  is '试用期结束日期';
+comment on column ORG_EMPLOYEE.emp_type_code
+  is '员工类型';
+comment on column ORG_EMPLOYEE.cpny_id
+  is '公司ID';
+comment on column ORG_EMPLOYEE.person_id
+  is '个人ID,HR_PERSON_ID_SEQ生成';
+comment on column ORG_EMPLOYEE.deptno
+  is '部门序号';
+comment on column ORG_EMPLOYEE.local_name
+  is '本地姓名';
+comment on column ORG_EMPLOYEE.work_area
+  is '工作地';
+comment on column ORG_EMPLOYEE.id_card_no
+  is 'ID卡号';
+comment on column ORG_EMPLOYEE.shift_no
+  is '班号(班组类型)';
+comment on column ORG_EMPLOYEE.emp_office
+  is '在离职区分';
+comment on column ORG_EMPLOYEE.main_business
+  is '主要业务(ParentCodeNo400098)';
+comment on column ORG_EMPLOYEE.experience
+  is '经历期间';
+comment on column ORG_EMPLOYEE.incumbency
+  is '在职期间';
+comment on column ORG_EMPLOYEE.promotion_day
+  is '提升日';
+comment on column ORG_EMPLOYEE.updated_ip
+  is '变更者的ip地址';
+comment on column ORG_EMPLOYEE.created_ip
+  is '创建者的ip地址';
+comment on column ORG_EMPLOYEE.korean_name
+  is '韩文姓名';
+comment on column ORG_EMPLOYEE.standard_position
+  is '标准职务';
+comment on column ORG_EMPLOYEE.emp_common_type_code
+  is '标准员工类型';
+comment on column ORG_EMPLOYEE.affirm_work_age
+  is '认定工龄';
+comment on column ORG_EMPLOYEE.work_hour_type
+  is '工时类型';
+comment on column ORG_EMPLOYEE.direct_indirect_distinction
+  is '直间接区分';
+comment on column ORG_EMPLOYEE.recruit_type
+  is '招聘渠道';
+comment on column ORG_EMPLOYEE.insurance_type
+  is '地址类型';
+comment on column ORG_EMPLOYEE.insurance_area
+  is '紧急联系地址';
+comment on column ORG_EMPLOYEE.filenumber
+  is '档案编号';
+comment on column ORG_EMPLOYEE.employee_owned
+  is '员工所属';
+comment on column ORG_EMPLOYEE.wage_type
+  is '工资类型';
+comment on column ORG_EMPLOYEE.position
+  is '职种';
+comment on column ORG_EMPLOYEE.date_last_up
+  is '上次提升日期';
+comment on column ORG_EMPLOYEE.post_grade_no
+  is '职级NO(ParentCodeNo400001)';
+comment on column ORG_EMPLOYEE.post_family
+  is '职群';
+comment on column ORG_EMPLOYEE.old_deptno
+  is '上个版本的部门号';
+create index INDEX_ORG_EMPLOYEE on ORG_EMPLOYEE (RESUME_NO, CPNY_ID, DEPTNO);
+create unique index PK_ORG_EMPLOYEE on ORG_EMPLOYEE (RESUME_NO, PERSON_ID);
+alter table ORG_EMPLOYEE
+  add constraint UQ_ORG_EMPLOYEE unique (RESUME_NO, EMPID, CPNY_ID);
+

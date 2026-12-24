@@ -30,6 +30,7 @@ import {
 import { EduTrainReportService } from './edu-train-report.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const TRAIN_DIFF_PARENT_CODE = '14014478';
 const TRAIN_FORM_PARENT_CODE = '14014493';
 
@@ -50,7 +51,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-edu-train-report',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzCardModule, NzMenuModule, NzTableModule, NzInputModule, NzButtonModule,
+  imports: [TableQuickFilterDirective, CommonModule, FormsModule, NzCardModule, NzMenuModule, NzTableModule, NzInputModule, NzButtonModule,
     NzSelectModule, NzDatePickerModule, NzTreeSelectModule, NzAlertModule, TranslatePipe],
   templateUrl: './edu-train-report.component.html',
   styleUrl: './edu-train-report.component.css',

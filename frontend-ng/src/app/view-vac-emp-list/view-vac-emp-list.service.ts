@@ -1,13 +1,22 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AuthDeptNode, CodeItem, VacEmpRow, VacEmpSearchParams } from './view-vac-emp-list.model';
+import {
+  ApiResult,
+  AuthDeptNode,
+  CodeItem,
+  PayScheduleOption,
+  VacEmpRow,
+  VacEmpSaveItem,
+  VacEmpSearchParams,
+} from './view-vac-emp-list.model';
 
 const API_BASE = '/ar/attendanceSettings/api';
 
 /**
- * Gọi lại nguyên các API JSON đã có sẵn ở ArVacEmpController (không đổi backend) - bản Angular của
- * ar/attendanceSettings/viewVacEmpList.html (Thymeleaf + DataTables).
+ * Quản lý sử dụng phép năm - API ở ArVacEmpController (thay JSP /ar/attendanceSettings/viewVacEmpList,
+ * saveEmpVacInfo, viewVacClearInfo + executeVacClear của Hanwha_HTSV). Danh mục, cây phòng ban và kế hoạch
+ * trả lương dùng lại API sẵn có.
  */
 @Injectable({ providedIn: 'root' })
 export class ViewVacEmpListService {
@@ -21,6 +30,14 @@ export class ViewVacEmpListService {
     return this.http.get<VacEmpRow[]>(`${API_BASE}/vacEmp/list`, { params: httpParams, withCredentials: true });
   }
 
+  save(items: VacEmpSaveItem[]): Observable<ApiResult> {
+    return this.http.post<ApiResult>(`${API_BASE}/vacEmp/save`, items, { withCredentials: true });
+  }
+
+  executeVacClear(payScheduleNo: string, clearYear: string): Observable<ApiResult> {
+    return this.http.post<ApiResult>(`${API_BASE}/vacEmp/clear`, { payScheduleNo, clearYear }, { withCredentials: true });
+  }
+
   getCodeList(parentCodeNo: string): Observable<CodeItem[]> {
     return this.http.get<CodeItem[]>('/sys/api/getCode/list', {
       params: new HttpParams().set('parentCodeNo', parentCodeNo),
@@ -30,5 +47,9 @@ export class ViewVacEmpListService {
 
   getAuthorizedDepartments(): Observable<AuthDeptNode[]> {
     return this.http.get<AuthDeptNode[]>(`${API_BASE}/arSupervisor/authorized-departments`, { withCredentials: true });
+  }
+
+  getPaySchedules(): Observable<PayScheduleOption[]> {
+    return this.http.get<PayScheduleOption[]>('/pa/workManagement/api/paySchedule', { withCredentials: true });
   }
 }

@@ -19,6 +19,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { EduCalendarCell, EduCalendarItem } from './edu-train-calendar.model';
 import { EduTrainCalendarService } from './edu-train-calendar.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const MONTH_KEYS = Array.from({ length: 12 }, (_, i) => `common.month.${String(i + 1).padStart(2, '0')}`);
 const WEEK_DAYS = [
   { key: 'common.day.sun', fallback: 'CN' }, { key: 'common.day.mon', fallback: 'T2' },
@@ -52,7 +53,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-edu-train-calendar',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzButtonModule, NzSelectModule, NzAlertModule, NzModalModule, NzDescriptionsModule,
+  imports: [TableQuickFilterDirective, CommonModule, FormsModule, NzButtonModule, NzSelectModule, NzAlertModule, NzModalModule, NzDescriptionsModule,
     NzTableModule, NzSpinModule, TranslatePipe],
   templateUrl: './edu-train-calendar.component.html',
   styleUrl: './edu-train-calendar.component.css',
@@ -92,7 +93,6 @@ export class EduTrainCalendarComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {

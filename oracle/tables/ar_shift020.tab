@@ -1,0 +1,40 @@
+﻿create table AR_SHIFT020
+(
+  pk_no            NUMBER(10) not null,
+  begin_day_offset NUMBER(10),
+  from_time        DATE,
+  end_day_offset   NUMBER(10),
+  to_time          DATE,
+  shift_no         VARCHAR2(30) not null,
+  item_no          VARCHAR2(30),
+  create_date      DATE,
+  created_by       VARCHAR2(20),
+  update_date      DATE,
+  updated_by       VARCHAR2(20),
+  activity         NUMBER,
+  orderno          NUMBER
+)
+;
+comment on table AR_SHIFT020
+  is '班次参数表';
+comment on column AR_SHIFT020.pk_no
+  is '序号';
+comment on column AR_SHIFT020.begin_day_offset
+  is '开始时间,跨越的天数';
+comment on column AR_SHIFT020.from_time
+  is '开始时间';
+comment on column AR_SHIFT020.end_day_offset
+  is '结束时间,跨越的天数';
+comment on column AR_SHIFT020.to_time
+  is '结束时间';
+comment on column AR_SHIFT020.shift_no
+  is '班次编号';
+comment on column AR_SHIFT020.item_no
+  is '考勤项目编号';
+create index AR_SHIFT020_IDX1 on AR_SHIFT020 (SHIFT_NO);
+alter table AR_SHIFT020
+  add constraint PK_AR_SHIFT020 primary key (PK_NO);
+alter table AR_SHIFT020
+  add constraint FK__AR_SHIFT020_SID foreign key (SHIFT_NO)
+  references AR_SHIFT010 (SHIFT_NO);
+

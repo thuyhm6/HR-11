@@ -5,8 +5,8 @@
       <form class="row g-3 mb-3" (ngSubmit)="search()">
         <div class="col-md-4">
           <label class="form-label" for="vlu-search-keyword">{{ 'sys.role.viewLoginUser.search.keyword' | translate:'Từ khóa (ID, Tên)' }}</label>
-          <input nz-input id="vlu-search-keyword" [(ngModel)]="searchKeyword" name="vluSearchKeyword"
-                 [placeholder]="'sys.role.viewLoginUser.search.keyword.placeholder' | translate:'Nhập ID, Mã NV hoặc Tên'">
+          <app-emp-keyword-input inputId="vlu-search-keyword" [(ngModel)]="searchKeyword" name="vluSearchKeyword"
+                 [placeholder]="'sys.role.viewLoginUser.search.keyword.placeholder' | translate:'Nhập ID, Mã NV hoặc Tên'" [includeAdmin]="true"></app-emp-keyword-input>
         </div>
         <div class="col-md-3">
           <label class="form-label" for="vlu-search-dept">{{ 'common.deptName' | translate:'Phòng ban' }}</label>

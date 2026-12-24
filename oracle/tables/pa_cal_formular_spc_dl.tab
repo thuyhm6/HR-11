@@ -1,0 +1,43 @@
+﻿create table PA_CAL_FORMULAR_SPC_DL
+(
+  pa_cal_formular_no NUMBER not null,
+  pay_schedule_no    VARCHAR2(10) not null,
+  person_id          VARCHAR2(20) not null,
+  item_no            VARCHAR2(30),
+  item_id            VARCHAR2(30),
+  item_name          VARCHAR2(30),
+  cal_value          NUMBER,
+  formular_value     VARCHAR2(300),
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  created_ip         VARCHAR2(50),
+  is_cal_by_day      VARCHAR2(1),
+  item_type          VARCHAR2(10)
+)
+;
+comment on table PA_CAL_FORMULAR_SPC_DL
+  is '工资计算结果公式';
+comment on column PA_CAL_FORMULAR_SPC_DL.pa_cal_formular_no
+  is 'SEQ';
+comment on column PA_CAL_FORMULAR_SPC_DL.pay_schedule_no
+  is '工资支付计划No';
+comment on column PA_CAL_FORMULAR_SPC_DL.person_id
+  is '员工内部编号';
+comment on column PA_CAL_FORMULAR_SPC_DL.item_no
+  is '工资项目No';
+comment on column PA_CAL_FORMULAR_SPC_DL.item_id
+  is '工资项目ID';
+comment on column PA_CAL_FORMULAR_SPC_DL.item_name
+  is '工资项目名称';
+comment on column PA_CAL_FORMULAR_SPC_DL.cal_value
+  is '计算生成的数值';
+comment on column PA_CAL_FORMULAR_SPC_DL.formular_value
+  is '公式';
+comment on column PA_CAL_FORMULAR_SPC_DL.is_cal_by_day
+  is '是否按照日别方式计算YN';
+comment on column PA_CAL_FORMULAR_SPC_DL.item_type
+  is '项目区分：津贴、扣除、保险';
+create index PK_PA_CAL_FORMULAR_SPC_DL_F on PA_CAL_FORMULAR_SPC_DL (PERSON_ID, ITEM_ID, PAY_SCHEDULE_NO);
+alter table PA_CAL_FORMULAR_SPC_DL
+  add constraint PK_PA_CAL_FORMULAR_SPC_DL primary key (PA_CAL_FORMULAR_NO);
+

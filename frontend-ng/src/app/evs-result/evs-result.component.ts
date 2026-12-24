@@ -20,6 +20,7 @@ import { AuthDeptNode, CodeItem, EmployeeSearchDto } from '../change-user/change
 import { ChangeUserService } from '../change-user/change-user.service';
 import { EvsResultDto, EvsResultSavePayload, EvsResumeOption } from './evs-result.model';
 import { EvsResultService } from './evs-result.service';
+import { empIdCell } from '../shared/excel-export.util';
 
 /** parentCodeNo dùng trong trang - đúng giá trị hardcode ở bản Thymeleaf gốc. */
 const GRADE_PARENT_CODE = '14015161'; // Cấp đánh giá (A-E, hiển thị theo description)
@@ -619,7 +620,7 @@ export class EvsResultComponent implements OnInit {
       this.i18n.t('evs.result.col.opinion', 'Ý kiến'),
     ];
     const dataRows = this.filteredRows().map((r, i) => [
-      i + 1, r.localName, r.empid, r.deptname, r.postGradeName, r.dateStarted, r.activityName,
+      i + 1, r.localName, empIdCell(r.empid), r.deptname, r.postGradeName, r.dateStarted, r.activityName,
       r.evsPoint0, r.evsGrade0, r.localName1, r.evsPoint1, r.evsGrade1, r.localName2, r.evsPoint2, r.evsGrade2,
       this.gradeLabel(r.finalGradeLetter), r.finalAffirmContent,
     ]);

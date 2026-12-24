@@ -1,0 +1,59 @@
+﻿create table AR_VAC_EMP_MONTH
+(
+  vacation_no      NUMBER(10),
+  person_id        VARCHAR2(20),
+  ar_month         VARCHAR2(6),
+  vac_standard_old NUMBER(5,2) default 0,
+  vac_standard_new NUMBER(5,2) default 0,
+  vac_deduct_old   NUMBER(5,2) default 0,
+  vac_deduct_new   NUMBER(5,2) default 0,
+  tot_vac_cnt      NUMBER(5,2),
+  day_w            NUMBER(5,2),
+  day_n            NUMBER(5,2),
+  day              NUMBER(5,2),
+  cpny_id          VARCHAR2(20),
+  create_date      DATE default SYSDATE,
+  created_by       VARCHAR2(20),
+  update_date      DATE default SYSDATE,
+  updated_by       VARCHAR2(20),
+  activity         NUMBER(1)
+)
+;
+comment on table AR_VAC_EMP_MONTH
+  is 'AR_VAC_EMP_MONTH';
+comment on column AR_VAC_EMP_MONTH.person_id
+  is '工号';
+comment on column AR_VAC_EMP_MONTH.ar_month
+  is '考勤月';
+comment on column AR_VAC_EMP_MONTH.vac_standard_old
+  is '？化前？准';
+comment on column AR_VAC_EMP_MONTH.vac_standard_new
+  is '？化后？准';
+comment on column AR_VAC_EMP_MONTH.vac_deduct_old
+  is '？化前？除';
+comment on column AR_VAC_EMP_MONTH.vac_deduct_new
+  is '？化后？除';
+comment on column AR_VAC_EMP_MONTH.tot_vac_cnt
+  is '休假？天？';
+comment on column AR_VAC_EMP_MONTH.day_w
+  is '社外工龄';
+comment on column AR_VAC_EMP_MONTH.day_n
+  is '社内工龄';
+comment on column AR_VAC_EMP_MONTH.day
+  is '？？';
+comment on column AR_VAC_EMP_MONTH.cpny_id
+  is '法人别';
+comment on column AR_VAC_EMP_MONTH.create_date
+  is 'CREATE_DATE';
+comment on column AR_VAC_EMP_MONTH.created_by
+  is 'CREATED_BY';
+comment on column AR_VAC_EMP_MONTH.update_date
+  is 'UPDATE_DATE';
+comment on column AR_VAC_EMP_MONTH.updated_by
+  is 'UPDATED_BY';
+comment on column AR_VAC_EMP_MONTH.activity
+  is 'ACTIVITY';
+create unique index AR_VAC_EMP_MONTH_U1 on AR_VAC_EMP_MONTH (PERSON_ID, AR_MONTH);
+create unique index AR_VAC_EMP_MONTH_U2 on AR_VAC_EMP_MONTH (AR_MONTH, PERSON_ID, TOT_VAC_CNT);
+create index IDX_AR_VAC_EMP_MONTH_N1 on AR_VAC_EMP_MONTH (VACATION_NO);
+

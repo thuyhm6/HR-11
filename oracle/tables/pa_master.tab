@@ -1,0 +1,54 @@
+﻿create table PA_MASTER
+(
+  subsd_cd        VARCHAR2(8) not null,
+  gr_cd           VARCHAR2(6) not null,
+  pay_cd          VARCHAR2(10) not null,
+  paymnt_term     VARCHAR2(1),
+  paymnt_amt_tp   VARCHAR2(1),
+  pay_knd         VARCHAR2(1),
+  pay_calc_tp     VARCHAR2(1),
+  inctax_itm_yn   VARCHAR2(1),
+  retro_itm_yn    VARCHAR2(1),
+  retirpay_itm_yn VARCHAR2(1),
+  acct_trans_yn   VARCHAR2(1),
+  calc_id         VARCHAR2(2),
+  rgst_dtime      DATE default SYSDATE,
+  updt_dtime      DATE default SYSDATE,
+  updt_user       VARCHAR2(10),
+  use_yn          VARCHAR2(1) default 'Y'
+)
+;
+comment on column PA_MASTER.subsd_cd
+  is 'SUBSIDIARY_CODE';
+comment on column PA_MASTER.gr_cd
+  is 'GROUP_CODE';
+comment on column PA_MASTER.pay_cd
+  is 'PAY_CODE';
+comment on column PA_MASTER.paymnt_term
+  is 'PAYMENT_TERM';
+comment on column PA_MASTER.paymnt_amt_tp
+  is 'PAYMENT_AMOUNT_TYPE';
+comment on column PA_MASTER.pay_knd
+  is 'PAY_KIND';
+comment on column PA_MASTER.pay_calc_tp
+  is 'PAY_CALCULATION_TYPE';
+comment on column PA_MASTER.inctax_itm_yn
+  is 'INCOME_TAX_ITEM_YES_OR_NO';
+comment on column PA_MASTER.retro_itm_yn
+  is 'RETROACTION_ITEM_YES_OR_NO';
+comment on column PA_MASTER.retirpay_itm_yn
+  is 'RETIREMENT_PAY_ITEM_YES_OR_NO';
+comment on column PA_MASTER.acct_trans_yn
+  is 'ACCOUNTS_TRANSMISSION_YES_OR_NO';
+comment on column PA_MASTER.calc_id
+  is 'CALCULATION_IDENTIFICATION';
+comment on column PA_MASTER.rgst_dtime
+  is 'REGISTRATION_DATE_TIME';
+comment on column PA_MASTER.updt_dtime
+  is 'UPDATE_DATE_TIME';
+comment on column PA_MASTER.updt_user
+  is 'UPDATE_USER';
+comment on column PA_MASTER.use_yn
+  is 'USE_YES_OR_NO';
+create index INX_PA_MASTER on PA_MASTER (SUBSD_CD, PAY_CD);
+

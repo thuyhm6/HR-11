@@ -1,0 +1,45 @@
+﻿create table EDU_TRAIN_RESULT
+(
+  result_no      NUMBER not null,
+  basic_no       NUMBER not null,
+  stu_empid      VARCHAR2(30),
+  stu_local_name VARCHAR2(30),
+  difficulty     VARCHAR2(30),
+  content_rich   VARCHAR2(30),
+  practicability VARCHAR2(30),
+  time_moderate  VARCHAR2(30),
+  allscore       VARCHAR2(30),
+  other_advise   NVARCHAR2(1000),
+  create_date    DATE,
+  created_by     VARCHAR2(30),
+  created_ip     VARCHAR2(30),
+  update_date    DATE,
+  updated_by     VARCHAR2(30),
+  updated_ip     VARCHAR2(30),
+  activity       NUMBER default 1,
+  cpny_id        VARCHAR2(30)
+)
+;
+comment on table EDU_TRAIN_RESULT
+  is '培训信息---------------评价结果表';
+comment on column EDU_TRAIN_RESULT.basic_no
+  is '基本信息表 外键';
+comment on column EDU_TRAIN_RESULT.stu_empid
+  is '学生empid';
+comment on column EDU_TRAIN_RESULT.stu_local_name
+  is '学生姓名';
+comment on column EDU_TRAIN_RESULT.difficulty
+  is '整体满意度';
+comment on column EDU_TRAIN_RESULT.content_rich
+  is '易掌握程度';
+comment on column EDU_TRAIN_RESULT.practicability
+  is '培训实用性';
+comment on column EDU_TRAIN_RESULT.time_moderate
+  is '培训时间适中';
+comment on column EDU_TRAIN_RESULT.allscore
+  is '总分数';
+comment on column EDU_TRAIN_RESULT.other_advise
+  is '其它建议';
+alter table EDU_TRAIN_RESULT
+  add constraint PK_EDU_TRAIN_RESULT primary key (RESULT_NO);
+

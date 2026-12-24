@@ -19,6 +19,7 @@ import { ArCalenderHolidayDto, ArCalenderHolidaySavePayload } from './view-statu
 import { ViewStatutoryHolidaysService } from './view-statutory-holidays.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Shift ca hành chính mặc định dùng khi tạo ngày lễ - bản gốc hardcode y hệt (xem
  *  shlSaveData() trong viewStatutoryHolidays.html gốc), không có ô cho người dùng chọn. */
 const DEFAULT_SHIFT_NO = '14015838';
@@ -70,7 +71,7 @@ const EMPTY_FORM: HolidayForm = { ddateStr: null, ddate: null, typeid: '1442', r
 @Component({
   selector: 'app-view-statutory-holidays',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -120,7 +121,6 @@ export class ViewStatutoryHolidaysComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {

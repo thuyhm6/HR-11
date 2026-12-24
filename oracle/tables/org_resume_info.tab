@@ -1,0 +1,59 @@
+﻿create table ORG_RESUME_INFO
+(
+  seq             VARCHAR2(20) not null,
+  no              VARCHAR2(20),
+  change_date     VARCHAR2(20),
+  resume_name     VARCHAR2(200),
+  is_current_org  CHAR(1) default 'N',
+  change_reason   VARCHAR2(2000),
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  activity        VARCHAR2(20) default '14013948',
+  cpny_id         VARCHAR2(20),
+  updated_ip      VARCHAR2(50),
+  from_no         VARCHAR2(20),
+  remark          VARCHAR2(2000),
+  created_ip      VARCHAR2(50),
+  experience_type VARCHAR2(50)
+)
+;
+comment on table ORG_RESUME_INFO
+  is '组织改编概要';
+comment on column ORG_RESUME_INFO.seq
+  is 'SEQ';
+comment on column ORG_RESUME_INFO.no
+  is '概要代码（唯一）';
+comment on column ORG_RESUME_INFO.change_date
+  is '生效日期';
+comment on column ORG_RESUME_INFO.resume_name
+  is '组织变更名称';
+comment on column ORG_RESUME_INFO.is_current_org
+  is '现组织与否  Y是  N 否';
+comment on column ORG_RESUME_INFO.change_reason
+  is '改编原因';
+comment on column ORG_RESUME_INFO.create_date
+  is '修改时间';
+comment on column ORG_RESUME_INFO.created_by
+  is '修改人';
+comment on column ORG_RESUME_INFO.update_date
+  is '更新时间';
+comment on column ORG_RESUME_INFO.updated_by
+  is '更新人';
+comment on column ORG_RESUME_INFO.activity
+  is '状态';
+comment on column ORG_RESUME_INFO.cpny_id
+  is '法人';
+comment on column ORG_RESUME_INFO.updated_ip
+  is '修改人IP地址';
+comment on column ORG_RESUME_INFO.from_no
+  is '复制组织改编ID';
+comment on column ORG_RESUME_INFO.remark
+  is '备注';
+comment on column ORG_RESUME_INFO.created_ip
+  is '创建人IP地址';
+comment on column ORG_RESUME_INFO.experience_type
+  is '变更类型';
+create index IND_ORG_RESUME_INFO on ORG_RESUME_INFO (NO, CPNY_ID);
+

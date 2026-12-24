@@ -1,0 +1,33 @@
+﻿create table HR_EMP_JOB_TYPE
+(
+  person_id       VARCHAR2(30) not null,
+  job_type        VARCHAR2(30) not null,
+  startdate       DATE not null,
+  enddate         DATE,
+  s_exp_inside_no NUMBER,
+  e_exp_inside_no NUMBER,
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  orderno         NUMBER(10),
+  activity        NUMBER(1)
+)
+;
+comment on table HR_EMP_JOB_TYPE
+  is 'JOB_TYPE';
+comment on column HR_EMP_JOB_TYPE.person_id
+  is '员工号';
+comment on column HR_EMP_JOB_TYPE.job_type
+  is 'job_type';
+comment on column HR_EMP_JOB_TYPE.startdate
+  is '开始日期';
+comment on column HR_EMP_JOB_TYPE.enddate
+  is '结束日期';
+comment on column HR_EMP_JOB_TYPE.s_exp_inside_no
+  is '开始发令序号';
+comment on column HR_EMP_JOB_TYPE.e_exp_inside_no
+  is '结束发令序号';
+alter table HR_EMP_JOB_TYPE
+  add constraint PK_HR_EMP_JOB_TYPE2 primary key (PERSON_ID, JOB_TYPE, STARTDATE);
+

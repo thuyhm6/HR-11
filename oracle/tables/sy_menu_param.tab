@@ -1,0 +1,25 @@
+﻿create table SY_MENU_PARAM
+(
+  param_no        VARCHAR2(30) not null,
+  menu_no         VARCHAR2(30),
+  cpny_id         VARCHAR2(20),
+  is_can_be_build CHAR(1),
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  update_date     DATE,
+  updated_by      VARCHAR2(20),
+  orderno         NUMBER,
+  activity        NUMBER
+)
+;
+comment on table SY_MENU_PARAM
+  is '系统菜单参数';
+comment on column SY_MENU_PARAM.menu_no
+  is 'MENU序号';
+comment on column SY_MENU_PARAM.cpny_id
+  is '公司ID';
+alter table SY_MENU_PARAM
+  add constraint PK_SY_MENU_PARAM primary key (PARAM_NO);
+alter table SY_MENU_PARAM
+  add constraint UK_SY_MENU_PARAM unique (MENU_NO, CPNY_ID);
+

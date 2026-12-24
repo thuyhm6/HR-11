@@ -16,8 +16,8 @@
         </div>
         <div class="col-md-2">
           <label class="form-label" for="vmdl-keyword">{{ 'hrm.empinfo.nameAndEmpid' | translate:'Mã nhân viên/Họ tên' }}</label>
-          <input id="vmdl-keyword" nz-input [(ngModel)]="keyword" name="keyword"
-                 [placeholder]="'vdp.search.empKeyword.placeholder' | translate:'Nhập mã hoặc họ tên'">
+          <app-emp-keyword-input inputId="vmdl-keyword" [(ngModel)]="keyword" name="keyword"
+                 [placeholder]="'vdp.search.empKeyword.placeholder' | translate:'Nhập mã hoặc họ tên'"></app-emp-keyword-input>
         </div>
         <div class="col-md-3">
           <label class="form-label">{{ 'ess.infoApply.DEPT' | translate:'Phòng ban' }}</label>

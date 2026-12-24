@@ -66,6 +66,7 @@
     <!-- Bộ lọc dùng chung cho màn hình lịch sử ra vào và màn hình phê duyệt (alias AR / HE):
          từ khóa, phòng ban, khoảng ngày công và phạm vi phòng ban được quản lý (trưởng bộ phận / AR_SUPERVISOR_INFO) -->
     <sql id="commonFilter">
+        AND HE.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="keyword != null and keyword != ''">
            AND (
                UPPER(HE.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'

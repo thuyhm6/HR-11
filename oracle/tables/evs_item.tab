@@ -1,0 +1,58 @@
+﻿create table EVS_ITEM
+(
+  seq          VARCHAR2(20) not null,
+  resume_seq   VARCHAR2(20),
+  group_no     VARCHAR2(20),
+  item_code    VARCHAR2(20),
+  item_name    VARCHAR2(400),
+  remark       VARCHAR2(4000),
+  activity     VARCHAR2(1),
+  create_date  DATE,
+  created_ip   VARCHAR2(20),
+  created_by   VARCHAR2(20),
+  update_date  DATE,
+  updated_ip   VARCHAR2(20),
+  updated_by   VARCHAR2(20),
+  orderno      NUMBER,
+  item_name_ko VARCHAR2(400),
+  remark_ko    VARCHAR2(4000)
+)
+;
+comment on table EVS_ITEM
+  is '力量考核  考核项目配置';
+comment on column EVS_ITEM.seq
+  is 'SEQ';
+comment on column EVS_ITEM.resume_seq
+  is '概要seq';
+comment on column EVS_ITEM.group_no
+  is '代码';
+comment on column EVS_ITEM.item_code
+  is '项目code';
+comment on column EVS_ITEM.item_name
+  is '项目名';
+comment on column EVS_ITEM.remark
+  is '备注';
+comment on column EVS_ITEM.activity
+  is '状态 1 使用 0 不使用   2 删除';
+comment on column EVS_ITEM.create_date
+  is '创建日期';
+comment on column EVS_ITEM.created_ip
+  is '创建IP';
+comment on column EVS_ITEM.created_by
+  is '创建人';
+comment on column EVS_ITEM.update_date
+  is '更新日期';
+comment on column EVS_ITEM.updated_ip
+  is '更新IP';
+comment on column EVS_ITEM.updated_by
+  is '更新人';
+comment on column EVS_ITEM.orderno
+  is '排序号';
+comment on column EVS_ITEM.item_name_ko
+  is '项目名（韩文）';
+comment on column EVS_ITEM.remark_ko
+  is '备注（韩文）';
+create index IDX_EVS_ITEM on EVS_ITEM (RESUME_SEQ);
+alter table EVS_ITEM
+  add constraint PK_EVS_ITEM primary key (SEQ);
+

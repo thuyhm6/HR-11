@@ -18,7 +18,11 @@ public interface HrPersonalInfoViewService {
     String TAB_SPECIAL = "special";
     String TAB_DOCUMENT = "document";
 
-    /** Thông tin đầu trang + thông tin cá nhân. @return null nếu không tìm thấy nhân viên trong công ty hiện tại. */
+    /**
+     * Thông tin đầu trang + thông tin cá nhân. Cả 2 method ném AccessDeniedException nếu user không có quyền xem
+     * (xem HrPersonalInfoAccess).
+     * @return null nếu không tìm thấy nhân viên trong công ty hiện tại
+     */
     PersonalInfoViewDto.Info getInfo(String personId);
 
     /**

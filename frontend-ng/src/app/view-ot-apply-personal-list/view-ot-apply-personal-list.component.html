@@ -12,8 +12,8 @@
         </div>
         <div class="col-md-4">
           <label class="form-label" for="voaplKeyword">{{ 'hr.viewContractByInsert.title.EMPIDANDLOCALNAME' | translate:'Mã nhân viên/Họ tên' }}</label>
-          <input nz-input id="voaplKeyword" [(ngModel)]="keyword" name="keyword"
-                 [placeholder]="'vdp.search.empKeyword.placeholder' | translate:'Nhập mã hoặc họ tên'">
+          <app-emp-keyword-input inputId="voaplKeyword" [(ngModel)]="keyword" name="keyword"
+                 [placeholder]="'vdp.search.empKeyword.placeholder' | translate:'Nhập mã hoặc họ tên'"></app-emp-keyword-input>
         </div>
         <div class="col-md-4">
           <label class="form-label">{{ 'ess.infoApply.employee_type' | translate:'Loại nhân viên' }}</label>

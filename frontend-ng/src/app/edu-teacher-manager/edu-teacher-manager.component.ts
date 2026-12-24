@@ -22,6 +22,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { EduTeacher } from './edu-teacher-manager.model';
 import { EduTeacherManagerService } from './edu-teacher-manager.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
 /** Key message.properties dùng trong trang - hầu hết dùng lại key sẵn có của bản JSP gốc (edu.teacherManager.*). */
 const I18N_KEYS = [
@@ -82,7 +83,7 @@ const EMPTY_FORM: TeacherForm = {
 @Component({
   selector: 'app-edu-teacher-manager',
   standalone: true,
-  imports: [
+  imports: [EmpKeywordInputComponent, 
     CommonModule, FormsModule, NzTableModule, NzCardModule, NzInputModule, NzInputNumberModule, NzSelectModule,
     NzButtonModule, NzModalModule, NzAlertModule, NzRadioModule, NzDatePickerModule, TranslatePipe, EduEmployeePickerComponent,
   ],
@@ -150,7 +151,6 @@ export class EduTeacherManagerComponent implements OnInit {
     this.loadCodes(FIELD_PARENT_CODE, (l) => this.fieldOptions.set(l));
     this.loadCodes(LEVEL_PARENT_CODE, (l) => this.levelOptions.set(l));
     this.loadCodes(STATUS_PARENT_CODE, (l) => this.statusOptions.set(l));
-    this.search();
   }
 
   private loadCodes(parent: string, apply: (list: EduCodeItem[]) => void): void {

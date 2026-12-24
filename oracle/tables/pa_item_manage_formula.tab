@@ -1,0 +1,60 @@
+﻿create table PA_ITEM_MANAGE_FORMULA
+(
+  item_name      VARCHAR2(100),
+  dr_cr          VARCHAR2(20),
+  account        VARCHAR2(20),
+  formula        VARCHAR2(4000),
+  remark         VARCHAR2(4000),
+  sum_type       VARCHAR2(1),
+  fan_jizhang    VARCHAR2(20),
+  wbs            VARCHAR2(100),
+  activity       VARCHAR2(20),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  created_ip     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  updated_ip     VARCHAR2(20),
+  cpny_id        VARCHAR2(20),
+  order_no       NUMBER,
+  seq            NUMBER not null,
+  parent_account VARCHAR2(100),
+  report_type    VARCHAR2(20),
+  content        VARCHAR2(200)
+)
+;
+comment on table PA_ITEM_MANAGE_FORMULA
+  is '财务公式配置';
+comment on column PA_ITEM_MANAGE_FORMULA.item_name
+  is '财务项目';
+comment on column PA_ITEM_MANAGE_FORMULA.dr_cr
+  is '40   50   32';
+comment on column PA_ITEM_MANAGE_FORMULA.account
+  is '会计科目';
+comment on column PA_ITEM_MANAGE_FORMULA.formula
+  is '公式';
+comment on column PA_ITEM_MANAGE_FORMULA.remark
+  is '备注';
+comment on column PA_ITEM_MANAGE_FORMULA.sum_type
+  is '1   部门    2   公司   3  个人';
+comment on column PA_ITEM_MANAGE_FORMULA.fan_jizhang
+  is '反记账';
+comment on column PA_ITEM_MANAGE_FORMULA.wbs
+  is 'WBS';
+comment on column PA_ITEM_MANAGE_FORMULA.activity
+  is '状态';
+comment on column PA_ITEM_MANAGE_FORMULA.cpny_id
+  is '法人代码';
+comment on column PA_ITEM_MANAGE_FORMULA.order_no
+  is '排序号';
+comment on column PA_ITEM_MANAGE_FORMULA.seq
+  is 'SEQ';
+comment on column PA_ITEM_MANAGE_FORMULA.parent_account
+  is '总科目';
+comment on column PA_ITEM_MANAGE_FORMULA.report_type
+  is '报表类型';
+comment on column PA_ITEM_MANAGE_FORMULA.content
+  is 'TEXT域';
+alter table PA_ITEM_MANAGE_FORMULA
+  add constraint PK_PA_ITEM_MANAGE_FORMULA primary key (SEQ);
+

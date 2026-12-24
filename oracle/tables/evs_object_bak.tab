@@ -1,0 +1,39 @@
+﻿create table EVS_OBJECT_BAK
+(
+  seq                VARCHAR2(20) not null,
+  resume_seq         VARCHAR2(20),
+  person_id          VARCHAR2(20),
+  empid              VARCHAR2(20),
+  local_name         VARCHAR2(60),
+  deptno             VARCHAR2(20),
+  deptname           VARCHAR2(200),
+  post_grade_no      VARCHAR2(20),
+  date_started       DATE,
+  activity           VARCHAR2(20),
+  create_date        DATE,
+  created_ip         VARCHAR2(20),
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_ip         VARCHAR2(20),
+  updated_by         VARCHAR2(20),
+  orderno            NUMBER,
+  object_type        VARCHAR2(20),
+  post_grade_name    VARCHAR2(100),
+  main_business      VARCHAR2(20),
+  main_business_name VARCHAR2(100),
+  object_type_name   VARCHAR2(100),
+  list_type          VARCHAR2(100),
+  list_type_name     VARCHAR2(100),
+  evs_group          VARCHAR2(100),
+  evs_group_name     VARCHAR2(100),
+  evs_occ_group      VARCHAR2(100),
+  evs_occ_group_name VARCHAR2(100),
+  orderno_dept       NUMBER
+)
+;
+comment on table EVS_OBJECT_BAK
+  is '考核对象';
+create index IDX_EVS_OBJECT_BAK on EVS_OBJECT_BAK (RESUME_SEQ);
+alter table EVS_OBJECT_BAK
+  add constraint PK_EVS_OBJECT_BAK primary key (SEQ);
+

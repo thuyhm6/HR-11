@@ -1,0 +1,24 @@
+﻿create table AR_STATUTORY_HOLIDAY
+(
+  ddate          DATE not null,
+  iyear          NUMBER(10),
+  imonth         NUMBER(10),
+  iday           NUMBER(10),
+  iweek          NUMBER(10),
+  workdayflag    NUMBER(10),
+  ddate_str      VARCHAR2(20),
+  cpny_id        VARCHAR2(20) not null,
+  shift_no       VARCHAR2(30),
+  typeid         VARCHAR2(30),
+  overtypeid     VARCHAR2(30),
+  typeid_default VARCHAR2(30),
+  operation_id   VARCHAR2(2),
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  activity       NUMBER,
+  orderno        NUMBER
+)
+;
+

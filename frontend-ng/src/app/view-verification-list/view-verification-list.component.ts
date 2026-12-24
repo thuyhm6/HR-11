@@ -21,7 +21,9 @@ import {
 } from '../pa-salary-check/pa-salary-check.model';
 import { PaSalaryCheckService } from '../pa-salary-check/pa-salary-check.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Cột theo đúng thứ tự bản gốc viewVerificationList.jsp. */
 const COLUMNS: PaCheckColumn<PaSalaryCheckRow>[] = [
   { field: 'localName', key: 'ess.infoApply.NAME', fallback: 'Họ tên', width: '170px' },
@@ -51,7 +53,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-verification-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzCardModule, NzInputModule, NzSelectModule, NzButtonModule, NzTableModule,
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, CommonModule, FormsModule, NzCardModule, NzInputModule, NzSelectModule, NzButtonModule, NzTableModule,
     NzModalModule, TranslatePipe, DetailPersonCountInfoComponent],
   templateUrl: './view-verification-list.component.html',
   styleUrl: './view-verification-list.component.css',

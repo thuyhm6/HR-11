@@ -1,0 +1,18 @@
+﻿create table REPORT_TABLE
+(
+  rt_no       NUMBER not null,
+  menu_no     VARCHAR2(7) not null,
+  report_type NUMBER not null,
+  view_model  NUMBER not null,
+  cpny_id     VARCHAR2(20),
+  created_by  VARCHAR2(10),
+  create_date DATE,
+  updated_by  VARCHAR2(10),
+  update_date DATE,
+  activity    NUMBER,
+  orderno     NUMBER
+)
+;
+comment on table REPORT_TABLE
+  is '报表中心报表表格';
+

@@ -65,113 +65,132 @@
         ) ACC
     </sql>
 
-    <!-- Ô nhập trên UI là MMYYYY, nhưng V.AR_MONTH_STR lưu dạng YYYYMM nên khi ghép tham số
-         truyền xuống phải đảo lại thành year + month (VD: nhập 072026 -> arMonth = 202607). -->
-    <sql id="filterCondition">
-        <bind name="arMonth" value="year + month"/>
-        V.PERSON_ID = H.PERSON_ID
-        AND H.DEPTNO = ACC.DEPTNO
-        AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
-        AND H.EMPID NOT LIKE '111111%'
-        AND V.AR_MONTH_STR = #{arMonth, jdbcType=VARCHAR}
-        <if test="keyword != null and keyword != ''">
-            AND (
-                UPPER(H.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
-                OR CONVERTTOUNSIGN(UPPER(H.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
-            )
-        </if>
-        <if test="deptNos != null and deptNos != ''">
-            AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || H.DEPTNO || ',') &gt; 0
-        </if>
-    </sql>
-
-    <sql id="selectColumns">
-        H.EMPID                                     AS EMPID,
-        H.LOCAL_NAME                                AS LOCAL_NAME,
-        GET_DEPT_NAME(H.DEPTNO, #{lang, jdbcType=VARCHAR}) AS DEPT_NAME,
-        NVL(V.TOTAL_OT_MONTH, 0)                    AS TOTAL_OT_MONTH,
-        NVL(V.PRE_MONTHLY_TOTAL_QTY, 0)             AS PRE_MONTHLY_TOTAL_QTY,
-        NVL(V.TOTAL_OT_YEAR, 0)                     AS TOTAL_OT_YEAR,
-        NVL(V.REGULAR_150_MONTH, 0)              AS REGULAR_150_MONTH,
-        NVL(V.REGULAR_200_MONTH, 0)              AS REGULAR_200_MONTH,
-        NVL(V.REGULAR_210_MONTH, 0)              AS REGULAR_210_MONTH,
-        NVL(V.SATURDAY_200_MONTH, 0)              AS SATURDAY_200_MONTH,
-        NVL(V.SATURDAY_270_MONTH, 0)              AS SATURDAY_270_MONTH,
-        NVL(V.WEEKEND_200_MONTH, 0)              AS WEEKEND_200_MONTH,
-        NVL(V.WEEKEND_270_MONTH, 0)              AS WEEKEND_270_MONTH,
-        NVL(V.HOLIDAY_300_MONTH, 0)              AS HOLIDAY_300_MONTH,
-        NVL(V.HOLIDAY_390_MONTH, 0)              AS HOLIDAY_390_MONTH,
-        NVL(V.REGULAR_150_EXCESS_OFFICIAL, 0)    AS REGULAR_150_EXCESS_OFFICIAL,
-        NVL(V.REGULAR_200_EXCESS_OFFICIAL, 0)    AS REGULAR_200_EXCESS_OFFICIAL,
-        NVL(V.REGULAR_210_EXCESS_OFFICIAL, 0)    AS REGULAR_210_EXCESS_OFFICIAL,
-        NVL(V.SATURDAY_200_EXCESS_OFFICIAL, 0)    AS SATURDAY_200_EXCESS_OFFICIAL,
-        NVL(V.SATURDAY_270_EXCESS_OFFICIAL, 0)    AS SATURDAY_270_EXCESS_OFFICIAL,
-        NVL(V.WEEKEND_200_EXCESS_OFFICIAL, 0)    AS WEEKEND_200_EXCESS_OFFICIAL,
-        NVL(V.WEEKEND_270_EXCESS_OFFICIAL, 0)    AS WEEKEND_270_EXCESS_OFFICIAL,
-        NVL(V.HOLIDAY_300_EXCESS_OFFICIAL, 0)    AS HOLIDAY_300_EXCESS_OFFICIAL,
-        NVL(V.HOLIDAY_390_EXCESS_OFFICIAL, 0)    AS HOLIDAY_390_EXCESS_OFFICIAL,
-        NVL(V.REGULAR_150_EXCESS_PROBATION, 0)   AS REGULAR_150_EXCESS_PROBATION,
-        NVL(V.REGULAR_200_EXCESS_PROBATION, 0)   AS REGULAR_200_EXCESS_PROBATION,
-        NVL(V.REGULAR_210_EXCESS_PROBATION, 0)   AS REGULAR_210_EXCESS_PROBATION,
-        NVL(V.SATURDAY_200_EXCESS_PROBATION, 0)   AS SATURDAY_200_EXCESS_PROBATION,
-        NVL(V.SATURDAY_270_EXCESS_PROBATION, 0)   AS SATURDAY_270_EXCESS_PROBATION,
-        NVL(V.WEEKEND_200_EXCESS_PROBATION, 0)   AS WEEKEND_200_EXCESS_PROBATION,
-        NVL(V.WEEKEND_270_EXCESS_PROBATION, 0)   AS WEEKEND_270_EXCESS_PROBATION,
-        NVL(V.HOLIDAY_300_EXCESS_PROBATION, 0)   AS HOLIDAY_300_EXCESS_PROBATION,
-        NVL(V.HOLIDAY_390_EXCESS_PROBATION, 0)   AS HOLIDAY_390_EXCESS_PROBATION
-    </sql>
-
-    <sql id="exportSelectColumns">
-        TO_NUMBER(H.EMPID)                          AS EMPID,
-        H.LOCAL_NAME                                AS LOCAL_NAME,
-        GET_DEPT_NAME(H.DEPTNO, #{lang, jdbcType=VARCHAR}) AS DEPT_NAME,
-        NVL(V.TOTAL_OT_MONTH, 0)                    AS TOTAL_OT_MONTH,
-        NVL(V.PRE_MONTHLY_TOTAL_QTY, 0)             AS PRE_MONTHLY_TOTAL_QTY,
-        NVL(V.TOTAL_OT_YEAR, 0)                     AS TOTAL_OT_YEAR,
-        NVL(V.REGULAR_150_MONTH, 0)                 AS REGULAR_150_MONTH,
-        NVL(V.REGULAR_200_MONTH, 0)                 AS REGULAR_200_MONTH,
-        NVL(V.REGULAR_210_MONTH, 0)                 AS REGULAR_210_MONTH,
-        NVL(V.SATURDAY_200_MONTH, 0)                AS SATURDAY_200_MONTH,
-        NVL(V.SATURDAY_270_MONTH, 0)                AS SATURDAY_270_MONTH,
-        NVL(V.WEEKEND_200_MONTH, 0)                 AS WEEKEND_200_MONTH,
-        NVL(V.WEEKEND_270_MONTH, 0)                 AS WEEKEND_270_MONTH,
-        NVL(V.HOLIDAY_300_MONTH, 0)                 AS HOLIDAY_300_MONTH,
-        NVL(V.HOLIDAY_390_MONTH, 0)                 AS HOLIDAY_390_MONTH,
-        NVL(V.REGULAR_150_EXCESS_OFFICIAL, 0)       AS REGULAR_150_EXCESS_OFFICIAL,
-        NVL(V.REGULAR_200_EXCESS_OFFICIAL, 0)       AS REGULAR_200_EXCESS_OFFICIAL,
-        NVL(V.REGULAR_210_EXCESS_OFFICIAL, 0)       AS REGULAR_210_EXCESS_OFFICIAL,
-        NVL(V.SATURDAY_200_EXCESS_OFFICIAL, 0)      AS SATURDAY_200_EXCESS_OFFICIAL,
-        NVL(V.SATURDAY_270_EXCESS_OFFICIAL, 0)      AS SATURDAY_270_EXCESS_OFFICIAL,
-        NVL(V.WEEKEND_200_EXCESS_OFFICIAL, 0)       AS WEEKEND_200_EXCESS_OFFICIAL,
-        NVL(V.WEEKEND_270_EXCESS_OFFICIAL, 0)       AS WEEKEND_270_EXCESS_OFFICIAL,
-        NVL(V.HOLIDAY_300_EXCESS_OFFICIAL, 0)       AS HOLIDAY_300_EXCESS_OFFICIAL,
-        NVL(V.HOLIDAY_390_EXCESS_OFFICIAL, 0)       AS HOLIDAY_390_EXCESS_OFFICIAL,
-        NVL(V.REGULAR_150_EXCESS_PROBATION, 0)      AS REGULAR_150_EXCESS_PROBATION,
-        NVL(V.REGULAR_200_EXCESS_PROBATION, 0)      AS REGULAR_200_EXCESS_PROBATION,
-        NVL(V.REGULAR_210_EXCESS_PROBATION, 0)      AS REGULAR_210_EXCESS_PROBATION,
-        NVL(V.SATURDAY_200_EXCESS_PROBATION, 0)     AS SATURDAY_200_EXCESS_PROBATION,
-        NVL(V.SATURDAY_270_EXCESS_PROBATION, 0)     AS SATURDAY_270_EXCESS_PROBATION,
-        NVL(V.WEEKEND_200_EXCESS_PROBATION, 0)      AS WEEKEND_200_EXCESS_PROBATION,
-        NVL(V.WEEKEND_270_EXCESS_PROBATION, 0)      AS WEEKEND_270_EXCESS_PROBATION,
-        NVL(V.HOLIDAY_300_EXCESS_PROBATION, 0)      AS HOLIDAY_300_EXCESS_PROBATION,
-        NVL(V.HOLIDAY_390_EXCESS_PROBATION, 0)      AS HOLIDAY_390_EXCESS_PROBATION
+    <!--
+        Báo cáo tăng ca theo KHOẢNG NGÀY người dùng chọn (fromDateStr → toDateStr).
+        View V_HR_OT_REPORT (oracle/views/V_HR_OT_REPORT.sql) trả 1 dòng / nhân viên / ngày, phần giờ vượt
+        40h/tháng & 300h/năm dương lịch đã tính sẵn cho từng ngày trên TOÀN BỘ dữ liệu (lọc ngày ở đây không làm
+        sai lũy kế) - ở đây chỉ lọc AR_DATE rồi cộng lại. Đọc dữ liệu từ dataFromDateStr (ngày sớm nhất trong:
+        fromDate, 01 tháng trước, 01/01 năm của toDate) để tính thêm 2 cột tổng:
+          - TOTAL_OT_MONTH        : tổng giờ tăng ca trong khoảng ngày đã chọn.
+          - PRE_MONTHLY_TOTAL_QTY : tổng giờ của THÁNG DƯƠNG LỊCH TRƯỚC tháng chứa ngày kết thúc
+                                    (prevMonthFromStr → prevMonthToStr) - giống quy ước của view cũ.
+          - TOTAL_OT_YEAR         : lũy kế năm dương lịch của ngày kết thúc, tính đến hết toDateStr (MAX vì là lũy kế).
+        Chỉ liệt kê nhân viên có phát sinh tăng ca trong khoảng ngày đã chọn.
+        Tham số empIdExpr: E.EMPID (danh sách) hoặc TO_NUMBER(E.EMPID) (xuất Excel).
+    -->
+    <sql id="otReportQuery">
+        WITH EMP AS (
+            SELECT H.PERSON_ID, H.EMPID, H.LOCAL_NAME, H.DEPTNO
+            FROM HR_EMPLOYEE H, <include refid="accessibleDeptJoin"/>
+            WHERE H.DEPTNO = ACC.DEPTNO
+              AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+              AND H.EMPID NOT LIKE '111111%'
+            <if test="keyword != null and keyword != ''">
+              AND (
+                  UPPER(H.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                  OR CONVERTTOUNSIGN(UPPER(H.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
+              )
+            </if>
+            <if test="deptNos != null and deptNos != ''">
+              AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || H.DEPTNO || ',') &gt; 0
+            </if>
+        ),
+        OT_AGG AS (
+            SELECT
+                V.PERSON_ID,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.TOTAL_OT END) AS TOTAL_OT_MONTH,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{prevMonthFromStr, jdbcType=VARCHAR}, 'YYYY/MM/DD')
+                          AND V.AR_DATE &lt;= TO_DATE(#{prevMonthToStr, jdbcType=VARCHAR}, 'YYYY/MM/DD')
+                         THEN V.TOTAL_OT END) AS PRE_MONTHLY_TOTAL_QTY,
+                MAX(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{yearFromStr, jdbcType=VARCHAR}, 'YYYY/MM/DD')
+                         THEN V.TOTAL_OT_YEAR END) AS TOTAL_OT_YEAR,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.REGULAR_150 END) AS REGULAR_150_MONTH,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.REGULAR_200 END) AS REGULAR_200_MONTH,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.REGULAR_210 END) AS REGULAR_210_MONTH,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.SATURDAY_200 END) AS SATURDAY_200_MONTH,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.SATURDAY_270 END) AS SATURDAY_270_MONTH,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.WEEKEND_200 END) AS WEEKEND_200_MONTH,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.WEEKEND_270 END) AS WEEKEND_270_MONTH,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.HOLIDAY_300 END) AS HOLIDAY_300_MONTH,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.HOLIDAY_390 END) AS HOLIDAY_390_MONTH,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.REGULAR_150_EXCESS_OFFICIAL END) AS REGULAR_150_EXCESS_OFFICIAL,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.REGULAR_200_EXCESS_OFFICIAL END) AS REGULAR_200_EXCESS_OFFICIAL,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.REGULAR_210_EXCESS_OFFICIAL END) AS REGULAR_210_EXCESS_OFFICIAL,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.SATURDAY_200_EXCESS_OFFICIAL END) AS SATURDAY_200_EXCESS_OFFICIAL,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.SATURDAY_270_EXCESS_OFFICIAL END) AS SATURDAY_270_EXCESS_OFFICIAL,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.WEEKEND_200_EXCESS_OFFICIAL END) AS WEEKEND_200_EXCESS_OFFICIAL,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.WEEKEND_270_EXCESS_OFFICIAL END) AS WEEKEND_270_EXCESS_OFFICIAL,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.HOLIDAY_300_EXCESS_OFFICIAL END) AS HOLIDAY_300_EXCESS_OFFICIAL,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.HOLIDAY_390_EXCESS_OFFICIAL END) AS HOLIDAY_390_EXCESS_OFFICIAL,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.REGULAR_150_EXCESS_PROBATION END) AS REGULAR_150_EXCESS_PROBATION,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.REGULAR_200_EXCESS_PROBATION END) AS REGULAR_200_EXCESS_PROBATION,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.REGULAR_210_EXCESS_PROBATION END) AS REGULAR_210_EXCESS_PROBATION,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.SATURDAY_200_EXCESS_PROBATION END) AS SATURDAY_200_EXCESS_PROBATION,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.SATURDAY_270_EXCESS_PROBATION END) AS SATURDAY_270_EXCESS_PROBATION,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.WEEKEND_200_EXCESS_PROBATION END) AS WEEKEND_200_EXCESS_PROBATION,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.WEEKEND_270_EXCESS_PROBATION END) AS WEEKEND_270_EXCESS_PROBATION,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.HOLIDAY_300_EXCESS_PROBATION END) AS HOLIDAY_300_EXCESS_PROBATION,
+                SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN V.HOLIDAY_390_EXCESS_PROBATION END) AS HOLIDAY_390_EXCESS_PROBATION
+            FROM V_HR_OT_REPORT V
+            WHERE V.PERSON_ID IN (SELECT E.PERSON_ID FROM EMP E)
+              AND V.AR_DATE &gt;= TO_DATE(#{dataFromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD')
+              AND V.AR_DATE &lt;= TO_DATE(#{toDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD')
+            GROUP BY V.PERSON_ID
+            HAVING SUM(CASE WHEN V.AR_DATE &gt;= TO_DATE(#{fromDateStr, jdbcType=VARCHAR}, 'YYYY/MM/DD') THEN 1 ELSE 0 END) &gt; 0
+        )
+        SELECT
+            ${empIdExpr}                            AS EMPID,
+            E.LOCAL_NAME                            AS LOCAL_NAME,
+            GET_DEPT_NAME(E.DEPTNO, #{lang, jdbcType=VARCHAR}) AS DEPT_NAME,
+            NVL(A.TOTAL_OT_MONTH, 0) AS TOTAL_OT_MONTH,
+            NVL(A.PRE_MONTHLY_TOTAL_QTY, 0) AS PRE_MONTHLY_TOTAL_QTY,
+            NVL(A.TOTAL_OT_YEAR, 0) AS TOTAL_OT_YEAR,
+            NVL(A.REGULAR_150_MONTH, 0) AS REGULAR_150_MONTH,
+            NVL(A.REGULAR_200_MONTH, 0) AS REGULAR_200_MONTH,
+            NVL(A.REGULAR_210_MONTH, 0) AS REGULAR_210_MONTH,
+            NVL(A.SATURDAY_200_MONTH, 0) AS SATURDAY_200_MONTH,
+            NVL(A.SATURDAY_270_MONTH, 0) AS SATURDAY_270_MONTH,
+            NVL(A.WEEKEND_200_MONTH, 0) AS WEEKEND_200_MONTH,
+            NVL(A.WEEKEND_270_MONTH, 0) AS WEEKEND_270_MONTH,
+            NVL(A.HOLIDAY_300_MONTH, 0) AS HOLIDAY_300_MONTH,
+            NVL(A.HOLIDAY_390_MONTH, 0) AS HOLIDAY_390_MONTH,
+            NVL(A.REGULAR_150_EXCESS_OFFICIAL, 0) AS REGULAR_150_EXCESS_OFFICIAL,
+            NVL(A.REGULAR_200_EXCESS_OFFICIAL, 0) AS REGULAR_200_EXCESS_OFFICIAL,
+            NVL(A.REGULAR_210_EXCESS_OFFICIAL, 0) AS REGULAR_210_EXCESS_OFFICIAL,
+            NVL(A.SATURDAY_200_EXCESS_OFFICIAL, 0) AS SATURDAY_200_EXCESS_OFFICIAL,
+            NVL(A.SATURDAY_270_EXCESS_OFFICIAL, 0) AS SATURDAY_270_EXCESS_OFFICIAL,
+            NVL(A.WEEKEND_200_EXCESS_OFFICIAL, 0) AS WEEKEND_200_EXCESS_OFFICIAL,
+            NVL(A.WEEKEND_270_EXCESS_OFFICIAL, 0) AS WEEKEND_270_EXCESS_OFFICIAL,
+            NVL(A.HOLIDAY_300_EXCESS_OFFICIAL, 0) AS HOLIDAY_300_EXCESS_OFFICIAL,
+            NVL(A.HOLIDAY_390_EXCESS_OFFICIAL, 0) AS HOLIDAY_390_EXCESS_OFFICIAL,
+            NVL(A.REGULAR_150_EXCESS_PROBATION, 0) AS REGULAR_150_EXCESS_PROBATION,
+            NVL(A.REGULAR_200_EXCESS_PROBATION, 0) AS REGULAR_200_EXCESS_PROBATION,
+            NVL(A.REGULAR_210_EXCESS_PROBATION, 0) AS REGULAR_210_EXCESS_PROBATION,
+            NVL(A.SATURDAY_200_EXCESS_PROBATION, 0) AS SATURDAY_200_EXCESS_PROBATION,
+            NVL(A.SATURDAY_270_EXCESS_PROBATION, 0) AS SATURDAY_270_EXCESS_PROBATION,
+            NVL(A.WEEKEND_200_EXCESS_PROBATION, 0) AS WEEKEND_200_EXCESS_PROBATION,
+            NVL(A.WEEKEND_270_EXCESS_PROBATION, 0) AS WEEKEND_270_EXCESS_PROBATION,
+            NVL(A.HOLIDAY_300_EXCESS_PROBATION, 0) AS HOLIDAY_300_EXCESS_PROBATION,
+            NVL(A.HOLIDAY_390_EXCESS_PROBATION, 0) AS HOLIDAY_390_EXCESS_PROBATION
+        FROM OT_AGG A, EMP E
+        WHERE A.PERSON_ID = E.PERSON_ID
     </sql>
 
     <!-- ===== Đếm danh sách (dùng cho phân trang) ===== -->
     <select id="countList" parameterType="com.ait.ess.infoApply.dto.EssOtReportDto" resultType="int">
-        SELECT COUNT(*)
-        FROM V_HR_OT_REPORT V, HR_EMPLOYEE H, <include refid="accessibleDeptJoin"/>
-        WHERE <include refid="filterCondition"/>
+        SELECT COUNT(*) FROM (
+            <include refid="otReportQuery"><property name="empIdExpr" value="E.EMPID"/></include>
+        )
     </select>
 
     <!-- ===== Danh sách báo cáo tăng ca có phân trang ===== -->
     <select id="selectListPage" parameterType="com.ait.ess.infoApply.dto.EssOtReportDto" resultMap="EssOtReportResultMap">
         SELECT * FROM (
             SELECT INNER_Q.*, ROWNUM AS RN FROM (
-                SELECT <include refid="selectColumns"/>
-                FROM V_HR_OT_REPORT V, HR_EMPLOYEE H, <include refid="accessibleDeptJoin"/>
-                WHERE <include refid="filterCondition"/>
-                ORDER BY H.EMPID ASC
+                SELECT Q.* FROM (
+                    <include refid="otReportQuery"><property name="empIdExpr" value="E.EMPID"/></include>
+                ) Q
+                ORDER BY Q.EMPID ASC
             ) INNER_Q
             WHERE ROWNUM &lt;= #{start, jdbcType=INTEGER} + #{length, jdbcType=INTEGER}
         ) WHERE RN &gt; #{start, jdbcType=INTEGER}
@@ -180,12 +199,12 @@
     <!-- ===== Danh sách đầy đủ (không phân trang) dùng để điền file mẫu Excel (jx:forEach) =====
          Trả về Map với key là tên cột SQL (VD EMPID, TOTAL_OT_MONTH...) để khớp trực tiếp với các biểu
          thức ${reports.FIELD} trong file mẫu templates/1_OtReport.xlsx, không dùng resultMap vì đích đến
-         không phải DTO/POJO. -->
+         không phải DTO/POJO. EMPID xuất dạng số (TO_NUMBER) như bản cũ. -->
     <select id="selectExportReport" parameterType="com.ait.ess.infoApply.dto.EssOtReportDto" resultType="java.util.LinkedHashMap">
-        SELECT <include refid="exportSelectColumns"/>
-        FROM V_HR_OT_REPORT V, HR_EMPLOYEE H, <include refid="accessibleDeptJoin"/>
-        WHERE <include refid="filterCondition"/>
-        ORDER BY H.EMPID ASC
+        SELECT Q.* FROM (
+            <include refid="otReportQuery"><property name="empIdExpr" value="TO_NUMBER(E.EMPID)"/></include>
+        ) Q
+        ORDER BY Q.EMPID ASC
     </select>
 
 </mapper>

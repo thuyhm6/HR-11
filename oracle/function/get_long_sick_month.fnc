@@ -1,0 +1,36 @@
+﻿CREATE OR REPLACE FUNCTION "GET_LONG_SICK_MONTH" (IN_CPNY_ID  IN VARCHAR2,
+                                               IN_PAMONTH  IN VARCHAR2,
+                                               IN_PERSONID IN VARCHAR2)
+  RETURN NUMBER IS
+  V_RETURN     NUMBER := 0;
+  V_PSTR       VARCHAR2(200);
+  V_TABLE_NAME VARCHAR2(30) := 'PA_SUMMARY_' || UPPER(IN_CPNY_ID);
+BEGIN
+
+  --上线时取初始化的人员的上月长期病假数
+  IF IN_PAMONTH = '999912' THEN
+    IF IN_PERSONID = '123' THEN
+      V_RETURN := 2;
+    ELSIF IN_PERSONID = '456' THEN
+      V_RETURN := 3;
+    END IF;
+  ELSE
+    BEGIN
+      V_PSTR := ' SELECT NVL(LONG_SICK_MONTH,0) FROM ' || V_TABLE_NAME ||
+                ' T WHERE T.PERSON_ID = :1 ' || ' AND T.PA_MONTH =:2 ';
+
+      EXECUTE IMMEDIATE V_PSTR
+        INTO V_RETURN
+        USING IN_PERSONID, get_prior_pamonth(IN_PAMONTH);
+    EXCEPTION
+      WHEN OTHERS THEN
+        V_RETURN := 0;
+    END;
+  END IF;
+  RETURN V_RETURN;
+EXCEPTION
+  WHEN OTHERS THEN
+    RETURN 0;
+END GET_LONG_SICK_MONTH;
+/
+

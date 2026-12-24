@@ -17,6 +17,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { PaPersonSalaryItemsComponent } from '../pa-salary-check/pa-person-salary-items.component';
 import { PaSalaryCheckRow, PaScheduleOption, apiError, scheduleLabel } from '../pa-salary-check/pa-salary-check.model';
 import { PaSalaryCheckService } from '../pa-salary-check/pa-salary-check.service';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
 const I18N_KEYS = [
   'hr.viewContractByInsert.title.EMPIDANDLOCALNAME', 'hrm.empinfo.workexp.selectEmp', 'hrm.empinfo.pleaseSelectEmp',
@@ -36,7 +37,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-detail-person-count-info',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzCardModule, NzInputModule, NzAutocompleteModule, NzSelectModule, NzButtonModule,
+  imports: [EmpKeywordInputComponent, CommonModule, FormsModule, NzCardModule, NzInputModule, NzAutocompleteModule, NzSelectModule, NzButtonModule,
     NzDescriptionsModule, TranslatePipe, PaPersonSalaryItemsComponent],
   templateUrl: './detail-person-count-info.component.html',
 })
@@ -101,21 +102,11 @@ export class DetailPersonCountInfoComponent implements OnInit, OnChanges, OnDest
 
   scheduleLabel = scheduleLabel;
 
+  /** Gõ lại từ khóa -> bỏ nhân viên đã chọn; chọn nhân viên qua nút kính lúp (app-emp-keyword-input). */
   onEmpKeywordChange(keyword: string): void {
     this.empKeyword = keyword;
     if (this.personId && keyword === this.selectedEmpLabel) return;
     this.personId = null;
-    clearTimeout(this.empSearchTimer);
-    if (!keyword.trim()) {
-      this.empOptions.set([]);
-      return;
-    }
-    this.empSearchTimer = setTimeout(() => {
-      this.empApi.searchEmployees({ keyword: keyword.trim(), deptCodes: [], empOffice: '' }).subscribe({
-        next: (list) => this.empOptions.set(list ?? []),
-        error: () => this.empOptions.set([]),
-      });
-    }, 300);
   }
 
   onEmpSelected(emp: EmployeeSearchDto): void {

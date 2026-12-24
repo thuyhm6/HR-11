@@ -1,0 +1,77 @@
+﻿create table EVS_SCHEDULE
+(
+  seq             VARCHAR2(20) not null,
+  resume_seq      VARCHAR2(20),
+  schedule_type   VARCHAR2(20),
+  no              VARCHAR2(20),
+  name            VARCHAR2(100),
+  deptno          VARCHAR2(20),
+  deptname        VARCHAR2(60),
+  post_grade_no   VARCHAR2(20),
+  post_grade_name VARCHAR2(60),
+  evs_object      VARCHAR2(20),
+  evs_step        VARCHAR2(20),
+  activity        VARCHAR2(1),
+  create_date     DATE,
+  created_ip      VARCHAR2(20),
+  created_by      VARCHAR2(20),
+  update_date     DATE,
+  updated_ip      VARCHAR2(20),
+  updated_by      VARCHAR2(20),
+  dept_type       VARCHAR2(20),
+  order_no        NUMBER,
+  person_id       VARCHAR2(20),
+  start_date      DATE,
+  end_date        DATE
+)
+;
+comment on table EVS_SCHEDULE
+  is '评价日程';
+comment on column EVS_SCHEDULE.seq
+  is 'SEQ';
+comment on column EVS_SCHEDULE.resume_seq
+  is '考核概要seq';
+comment on column EVS_SCHEDULE.schedule_type
+  is 'CPNY,DEPT,EMP';
+comment on column EVS_SCHEDULE.no
+  is '日程NO';
+comment on column EVS_SCHEDULE.name
+  is '日程名称';
+comment on column EVS_SCHEDULE.deptno
+  is '类型为个人日程时  部门号';
+comment on column EVS_SCHEDULE.deptname
+  is '类型为个人日程时  部门名称';
+comment on column EVS_SCHEDULE.post_grade_no
+  is '类型为个人日程时  职级NO';
+comment on column EVS_SCHEDULE.post_grade_name
+  is '类型为个人日程时  职级名称';
+comment on column EVS_SCHEDULE.evs_object
+  is '评价表类型';
+comment on column EVS_SCHEDULE.evs_step
+  is '评价进行区分';
+comment on column EVS_SCHEDULE.activity
+  is '状态';
+comment on column EVS_SCHEDULE.create_date
+  is '创建日期';
+comment on column EVS_SCHEDULE.created_ip
+  is '创建IP';
+comment on column EVS_SCHEDULE.created_by
+  is '创建人';
+comment on column EVS_SCHEDULE.update_date
+  is '更新日期';
+comment on column EVS_SCHEDULE.updated_ip
+  is '更新IP';
+comment on column EVS_SCHEDULE.updated_by
+  is '更新人';
+comment on column EVS_SCHEDULE.dept_type
+  is '部门类型';
+comment on column EVS_SCHEDULE.order_no
+  is '排序号';
+comment on column EVS_SCHEDULE.start_date
+  is '开始时间';
+comment on column EVS_SCHEDULE.end_date
+  is '结束时间';
+create index IDX_EVS_SCHEDULE on EVS_SCHEDULE (RESUME_SEQ, SCHEDULE_TYPE);
+alter table EVS_SCHEDULE
+  add constraint PK_EVS_SCHEDULE primary key (SEQ);
+

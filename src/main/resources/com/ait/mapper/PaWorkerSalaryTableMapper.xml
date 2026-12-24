@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<!-- Bảng lương công nhân (PA_WORKER_SALARY_TABLE) - migrate từ Hanwha_HTSV sqlWorkManagement.xml
+     (paWorkerSalaryTableList / addPaWorkerSalaryTable / updatePaWorkerSalaryTable / updatePaWorkerSalaryTableAll).
+     Bảng không có CPNY_ID (giống bản gốc). START_MONTH / END_MONTH dạng 'MMYYYY'. -->
+<mapper namespace="com.ait.pa.workManagement.mapper.PaWorkerSalaryTableMapper">
+
+    <resultMap id="PaWorkerSalaryTableResultMap" type="com.ait.pa.workManagement.dto.PaWorkerSalaryTableDto">
+        <result column="SEQ"             property="seq"            jdbcType="NUMERIC" />
+        <result column="DIVISION"        property="division"       jdbcType="NUMERIC" />
+        <result column="BASIC"           property="basic"          jdbcType="NUMERIC" />
+        <result column="FULL_ATTEND"     property="fullAttend"     jdbcType="NUMERIC" />
+        <result column="TRANSPORTATION"  property="transportation" jdbcType="NUMERIC" />
+        <result column="LONG_ATTENDANCE" property="longAttendance" jdbcType="NUMERIC" />
+        <result column="START_MONTH"     property="startMonth"     jdbcType="VARCHAR" />
+        <result column="END_MONTH"       property="endMonth"       jdbcType="VARCHAR" />
+        <result column="ACTIVITY"        property="activity"       jdbcType="NUMERIC" />
+    </resultMap>
+
+    <select id="selectList" parameterType="com.ait.pa.workManagement.dto.PaWorkerSalaryTableDto"
+            resultMap="PaWorkerSalaryTableResultMap">
+        SELECT P.SEQ,
+               P.DIVISION,
+               P.BASIC,
+               P.FULL_ATTEND,
+               P.TRANSPORTATION,
+               P.LONG_ATTENDANCE,
+               P.START_MONTH,
+               P.END_MONTH,
+               P.ACTIVITY
+          FROM PA_WORKER_SALARY_TABLE P
+         WHERE P.ACTIVITY = #{activity, jdbcType=NUMERIC}
+        <if test="paMonth != null and paMonth != ''">
+           AND TO_DATE(#{paMonth, jdbcType=VARCHAR}, 'YYYYMM') &gt;= TO_DATE(P.START_MONTH, 'MMYYYY')
+           AND TO_DATE(#{paMonth, jdbcType=VARCHAR}, 'YYYYMM') &lt;= TO_DATE(NVL(P.END_MONTH, '129999'), 'MMYYYY')
+        </if>
+         ORDER BY P.DIVISION ASC
+    </select>
+
+    <insert id="insert" parameterType="com.ait.pa.workManagement.dto.PaWorkerSalaryTableDto">
+        INSERT INTO PA_WORKER_SALARY_TABLE (
+               SEQ,
+               DIVISION,
+               BASIC,
+               FULL_ATTEND,
+               TRANSPORTATION,
+               LONG_ATTENDANCE,
+               START_MONTH,
+               END_MONTH,
+               CREATE_DATE,
+               CREATED_BY,
+               CREATED_IP,
+               ACTIVITY
+        ) VALUES (
+               PA_WORKER_SALARY_TABLE_SEQ.NEXTVAL,
+               #{division, jdbcType=NUMERIC},
+               #{basic, jdbcType=NUMERIC},
+               #{fullAttend, jdbcType=NUMERIC},
+               #{transportation, jdbcType=NUMERIC},
+               #{longAttendance, jdbcType=NUMERIC},
+               #{startMonth, jdbcType=VARCHAR},
+               #{endMonth, jdbcType=VARCHAR},
+               SYSDATE,
+               #{adminID, jdbcType=VARCHAR},
+               #{adminIP, jdbcType=VARCHAR},
+               1
+        )
+    </insert>
+
+    <update id="update" parameterType="com.ait.pa.workManagement.dto.PaWorkerSalaryTableDto">
+        UPDATE PA_WORKER_SALARY_TABLE
+           SET BASIC           = #{basic, jdbcType=NUMERIC},
+               FULL_ATTEND     = #{fullAttend, jdbcType=NUMERIC},
+               TRANSPORTATION  = #{transportation, jdbcType=NUMERIC},
+               LONG_ATTENDANCE = #{longAttendance, jdbcType=NUMERIC},
+               START_MONTH     = #{startMonth, jdbcType=VARCHAR},
+               END_MONTH       = #{endMonth, jdbcType=VARCHAR},
+               UPDATE_DATE     = SYSDATE,
+               UPDATED_BY      = #{adminID, jdbcType=VARCHAR},
+               UPDATED_IP      = #{adminIP, jdbcType=VARCHAR}
+         WHERE SEQ = #{seq, jdbcType=NUMERIC}
+    </update>
+
+    <!-- Bản gốc: UPDATE PA_WORKER_SALARY_TABLE SET ACTIVITY = 0 (toàn bảng) -->
+    <update id="deactivateAll">
+        UPDATE PA_WORKER_SALARY_TABLE
+           SET ACTIVITY = 0
+         WHERE ACTIVITY = 1
+    </update>
+</mapper>

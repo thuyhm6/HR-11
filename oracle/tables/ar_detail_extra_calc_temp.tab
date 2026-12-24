@@ -1,0 +1,14 @@
+﻿create table AR_DETAIL_EXTRA_CALC_TEMP
+(
+  seq        VARCHAR2(30) not null,
+  cpny_id    VARCHAR2(8) not null,
+  person_id  VARCHAR2(30) not null,
+  empid      VARCHAR2(20) not null,
+  id_card_no VARCHAR2(20) not null,
+  from_date  VARCHAR2(8) not null,
+  to_date    VARCHAR2(8) not null,
+  calc_flag  VARCHAR2(1) not null,
+  update_dt  DATE
+)
+;
+

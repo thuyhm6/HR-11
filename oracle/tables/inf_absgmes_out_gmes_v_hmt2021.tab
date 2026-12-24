@@ -1,0 +1,18 @@
+﻿create table INF_ABSGMES_OUT_GMES_V_HMT2021
+(
+  company        VARCHAR2(256),
+  companycode    VARCHAR2(20) not null,
+  gen            VARCHAR2(50) not null,
+  dates          VARCHAR2(8) not null,
+  timecode       VARCHAR2(20) not null,
+  docnum         NUMBER not null,
+  timenm         VARCHAR2(4000),
+  empstatcode    CHAR(2),
+  starttime      VARCHAR2(28) not null,
+  endtime        VARCHAR2(28),
+  abstime        NUMBER,
+  lastupdate     DATE,
+  lastupdateuser VARCHAR2(32)
+)
+;
+

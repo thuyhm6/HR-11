@@ -1,0 +1,7 @@
+﻿create sequence EDU_PR_EVAL_SEQ
+minvalue 1
+maxvalue 9999999999
+start with 14503
+increment by 1
+nocache;
+

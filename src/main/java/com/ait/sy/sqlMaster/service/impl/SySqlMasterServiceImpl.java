@@ -30,6 +30,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import com.ait.util.ExcelCellUtil;
 
 /**
  * Quản lý truy vấn SQL tự động xuất Excel. Thêm/Sửa/Tham số thao tác qua modal
@@ -194,7 +195,12 @@ public class SySqlMasterServiceImpl implements SySqlMasterService {
                 XSSFRow dataRow = sheet.createRow(rowIdx[0]++);
                 for (int c = 1; c <= columns; c++) {
                     Object value = rs.getObject(c);
-                    dataRow.createCell(c - 1).setCellValue(value != null ? value.toString() : "");
+                    if (ExcelCellUtil.isEmpIdColumn(meta.getColumnLabel(c))) {
+                        // Mã nhân viên ghi dạng number
+                        ExcelCellUtil.setEmpIdCell(dataRow.createCell(c - 1), value);
+                    } else {
+                        dataRow.createCell(c - 1).setCellValue(value != null ? value.toString() : "");
+                    }
                 }
             });
 

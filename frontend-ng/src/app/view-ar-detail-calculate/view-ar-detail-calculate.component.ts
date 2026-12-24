@@ -20,6 +20,7 @@ import { AuthDeptNode, CodeItem, EmployeeSearchDto } from '../change-user/change
 import { ChangeUserService } from '../change-user/change-user.service';
 import { ViewArDetailCalculateService } from './view-ar-detail-calculate.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới đã có sẵn trong message.properties (namespace "arCalc.x" dùng riêng cho trang
  *  này, "common.x" dùng chung) - không cần bổ sung key mới. Key cho popup tìm nhân viên (empSearch.x)
  *  tái dùng đúng namespace của ChangeUserComponent/AddEmpShiftComponent. */
@@ -54,7 +55,7 @@ const EMP_OFFICE_PARENT_CODE = '15118';
 @Component({
   selector: 'app-view-ar-detail-calculate',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzCardModule,

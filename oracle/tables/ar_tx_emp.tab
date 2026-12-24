@@ -1,0 +1,70 @@
+﻿create table AR_TX_EMP
+(
+  seq                NUMBER not null,
+  person_id          NVARCHAR2(20),
+  cpny_id            NVARCHAR2(10),
+  empid              NVARCHAR2(20),
+  local_name         NVARCHAR2(50),
+  ar_month           NVARCHAR2(6),
+  total_tx           NUMBER default 0,
+  use_tx             NUMBER default 0,
+  use_tx_other_month NUMBER default 0,
+  leave_tx           NUMBER default 0,
+  clean_tx           NUMBER default 0,
+  adjust_tx          NUMBER default 0,
+  valid_date         NVARCHAR2(20),
+  remark             NVARCHAR2(2000),
+  create_date        DATE default SYSDATE,
+  created_by         NVARCHAR2(20) default 'SYS',
+  created_ip         NVARCHAR2(20),
+  update_date        DATE,
+  updated_by         NVARCHAR2(20) default 'SYS',
+  updated_ip         NVARCHAR2(20),
+  activity           CHAR(1) default 1
+)
+;
+comment on table AR_TX_EMP
+  is '调休表';
+comment on column AR_TX_EMP.seq
+  is 'SEQ';
+comment on column AR_TX_EMP.person_id
+  is 'HR_EMPLOYEE.SEQ';
+comment on column AR_TX_EMP.cpny_id
+  is '法人';
+comment on column AR_TX_EMP.empid
+  is '社号';
+comment on column AR_TX_EMP.local_name
+  is '姓名';
+comment on column AR_TX_EMP.ar_month
+  is '考勤月';
+comment on column AR_TX_EMP.total_tx
+  is '当月总调休（下月月初更新）';
+comment on column AR_TX_EMP.use_tx
+  is '当月使用（下月月初更新）';
+comment on column AR_TX_EMP.use_tx_other_month
+  is '使用其他月调休，如现在10月申请了8小时调休，扣的9月的剩余，则记录8小时';
+comment on column AR_TX_EMP.leave_tx
+  is '剩余';
+comment on column AR_TX_EMP.clean_tx
+  is '清除';
+comment on column AR_TX_EMP.adjust_tx
+  is '调整调休';
+comment on column AR_TX_EMP.valid_date
+  is '有效截止日期';
+comment on column AR_TX_EMP.remark
+  is '备注';
+comment on column AR_TX_EMP.create_date
+  is '创建时间';
+comment on column AR_TX_EMP.created_by
+  is '创建人';
+comment on column AR_TX_EMP.update_date
+  is '更新时间';
+comment on column AR_TX_EMP.updated_by
+  is '更新人';
+comment on column AR_TX_EMP.activity
+  is '是否有效';
+alter table AR_TX_EMP
+  add constraint PK_AR_TX_EMP primary key (SEQ);
+alter table AR_TX_EMP
+  add constraint UQ_AR_TX_EMP unique (PERSON_ID, AR_MONTH);
+

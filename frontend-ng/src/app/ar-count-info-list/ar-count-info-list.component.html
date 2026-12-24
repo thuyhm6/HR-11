@@ -13,8 +13,8 @@
         </div>
         <div class="col-md-3">
           <label class="form-label">{{ 'essDept.keyword' | translate:'Mã nhân viên / Họ tên' }}</label>
-          <input nz-input id="acil-keyword" [(ngModel)]="keyword" name="keyword"
-                 [placeholder]="'vdp.search.empKeyword.placeholder' | translate:'Nhập mã hoặc họ tên'">
+          <app-emp-keyword-input inputId="acil-keyword" [(ngModel)]="keyword" name="keyword"
+                 [placeholder]="'vdp.search.empKeyword.placeholder' | translate:'Nhập mã hoặc họ tên'"></app-emp-keyword-input>
         </div>
         <div class="col-md-2">
           <label class="form-label">{{ 'vapl.label.empType' | translate:'Loại nhân viên' }}</label>
@@ -177,7 +177,7 @@
           (nzOnCancel)="closeLeaveDetail()" [nzFooter]="null">
   <ng-container *nzModalContent>
     <nz-alert *ngIf="leaveDetailErrorMessage()" nzType="error" [nzMessage]="leaveDetailErrorMessage() ?? ''" class="mb-2"></nz-alert>
-    <nz-table [nzData]="leaveDetailRows()" [nzLoading]="leaveDetailLoading()" [nzShowPagination]="false" nzSize="small">
+    <nz-table noQuickFilter [nzData]="leaveDetailRows()" [nzLoading]="leaveDetailLoading()" [nzShowPagination]="false" nzSize="small">
       <thead>
         <tr>
           <th class="text-center" style="width:50px">{{ 'common.stt' | translate:'STT' }}</th>

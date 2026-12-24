@@ -1,0 +1,15 @@
+﻿create table EVS_ACTIVITY_MAPPING
+(
+  order_no           NUMBER,
+  evs_step           VARCHAR2(20),
+  evs_step_name      VARCHAR2(600),
+  activity           VARCHAR2(20),
+  activity_name      VARCHAR2(600),
+  next_activity      VARCHAR2(20),
+  next_activity_name VARCHAR2(600),
+  affirm_level       NUMBER
+)
+;
+comment on table EVS_ACTIVITY_MAPPING
+  is '评价状态与进行区分的mapping';
+

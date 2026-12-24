@@ -1,5 +1,6 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, signal, untracked } from '@angular/core';
+import { NotificationService } from '../shell/notification.service';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzInputModule } from 'ng-zorro-antd/input';
@@ -15,7 +16,9 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { ApplyDetail, CompareRow, EssFileDto, HrmApproveApplyDto } from './hrm-approve-apply-info.model';
 import { HrmApproveApplyInfoService } from './hrm-approve-apply-info.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'common.time', 'common.status', 'common.search', 'common.reset', 'common.loading', 'common.noData',
@@ -86,7 +89,7 @@ const DISTINCTION_LABEL_KEYS: Record<number, [string, string]> = {
 @Component({
   selector: 'app-hrm-approve-apply-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -137,11 +140,17 @@ export class HrmApproveApplyInfoComponent implements OnInit {
     private readonly i18n: I18nService,
     private readonly message: NzMessageService,
     private readonly modal: NzModalService,
-  ) {}
+    private readonly notifications: NotificationService,
+  ) {
+    // Trang không tự tải dữ liệu khi mở (phải bấm Tra cứu) - riêng khi mở từ dropdown thông báo thì tự
+    // tra cứu ngay (kể cả khi tab đã mở sẵn) để thấy luôn các đơn đang chờ xử lý.
+    effect(() => {
+      if (this.notifications.consumeOpenRequest('/hrm-approve-apply-info')) untracked(() => this.search());
+    });
+  }
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {

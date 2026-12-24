@@ -1,0 +1,25 @@
+﻿create table PA_SUPERVISOR_DEPT_DISTINGUISH
+(
+  pa_distinguish_no   NUMBER,
+  person_id           VARCHAR2(30) not null,
+  dept_distinguish_no VARCHAR2(50) not null,
+  cpny_id             VARCHAR2(10),
+  create_date         DATE,
+  created_by          VARCHAR2(20),
+  update_date         DATE,
+  updated_by          VARCHAR2(20),
+  orderno             NUMBER(10),
+  activity            NUMBER(1)
+)
+;
+comment on table PA_SUPERVISOR_DEPT_DISTINGUISH
+  is '此表用于管理保险、薪资项目权限的（目前是手动后台维护的）';
+comment on column PA_SUPERVISOR_DEPT_DISTINGUISH.person_id
+  is 'person_id';
+comment on column PA_SUPERVISOR_DEPT_DISTINGUISH.dept_distinguish_no
+  is '部门区分';
+comment on column PA_SUPERVISOR_DEPT_DISTINGUISH.cpny_id
+  is '公司ID';
+alter table PA_SUPERVISOR_DEPT_DISTINGUISH
+  add constraint PK_PA_SUPERVISOR_DISTINGUISH primary key (PERSON_ID, DEPT_DISTINGUISH_NO);
+

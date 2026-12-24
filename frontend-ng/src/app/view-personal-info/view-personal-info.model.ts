@@ -56,6 +56,8 @@ export interface VpiInfo {
   email: string | null;
   armyOrNot: string | null;
   obstacleOrNot: string | null;
+  /** User đăng nhập được sửa nhân viên này (hiện nút "Cập nhật"). */
+  canEdit: boolean;
 }
 
 export interface VpiEmergency {

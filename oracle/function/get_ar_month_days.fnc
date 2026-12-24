@@ -1,0 +1,15 @@
+﻿CREATE OR REPLACE FUNCTION "GET_AR_MONTH_DAYS" (in_ar_month_str VARCHAR2, IN_CPNY_ID VARCHAR2,IN_PERSON_ID VARCHAR2)
+   RETURN NUMBER
+IS
+   var_result   NUMBER;
+BEGIN
+      SELECT COUNT(*)
+        INTO var_result
+        FROM AR_CALENDER
+       WHERE DDATE BETWEEN get_Ar_Start_date(in_ar_month_str,IN_CPNY_ID,GET_AR_STATNO (IN_PERSON_ID,IN_CPNY_ID))
+           AND get_Ar_End_date(in_ar_month_str,IN_CPNY_ID,GET_AR_STATNO (IN_PERSON_ID,IN_CPNY_ID)) ;
+
+   RETURN var_result;
+END GET_AR_MONTH_DAYS;
+/
+

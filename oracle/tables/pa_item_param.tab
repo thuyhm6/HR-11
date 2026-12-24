@@ -1,0 +1,45 @@
+﻿create table PA_ITEM_PARAM
+(
+  param_no      VARCHAR2(30) not null,
+  item_no       VARCHAR2(30),
+  cpny_id       VARCHAR2(20),
+  calcu_order   NUMBER,
+  pricision     NUMBER,
+  carry_bit     NUMBER,
+  apply_type    VARCHAR2(30),
+  map_code      VARCHAR2(20),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  orderno       NUMBER,
+  activity      NUMBER,
+  have_formular NUMBER default 0
+)
+;
+comment on table PA_ITEM_PARAM
+  is '计算项目参数表';
+comment on column PA_ITEM_PARAM.param_no
+  is '参数序号';
+comment on column PA_ITEM_PARAM.item_no
+  is '计算项目号';
+comment on column PA_ITEM_PARAM.cpny_id
+  is '公司ID';
+comment on column PA_ITEM_PARAM.calcu_order
+  is '计算顺序';
+comment on column PA_ITEM_PARAM.pricision
+  is '精度';
+comment on column PA_ITEM_PARAM.carry_bit
+  is '进位';
+comment on column PA_ITEM_PARAM.apply_type
+  is '适用类型1为工资2为春节金3为中秋金';
+comment on column PA_ITEM_PARAM.have_formular
+  is '生成计算公式的标示1为可以生成2为不可以';
+alter table PA_ITEM_PARAM
+  add constraint PK_PA_ITEM_PARAM primary key (PARAM_NO);
+alter table PA_ITEM_PARAM
+  add constraint UK_PA_ITEM_PARAM unique (ITEM_NO, CPNY_ID);
+alter table PA_ITEM_PARAM
+  add constraint FK_PA_ITEM_PARAM_1 foreign key (ITEM_NO)
+  references PA_ITEM (ITEM_NO);
+

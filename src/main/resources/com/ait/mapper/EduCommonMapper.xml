@@ -29,8 +29,9 @@
         <include refid="employeeColumns" />
          WHERE H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
            AND H.EMP_OFFICE = '15119'
+        AND H.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="keyword != null and keyword != ''">
-           AND (H.EMPID LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
+           AND (UPPER(H.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
                 OR CONVERTTOUNSIGN(UPPER(H.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="deptNos != null and deptNos.size() > 0">

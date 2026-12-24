@@ -25,6 +25,7 @@ import {
 import { ViewSummaryFormulaService } from './view-summary-formula.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - phần lớn tái dùng nguyên namespace pa.formula.*
  *  (trang chị em pa/salary/viewPaFormula.html - cùng khái niệm điều kiện/công thức/công cụ chèn, xem
  *  PaFormulaController) và ar.viewSummaryFormula.title.* (đã có sẵn riêng cho đúng trang này, dùng cho
@@ -75,7 +76,7 @@ const EMPTY_FORM: Omit<ArStaFormulaForm, 'itemNo'> = {
 @Component({
   selector: 'app-view-summary-formula',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

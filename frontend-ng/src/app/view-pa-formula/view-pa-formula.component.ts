@@ -21,6 +21,7 @@ import {
 import { ViewPaFormulaService } from './view-pa-formula.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - toàn bộ đã có sẵn từ trước dưới namespace
  *  pa.formula.* (dùng riêng cho đúng trang này, xem PaFormulaController) cộng thêm vài key common.*
  *  dùng chung toàn hệ thống. Tải trước 1 lần ở ngOnInit. */
@@ -80,7 +81,7 @@ type FocusField = 'condition' | 'formular';
 @Component({
   selector: 'app-view-pa-formula',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

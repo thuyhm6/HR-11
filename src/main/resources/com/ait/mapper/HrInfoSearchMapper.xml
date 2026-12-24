@@ -22,6 +22,7 @@
 
     <resultMap id="ExperienceSearchResultMap" type="com.ait.hrm.empinfo.dto.HrInfoSearchResultDto"
                extends="BaseInfoSearchResultMap">
+        <result column="WORK_EXPER_NO"  property="workExpNo"    jdbcType="NUMERIC"/>
         <result column="EXP_START_DATE" property="expStartDate" jdbcType="VARCHAR"/>
         <result column="EXP_END_DATE"   property="expEndDate"   jdbcType="VARCHAR"/>
         <result column="CPNY_NAME"      property="companyName"  jdbcType="VARCHAR"/>
@@ -68,7 +69,7 @@
            AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
            AND H.EMPID NOT LIKE '111111%'
         <if test="keyword != null and keyword != ''">
-           AND (H.EMPID LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
+           AND (UPPER(H.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
                 OR CONVERTTOUNSIGN(UPPER(H.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="deptNo != null and deptNo != ''">
@@ -114,30 +115,32 @@
 
     <!-- ═══════════════════ Tra cứu kinh nghiệm làm việc (experienceSearch) ═══════════════════ -->
 
+    <!-- START_DATE / END_DATE của HR_WORK_EXPERIENCE là VARCHAR2 dạng MM/YYYY -> so sánh theo tháng (YYYYMM) -->
     <select id="selectExperienceSearch"
             parameterType="com.ait.hrm.empinfo.dto.HrInfoSearchCriteriaDto"
             resultMap="ExperienceSearchResultMap">
         SELECT <include refid="baseColumns"/>,
-               TO_CHAR(W.START_DATE, 'DD/MM/YYYY') EXP_START_DATE,
-               TO_CHAR(W.END_DATE, 'DD/MM/YYYY') EXP_END_DATE,
+               W.WORK_EXPER_NO,
+               W.START_DATE EXP_START_DATE,
+               W.END_DATE EXP_END_DATE,
                W.CPNY_NAME,
                W.POSITION,
-               TO_CHAR(W.PAY_YEAR) PAY_YEAR
+               W.PAY_YEAR
           FROM HR_EMPLOYEE H,
                HR_WORK_EXPERIENCE W
          WHERE H.PERSON_ID = W.PERSON_ID
            AND W.ACTIVITY = '1'
         <include refid="employeeFilters"/>
         <if test="periodFrom != null and periodFrom != ''">
-           AND W.START_DATE &gt;= TO_DATE(#{periodFrom, jdbcType=VARCHAR}, 'DD/MM/YYYY')
+           AND SUBSTR(W.START_DATE, 4, 4) || SUBSTR(W.START_DATE, 1, 2) &gt;= TO_CHAR(TO_DATE(#{periodFrom, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYYMM')
         </if>
         <if test="periodTo != null and periodTo != ''">
-           AND W.END_DATE &lt;= TO_DATE(#{periodTo, jdbcType=VARCHAR}, 'DD/MM/YYYY')
+           AND SUBSTR(W.END_DATE, 4, 4) || SUBSTR(W.END_DATE, 1, 2) &lt;= TO_CHAR(TO_DATE(#{periodTo, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYYMM')
         </if>
         <if test="companyName != null and companyName != ''">
-           AND UPPER(W.CPNY_NAME) LIKE '%' || UPPER(#{companyName, jdbcType=VARCHAR}) || '%'
+           AND CONVERTTOUNSIGN(UPPER(W.CPNY_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{companyName, jdbcType=VARCHAR})) || '%'
         </if>
-         ORDER BY H.EMPID, W.START_DATE DESC
+         ORDER BY H.EMPID, SUBSTR(W.START_DATE, 4, 4) || SUBSTR(W.START_DATE, 1, 2) DESC
     </select>
 
     <!-- ═══════════════════ Tra cứu nghỉ việc (retireSearch) ═══════════════════ -->

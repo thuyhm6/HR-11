@@ -1,0 +1,69 @@
+﻿CREATE OR REPLACE FUNCTION "GET_AR_VAC_FOR_DISPLAY"
+(
+  IN_PERSON_ID    VARCHAR2,
+  IN_CPNY_ID      VARCHAR2,
+  IN_EMPID        VARCHAR2,
+  IN_TYPE         VARCHAR2   --TOTAL、总天数；use、已使用；surplus、剩余
+) RETURN NUMBER IS
+
+  V_PERSON_ID   VARCHAR2(20):= IN_PERSON_ID;
+  V_CPNY_ID    VARCHAR2(20):= IN_CPNY_ID;
+  V_EMPID      VARCHAR2(20):= IN_EMPID;
+
+  V_YEAR       VARCHAR2(20);
+
+  V_TOTAL_VAC_CNT              NUMBER;
+BEGIN
+
+  IF V_PERSON_ID IS NULL AND V_EMPID IS NULL THEN
+     RETURN 0;
+  END IF;
+
+  --根据empid和cpnyid获取person_id
+  IF V_EMPID IS NOT NULL THEN
+    SELECT PERSON_ID INTO V_PERSON_ID FROM HR_EMPLOYEE WHERE EMPID = V_EMPID AND CPNY_ID = V_CPNY_ID;
+  END IF;
+
+  --获取当前年份
+  SELECT GET_AR_CURRENT_YEAR(V_PERSON_ID,V_CPNY_ID ) INTO V_YEAR FROM DUAL;
+
+  --获取总天数
+  IF IN_TYPE = 'TOTAL' THEN
+     SELECT nvl(sum(DECODE(VAC_TP,2637,A.TOT_VAC_CNT,0)) +
+                   sum(DECODE(VAC_TP,2637,A.LAST_YEAR_VAC,0)) +
+                   sum(DECODE(VAC_TP,2637,A.VAC_ADJUST_CNT,0)) +
+                   sum(DECODE(VAC_TP,2648,A.TOT_VAC_CNT,0)) +
+                   sum(DECODE(VAC_TP,2648,A.ADD_VAC,0)),0)
+                 INTO V_TOTAL_VAC_CNT
+            FROM AR_VAC_EMP A
+            WHERE A.PERSON_ID = V_PERSON_ID
+            AND VAC_ID = V_YEAR;
+  END IF;
+
+  --获取已使用天数
+  IF IN_TYPE = 'USE' THEN
+    SELECT AR_USE_VACATION_NEW(V_YEAR,V_PERSON_ID,V_CPNY_ID,'')/8
+      INTO V_TOTAL_VAC_CNT
+      FROM DUAL;
+  END IF;
+
+  --获取剩余年假天数
+  IF IN_TYPE = 'SURPLUS' THEN
+    SELECT nvl(sum(DECODE(VAC_TP,2637,A.TOT_VAC_CNT,0)) +
+                   sum(DECODE(VAC_TP,2637,A.LAST_YEAR_VAC,0)) +
+                   sum(DECODE(VAC_TP,2637,A.VAC_ADJUST_CNT,0)) +
+                   sum(DECODE(VAC_TP,2648,A.TOT_VAC_CNT,0)) +
+                   sum(DECODE(VAC_TP,2648,A.ADD_VAC,0)),0) -
+                   AR_USE_VACATION_NEW(V_YEAR,V_PERSON_ID,V_CPNY_ID,'')/8
+                 INTO V_TOTAL_VAC_CNT
+            FROM AR_VAC_EMP A
+            WHERE A.PERSON_ID = V_PERSON_ID
+            AND VAC_ID = V_YEAR;
+  END IF;
+  RETURN V_TOTAL_VAC_CNT;
+EXCEPTION
+  WHEN OTHERS THEN
+    RAISE;
+END;
+/
+

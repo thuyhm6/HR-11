@@ -1,0 +1,97 @@
+﻿create table EVS_PROBATION_RESUME_INFO
+(
+  seq                VARCHAR2(20) not null,
+  evs_type           VARCHAR2(20),
+  cpny_id            VARCHAR2(10),
+  person_id          VARCHAR2(20),
+  empid              VARCHAR2(20),
+  local_name         VARCHAR2(60),
+  deptno             VARCHAR2(20),
+  deptname           VARCHAR2(100),
+  probation_end_date VARCHAR2(20),
+  post_grade_no      VARCHAR2(20),
+  post_grade_name    VARCHAR2(60),
+  main_business      VARCHAR2(20),
+  main_business_name VARCHAR2(60),
+  emp_type_code      VARCHAR2(20),
+  emp_type_name      VARCHAR2(60),
+  product_code       VARCHAR2(20),
+  product_code_name  VARCHAR2(60),
+  activity           VARCHAR2(1),
+  create_date        DATE,
+  created_ip         VARCHAR2(20),
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_ip         VARCHAR2(20),
+  updated_by         VARCHAR2(20),
+  evs_object_seq     VARCHAR2(20),
+  date_started       VARCHAR2(20),
+  current_affirm_seq VARCHAR2(20),
+  final_point        VARCHAR2(20),
+  final_grade        VARCHAR2(20),
+  chidao             VARCHAR2(20),
+  kuanggong          VARCHAR2(20),
+  shijia             VARCHAR2(20)
+)
+;
+comment on table EVS_PROBATION_RESUME_INFO
+  is '试用期评价概要信息';
+comment on column EVS_PROBATION_RESUME_INFO.seq
+  is 'SEQ';
+comment on column EVS_PROBATION_RESUME_INFO.evs_type
+  is '评价类型';
+comment on column EVS_PROBATION_RESUME_INFO.cpny_id
+  is '法人代码';
+comment on column EVS_PROBATION_RESUME_INFO.empid
+  is '社号';
+comment on column EVS_PROBATION_RESUME_INFO.local_name
+  is '姓名';
+comment on column EVS_PROBATION_RESUME_INFO.deptno
+  is '部门号';
+comment on column EVS_PROBATION_RESUME_INFO.deptname
+  is '部门名称';
+comment on column EVS_PROBATION_RESUME_INFO.probation_end_date
+  is '试用期结束日期';
+comment on column EVS_PROBATION_RESUME_INFO.post_grade_no
+  is '职级';
+comment on column EVS_PROBATION_RESUME_INFO.post_grade_name
+  is '职级名称';
+comment on column EVS_PROBATION_RESUME_INFO.main_business
+  is '只要业务';
+comment on column EVS_PROBATION_RESUME_INFO.main_business_name
+  is '主要业务名称';
+comment on column EVS_PROBATION_RESUME_INFO.emp_type_code
+  is '人员类型';
+comment on column EVS_PROBATION_RESUME_INFO.emp_type_name
+  is '人员类型名称';
+comment on column EVS_PROBATION_RESUME_INFO.product_code
+  is '产品类型';
+comment on column EVS_PROBATION_RESUME_INFO.product_code_name
+  is '产品类型名称';
+comment on column EVS_PROBATION_RESUME_INFO.activity
+  is '0：退回  1：本人 2：考核者3：完成 4：结束';
+comment on column EVS_PROBATION_RESUME_INFO.create_date
+  is '创建日期';
+comment on column EVS_PROBATION_RESUME_INFO.created_ip
+  is '创建IP';
+comment on column EVS_PROBATION_RESUME_INFO.created_by
+  is '创建人';
+comment on column EVS_PROBATION_RESUME_INFO.update_date
+  is '更新日期';
+comment on column EVS_PROBATION_RESUME_INFO.updated_ip
+  is '更新IP';
+comment on column EVS_PROBATION_RESUME_INFO.updated_by
+  is '更新人';
+comment on column EVS_PROBATION_RESUME_INFO.date_started
+  is '入社日';
+comment on column EVS_PROBATION_RESUME_INFO.current_affirm_seq
+  is '当前考核者SEQ';
+comment on column EVS_PROBATION_RESUME_INFO.chidao
+  is '迟到';
+comment on column EVS_PROBATION_RESUME_INFO.kuanggong
+  is '旷工';
+comment on column EVS_PROBATION_RESUME_INFO.shijia
+  is '事假';
+alter table EVS_PROBATION_RESUME_INFO
+  add constraint PK_EVS_PROBATION_RESUME_INFO primary key (SEQ);
+

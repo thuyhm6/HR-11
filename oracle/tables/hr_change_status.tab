@@ -1,0 +1,13 @@
+﻿create table HR_CHANGE_STATUS
+(
+  person_id   VARCHAR2(20) not null,
+  start_date  DATE not null,
+  end_date    DATE,
+  status_code VARCHAR2(20) not null
+)
+;
+comment on table HR_CHANGE_STATUS
+  is '状态改变表';
+alter table HR_CHANGE_STATUS
+  add constraint PK_HR_CHANGE_STATUS primary key (PERSON_ID, START_DATE, STATUS_CODE);
+

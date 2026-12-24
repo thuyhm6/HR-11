@@ -1,0 +1,161 @@
+﻿create table HR_EMPLOYEE_FOR_CAL
+(
+  empid                     VARCHAR2(20),
+  chinese_pinyin            VARCHAR2(40),
+  english_name              VARCHAR2(50),
+  position_no               VARCHAR2(500),
+  duty_no                   VARCHAR2(500),
+  post_no                   VARCHAR2(300),
+  post_grade_no             VARCHAR2(30),
+  status_code               VARCHAR2(30),
+  date_started              DATE,
+  date_left                 DATE,
+  end_probation_date        DATE,
+  emp_type_code             VARCHAR2(30),
+  cpny_id                   VARCHAR2(20),
+  person_id                 VARCHAR2(30) not null,
+  deptno                    VARCHAR2(50),
+  local_name                VARCHAR2(50),
+  join_company_date         DATE,
+  outer_work_year           NUMBER default 0,
+  work_area                 VARCHAR2(30),
+  join_bloc_date            DATE,
+  emp_tp                    VARCHAR2(50),
+  fse_yn                    VARCHAR2(30),
+  id_card_no                VARCHAR2(30),
+  job_fam                   VARCHAR2(30),
+  job_gr                    VARCHAR2(70),
+  job_title_cd              VARCHAR2(30),
+  prob_strt_date            DATE,
+  shift_gr                  VARCHAR2(30),
+  shift_no                  VARCHAR2(30),
+  comm_yn                   VARCHAR2(30),
+  insrarea_id               VARCHAR2(30),
+  part_time_yn              VARCHAR2(30),
+  pay_area_cd               VARCHAR2(30),
+  prod_tp                   VARCHAR2(30),
+  promtr_tp                 VARCHAR2(30),
+  promtr_work_tp            VARCHAR2(30),
+  star_tp                   VARCHAR2(30),
+  yy_vac_std_date           DATE,
+  manual_num                VARCHAR2(20),
+  emp_office                VARCHAR2(20),
+  whether_communist         VARCHAR2(20),
+  whether_the_union_members VARCHAR2(20),
+  before_end_probation_date DATE,
+  date_retire               DATE,
+  evs_type_code             VARCHAR2(20),
+  assignment_category       VARCHAR2(30),
+  insrarea_id_ins           VARCHAR2(30),
+  create_date               DATE,
+  created_by                VARCHAR2(30),
+  update_date               DATE,
+  updated_by                VARCHAR2(30),
+  activity                  NUMBER(1),
+  mgt_system                VARCHAR2(1),
+  emp_type_start_date       DATE
+)
+;
+comment on table HR_EMPLOYEE_FOR_CAL
+  is '员工基础信息表';
+comment on column HR_EMPLOYEE_FOR_CAL.empid
+  is '工号';
+comment on column HR_EMPLOYEE_FOR_CAL.chinese_pinyin
+  is '英文拼音';
+comment on column HR_EMPLOYEE_FOR_CAL.english_name
+  is '英文姓名';
+comment on column HR_EMPLOYEE_FOR_CAL.position_no
+  is '职责NO';
+comment on column HR_EMPLOYEE_FOR_CAL.duty_no
+  is '职(岗)位NO';
+comment on column HR_EMPLOYEE_FOR_CAL.post_no
+  is '职务NO';
+comment on column HR_EMPLOYEE_FOR_CAL.post_grade_no
+  is '职级NO(GGS_NO)';
+comment on column HR_EMPLOYEE_FOR_CAL.status_code
+  is '员工状态ID(C系统)';
+comment on column HR_EMPLOYEE_FOR_CAL.date_started
+  is '初次入社日期';
+comment on column HR_EMPLOYEE_FOR_CAL.date_left
+  is '退社日期';
+comment on column HR_EMPLOYEE_FOR_CAL.end_probation_date
+  is '试用期结束日期';
+comment on column HR_EMPLOYEE_FOR_CAL.emp_type_code
+  is '员工类型 详细人力区分原CHR系统的JobType';
+comment on column HR_EMPLOYEE_FOR_CAL.cpny_id
+  is '公司ID';
+comment on column HR_EMPLOYEE_FOR_CAL.person_id
+  is '个人ID,HR_PERSON_ID_SEQ生成';
+comment on column HR_EMPLOYEE_FOR_CAL.deptno
+  is '部门序号';
+comment on column HR_EMPLOYEE_FOR_CAL.local_name
+  is '本地姓名';
+comment on column HR_EMPLOYEE_FOR_CAL.join_company_date
+  is 'D入司日期';
+comment on column HR_EMPLOYEE_FOR_CAL.outer_work_year
+  is '外部工作年资';
+comment on column HR_EMPLOYEE_FOR_CAL.work_area
+  is '工作地';
+comment on column HR_EMPLOYEE_FOR_CAL.join_bloc_date
+  is 'D入集团日期';
+comment on column HR_EMPLOYEE_FOR_CAL.emp_tp
+  is '人员类型';
+comment on column HR_EMPLOYEE_FOR_CAL.fse_yn
+  is '是否FSE';
+comment on column HR_EMPLOYEE_FOR_CAL.id_card_no
+  is 'ID卡号';
+comment on column HR_EMPLOYEE_FOR_CAL.job_fam
+  is '职群';
+comment on column HR_EMPLOYEE_FOR_CAL.job_gr
+  is '职组（不用）';
+comment on column HR_EMPLOYEE_FOR_CAL.job_title_cd
+  is '职务（QD法人用）';
+comment on column HR_EMPLOYEE_FOR_CAL.prob_strt_date
+  is '试用期开始日期';
+comment on column HR_EMPLOYEE_FOR_CAL.shift_gr
+  is '班组';
+comment on column HR_EMPLOYEE_FOR_CAL.shift_no
+  is '班号';
+comment on column HR_EMPLOYEE_FOR_CAL.comm_yn
+  is '是否是共建促销员';
+comment on column HR_EMPLOYEE_FOR_CAL.insrarea_id
+  is '福利地区(保险)';
+comment on column HR_EMPLOYEE_FOR_CAL.part_time_yn
+  is '是否兼卖';
+comment on column HR_EMPLOYEE_FOR_CAL.pay_area_cd
+  is '分公司（大区）';
+comment on column HR_EMPLOYEE_FOR_CAL.prod_tp
+  is '产品';
+comment on column HR_EMPLOYEE_FOR_CAL.promtr_tp
+  is '促销员所属';
+comment on column HR_EMPLOYEE_FOR_CAL.promtr_work_tp
+  is '工作类型';
+comment on column HR_EMPLOYEE_FOR_CAL.star_tp
+  is '星级级别';
+comment on column HR_EMPLOYEE_FOR_CAL.yy_vac_std_date
+  is '年假基准';
+comment on column HR_EMPLOYEE_FOR_CAL.manual_num
+  is '劳动手册编号';
+comment on column HR_EMPLOYEE_FOR_CAL.emp_office
+  is '在离职区分';
+comment on column HR_EMPLOYEE_FOR_CAL.whether_communist
+  is '是否共产党员';
+comment on column HR_EMPLOYEE_FOR_CAL.whether_the_union_members
+  is '是否工会会员';
+comment on column HR_EMPLOYEE_FOR_CAL.before_end_probation_date
+  is '预转正日期';
+comment on column HR_EMPLOYEE_FOR_CAL.date_retire
+  is '退休日期';
+comment on column HR_EMPLOYEE_FOR_CAL.evs_type_code
+  is '评价等级';
+comment on column HR_EMPLOYEE_FOR_CAL.assignment_category
+  is '发令类型（G系统传过来的）';
+comment on column HR_EMPLOYEE_FOR_CAL.insrarea_id_ins
+  is '福利地区(公积金)';
+comment on column HR_EMPLOYEE_FOR_CAL.mgt_system
+  is '标记此社员是C系统入职还是G系统入职';
+create index INDEX1_CPNY_PERSON_EMPTYPE on HR_EMPLOYEE_FOR_CAL (EMP_TYPE_CODE, CPNY_ID, PERSON_ID);
+create unique index INDEX1_HR_EMPLOYEE_FOR_CAL on HR_EMPLOYEE_FOR_CAL (CPNY_ID, EMPID);
+create unique index INDEX2_HR_EMPLOYEE_FOR_CAL on HR_EMPLOYEE_FOR_CAL (PERSON_ID);
+create index INX_HR_EMPLOYEE_FOR_CAL_EMPID on HR_EMPLOYEE_FOR_CAL (EMPID);
+

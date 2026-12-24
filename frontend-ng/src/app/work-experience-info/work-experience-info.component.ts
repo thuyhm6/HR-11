@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -7,53 +8,33 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
-import { NzAutocompleteModule } from 'ng-zorro-antd/auto-complete';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
+import { EmpHandoffService } from '../shared/emp-handoff.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
-import { EmployeeOption, HrWorkExperienceDto, WorkExperienceSavePayload } from './work-experience-info.model';
+import { HrWorkExperienceDto } from './work-experience-info.model';
+import { WorkExperienceFormModalComponent } from './work-experience-form-modal.component';
 import { WorkExperienceInfoService } from './work-experience-info.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
+import { RowSelection } from '../shared/row-selection';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
-  'common.stt', 'common.empId', 'common.empName', 'common.action', 'common.addNew', 'common.edit',
+  'common.search.empIdOrName',
+  'common.stt', 'common.empId', 'common.empName', 'common.addNew', 'evsParam.js.selectRow',
   'common.delete', 'common.save', 'common.close', 'common.confirm', 'common.cancel',
   'common.saveSuccess', 'common.saveFail', 'common.deleteSuccess', 'common.deleteFail',
   'common.loadFail', 'common.noData', 'common.totalRows', 'common.placeholder.enterEmpId', 'common.placeholder.enterEmpName',
   'essDept.search', 'essDept.clearFilter', 'essDept.exportExcel',
-  'hrm.empinfo.workexp.addTitle', 'hrm.empinfo.workexp.editTitle', 'hrm.empinfo.workexp.employee',
-  'hrm.empinfo.workexp.companyName', 'hrm.empinfo.workexp.deptName', 'hrm.empinfo.workexp.position',
-  'hrm.empinfo.workexp.startDate', 'hrm.empinfo.workexp.endDate', 'hrm.empinfo.workexp.duty',
-  'hrm.empinfo.workexp.payYear', 'hrm.empinfo.workexp.resignReason', 'hrm.empinfo.workexp.remark',
-  'hrm.empinfo.workexp.searchCompany', 'hrm.empinfo.workexp.selectEmp',
-  'hrm.empinfo.workexp.pleaseSelectAndCompany', 'hrm.empinfo.workexp.confirmDelete',
+  'hrm.empinfo.workexp.searchCompany', 'hrm.empinfo.workexp.confirmDelete',
   'hrm.empinfo.workexp.colCompany', 'hrm.empinfo.workexp.colDept', 'hrm.empinfo.workexp.colPosition',
   'hrm.empinfo.workexp.colFrom', 'hrm.empinfo.workexp.colTo', 'hrm.empinfo.workexp.colDuty',
   'hrm.empinfo.workexp.colResignReason', 'hrm.empinfo.workexp.colSalary', 'hrm.empinfo.workexp.colRemark',
 ];
-
-interface WorkExpForm {
-  workExpNo: number | null;
-  personId: string;
-  empId: string;
-  localName: string;
-  cpnyName: string;
-  deptName: string;
-  position: string;
-  startDate: string;
-  endDate: string;
-  duty: string;
-  payYear: string;
-  resignReason: string;
-  remark: string;
-}
-
-const EMPTY_FORM: WorkExpForm = {
-  workExpNo: null, personId: '', empId: '', localName: '', cpnyName: '', deptName: '',
-  position: '', startDate: '', endDate: '', duty: '', payYear: '', resignReason: '', remark: '',
-};
 
 /**
  * Bản Angular của hrm/empinfo/viewWorkInformation.html (Thymeleaf + jQuery DataTables) - quản lý kinh
@@ -64,15 +45,13 @@ const EMPTY_FORM: WorkExpForm = {
  * EmployeeSearchModal jQuery toàn cục (giống OtApplyBatchInfoComponent/ViewTempEmpInfoListComponent).
  * Xuất excel làm client-side (không có endpoint export riêng ở backend - bản gốc cũng xuất client-side
  * qua DataTables Buttons).
- *
- * Chỉ cho đổi nhân viên khi THÊM MỚI: mapper update() không cập nhật PERSON_ID (xem
- * HrWorkExperienceMapper.xml) nên khi sửa, đổi nhân viên trên form không có tác dụng ở backend - hiển
- * thị readonly để tránh gây hiểu nhầm (giống quy ước ở ViewTempEmpInfoListComponent).
  */
 @Component({
   selector: 'app-work-experience-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
+    EmpKeywordInputComponent,
+    WorkExperienceFormModalComponent,
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -81,7 +60,6 @@ const EMPTY_FORM: WorkExpForm = {
     NzButtonModule,
     NzModalModule,
     NzAlertModule,
-    NzAutocompleteModule,
     TranslatePipe,
   ],
   templateUrl: './work-experience-info.component.html',
@@ -92,29 +70,21 @@ export class WorkExperienceInfoComponent implements OnInit {
 
   readonly rows = signal<HrWorkExperienceDto[]>([]);
   readonly loading = signal(false);
+  pageIndex = 1;
+  pageSize = 25;
   readonly errorMessage = signal<string | null>(null);
 
   searchEmpId = '';
   searchLocalName = '';
   searchCompanyName = '';
 
-  readonly modalVisible = signal(false);
-  readonly saving = signal(false);
-  readonly isNew = signal(true);
-  readonly modalTitle = computed(() =>
-    this.isNew()
-      ? this.i18n.t('hrm.empinfo.workexp.addTitle', 'Thêm mới Kinh nghiệm làm việc')
-      : this.i18n.t('hrm.empinfo.workexp.editTitle', 'Cập nhật Kinh nghiệm làm việc'),
-  );
-  form: WorkExpForm = { ...EMPTY_FORM };
-
-  empKeyword = '';
-  readonly empOptions = signal<EmployeeOption[]>([]);
-  private empSearchTimer?: ReturnType<typeof setTimeout>;
-
   readonly deleteVisible = signal(false);
   readonly deleting = signal(false);
-  private deleteTarget: HrWorkExperienceDto | null = null;
+  /** Các dòng đã tick - dùng cho nút Xóa. */
+  readonly selection = new RowSelection<HrWorkExperienceDto>((r) => r.workExpNo);
+
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly handoff = inject(EmpHandoffService);
 
   constructor(
     private readonly api: WorkExperienceInfoService,
@@ -124,7 +94,13 @@ export class WorkExperienceInfoComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
+    // Mở từ nút "Cập nhật" / "Thẻ nhân sự" của trang Tổng hợp thông tin nhân viên -> tìm sẵn nhân viên đó
+    this.handoff.receive('/work-experience-info').pipe(takeUntilDestroyed(this.destroyRef)).subscribe((emp) => {
+      this.searchEmpId = emp.empId;
+      this.searchLocalName = '';
+      this.searchCompanyName = '';
+      this.search();
+    });
   }
 
   search(): void {
@@ -135,6 +111,7 @@ export class WorkExperienceInfoComponent implements OnInit {
       .subscribe({
         next: (rows) => {
           this.rows.set(rows ?? []);
+          this.selection.clear();
           this.loading.set(false);
         },
         error: () => {
@@ -146,115 +123,20 @@ export class WorkExperienceInfoComponent implements OnInit {
   }
 
   clearSearch(): void {
+    this.pageIndex = 1;
     this.searchEmpId = '';
     this.searchLocalName = '';
     this.searchCompanyName = '';
     this.search();
   }
 
-  // ==================== Modal Thêm mới / Cập nhật ====================
-
-  openAddModal(): void {
-    this.isNew.set(true);
-    this.form = { ...EMPTY_FORM };
-    this.empKeyword = '';
-    this.empOptions.set([]);
-    this.modalVisible.set(true);
-  }
-
-  openEditModal(row: HrWorkExperienceDto): void {
-    this.isNew.set(false);
-    this.form = {
-      workExpNo: row.workExpNo,
-      personId: row.personId,
-      empId: row.empId || '',
-      localName: row.localName || '',
-      cpnyName: row.cpnyName || '',
-      deptName: row.deptName || '',
-      position: row.position || '',
-      startDate: row.startDate || '',
-      endDate: row.endDate || '',
-      duty: row.duty || '',
-      payYear: row.payYear || '',
-      resignReason: row.resignReason || '',
-      remark: row.remark || '',
-    };
-    this.modalVisible.set(true);
-  }
-
-  closeModal(): void {
-    this.modalVisible.set(false);
-  }
-
-  get employeeDisplay(): string {
-    return this.form.empId || this.form.localName ? `${this.form.empId} - ${this.form.localName}` : '';
-  }
-
-  onEmpKeywordChange(value: string): void {
-    this.empKeyword = value;
-    this.form.personId = '';
-    if (this.empSearchTimer) clearTimeout(this.empSearchTimer);
-    const keyword = value.trim();
-    if (!keyword) {
-      this.empOptions.set([]);
-      return;
-    }
-    this.empSearchTimer = setTimeout(() => {
-      this.api.searchEmployees(keyword).subscribe({
-        next: (list) => this.empOptions.set(list ?? []),
-        error: () => this.empOptions.set([]),
-      });
-    }, 300);
-  }
-
-  onEmpSelected(option: EmployeeOption): void {
-    this.form.personId = option.personId;
-    this.form.empId = option.empId;
-    this.form.localName = option.localName;
-    this.empKeyword = `${option.empId} - ${option.localName}`;
-    this.empOptions.set([]);
-  }
-
-  saveForm(): void {
-    if (!this.form.personId || !this.form.cpnyName) {
-      this.message.warning(
-        this.i18n.t('hrm.empinfo.workexp.pleaseSelectAndCompany', 'Vui lòng chọn Nhân viên và nhập Tên công ty'),
-      );
-      return;
-    }
-    const payload: WorkExperienceSavePayload = {
-      workExpNo: this.form.workExpNo,
-      personId: this.form.personId,
-      cpnyName: this.form.cpnyName,
-      deptName: this.form.deptName,
-      position: this.form.position,
-      startDate: this.form.startDate,
-      endDate: this.form.endDate,
-      duty: this.form.duty,
-      payYear: this.form.payYear,
-      resignReason: this.form.resignReason,
-      remark: this.form.remark,
-    };
-    this.saving.set(true);
-    this.api.save(payload).subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.modalVisible.set(false);
-        this.message.success(this.i18n.t('common.saveSuccess', 'Lưu thành công!'));
-        this.search();
-      },
-      error: (err) => {
-        this.saving.set(false);
-        const msg = err?.error?.error || this.i18n.t('common.saveFail', 'Lưu thất bại!');
-        this.message.error(msg);
-      },
-    });
-  }
-
   // ==================== Xóa ====================
 
-  openDeleteConfirm(row: HrWorkExperienceDto): void {
-    this.deleteTarget = row;
+  openDeleteConfirm(): void {
+    if (!this.selection.count()) {
+      this.message.warning(this.i18n.t('evsParam.js.selectRow', 'Vui lòng chọn ít nhất một dòng để xóa.'));
+      return;
+    }
     this.deleteVisible.set(true);
   }
 
@@ -262,24 +144,18 @@ export class WorkExperienceInfoComponent implements OnInit {
     this.deleteVisible.set(false);
   }
 
-  get deleteTargetName(): string {
-    return this.deleteTarget ? `${this.deleteTarget.empId} - ${this.deleteTarget.localName} (${this.deleteTarget.cpnyName})` : '';
-  }
-
   confirmDelete(): void {
-    if (!this.deleteTarget?.workExpNo) return;
+    const total = this.selection.count();
     this.deleting.set(true);
-    this.api.delete(this.deleteTarget.workExpNo).subscribe({
-      next: () => {
-        this.deleting.set(false);
-        this.deleteVisible.set(false);
+    this.selection.deleteAll((id) => this.api.delete(id)).subscribe((failed) => {
+      this.deleting.set(false);
+      this.deleteVisible.set(false);
+      if (failed) {
+        this.message.error(`${this.i18n.t('common.deleteFail', 'Xóa thất bại!')} (${failed}/${total})`);
+      } else {
         this.message.success(this.i18n.t('common.deleteSuccess', 'Xóa thành công!'));
-        this.search();
-      },
-      error: () => {
-        this.deleting.set(false);
-        this.message.error(this.i18n.t('common.deleteFail', 'Xóa thất bại!'));
-      },
+      }
+      this.search();
     });
   }
 
@@ -303,7 +179,7 @@ export class WorkExperienceInfoComponent implements OnInit {
       this.i18n.t('hrm.empinfo.workexp.colRemark', 'Ghi chú'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.cpnyName, r.deptName, r.position,
+      i + 1, empIdCell(r.empId), r.localName, r.cpnyName, r.deptName, r.position,
       r.startDate, r.endDate, r.duty, r.resignReason, r.payYear, r.remark,
     ]);
 

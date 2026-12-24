@@ -131,7 +131,7 @@ export class EvsBySelfHtsvComponent implements OnInit {
         this.noticeVisible.set(false);
         this.resumeOptions.set(rows);
         this.resumeSeq = rows[0].seq;
-        this.search();
+        // Không tự tìm kiếm khi mở trang - chỉ chọn mặc định, chờ người dùng bấm Tìm kiếm.
       },
       error: () => {
         this.noticeVisible.set(true);

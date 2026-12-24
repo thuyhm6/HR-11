@@ -1,5 +1,6 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -13,17 +14,24 @@ import { NzAutocompleteModule } from 'ng-zorro-antd/auto-complete';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
+import { EmpHandoffService } from '../shared/emp-handoff.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
-import { EmployeeOption, HrPunishmentDto, PunishmentSavePayload } from './punishment-info.model';
+import { CodeItem, EmployeeOption, HrPunishmentDto, PunishmentSavePayload } from './punishment-info.model';
 import { PunishmentInfoService } from './punishment-info.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
+import { isoToDisplay } from '../shared/iso-date.util';
+import { RowSelection } from '../shared/row-selection';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đều đã có sẵn (hrm.empinfo.punish.* dành riêng
  *  cho trang này, cộng các key chung), tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
-  'common.stt', 'common.empId', 'common.empName', 'common.deptName', 'common.action', 'common.addNew', 'common.edit',
+  'common.search.empIdOrName',
+  'common.stt', 'common.empId', 'common.empName', 'common.deptName', 'common.addNew', 'evsParam.js.selectRow',
   'common.delete', 'common.save', 'common.close', 'common.confirm', 'common.cancel', 'common.yes', 'common.no',
-  'common.saveSuccess', 'common.saveFail', 'common.deleteSuccess', 'common.deleteFail',
+  'common.placeholder.select', 'common.saveSuccess', 'common.saveFail', 'common.deleteSuccess', 'common.deleteFail',
   'common.loadFail', 'common.noData', 'common.totalRows', 'common.placeholder.enterEmpId', 'common.placeholder.enterEmpName',
   'essDept.search', 'essDept.clearFilter', 'essDept.exportExcel', 'hrm.empinfo.workexp.selectEmp',
   'hrm.empinfo.punish.addTitle', 'hrm.empinfo.punish.editTitle', 'hrm.empinfo.punish.employee',
@@ -36,6 +44,10 @@ const I18N_KEYS = [
   'hrm.empinfo.punish.pleaseSelectEmp', 'hrm.empinfo.punish.confirmDelete',
 ];
 
+/** SY_CODE cha của Loại kỷ luật / Loại lỗi. */
+const PUNISH_PARENT_CODE = '13997';
+const FAULT_TYPE_PARENT_CODE = '14015607';
+
 interface PunishmentForm {
   punishNo: number | null;
   personId: string;
@@ -43,7 +55,7 @@ interface PunishmentForm {
   localName: string;
   deptName: string;
   punishDate: Date | null;
-  punishCode: string;
+  punishCode: string | null;
   punishReason: string;
   releaseDate: Date | null;
   punishDepartment: string;
@@ -51,14 +63,14 @@ interface PunishmentForm {
   paycutStartDate: Date | null;
   paycutEndDate: Date | null;
   personnelCardInquiry: string;
-  faultTypeCode: string;
+  faultTypeCode: string | null;
   remarks: string;
 }
 
 const EMPTY_FORM: PunishmentForm = {
   punishNo: null, personId: '', empId: '', localName: '', deptName: '', punishDate: null,
-  punishCode: '', punishReason: '', releaseDate: null, punishDepartment: '', punishScore: '',
-  paycutStartDate: null, paycutEndDate: null, personnelCardInquiry: 'N', faultTypeCode: '', remarks: '',
+  punishCode: null, punishReason: '', releaseDate: null, punishDepartment: '', punishScore: '',
+  paycutStartDate: null, paycutEndDate: null, personnelCardInquiry: 'N', faultTypeCode: null, remarks: '',
 };
 
 /**
@@ -78,7 +90,7 @@ const EMPTY_FORM: PunishmentForm = {
 @Component({
   selector: 'app-punishment-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -100,11 +112,16 @@ export class PunishmentInfoComponent implements OnInit {
 
   readonly rows = signal<HrPunishmentDto[]>([]);
   readonly loading = signal(false);
+  pageIndex = 1;
+  pageSize = 25;
   readonly errorMessage = signal<string | null>(null);
 
   searchEmpId = '';
   searchLocalName = '';
-  searchPunishCode = '';
+  searchPunishCode: string | null = null;
+
+  readonly punishOptions = signal<CodeItem[]>([]);
+  readonly faultTypeOptions = signal<CodeItem[]>([]);
 
   readonly modalVisible = signal(false);
   readonly saving = signal(false);
@@ -122,7 +139,13 @@ export class PunishmentInfoComponent implements OnInit {
 
   readonly deleteVisible = signal(false);
   readonly deleting = signal(false);
-  private deleteTarget: HrPunishmentDto | null = null;
+  /** Các dòng đã tick - dùng cho nút Xóa. */
+  readonly selection = new RowSelection<HrPunishmentDto>((r) => r.punishNo);
+  /** Dòng đang sửa (null = thêm mới). */
+  private editingRow: HrPunishmentDto | null = null;
+
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly handoff = inject(EmpHandoffService);
 
   constructor(
     private readonly api: PunishmentInfoService,
@@ -132,17 +155,26 @@ export class PunishmentInfoComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
+    this.api.getCodeList(PUNISH_PARENT_CODE).subscribe((list) => this.punishOptions.set(list ?? []));
+    this.api.getCodeList(FAULT_TYPE_PARENT_CODE).subscribe((list) => this.faultTypeOptions.set(list ?? []));
+    // Mở từ nút "Cập nhật" / "Thẻ nhân sự" của trang Tổng hợp thông tin nhân viên -> tìm sẵn nhân viên đó
+    this.handoff.receive('/punishment-info').pipe(takeUntilDestroyed(this.destroyRef)).subscribe((emp) => {
+      this.searchEmpId = emp.empId;
+      this.searchLocalName = '';
+      this.searchPunishCode = null;
+      this.search();
+    });
   }
 
   search(): void {
     this.loading.set(true);
     this.errorMessage.set(null);
     this.api
-      .search({ empId: this.searchEmpId, localName: this.searchLocalName, punishCode: this.searchPunishCode })
+      .search({ empId: this.searchEmpId, localName: this.searchLocalName, punishCode: this.searchPunishCode ?? '' })
       .subscribe({
         next: (rows) => {
           this.rows.set(rows ?? []);
+          this.selection.clear();
           this.loading.set(false);
         },
         error: () => {
@@ -154,9 +186,10 @@ export class PunishmentInfoComponent implements OnInit {
   }
 
   clearSearch(): void {
+    this.pageIndex = 1;
     this.searchEmpId = '';
     this.searchLocalName = '';
-    this.searchPunishCode = '';
+    this.searchPunishCode = null;
     this.search();
   }
 
@@ -164,6 +197,7 @@ export class PunishmentInfoComponent implements OnInit {
 
   openAddModal(): void {
     this.isNew.set(true);
+    this.editingRow = null;
     this.form = { ...EMPTY_FORM };
     this.empKeyword = '';
     this.empOptions.set([]);
@@ -172,6 +206,7 @@ export class PunishmentInfoComponent implements OnInit {
 
   openEditModal(row: HrPunishmentDto): void {
     this.isNew.set(false);
+    this.editingRow = row;
     this.form = {
       punishNo: row.punishNo,
       personId: row.personId,
@@ -179,7 +214,7 @@ export class PunishmentInfoComponent implements OnInit {
       localName: row.localName || '',
       deptName: row.deptName || '',
       punishDate: row.punishDate ? new Date(row.punishDate) : null,
-      punishCode: row.punishCode || '',
+      punishCode: row.punishCode || null,
       punishReason: row.punishReason || '',
       releaseDate: row.releaseDate ? new Date(row.releaseDate) : null,
       punishDepartment: row.punishDepartment || '',
@@ -187,7 +222,7 @@ export class PunishmentInfoComponent implements OnInit {
       paycutStartDate: row.paycutStartDate ? new Date(row.paycutStartDate) : null,
       paycutEndDate: row.paycutEndDate ? new Date(row.paycutEndDate) : null,
       personnelCardInquiry: row.personnelCardInquiry || 'N',
-      faultTypeCode: row.faultTypeCode || '',
+      faultTypeCode: row.faultTypeCode || null,
       remarks: row.remarks || '',
     };
     this.empKeyword = `${this.form.empId} - ${this.form.localName}`;
@@ -199,7 +234,12 @@ export class PunishmentInfoComponent implements OnInit {
     this.modalVisible.set(false);
   }
 
-  onEmpKeywordChange(value: string): void {
+  /** nz-autocomplete trả về chính option khi chọn, trả về chuỗi khi gõ. */
+  onEmpKeywordChange(value: string | EmployeeOption): void {
+    if (typeof value !== 'string') {
+      this.onEmpSelected(value);
+      return;
+    }
     this.empKeyword = value;
     this.form.personId = '';
     if (this.empSearchTimer) clearTimeout(this.empSearchTimer);
@@ -231,10 +271,12 @@ export class PunishmentInfoComponent implements OnInit {
       return;
     }
     const payload: PunishmentSavePayload = {
+      // Giữ nguyên các cột không có trên form (mapper update() ghi đè toàn bộ cột)
+      ...this.editingRow,
       punishNo: this.form.punishNo,
       personId: this.form.personId,
       punishDate: this.formatYmd(this.form.punishDate),
-      punishCode: this.form.punishCode,
+      punishCode: this.form.punishCode ?? '',
       punishReason: this.form.punishReason,
       releaseDate: this.formatYmd(this.form.releaseDate),
       punishDepartment: this.form.punishDepartment,
@@ -242,7 +284,7 @@ export class PunishmentInfoComponent implements OnInit {
       paycutStartDate: this.formatYmd(this.form.paycutStartDate),
       paycutEndDate: this.formatYmd(this.form.paycutEndDate),
       personnelCardInquiry: this.form.personnelCardInquiry,
-      faultTypeCode: this.form.faultTypeCode,
+      faultTypeCode: this.form.faultTypeCode ?? '',
       remarks: this.form.remarks,
     };
     this.saving.set(true);
@@ -263,8 +305,11 @@ export class PunishmentInfoComponent implements OnInit {
 
   // ==================== Xóa ====================
 
-  openDeleteConfirm(row: HrPunishmentDto): void {
-    this.deleteTarget = row;
+  openDeleteConfirm(): void {
+    if (!this.selection.count()) {
+      this.message.warning(this.i18n.t('evsParam.js.selectRow', 'Vui lòng chọn ít nhất một dòng để xóa.'));
+      return;
+    }
     this.deleteVisible.set(true);
   }
 
@@ -272,24 +317,18 @@ export class PunishmentInfoComponent implements OnInit {
     this.deleteVisible.set(false);
   }
 
-  get deleteTargetName(): string {
-    return this.deleteTarget ? `${this.deleteTarget.empId} - ${this.deleteTarget.localName} (${this.deleteTarget.punishCode})` : '';
-  }
-
   confirmDelete(): void {
-    if (!this.deleteTarget?.punishNo) return;
+    const total = this.selection.count();
     this.deleting.set(true);
-    this.api.delete(this.deleteTarget.punishNo).subscribe({
-      next: () => {
-        this.deleting.set(false);
-        this.deleteVisible.set(false);
+    this.selection.deleteAll((id) => this.api.delete(id)).subscribe((failed) => {
+      this.deleting.set(false);
+      this.deleteVisible.set(false);
+      if (failed) {
+        this.message.error(`${this.i18n.t('common.deleteFail', 'Xóa thất bại!')} (${failed}/${total})`);
+      } else {
         this.message.success(this.i18n.t('common.deleteSuccess', 'Xóa thành công!'));
-        this.search();
-      },
-      error: () => {
-        this.deleting.set(false);
-        this.message.error(this.i18n.t('common.deleteFail', 'Xóa thất bại!'));
-      },
+      }
+      this.search();
     });
   }
 
@@ -311,7 +350,7 @@ export class PunishmentInfoComponent implements OnInit {
       this.i18n.t('hrm.empinfo.punish.remarks', 'Ghi chú'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, r.punishCode, r.punishDate, r.punishReason,
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, r.punishCodeName, isoToDisplay(r.punishDate), r.punishReason,
       r.punishDepartment, r.punishScore, r.remarks,
     ]);
 

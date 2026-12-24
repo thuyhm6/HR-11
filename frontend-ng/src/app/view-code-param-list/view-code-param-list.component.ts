@@ -22,6 +22,7 @@ import { CodeParamPayload, CompanyOption, SyCodeParamDto } from './view-code-par
 import { ViewCodeParamListService } from './view-code-param-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - riêng cho trang này dùng namespace
  *  sys.basic.viewCodeParamList.* (chỉ 3 key thực sự mới, xem CLAUDE.md), phần lớn tái dùng nguyên key
  *  đã có ở ViewMenuParamListComponent (company/company.placeholder/treeSearchPlaceholder/
@@ -75,7 +76,7 @@ const EMPTY_EDIT_FORM: ParamEditForm = { codeNo: '', orderNo: 0, activity: true 
 @Component({
   selector: 'app-view-code-param-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

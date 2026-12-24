@@ -1,0 +1,58 @@
+﻿create table AR_VAC_EMP_PLAN
+(
+  person_id   VARCHAR2(30),
+  vac_id      VARCHAR2(30) not null,
+  jan_vac_cnt NUMBER(5,2) default 0,
+  feb_vac_cnt NUMBER(5,2) default 0,
+  mar_vac_cnt NUMBER(5,2) default 0,
+  apr_vac_cnt NUMBER(5,2) default 0,
+  may_vac_cnt NUMBER(5,2) default 0,
+  jun_vac_cnt NUMBER(5,2) default 0,
+  jul_vac_cnt NUMBER(5,2) default 0,
+  aug_vac_cnt NUMBER(5,2) default 0,
+  sep_vac_cnt NUMBER(5,2) default 0,
+  oct_vac_cnt NUMBER(5,2) default 0,
+  nov_vac_cnt NUMBER(5,2) default 0,
+  dec_vac_cnt NUMBER(5,2) default 0,
+  create_date DATE,
+  created_ip  VARCHAR2(30),
+  created_by  VARCHAR2(30),
+  update_date DATE,
+  updated_by  VARCHAR2(30),
+  updated_ip  VARCHAR2(30),
+  upload_by   VARCHAR2(30),
+  upload_date DATE,
+  line_id     VARCHAR2(30)
+)
+;
+comment on table AR_VAC_EMP_PLAN
+  is '员工年假计划表';
+comment on column AR_VAC_EMP_PLAN.person_id
+  is 'PERSON_ID';
+comment on column AR_VAC_EMP_PLAN.vac_id
+  is '休假ID,例如2007';
+comment on column AR_VAC_EMP_PLAN.jan_vac_cnt
+  is '一月年假天数';
+comment on column AR_VAC_EMP_PLAN.feb_vac_cnt
+  is '二月年假天数';
+comment on column AR_VAC_EMP_PLAN.mar_vac_cnt
+  is '三月年假天数';
+comment on column AR_VAC_EMP_PLAN.apr_vac_cnt
+  is '四月年假天数';
+comment on column AR_VAC_EMP_PLAN.may_vac_cnt
+  is '五月年假天数';
+comment on column AR_VAC_EMP_PLAN.jun_vac_cnt
+  is '六月年假天数';
+comment on column AR_VAC_EMP_PLAN.jul_vac_cnt
+  is '七月年假天数';
+comment on column AR_VAC_EMP_PLAN.aug_vac_cnt
+  is '八月年假天数';
+comment on column AR_VAC_EMP_PLAN.sep_vac_cnt
+  is '九月年假天数';
+comment on column AR_VAC_EMP_PLAN.oct_vac_cnt
+  is '十月年假天数';
+comment on column AR_VAC_EMP_PLAN.nov_vac_cnt
+  is '十一月年假天数';
+comment on column AR_VAC_EMP_PLAN.dec_vac_cnt
+  is '十二月年假天数';
+

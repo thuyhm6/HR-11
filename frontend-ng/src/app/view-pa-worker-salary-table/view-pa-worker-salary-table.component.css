@@ -1,0 +1,14 @@
+.vpwst-btn-add {
+  color: #52c41a;
+  border-color: #52c41a;
+}
+
+/* Gross / Total Allowance tự tính - tô đỏ giống bản gốc */
+.vpwst-calc {
+  color: #cf1322;
+  font-weight: 600;
+}
+
+.vpwst-row-checked > td {
+  background-color: #e6f4ff;
+}

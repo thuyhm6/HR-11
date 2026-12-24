@@ -1,0 +1,62 @@
+﻿create table PA_PARAM_ITEM_PARAM
+(
+  param_no           VARCHAR2(30) not null,
+  param_item_no      VARCHAR2(30),
+  distinct_field     VARCHAR2(50),
+  distinct_field_2nd VARCHAR2(50),
+  pa_month_str       VARCHAR2(6),
+  generate_type_code VARCHAR2(50),
+  default_val        VARCHAR2(50),
+  fse_flag           VARCHAR2(6),
+  online_flag        VARCHAR2(6),
+  cpny_id            VARCHAR2(20),
+  map_code           VARCHAR2(20),
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_by         VARCHAR2(20),
+  orderno            NUMBER,
+  activity           NUMBER,
+  to_finance_flag    VARCHAR2(2),
+  apply_type         NUMBER default 1,
+  prorate_type       NUMBER(1) default 0
+)
+;
+comment on table PA_PARAM_ITEM_PARAM
+  is '工资输入项目参数';
+comment on column PA_PARAM_ITEM_PARAM.param_no
+  is '参数序号';
+comment on column PA_PARAM_ITEM_PARAM.param_item_no
+  is '输入项目号';
+comment on column PA_PARAM_ITEM_PARAM.distinct_field
+  is '区分项目1';
+comment on column PA_PARAM_ITEM_PARAM.distinct_field_2nd
+  is '区分项目2';
+comment on column PA_PARAM_ITEM_PARAM.pa_month_str
+  is '工资月';
+comment on column PA_PARAM_ITEM_PARAM.generate_type_code
+  is '参数类型';
+comment on column PA_PARAM_ITEM_PARAM.default_val
+  is '默认值';
+comment on column PA_PARAM_ITEM_PARAM.fse_flag
+  is '是否为FSE使用项目，Y是FSE 废';
+comment on column PA_PARAM_ITEM_PARAM.online_flag
+  is '是否为线上禀议申请项目，Y是，需通过申请 废';
+comment on column PA_PARAM_ITEM_PARAM.cpny_id
+  is '公司ID';
+comment on column PA_PARAM_ITEM_PARAM.map_code
+  is '与CHRS1.0对应的工资代码';
+comment on column PA_PARAM_ITEM_PARAM.to_finance_flag
+  is '是否传递财务1是0否 废';
+comment on column PA_PARAM_ITEM_PARAM.apply_type
+  is '适用类型0为通用1为工资2为春节金3为中秋金';
+comment on column PA_PARAM_ITEM_PARAM.prorate_type
+  is 'Cách gộp dữ liệu trong kỳ: 0=Cộng dồn, 1=Lấy giá trị sau cùng, 2=Chia theo ngày lịch, 3=Chia theo ngày công';
+alter table PA_PARAM_ITEM_PARAM
+  add constraint PK_PA_PARAM_ITEM_PARAM primary key (PARAM_NO);
+alter table PA_PARAM_ITEM_PARAM
+  add constraint UK_PA_PARAM_ITEM_PARAM unique (PARAM_ITEM_NO, CPNY_ID);
+alter table PA_PARAM_ITEM_PARAM
+  add constraint FK_PA_PARAM_ITEM_PARAM_1 foreign key (PARAM_ITEM_NO)
+  references PA_PARAM_ITEM (PARAM_ITEM_NO);
+

@@ -23,6 +23,7 @@ import {
 import { ViewSqlMasterListService } from './view-sql-master-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'common.stt', 'common.action', 'common.status', 'common.active', 'common.inactive',
@@ -74,7 +75,7 @@ const EMPTY_FORM: SqlMasterForm = {
 @Component({
   selector: 'app-view-sql-master-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -134,7 +135,6 @@ export class ViewSqlMasterListComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {

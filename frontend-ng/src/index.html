@@ -2,7 +2,12 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <title>VHR System</title>
+  <title>HVV HR ESS System</title>
+  <!-- Tab HR Management System (mở từ link /sys/hrm -> /hrm-dashboard): đổi title ngay khi tải trang, trước khi
+       Angular khởi động; sau đó AppShellComponent giữ title theo sysType (xem app/shared/app-title.constants.ts). -->
+  <script>
+    if (/^\/(hrm-dashboard|sys\/hrm)(\/|$)/.test(location.pathname)) { document.title = 'HVV HR Management System'; }
+  </script>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico">

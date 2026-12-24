@@ -1,0 +1,53 @@
+﻿create table ORG_SPLIT_TEMP
+(
+  resume_no       VARCHAR2(20),
+  cpny_id         VARCHAR2(20),
+  deptno          VARCHAR2(20),
+  op_person_id    VARCHAR2(20),
+  empid           VARCHAR2(20),
+  local_name      VARCHAR2(200),
+  post_grade_no   VARCHAR2(20),
+  post_grade_name VARCHAR2(200),
+  s_band          VARCHAR2(20),
+  s_band_name     VARCHAR2(200),
+  emp_office      VARCHAR2(20),
+  emp_office_name VARCHAR2(200),
+  old_deptno      VARCHAR2(20),
+  duty_no         VARCHAR2(100),
+  position_no     VARCHAR2(500)
+)
+;
+comment on table ORG_SPLIT_TEMP
+  is '部门分割临时表';
+comment on column ORG_SPLIT_TEMP.resume_no
+  is '概要NO';
+comment on column ORG_SPLIT_TEMP.cpny_id
+  is '法人区分';
+comment on column ORG_SPLIT_TEMP.deptno
+  is '部门';
+comment on column ORG_SPLIT_TEMP.op_person_id
+  is '操作人';
+comment on column ORG_SPLIT_TEMP.empid
+  is '社号';
+comment on column ORG_SPLIT_TEMP.local_name
+  is '姓名';
+comment on column ORG_SPLIT_TEMP.post_grade_no
+  is '等级';
+comment on column ORG_SPLIT_TEMP.post_grade_name
+  is '等级名称';
+comment on column ORG_SPLIT_TEMP.s_band
+  is '职级';
+comment on column ORG_SPLIT_TEMP.s_band_name
+  is '职级名称';
+comment on column ORG_SPLIT_TEMP.emp_office
+  is '任职状态';
+comment on column ORG_SPLIT_TEMP.emp_office_name
+  is '任职状态名称';
+comment on column ORG_SPLIT_TEMP.old_deptno
+  is '旧的部门ID';
+comment on column ORG_SPLIT_TEMP.duty_no
+  is '岗位';
+comment on column ORG_SPLIT_TEMP.position_no
+  is '职责NO(ParentCodeNo13813)';
+create unique index PK_ORG_SPLIT_TEMP on ORG_SPLIT_TEMP (RESUME_NO, CPNY_ID, DEPTNO, EMPID);
+

@@ -1,0 +1,7 @@
+﻿create sequence HR_COUNT_PERSON_SEQ
+minvalue 3
+maxvalue 9999999999999999999999999999
+start with 886
+increment by 1
+cache 20;
+

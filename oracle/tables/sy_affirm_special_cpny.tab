@@ -1,0 +1,19 @@
+﻿create table SY_AFFIRM_SPECIAL_CPNY
+(
+  affirm_relation_no NUMBER,
+  cpny_id            VARCHAR2(20),
+  affirmor_id        VARCHAR2(30),
+  affirm_type_id     VARCHAR2(50) not null,
+  affirm_level       NUMBER not null,
+  affirm_object      VARCHAR2(30) not null,
+  affirm_flag        NUMBER,
+  appoint            VARCHAR2(20),
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_by         VARCHAR2(20),
+  orderno            NUMBER,
+  activity           NUMBER
+)
+;
+

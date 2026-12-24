@@ -1,0 +1,23 @@
+﻿create table EVS_AFFIRM_TEMP
+(
+  employee_id     VARCHAR2(30),
+  employee_name   VARCHAR2(30),
+  evaluator_score NUMBER,
+  affirm_content  VARCHAR2(300),
+  affirmor_id     VARCHAR2(300),
+  resume_seq      NUMBER,
+  create_date     DATE,
+  created_by      VARCHAR2(30),
+  created_ip      VARCHAR2(30),
+  update_date     DATE,
+  updated_by      VARCHAR2(30),
+  updated_ip      VARCHAR2(30),
+  activity        NUMBER default 1,
+  cpny_id         VARCHAR2(30),
+  line_id         VARCHAR2(20),
+  upload_by       VARCHAR2(30),
+  upload_date     DATE,
+  evs_grade       VARCHAR2(10)
+)
+;
+

@@ -1,0 +1,21 @@
+﻿create table SY_ROLE_GROUP_RELATION
+(
+  role_group_no VARCHAR2(30) not null,
+  role_no       VARCHAR2(30) not null,
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  orderno       NUMBER(10),
+  activity      NUMBER(1)
+)
+;
+comment on table SY_ROLE_GROUP_RELATION
+  is '权限组关系';
+comment on column SY_ROLE_GROUP_RELATION.role_group_no
+  is '权限组号';
+comment on column SY_ROLE_GROUP_RELATION.role_no
+  is '权限号';
+alter table SY_ROLE_GROUP_RELATION
+  add constraint PK_SY_ROLE_GROUP_RELATION primary key (ROLE_GROUP_NO, ROLE_NO);
+

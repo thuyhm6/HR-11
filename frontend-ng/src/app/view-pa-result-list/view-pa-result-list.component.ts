@@ -24,7 +24,10 @@ import {
   sumColumns,
 } from './view-pa-result-list.model';
 import { PaResultListService } from './view-pa-result-list.service';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { exportCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   ...PA_RESULT_EMP_COLUMNS.map((c) => c.key), ...PA_RESULT_NUMBER_COLUMNS.map((c) => c.key),
   'hr.viewContractByInsert.title.EMPIDANDLOCALNAME', 'ess.empInfo.pay_plan', 'ess.infoApply.DEPT',
@@ -49,7 +52,7 @@ const NUMBER_COLUMN_WIDTH = 120;
 @Component({
   selector: 'app-view-pa-result-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzCardModule, NzInputModule, NzSelectModule, NzTreeSelectModule, NzButtonModule,
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, CommonModule, FormsModule, NzCardModule, NzInputModule, NzSelectModule, NzTreeSelectModule, NzButtonModule,
     NzTableModule, TranslatePipe],
   templateUrl: './view-pa-result-list.component.html',
   styleUrl: './view-pa-result-list.component.css',
@@ -145,7 +148,7 @@ export class ViewPaResultListComponent implements OnInit {
     }
     const headers = [this.i18n.t('common.stt', 'STT'), ...this.empColumns.map((c) => this.title(c)),
       ...this.numberColumns.map((c) => this.title(c))];
-    const data: unknown[][] = rows.map((r, i) => [i + 1, ...this.empColumns.map((c) => r[c.field] ?? ''),
+    const data: unknown[][] = rows.map((r, i) => [i + 1, ...this.empColumns.map((c) => exportCell(c.field, r[c.field] ?? '')),
       ...this.numberColumns.map((c) => r[c.field] ?? '')]);
     const totals = this.totals();
     data.push([this.i18n.t('ess.viewpersonalpainfo.heji', 'Tổng'), ...this.empColumns.map(() => ''),

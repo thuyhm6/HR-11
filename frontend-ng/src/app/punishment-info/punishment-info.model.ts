@@ -7,6 +7,7 @@ export interface HrPunishmentDto {
   personId: string;
   punishDate: string | null;
   punishCode: string;
+  punishCodeName: string;
   punishReason: string;
   releaseDate: string | null;
   punishDepartment: string;
@@ -15,6 +16,7 @@ export interface HrPunishmentDto {
   paycutEndDate: string | null;
   personnelCardInquiry: string;
   faultTypeCode: string;
+  faultTypeName: string;
   remarks: string;
   empId: string;
   localName: string;
@@ -53,4 +55,10 @@ export interface EmployeeOption {
   localName: string;
   deptNo: string;
   deptName: string;
+}
+
+/** Tương ứng với response GET /sys/api/getCode/list?parentCodeNo=... */
+export interface CodeItem {
+  codeNo: string;
+  codeName: string;
 }

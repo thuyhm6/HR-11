@@ -1,0 +1,7 @@
+﻿create sequence HR_PUNISHMENT_SEQ
+minvalue 1
+maxvalue 9999999999999999999999999999
+start with 218
+increment by 1
+nocache;
+

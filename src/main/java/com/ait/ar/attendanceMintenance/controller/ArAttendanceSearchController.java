@@ -46,6 +46,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import com.ait.util.ExcelCellUtil;
 
 @Controller
 @RequestMapping("/ar/attendanceMintenance")
@@ -334,7 +335,7 @@ public class ArAttendanceSearchController {
             for (ArCardRecordForSelfDto item : list) {
                 Row row = sheet.createRow(rowIdx++);
                 row.createCell(0).setCellValue(rowIdx - 1);
-                row.createCell(1).setCellValue(item.getEmpId() != null ? item.getEmpId() : "");
+                ExcelCellUtil.setEmpIdCell(row.createCell(1), item.getEmpId());
                 row.createCell(2).setCellValue(item.getLocalName() != null ? item.getLocalName() : "");
                 row.createCell(3).setCellValue(item.getDeptName() != null ? item.getDeptName() : "");
                 row.createCell(4).setCellValue(item.getSwipeDate() != null ? item.getSwipeDate() : "");
@@ -546,7 +547,7 @@ public class ArAttendanceSearchController {
             for (ArMacRecordEatDto item : list) {
                 Row row = sheet.createRow(rowIdx++);
                 row.createCell(0).setCellValue(rowIdx - 1);
-                row.createCell(1).setCellValue(item.getEmpId()         != null ? item.getEmpId()         : "");
+                ExcelCellUtil.setEmpIdCell(row.createCell(1), item.getEmpId());
                 row.createCell(2).setCellValue(item.getLocalName()     != null ? item.getLocalName()     : "");
                 row.createCell(3).setCellValue(item.getDeptName()      != null ? item.getDeptName()      : "");
                 row.createCell(4).setCellValue(item.getPostGradeName() != null ? item.getPostGradeName() : "");

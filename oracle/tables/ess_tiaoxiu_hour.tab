@@ -1,0 +1,28 @@
+﻿create table ESS_TIAOXIU_HOUR
+(
+  cpny_id           VARCHAR2(20),
+  empid             VARCHAR2(20),
+  total_tiaoxiu     NUMBER,
+  had_hours_tiaoxiu NUMBER,
+  leave_tiaoxiu     NUMBER,
+  person_id         VARCHAR2(20),
+  yyyymm            VARCHAR2(20)
+)
+;
+comment on table ESS_TIAOXIU_HOUR
+  is '加班调休记录表';
+comment on column ESS_TIAOXIU_HOUR.cpny_id
+  is '法人';
+comment on column ESS_TIAOXIU_HOUR.empid
+  is '工号';
+comment on column ESS_TIAOXIU_HOUR.total_tiaoxiu
+  is '总调休数';
+comment on column ESS_TIAOXIU_HOUR.had_hours_tiaoxiu
+  is '已用调休数';
+comment on column ESS_TIAOXIU_HOUR.leave_tiaoxiu
+  is '剩余调休数（此表是从1.0获取剩余调休而创建用）';
+comment on column ESS_TIAOXIU_HOUR.person_id
+  is '工号';
+comment on column ESS_TIAOXIU_HOUR.yyyymm
+  is '月份，有法人调休根据这个日期延期使用三个月';
+

@@ -1,0 +1,20 @@
+﻿create table HR_FILE_URL
+(
+  hr_file_url_no  NUMBER,
+  hr_file_address VARCHAR2(200),
+  created_by      VARCHAR2(50),
+  create_date     DATE,
+  created_ip      VARCHAR2(50),
+  download_number NUMBER,
+  updated_ip      VARCHAR2(50),
+  updated_by      VARCHAR2(50),
+  update_date     DATE,
+  hr_file_name    VARCHAR2(200),
+  activity        NUMBER,
+  cpny_id         VARCHAR2(20),
+  hr_file_no      VARCHAR2(20)
+)
+;
+comment on column HR_FILE_URL.hr_file_no
+  is '  文件LIST序号';
+

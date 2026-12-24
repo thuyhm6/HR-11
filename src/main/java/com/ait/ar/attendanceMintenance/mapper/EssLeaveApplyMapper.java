@@ -47,6 +47,9 @@ public interface EssLeaveApplyMapper {
 
     int cancelMyLeaveApplyList(@Param("applyNos") List<String> applyNos);
 
+    /** Đơn của chính người đăng nhập, còn hoạt động và đang ở trạng thái Gửi (chưa ai duyệt) - mới được sửa. */
+    int countMyEditableLeaveApply(@Param("applyNo") String applyNo);
+
     Map<String, Object> selectEmpDefaultInfo(@Param("personId") String personId);
 
     Map<String, Object> selectLeaveLengthForPerson(@Param("personId") String personId,

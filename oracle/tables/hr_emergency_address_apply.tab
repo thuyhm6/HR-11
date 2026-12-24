@@ -1,0 +1,74 @@
+﻿create table HR_EMERGENCY_ADDRESS_APPLY
+(
+  emergency_no        NUMBER(10) not null,
+  person_id           VARCHAR2(30) not null,
+  emer_name           VARCHAR2(40),
+  emer_phone          VARCHAR2(40),
+  emer_phone_second   VARCHAR2(40),
+  emer_email          VARCHAR2(40),
+  main_liaison_office VARCHAR2(30),
+  emer_address        VARCHAR2(100),
+  emer_type_code      VARCHAR2(30),
+  activity            NUMBER,
+  mobile_phone        VARCHAR2(20),
+  nationality         VARCHAR2(20),
+  create_date         DATE,
+  update_date         DATE,
+  created_by          VARCHAR2(20),
+  updated_by          VARCHAR2(20),
+  apply_type          NUMBER,
+  update_emergency_no NUMBER,
+  created_ip          VARCHAR2(20),
+  updated_ip          VARCHAR2(20),
+  ess_type_code       VARCHAR2(20) default 14013920,
+  emer_cellphone      VARCHAR2(100),
+  emer_work_phone     VARCHAR2(100),
+  isemergencyaddress  VARCHAR2(5),
+  earror              VARCHAR2(100),
+  callback            VARCHAR2(100),
+  apply_no            VARCHAR2(20)
+)
+;
+comment on table HR_EMERGENCY_ADDRESS_APPLY
+  is '紧急联系地址表';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.emergency_no
+  is '紧急联系人no';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.person_id
+  is '员工号';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.emer_name
+  is '紧急联系人名字';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.emer_phone
+  is '紧急联系人电话1';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.emer_phone_second
+  is '紧急联系人电话2 /工作处电话';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.emer_email
+  is '紧急联系人邮箱';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.main_liaison_office
+  is '主要联络处与否';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.emer_address
+  is '紧急联络人地址';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.emer_type_code
+  is '关系';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.mobile_phone
+  is '手机号码';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.nationality
+  is '国家';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.apply_type
+  is '申请类型 1添加 2修改';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.update_emergency_no
+  is '修改 对应主表 标识';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.ess_type_code
+  is '14013920 申请类型 紧急联系地址';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.emer_cellphone
+  is '紧急联系人手机电话';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.emer_work_phone
+  is '紧急联系人工作电话';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.isemergencyaddress
+  is '紧急联系人与否';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.earror
+  is '错误内容';
+comment on column HR_EMERGENCY_ADDRESS_APPLY.callback
+  is '回复信息';
+alter table HR_EMERGENCY_ADDRESS_APPLY
+  add constraint PK_HR_EMERGENCY_ADDRESS_APPLY primary key (EMERGENCY_NO, PERSON_ID);
+

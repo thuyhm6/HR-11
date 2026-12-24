@@ -23,6 +23,7 @@ import {
 } from './interview-schedule.model';
 import { InterviewScheduleService } from './interview-schedule.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   ...REC_COMMON_I18N_KEYS,
   'hrm.interviewSchedule.saveInterviewer.k', 'hrm.interviewSchedule.interviewer.k', 'edu.planManager.QINGCHU.a',
@@ -41,7 +42,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-interview-schedule',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule, FormsModule, NzTableModule, NzCardModule, NzInputModule, NzSelectModule, NzButtonModule,
     NzDatePickerModule, NzModalModule, TranslatePipe, RecCandidateDetailComponent,
   ],
@@ -118,7 +119,6 @@ export class InterviewScheduleComponent implements OnInit {
           this.interviewerOptions.update((opts) => opts.map((o, i) => (i === idx ? merged : o)));
         });
     });
-    this.search();
   }
 
   get isHae(): boolean {

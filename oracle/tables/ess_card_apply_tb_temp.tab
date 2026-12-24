@@ -1,0 +1,17 @@
+﻿create table ESS_CARD_APPLY_TB_TEMP
+(
+  empid            VARCHAR2(20),
+  local_name       VARCHAR2(20),
+  ar_date_str      VARCHAR2(20),
+  upload_error_msg VARCHAR2(1000),
+  line_id          NUMBER(20),
+  result_flag      VARCHAR2(1),
+  upload_by        VARCHAR2(10),
+  upload_date      DATE,
+  cpny_id          VARCHAR2(8),
+  remark           VARCHAR2(1000)
+)
+;
+comment on table ESS_CARD_APPLY_TB_TEMP
+  is '考勤异常（旷工申请）批量导入临时表';
+

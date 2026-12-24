@@ -1,0 +1,117 @@
+﻿create table EVS_OBJECT
+(
+  seq                  VARCHAR2(20) not null,
+  resume_seq           VARCHAR2(20),
+  person_id            VARCHAR2(20),
+  empid                VARCHAR2(20),
+  local_name           VARCHAR2(60),
+  deptno               VARCHAR2(20),
+  deptname             VARCHAR2(200),
+  post_grade_no        VARCHAR2(20),
+  date_started         DATE,
+  activity             VARCHAR2(20),
+  create_date          DATE,
+  created_ip           VARCHAR2(20),
+  created_by           VARCHAR2(20),
+  update_date          DATE,
+  updated_ip           VARCHAR2(20),
+  updated_by           VARCHAR2(20),
+  orderno              NUMBER,
+  object_type          VARCHAR2(20),
+  post_grade_name      VARCHAR2(100),
+  main_business        VARCHAR2(20),
+  main_business_name   VARCHAR2(100),
+  object_type_name     VARCHAR2(100),
+  list_type            VARCHAR2(100),
+  list_type_name       VARCHAR2(100),
+  evs_group            VARCHAR2(100),
+  evs_group_name       VARCHAR2(100),
+  evs_occ_group        VARCHAR2(100),
+  evs_occ_group_name   VARCHAR2(100),
+  final_grade          VARCHAR2(20),
+  final_affirm_content VARCHAR2(2000),
+  orderno_dept         NUMBER,
+  evs_type             VARCHAR2(20),
+  evs_year             VARCHAR2(20),
+  evs_month            VARCHAR2(20),
+  evs_cycle            VARCHAR2(20)
+)
+;
+comment on table EVS_OBJECT
+  is '考核对象';
+comment on column EVS_OBJECT.seq
+  is 'SEQ';
+comment on column EVS_OBJECT.resume_seq
+  is '概要seq';
+comment on column EVS_OBJECT.person_id
+  is 'PERSON_ID';
+comment on column EVS_OBJECT.empid
+  is '社号';
+comment on column EVS_OBJECT.local_name
+  is '姓名';
+comment on column EVS_OBJECT.deptno
+  is '部门';
+comment on column EVS_OBJECT.deptname
+  is '部门名称';
+comment on column EVS_OBJECT.post_grade_no
+  is '职级';
+comment on column EVS_OBJECT.date_started
+  is '入社日期';
+comment on column EVS_OBJECT.activity
+  is '状态';
+comment on column EVS_OBJECT.create_date
+  is '创建日期';
+comment on column EVS_OBJECT.created_ip
+  is '创建IP';
+comment on column EVS_OBJECT.created_by
+  is '创建人';
+comment on column EVS_OBJECT.update_date
+  is '更新日期';
+comment on column EVS_OBJECT.updated_ip
+  is '更新IP';
+comment on column EVS_OBJECT.updated_by
+  is '更新人';
+comment on column EVS_OBJECT.orderno
+  is '排序号';
+comment on column EVS_OBJECT.object_type
+  is '对象类型';
+comment on column EVS_OBJECT.post_grade_name
+  is '职级名称';
+comment on column EVS_OBJECT.main_business
+  is '主要业务';
+comment on column EVS_OBJECT.main_business_name
+  is '主要业务名称';
+comment on column EVS_OBJECT.object_type_name
+  is '对象类型名称';
+comment on column EVS_OBJECT.list_type
+  is '考核表code';
+comment on column EVS_OBJECT.list_type_name
+  is '考核表name';
+comment on column EVS_OBJECT.evs_group
+  is '评价群code';
+comment on column EVS_OBJECT.evs_group_name
+  is '评价群name';
+comment on column EVS_OBJECT.evs_occ_group
+  is '评价职业群code';
+comment on column EVS_OBJECT.evs_occ_group_name
+  is '评价职业群name';
+comment on column EVS_OBJECT.final_grade
+  is '人事确认评价等级';
+comment on column EVS_OBJECT.final_affirm_content
+  is '人事调整意见';
+comment on column EVS_OBJECT.orderno_dept
+  is '部门排序号';
+comment on column EVS_OBJECT.evs_type
+  is '考核类型';
+comment on column EVS_OBJECT.evs_year
+  is '考核年份';
+comment on column EVS_OBJECT.evs_month
+  is '考核月份';
+comment on column EVS_OBJECT.evs_cycle
+  is '考核类型';
+create index IDX2_EVS_OBJECT on EVS_OBJECT (PERSON_ID);
+create index IDX3_EVS_OBJECT on EVS_OBJECT (EMPID);
+create index IDX_EVS_OBJECT on EVS_OBJECT (RESUME_SEQ);
+alter table EVS_OBJECT
+  add constraint PK_EVS_OBJECT primary key (SEQ);
+

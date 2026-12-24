@@ -1,0 +1,36 @@
+﻿create table HR_CONTRACT_TEMP
+(
+  line_id             NUMBER(20) not null,
+  empid               VARCHAR2(10) not null,
+  contract_type       VARCHAR2(30),
+  start_contract_date DATE,
+  end_contract_date   DATE,
+  contract_number     VARCHAR2(20),
+  contract_version    VARCHAR2(30),
+  remark              VARCHAR2(200),
+  result_flag         VARCHAR2(1) default 'N',
+  upload_by           VARCHAR2(10),
+  upload_date         DATE,
+  cpny_id             VARCHAR2(8) not null,
+  upload_error_msg    VARCHAR2(2000),
+  work_area           VARCHAR2(50),
+  total_period_08     NUMBER(10)
+)
+;
+comment on table HR_CONTRACT_TEMP
+  is '未签合同导入，临时表';
+comment on column HR_CONTRACT_TEMP.contract_number
+  is '合同编号';
+comment on column HR_CONTRACT_TEMP.contract_version
+  is '合同版本';
+comment on column HR_CONTRACT_TEMP.remark
+  is '备注';
+comment on column HR_CONTRACT_TEMP.upload_error_msg
+  is '错误信息';
+comment on column HR_CONTRACT_TEMP.work_area
+  is '工作地';
+comment on column HR_CONTRACT_TEMP.total_period_08
+  is '08年后合同次数';
+alter table HR_CONTRACT_TEMP
+  add constraint PK_HR_CONTRACT_TEMP primary key (LINE_ID, EMPID, CPNY_ID);
+

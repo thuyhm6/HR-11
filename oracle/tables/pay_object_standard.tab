@@ -1,0 +1,40 @@
+﻿create table PAY_OBJECT_STANDARD
+(
+  pay_obj_std_no   NUMBER not null,
+  salary_distin_no NUMBER not null,
+  month_type       VARCHAR2(20),
+  day_str          VARCHAR2(2),
+  start_date       DATE,
+  end_date         DATE,
+  create_date      DATE,
+  created_by       VARCHAR2(20),
+  created_ip       VARCHAR2(20),
+  update_date      DATE,
+  updated_by       VARCHAR2(20),
+  updated_ip       VARCHAR2(20),
+  activity         NUMBER,
+  cpny_id          VARCHAR2(20),
+  emp_type_code    NUMBER
+)
+;
+comment on table PAY_OBJECT_STANDARD
+  is '工资对象基准';
+comment on column PAY_OBJECT_STANDARD.salary_distin_no
+  is '工资区分NO';
+comment on column PAY_OBJECT_STANDARD.month_type
+  is '月份取值区分(当月或者上月)';
+comment on column PAY_OBJECT_STANDARD.day_str
+  is '日期';
+comment on column PAY_OBJECT_STANDARD.start_date
+  is '开始日期';
+comment on column PAY_OBJECT_STANDARD.end_date
+  is '结束日期';
+comment on column PAY_OBJECT_STANDARD.cpny_id
+  is '公司ID';
+comment on column PAY_OBJECT_STANDARD.emp_type_code
+  is '员工类型';
+alter table PAY_OBJECT_STANDARD
+  add constraint PAY_OBJECT_STANDARD_PK primary key (PAY_OBJ_STD_NO);
+alter table PAY_OBJECT_STANDARD
+  add constraint PAY_OBJECT_STANDARD_UE unique (SALARY_DISTIN_NO);
+

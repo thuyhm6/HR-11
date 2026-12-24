@@ -1,0 +1,74 @@
+﻿create table HR_TRAINING_INFO
+(
+  train_no               NUMBER not null,
+  person_id              VARCHAR2(30) not null,
+  course_name            VARCHAR2(60),
+  place                  VARCHAR2(100),
+  mark                   VARCHAR2(10),
+  start_date             DATE,
+  end_date               DATE,
+  institution_name       VARCHAR2(200),
+  certificate_name       VARCHAR2(100),
+  agreement_yn           VARCHAR2(20),
+  agreement_start_date   DATE,
+  agreement_end_date     DATE,
+  course_fee             NUMBER,
+  submit_report_yn       VARCHAR2(20),
+  training_method        VARCHAR2(30),
+  remarks                VARCHAR2(200),
+  must_code              VARCHAR2(20),
+  training_differentiate VARCHAR2(20),
+  training_time          VARCHAR2(200),
+  training_result        VARCHAR2(200),
+  create_date            DATE,
+  created_by             VARCHAR2(20),
+  update_date            DATE,
+  updated_by             VARCHAR2(20),
+  orderno                NUMBER,
+  activity               NUMBER(1) default 1,
+  line_id                VARCHAR2(100)
+)
+;
+comment on table HR_TRAINING_INFO
+  is '培训信息';
+comment on column HR_TRAINING_INFO.person_id
+  is '员工号';
+comment on column HR_TRAINING_INFO.course_name
+  is '课程名';
+comment on column HR_TRAINING_INFO.place
+  is '上课地点';
+comment on column HR_TRAINING_INFO.mark
+  is '分数';
+comment on column HR_TRAINING_INFO.start_date
+  is '开始日期';
+comment on column HR_TRAINING_INFO.end_date
+  is '结束日期';
+comment on column HR_TRAINING_INFO.institution_name
+  is '机构';
+comment on column HR_TRAINING_INFO.certificate_name
+  is '证书名称';
+comment on column HR_TRAINING_INFO.agreement_yn
+  is '是否有协议';
+comment on column HR_TRAINING_INFO.agreement_start_date
+  is '协议开始日期';
+comment on column HR_TRAINING_INFO.agreement_end_date
+  is '协议结束日期';
+comment on column HR_TRAINING_INFO.course_fee
+  is '课程费用';
+comment on column HR_TRAINING_INFO.submit_report_yn
+  is '是否提交报告';
+comment on column HR_TRAINING_INFO.training_method
+  is '培训方法';
+comment on column HR_TRAINING_INFO.remarks
+  is '备注';
+comment on column HR_TRAINING_INFO.must_code
+  is '选择/必选';
+comment on column HR_TRAINING_INFO.training_differentiate
+  is '培训区分';
+comment on column HR_TRAINING_INFO.training_time
+  is '培训时间';
+comment on column HR_TRAINING_INFO.training_result
+  is '培训结果';
+alter table HR_TRAINING_INFO
+  add constraint PK_HR_TRAINING_INFO primary key (PERSON_ID, TRAIN_NO);
+

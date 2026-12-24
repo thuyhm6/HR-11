@@ -122,10 +122,14 @@ Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java
 Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. Tạo mới cho tôi giao diện /hrm/recruit/addRecPageHub, /hrm/recruit/resumeSelection, /hrm/recruit/resumeSearch, /hrm/recruit/interviewSchedule, /hrm/recruit/interviewScheduleConfirm, /hrm/recruit/interviewProcess và /hrm/recruit/interviewProcess  với dạng Angular + NG-ZORRO  (Frontend). chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này.
 
 
-Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. Chỉnh sửa lại cho tôi chức năng ở giao diện /ess/infoApplyLeave/viewCheckAttencetanceExForBatchList . Áp dụng chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV để tương thích với dự án mới này. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này
+Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. Chỉnh sửa lại cho tôi chức năng ở giao diện /hrm/empinfo/employeeSearch. Áp dụng chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV để tương thích với dự án mới này. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này
 
 tương tự hãy thực hiện tiếp với những giao diện /ess/viewDept/viewArPersonalList. Áp dụng chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV để tương thích với dự án mới này. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này
 
+
+
+
+. hãy tạo cho tôi giao diện /hrm/empinfo/employeeSearch dựa vào giao diện và chức năng của giao diện /ess/viewDept/ManageCountInfoList. làm cho giống với /ess/viewDept/ManageCountInfoList. để người phụ trách HR có thể xem được toàn công ty
 
 
 Tương tự Tạo mới cho tôi giao diện /ess/empinfo/essViewGoAbroads với dạng Angular + NG-ZORRO  (Frontend). chức năng giống như các giao diện tương ứng ở dự án D:\Java\WorkSpace\Hanwha_HTSV. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này.
@@ -151,3 +155,35 @@ hãy kiểm tra lại giúp tôi giao diện sst-ot-apply-info, khi gọi PKG_AF
 
 
 Thêm cho tôi chức năng đồng bộ dữ liệu của hệ thống Cleverser tương tự như ở synchronizationApprovalStatus ở D:\Java\WorkSpace\Hanwha_HAE\src\com\ait\web\task\SendEmailTask. Áp dụng đugs các bước chức năng và  tương thích với dự án mới này
+
+Chỉnh sửa lại giúp tôi giao diện dashboard sau khi đăng nhập. sửa lại theo giao diện D:\Java\WorkSpace\Hanwha_HTSV\WebRoot\WEB-INF\view\login\main_partner.jsp với dạng Angular + NG-ZORRO  (Frontend). chức năng và giao diện hiển thị giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này. trong giao diện này thì ảnh /resources/css/dwzUI/themes/partner/images/index_tp.png thay bằng /assets/images/Cameras_BannerPC.png.
+
+
+ban đầu khi đăng nhập thì vào ESS, hãy để title của trang web là HVV HR ESS System, Khi người dùng thuộc team HR chuyển sang HR Management System, thì chính là mở ra 1 tab trình duyệt bên cạnh, title sẽ là HVV HR Management System.
+hãy sửa lại giao diện hrm-dashboard này, vì đây là giao diện giành cho người quản lý HR nên hãy giúp tôi hiển thị những thông tin cũng như những biểu đồ báo cáo cần thiết để người phụ trách HR nắm được
+
+thêm mới cho tôi giao diện /ess/viewDept/monthCountInfoList với dạng Angular + NG-ZORRO  (Frontend). chức năng giống là đưa ra thống kê báo cáo tổng hợp  tình hình nhân viên vào làm và nghỉ việc trong từng tháng của năm (thêm lựa chọn năm). dữ liệu lấy theo người phụ trách phòng ban (giống như lấy dữ liệu  như ở giao diện /ess/viewDept/ManageCountInfoList). thêm cả biểu đồ thống kê. khi bấm vào chi tiết thì sẽ hiển thị ra danh sách nhân viên tương ứng.
+
+
+khi đăng nhập vào màn hình dashboard thì bỏ Cá nhân/Điều phối đi, chỉ giữu lại cá nhân thôi, ngoài ra khi làm đơn phê duyệt gửi lên Clever chỉ đồng bộ lên Cleverse những nhân viên có POST_FAMILY ='14015813' thôi, không đồng bộ những nhân viên khác
+
+
+Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. Tạo mới cho tôi giao diện /ar/attendanceMintenance/viewOverTimeLimit  với dạng Angular + NG-ZORRO  (Frontend). chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này.
+
+
+Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. Tạo mới cho tôi giao diện /ess/empinfo/essViewEmpEdu  với dạng Angular + NG-ZORRO  (Frontend). Chức năng là hiển thị thông tin đào tạo của cá nhân, khi người dùng đăng nhập thì thấy được thông tin đào tạo của mình.
+
+
+
+Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. Chỉnh sửa lại cho tôi giao diện /hrm/recruitManage/viewRecruitBatchList với dạng Angular + NG-ZORRO  (Frontend). chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này.
+
+Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. Chỉnh sửa lại cho tôi giao diện /hrm/recruitManage/viewExperienceBatchList với dạng Angular + NG-ZORRO  (Frontend). chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này.
+
+
+Chỉnh sửa lại cho tôi giao diện /hrm/empinfo/viewWorkInformation, /hrm/empinfo/emergencyAddressSearch, /hrm/empinfo/addressSearch, /hrm/empinfo/familySearch, /hrm/empinfo/experienceSearch, /hrm/empinfo/retireSearch, /hrm/empinfo/educationSearch, /hrm/empinfo/gradeSearch,/hrm/empinfo/recognitionSearch, /hrm/empinfo/punishmentSearch, /hrm/empinfo/ComplianceSearch. thêm chức năng thêm mới, sửa, xóa, tìm kiếm, phân trang, xuất excel vào các giao diện này. muốn sửa thì bấm vào 1 dòng trong danh sách, khi bấm vào thì hiện ra modal để sửa, muốn xóa thì tick vào 1 dòng trong danh sách, sau đó bấm nút xóa, muốn thêm mới thì bấm nút thêm mới. Trang Chức vụ, Thôi việc chỉ để chức năng tìm kiếm, phân trang, xuất excel
+
+
+Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. việc tải file mẫu hoặc xuất excel dữ liệu dựa vào logic ở RetrieveMasterListCtroller.java, ExcelImportCtroller.java, ExcelExportCtroller.java, ... cùng với việc căn cứ vào các file mẫu trong \WebRoot\resources\template. hãy chuyển đổi sang dự án này. lưu ý là dự án này đang sử dụng file excel có đuôi là xlsx, không phải xls. nên hãy chuyển đổi đúng giúp tôi
+
+
+Tôi đang thực hiện việc chuyển đổi dự án HR ở dự án D:\Java\WorkSpace\Hanwha_HTSV sang dự án này. Tạo mới cho tôi giao diện /org/orgManage/viewCommonOrgTreeInfo, /org/orgManage/viewCostCenterManagerInfo  với dạng Angular + NG-ZORRO  (Frontend). chức năng giống như ở dự án D:\Java\WorkSpace\Hanwha_HTSV. chỉ là giao diện được chuyển sang Angular + NG-ZORRO  (Frontend) và tương thích với dự án mới này.

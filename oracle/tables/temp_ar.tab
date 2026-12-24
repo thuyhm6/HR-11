@@ -1,0 +1,110 @@
+﻿create table TEMP_AR
+(
+  a               VARCHAR2(40),
+  b               VARCHAR2(50),
+  c               VARCHAR2(100),
+  d               NUMBER,
+  e               NUMBER,
+  f               NUMBER,
+  g               NUMBER,
+  h               NUMBER,
+  i               NUMBER,
+  j               NUMBER,
+  k               NUMBER,
+  l               NUMBER,
+  m               NUMBER,
+  n               NUMBER,
+  o               NUMBER,
+  p               NUMBER,
+  q               NUMBER,
+  r               NUMBER,
+  s               NUMBER,
+  t               NUMBER,
+  u               NUMBER,
+  v               NUMBER,
+  w               NUMBER,
+  x               NUMBER,
+  y               NUMBER,
+  z               NUMBER,
+  aa              NUMBER,
+  ab              NUMBER,
+  ac              NUMBER,
+  ad              NUMBER,
+  ae              NUMBER,
+  af              NUMBER,
+  ag              NUMBER,
+  ah              NUMBER,
+  pay_schedule_no NUMBER,
+  person_id       VARCHAR2(30),
+  cpny_id         VARCHAR2(6)
+)
+;
+comment on column TEMP_AR.a
+  is '姓名';
+comment on column TEMP_AR.b
+  is '工号';
+comment on column TEMP_AR.c
+  is '部门';
+comment on column TEMP_AR.d
+  is '额定时数';
+comment on column TEMP_AR.e
+  is '实际出勤小时数';
+comment on column TEMP_AR.f
+  is '试用事假时数';
+comment on column TEMP_AR.g
+  is '正式事假时数';
+comment on column TEMP_AR.h
+  is '试用病假时数';
+comment on column TEMP_AR.i
+  is '年假时数';
+comment on column TEMP_AR.j
+  is '正式病假时数';
+comment on column TEMP_AR.k
+  is '婚假时数';
+comment on column TEMP_AR.l
+  is '工伤假时数';
+comment on column TEMP_AR.m
+  is '计划生育假天数';
+comment on column TEMP_AR.n
+  is '丧假时数';
+comment on column TEMP_AR.o
+  is '产假总时数';
+comment on column TEMP_AR.p
+  is '陪产假时数';
+comment on column TEMP_AR.q
+  is '产检假时数';
+comment on column TEMP_AR.r
+  is '国内出差时数';
+comment on column TEMP_AR.s
+  is '正式平日加班小时数';
+comment on column TEMP_AR.t
+  is '试用周末加班小时数';
+comment on column TEMP_AR.u
+  is '正式周末加班小时数';
+comment on column TEMP_AR.v
+  is '试用平日加班小时数';
+comment on column TEMP_AR.w
+  is '试用法定节假日加班小时数';
+comment on column TEMP_AR.x
+  is '正式法定节假日加班小时数';
+comment on column TEMP_AR.y
+  is '应出勤天数';
+comment on column TEMP_AR.z
+  is '试用应出勤天数';
+comment on column TEMP_AR.aa
+  is '实际出勤天数';
+comment on column TEMP_AR.ab
+  is '正式应出勤天数';
+comment on column TEMP_AR.ac
+  is '公司应出勤天数';
+comment on column TEMP_AR.ad
+  is '正式实际出勤天数';
+comment on column TEMP_AR.ae
+  is '餐补天数';
+comment on column TEMP_AR.af
+  is '未勤天数';
+comment on column TEMP_AR.ag
+  is '夜班8';
+comment on column TEMP_AR.ah
+  is '夜班5';
+

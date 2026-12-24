@@ -17,6 +17,7 @@ import { CompanySavePayload, HrCompanyDto } from './view-company.model';
 import { ViewCompanyService } from './view-company.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - riêng cho trang này dùng namespace
  *  sys.basic.viewCompany.* (tạo mới, xem CLAUDE.md); các nhãn liên hệ công ty (địa chỉ, điện thoại,
  *  fax, website, giới thiệu, lịch sử, khu vực) dùng lại đúng key sys.basicMaint.title.company* đã có
@@ -83,7 +84,7 @@ const EMPTY_FORM: CompanyForm = {
 @Component({
   selector: 'app-view-company',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -129,7 +130,6 @@ export class ViewCompanyComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.loadTable();
   }
 
   search(): void {

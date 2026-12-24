@@ -1,0 +1,35 @@
+﻿create table PA_EMP_ACCOUNT_EXCEL_TEMP
+(
+  deptno            VARCHAR2(100),
+  empid             VARCHAR2(100),
+  account_type      VARCHAR2(100),
+  account_no        VARCHAR2(100),
+  account_name      VARCHAR2(100),
+  upload_by         VARCHAR2(100),
+  upload_date       DATE,
+  local_name        VARCHAR2(100),
+  line_id           VARCHAR2(100),
+  upload_error_msg  VARCHAR2(2000),
+  result_flag       VARCHAR2(100) default 'N',
+  cpny_id           VARCHAR2(50),
+  security_no       VARCHAR2(50),
+  fund_no           VARCHAR2(50),
+  security_pay_date VARCHAR2(50),
+  fund_pay_date     VARCHAR2(50),
+  account_address   VARCHAR2(100),
+  tax_no            VARCHAR2(50)
+)
+;
+comment on column PA_EMP_ACCOUNT_EXCEL_TEMP.security_no
+  is '社保账号';
+comment on column PA_EMP_ACCOUNT_EXCEL_TEMP.fund_no
+  is '公积金账号';
+comment on column PA_EMP_ACCOUNT_EXCEL_TEMP.security_pay_date
+  is '社保缴纳时间';
+comment on column PA_EMP_ACCOUNT_EXCEL_TEMP.fund_pay_date
+  is '公积金缴纳时间';
+comment on column PA_EMP_ACCOUNT_EXCEL_TEMP.account_address
+  is '账户地点';
+comment on column PA_EMP_ACCOUNT_EXCEL_TEMP.tax_no
+  is '税号';
+

@@ -21,7 +21,10 @@ import {
 import { ViewAffirmSpecialListService } from './view-affirm-special-list.service';
 import { AffirmSpecialEditModalComponent, AffirmSpecialModalMode } from './affirm-special-edit-modal.component';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này + modal - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'sys.viewAffirmSpecialList.BEICAIJUEDUIXIANG.b', 'sys.viewAffirmSpecialView.JUECAIDUIXIANG.b',
@@ -53,7 +56,7 @@ const TYPE_COLUMN_WIDTH = 170;
 @Component({
   selector: 'app-view-affirm-special-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -102,7 +105,6 @@ export class ViewAffirmSpecialListComponent implements OnInit {
       next: (list) => this.types.set(list ?? []),
       error: () => this.errorMessage.set(this.i18n.t('common.loadFail', 'Tải dữ liệu thất bại!')),
     });
-    this.search();
   }
 
   search(): void {
@@ -227,7 +229,7 @@ export class ViewAffirmSpecialListComponent implements OnInit {
           `[${row.objectCode}] ${row.objectName}`,
           typeNames.get(d.affirmTypeId) ?? d.affirmTypeId,
           d.affirmLevel,
-          d.empId ?? '',
+          empIdCell(d.empId ?? ''),
           d.localName ?? '',
         ]);
       }

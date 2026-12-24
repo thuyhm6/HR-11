@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    Các chức năng "Cập nhật" của trang Tổng hợp thông tin nhân viên (/view-personal-info) - chuyển từ editEmpInfo /
+    editHrPersonalInfo / *ForeignLanguage / *PassportPerson (sqlEmpInfo.xml dự án HTSV).
+    Khác bản gốc: không ghi các cột không có trên form (bản gốc ghi NULL đè FINAL_DEGREE_CODE, HEIGHT, WEIGHT,
+    FILE_*, PASSPORTNUM, EMPLOYEE_*, RESI_PERMIT_*... mỗi lần lưu).
+    Hạng mục đặc biệt dùng lại HrSpecialMatterMapper.
+-->
+<mapper namespace="com.ait.hrm.empinfo.mapper.HrPersonalInfoEditMapper">
+
+    <resultMap id="BasicResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoEditDto$Basic">
+        <id     column="PERSON_ID"          property="personId"         jdbcType="VARCHAR"/>
+        <result column="END_PROBATION_DATE" property="endProbationDate" jdbcType="DATE"/>
+        <result column="UPDATED_BY_NAME"    property="updatedByName"    jdbcType="VARCHAR"/>
+        <result column="UPDATED_IP"         property="updatedIp"        jdbcType="VARCHAR"/>
+        <result column="UPDATE_DATE"        property="updateDate"       jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="ProfileResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoEditDto$Profile">
+        <id     column="PERSON_ID"               property="personId"               jdbcType="VARCHAR"/>
+        <result column="LOCAL_NAME"              property="localName"              jdbcType="VARCHAR"/>
+        <result column="ENGLISH_NAME"            property="englishName"            jdbcType="VARCHAR"/>
+        <result column="ARMY_OR_NOT"             property="armyOrNot"              jdbcType="VARCHAR"/>
+        <result column="OBSTACLE_OR_NOT"         property="obstacleOrNot"          jdbcType="VARCHAR"/>
+        <result column="IDCARD_NO"               property="idcardNo"               jdbcType="VARCHAR"/>
+        <result column="IDCARD_START_DATE"       property="idcardStartDate"        jdbcType="VARCHAR"/>
+        <result column="ISSUING_AUTHORITY"       property="issuingAuthority"       jdbcType="VARCHAR"/>
+        <result column="CV_UPDATE_STATUS"        property="cvUpdateStatus"         jdbcType="VARCHAR"/>
+        <result column="DOB"                     property="dob"                    jdbcType="DATE"/>
+        <result column="ORIGIN"                  property="origin"                 jdbcType="VARCHAR"/>
+        <result column="SEXCODE"                 property="sexcode"                jdbcType="VARCHAR"/>
+        <result column="NATIONALITY_CODE"        property="nationalityCode"        jdbcType="VARCHAR"/>
+        <result column="NATION_CODE"             property="nationCode"             jdbcType="VARCHAR"/>
+        <result column="RELIGION"                property="religion"               jdbcType="VARCHAR"/>
+        <result column="CELLPHONE"               property="cellphone"              jdbcType="VARCHAR"/>
+        <result column="MARITAL_STATUS_CODE"     property="maritalStatusCode"      jdbcType="VARCHAR"/>
+        <result column="WEDDING_DATE"            property="weddingDate"            jdbcType="DATE"/>
+        <result column="POLITICAL_OUTLOOK"       property="politicalOutlook"       jdbcType="VARCHAR"/>
+        <result column="EXIST_SINGLE"            property="existSingle"            jdbcType="VARCHAR"/>
+        <result column="SING_ID"                 property="singId"                 jdbcType="VARCHAR"/>
+        <result column="HOME_PHONE"              property="homePhone"              jdbcType="VARCHAR"/>
+        <result column="OFFICE_PHONE"            property="officePhone"            jdbcType="VARCHAR"/>
+        <result column="RESIDENTIAL_DISTINCTION" property="residentialDistinction" jdbcType="VARCHAR"/>
+        <result column="REG_PLACE"               property="regPlace"               jdbcType="VARCHAR"/>
+        <result column="EMAIL_SECOND"            property="emailSecond"            jdbcType="VARCHAR"/>
+        <result column="EMAIL"                   property="email"                  jdbcType="VARCHAR"/>
+        <result column="UPDATED_BY_NAME"         property="updatedByName"          jdbcType="VARCHAR"/>
+        <result column="UPDATED_IP"              property="updatedIp"              jdbcType="VARCHAR"/>
+        <result column="UPDATE_DATE"             property="updateDate"             jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="LanguageResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoEditDto$Language">
+        <id     column="LANGUAGE_NO"    property="languageNo"    jdbcType="VARCHAR"/>
+        <result column="PERSON_ID"      property="personId"      jdbcType="VARCHAR"/>
+        <result column="LANGUAGE_TYPE"  property="languageType"  jdbcType="VARCHAR"/>
+        <result column="BASIC_LANGUAGE" property="basicLanguage" jdbcType="VARCHAR"/>
+        <result column="COMBINED"       property="combined"      jdbcType="VARCHAR"/>
+        <result column="SAY"            property="say"           jdbcType="VARCHAR"/>
+        <result column="READ"           property="read"          jdbcType="VARCHAR"/>
+        <result column="WRITE"          property="write"         jdbcType="VARCHAR"/>
+        <result column="REMARK"         property="remark"        jdbcType="VARCHAR"/>
+        <result column="COMBINED_NAME"  property="combinedName"  jdbcType="VARCHAR"/>
+        <result column="SAY_NAME"       property="sayName"       jdbcType="VARCHAR"/>
+        <result column="READ_NAME"      property="readName"      jdbcType="VARCHAR"/>
+        <result column="WRITE_NAME"     property="writeName"     jdbcType="VARCHAR"/>
+        <result column="CHANGED_BY"     property="changedBy"     jdbcType="VARCHAR"/>
+        <result column="CHANGED_DATE"   property="changedDate"   jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="DocumentResultMap" type="com.ait.hrm.empinfo.dto.PersonalInfoEditDto$Document">
+        <id     column="PASSPER_NO"            property="passperNo"           jdbcType="VARCHAR"/>
+        <result column="PERSON_ID"             property="personId"            jdbcType="VARCHAR"/>
+        <result column="RELATION_NAME"         property="relationName"        jdbcType="VARCHAR"/>
+        <result column="RELATION"              property="relation"            jdbcType="VARCHAR"/>
+        <result column="CERTIFICATE_TYPE_CODE" property="certificateTypeCode" jdbcType="VARCHAR"/>
+        <result column="CERTIFICATE_NUM"       property="certificateNum"      jdbcType="VARCHAR"/>
+        <result column="CERTIFICATE_DATE"      property="certificateDate"     jdbcType="DATE"/>
+        <result column="OFFICE_CODE"           property="officeCode"          jdbcType="VARCHAR"/>
+        <result column="REMARK"                property="remark"              jdbcType="VARCHAR"/>
+        <result column="RELATION_CODE_NAME"    property="relationCodeName"    jdbcType="VARCHAR"/>
+        <result column="CERTIFICATE_TYPE_NAME" property="certificateTypeName" jdbcType="VARCHAR"/>
+        <result column="OFFICE_NAME"           property="officeName"          jdbcType="VARCHAR"/>
+        <result column="CHANGED_BY"            property="changedBy"           jdbcType="VARCHAR"/>
+        <result column="CHANGED_DATE"          property="changedDate"         jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- Người / thời gian thay đổi: chưa sửa lần nào thì lấy người tạo (giống bản gốc) - bảng phải có alias A -->
+    <sql id="changedColumns">
+        (SELECT E.LOCAL_NAME FROM HR_EMPLOYEE E WHERE E.PERSON_ID = NVL(A.UPDATED_BY, A.CREATED_BY)) AS CHANGED_BY,
+        TO_CHAR(CASE WHEN A.UPDATED_BY IS NOT NULL THEN A.UPDATE_DATE ELSE A.CREATE_DATE END,
+                'DD/MM/YYYY HH24:MI:SS')                                                            AS CHANGED_DATE
+    </sql>
+
+    <sql id="nosIn">
+        <foreach collection="nos" item="no" open="(" separator="," close=")">#{no, jdbcType=VARCHAR}</foreach>
+    </sql>
+
+    <select id="countEmployee" resultType="int">
+        SELECT COUNT(*)
+          FROM HR_EMPLOYEE
+         WHERE PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND ACTIVITY = '1'
+    </select>
+
+    <!-- ═══════════════════ Thông tin cơ bản ═══════════════════ -->
+
+    <select id="selectBasic" resultMap="BasicResultMap">
+        SELECT H.PERSON_ID,
+               H.END_PROBATION_DATE,
+               (SELECT E.LOCAL_NAME FROM HR_EMPLOYEE E WHERE E.PERSON_ID = H.UPDATED_BY) AS UPDATED_BY_NAME,
+               H.UPDATED_IP,
+               TO_CHAR(H.UPDATE_DATE, 'DD/MM/YYYY HH24:MI:SS')                           AS UPDATE_DATE
+          FROM HR_EMPLOYEE H
+         WHERE H.PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+    </select>
+
+    <update id="updateBasic">
+        UPDATE HR_EMPLOYEE
+           SET END_PROBATION_DATE = #{endProbationDate, jdbcType=DATE},
+               UPDATED_BY         = #{adminID, jdbcType=VARCHAR},
+               UPDATE_DATE        = SYSDATE,
+               UPDATED_IP         = #{adminIP, jdbcType=VARCHAR}
+         WHERE PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+    </update>
+
+    <!-- ═══════════════════ Thông tin cá nhân ═══════════════════ -->
+
+    <select id="selectProfile" resultMap="ProfileResultMap">
+        SELECT H.PERSON_ID,
+               H.LOCAL_NAME,
+               H.ENGLISH_NAME,
+               P.ARMY_OR_NOT,
+               P.OBSTACLE_OR_NOT,
+               P.IDCARD_NO,
+               P.IDCARD_START_DATE,
+               P.ISSUING_AUTHORITY,
+               P.CV_UPDATE_STATUS,
+               P.DOB,
+               P.ORIGIN,
+               P.SEXCODE,
+               P.NATIONALITY_CODE,
+               P.NATION_CODE,
+               P.RELIGION,
+               P.CELLPHONE,
+               P.MARITAL_STATUS_CODE,
+               P.WEDDING_DATE,
+               P.POLITICAL_OUTLOOK,
+               P.EXIST_SINGLE,
+               P.SING_ID,
+               P.HOME_PHONE,
+               P.OFFICE_PHONE,
+               P.RESIDENTIAL_DISTINCTION,
+               P.REG_PLACE,
+               P.EMAIL_SECOND,
+               P.EMAIL,
+               (SELECT E.LOCAL_NAME FROM HR_EMPLOYEE E WHERE E.PERSON_ID = P.UPDATED_BY) AS UPDATED_BY_NAME,
+               P.UPDATED_IP,
+               TO_CHAR(P.UPDATE_DATE, 'DD/MM/YYYY HH24:MI:SS')                           AS UPDATE_DATE
+          FROM HR_EMPLOYEE H, HR_PERSONAL_INFO P
+         WHERE H.PERSON_ID = P.PERSON_ID(+)
+           AND H.PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND H.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+    </select>
+
+    <update id="updateEmployeeName">
+        UPDATE HR_EMPLOYEE
+           SET LOCAL_NAME   = #{localName, jdbcType=VARCHAR},
+               ENGLISH_NAME = #{englishName, jdbcType=VARCHAR},
+               UPDATED_BY   = #{adminID, jdbcType=VARCHAR},
+               UPDATE_DATE  = SYSDATE,
+               UPDATED_IP   = #{adminIP, jdbcType=VARCHAR}
+         WHERE PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+    </update>
+
+    <insert id="insertProfileIfMissing">
+        INSERT INTO HR_PERSONAL_INFO (PERSON_ID, ACTIVITY, CREATE_DATE, CREATED_BY, CREATED_IP)
+        SELECT #{personId, jdbcType=VARCHAR}, 1, SYSDATE, #{adminID, jdbcType=VARCHAR}, #{adminIP, jdbcType=VARCHAR}
+          FROM DUAL
+         WHERE NOT EXISTS (SELECT 1 FROM HR_PERSONAL_INFO P WHERE P.PERSON_ID = #{personId, jdbcType=VARCHAR})
+    </insert>
+
+    <update id="updateProfile">
+        UPDATE HR_PERSONAL_INFO
+           SET ARMY_OR_NOT             = #{armyOrNot, jdbcType=VARCHAR},
+               OBSTACLE_OR_NOT         = #{obstacleOrNot, jdbcType=VARCHAR},
+               IDCARD_NO               = #{idcardNo, jdbcType=VARCHAR},
+               IDCARD_START_DATE       = #{idcardStartDate, jdbcType=VARCHAR},
+               ISSUING_AUTHORITY       = #{issuingAuthority, jdbcType=VARCHAR},
+               CV_UPDATE_STATUS        = #{cvUpdateStatus, jdbcType=VARCHAR},
+               DOB                     = #{dob, jdbcType=DATE},
+               ORIGIN                  = #{origin, jdbcType=VARCHAR},
+               SEXCODE                 = #{sexcode, jdbcType=VARCHAR},
+               NATIONALITY_CODE        = #{nationalityCode, jdbcType=VARCHAR},
+               NATION_CODE             = #{nationCode, jdbcType=VARCHAR},
+               RELIGION                = #{religion, jdbcType=VARCHAR},
+               CELLPHONE               = #{cellphone, jdbcType=VARCHAR},
+               MARITAL_STATUS_CODE     = #{maritalStatusCode, jdbcType=VARCHAR},
+               WEDDING_DATE            = #{weddingDate, jdbcType=DATE},
+               POLITICAL_OUTLOOK       = #{politicalOutlook, jdbcType=VARCHAR},
+               EXIST_SINGLE            = #{existSingle, jdbcType=VARCHAR},
+               SING_ID                 = #{singId, jdbcType=VARCHAR},
+               HOME_PHONE              = #{homePhone, jdbcType=VARCHAR},
+               OFFICE_PHONE            = #{officePhone, jdbcType=VARCHAR},
+               RESIDENTIAL_DISTINCTION = #{residentialDistinction, jdbcType=VARCHAR},
+               REG_PLACE               = #{regPlace, jdbcType=VARCHAR},
+               EMAIL_SECOND            = #{emailSecond, jdbcType=VARCHAR},
+               EMAIL                   = #{email, jdbcType=VARCHAR},
+               UPDATED_BY              = #{adminID, jdbcType=VARCHAR},
+               UPDATE_DATE             = SYSDATE,
+               UPDATED_IP              = #{adminIP, jdbcType=VARCHAR}
+         WHERE PERSON_ID = #{personId, jdbcType=VARCHAR}
+    </update>
+
+    <!-- ═══════════════════ Trình độ ngoại ngữ ═══════════════════ -->
+
+    <select id="selectLanguageList" resultMap="LanguageResultMap">
+        SELECT A.LANGUAGE_NO,
+               A.PERSON_ID,
+               A.LANGUAGE_TYPE,
+               A.BASIC_LANGUAGE,
+               A.COMBINED,
+               A.SAY,
+               A.READ,
+               A.WRITE,
+               A.REMARK,
+               GET_GLOBAL_NAME(A.COMBINED, #{lang, jdbcType=VARCHAR}) AS COMBINED_NAME,
+               GET_GLOBAL_NAME(A.SAY, #{lang, jdbcType=VARCHAR})      AS SAY_NAME,
+               GET_GLOBAL_NAME(A.READ, #{lang, jdbcType=VARCHAR})     AS READ_NAME,
+               GET_GLOBAL_NAME(A.WRITE, #{lang, jdbcType=VARCHAR})    AS WRITE_NAME,
+               <include refid="changedColumns"/>
+          FROM HR_LANGUAGE_LEVEL A
+         WHERE A.PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND A.ACTIVITY = 1
+         ORDER BY A.LANGUAGE_NO
+    </select>
+
+    <select id="selectNextLanguageNo" resultType="string">
+        SELECT TO_CHAR(HR_LANG_SEQ.NEXTVAL) FROM DUAL
+    </select>
+
+    <insert id="insertLanguage">
+        INSERT INTO HR_LANGUAGE_LEVEL (
+            LANGUAGE_NO, PERSON_ID, LANGUAGE_TYPE, BASIC_LANGUAGE, COMBINED, SAY, READ, WRITE, REMARK,
+            ACTIVITY, CREATE_DATE, CREATED_BY, CREATED_IP
+        ) VALUES (
+            #{languageNo, jdbcType=VARCHAR},
+            #{personId, jdbcType=VARCHAR},
+            #{languageType, jdbcType=VARCHAR},
+            NVL(#{basicLanguage, jdbcType=VARCHAR}, 'N'),
+            #{combined, jdbcType=VARCHAR},
+            #{say, jdbcType=VARCHAR},
+            #{read, jdbcType=VARCHAR},
+            #{write, jdbcType=VARCHAR},
+            #{remark, jdbcType=VARCHAR},
+            1,
+            SYSDATE,
+            #{adminID, jdbcType=VARCHAR},
+            #{adminIP, jdbcType=VARCHAR}
+        )
+    </insert>
+
+    <update id="updateLanguage">
+        UPDATE HR_LANGUAGE_LEVEL
+           SET LANGUAGE_TYPE  = #{languageType, jdbcType=VARCHAR},
+               BASIC_LANGUAGE = NVL(#{basicLanguage, jdbcType=VARCHAR}, 'N'),
+               COMBINED       = #{combined, jdbcType=VARCHAR},
+               SAY            = #{say, jdbcType=VARCHAR},
+               READ           = #{read, jdbcType=VARCHAR},
+               WRITE          = #{write, jdbcType=VARCHAR},
+               REMARK         = #{remark, jdbcType=VARCHAR},
+               UPDATED_BY     = #{adminID, jdbcType=VARCHAR},
+               UPDATE_DATE    = SYSDATE,
+               UPDATED_IP     = #{adminIP, jdbcType=VARCHAR}
+         WHERE LANGUAGE_NO = #{languageNo, jdbcType=VARCHAR}
+           AND PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND ACTIVITY = 1
+    </update>
+
+    <update id="deleteLanguages">
+        UPDATE HR_LANGUAGE_LEVEL
+           SET ACTIVITY    = 0,
+               UPDATED_BY  = #{adminID, jdbcType=VARCHAR},
+               UPDATE_DATE = SYSDATE,
+               UPDATED_IP  = #{adminIP, jdbcType=VARCHAR}
+         WHERE PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND ACTIVITY = 1
+           AND LANGUAGE_NO IN <include refid="nosIn"/>
+    </update>
+
+    <!-- ═══════════════════ Thông tin bằng cấp / giấy tờ ═══════════════════ -->
+
+    <select id="selectDocumentList" resultMap="DocumentResultMap">
+        SELECT A.PASSPER_NO,
+               A.PERSON_ID,
+               A.RELATION_NAME,
+               A.RELATION,
+               A.CERTIFICATE_TYPE_CODE,
+               A.CERTIFICATE_NUM,
+               A.CERTIFICATE_DATE,
+               A.OFFICE_CODE,
+               A.REMARK,
+               GET_GLOBAL_NAME(A.RELATION, #{lang, jdbcType=VARCHAR})              AS RELATION_CODE_NAME,
+               GET_GLOBAL_NAME(A.CERTIFICATE_TYPE_CODE, #{lang, jdbcType=VARCHAR}) AS CERTIFICATE_TYPE_NAME,
+               GET_GLOBAL_NAME(A.OFFICE_CODE, #{lang, jdbcType=VARCHAR})           AS OFFICE_NAME,
+               <include refid="changedColumns"/>
+          FROM HR_PASSPORT_PERSON A
+         WHERE A.PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND A.ACTIVITY = 1
+         ORDER BY A.PASSPER_NO
+    </select>
+
+    <!-- Schema hiện tại không có sequence HR_PASSPORT_PERSON_SEQ như dự án cũ nên lấy MAX + 1. Bản ghi chỉ bị xóa mềm
+         nên số không bị dùng lại; nếu 2 người thêm cùng lúc thì khóa chính PK_HR_PASSPORTPERSON chặn bản ghi trùng. -->
+    <select id="selectNextPassperNo" resultType="string">
+        SELECT TO_CHAR(NVL(MAX(PASSPER_NO), 0) + 1) FROM HR_PASSPORT_PERSON
+    </select>
+
+    <insert id="insertDocument">
+        INSERT INTO HR_PASSPORT_PERSON (
+            PASSPER_NO, PERSON_ID, RELATION_NAME, RELATION, CERTIFICATE_TYPE_CODE, CERTIFICATE_NUM, CERTIFICATE_DATE,
+            OFFICE_CODE, REMARK, FLAG, ACTIVITY, CREATE_DATE, CREATED_BY, CREATED_IP
+        ) VALUES (
+            #{passperNo, jdbcType=VARCHAR},
+            #{personId, jdbcType=VARCHAR},
+            #{relationName, jdbcType=VARCHAR},
+            #{relation, jdbcType=VARCHAR},
+            #{certificateTypeCode, jdbcType=VARCHAR},
+            #{certificateNum, jdbcType=VARCHAR},
+            #{certificateDate, jdbcType=DATE},
+            #{officeCode, jdbcType=VARCHAR},
+            #{remark, jdbcType=VARCHAR},
+            '1',
+            1,
+            SYSDATE,
+            #{adminID, jdbcType=VARCHAR},
+            #{adminIP, jdbcType=VARCHAR}
+        )
+    </insert>
+
+    <update id="updateDocument">
+        UPDATE HR_PASSPORT_PERSON
+           SET RELATION_NAME         = #{relationName, jdbcType=VARCHAR},
+               RELATION              = #{relation, jdbcType=VARCHAR},
+               CERTIFICATE_TYPE_CODE = #{certificateTypeCode, jdbcType=VARCHAR},
+               CERTIFICATE_NUM       = #{certificateNum, jdbcType=VARCHAR},
+               CERTIFICATE_DATE      = #{certificateDate, jdbcType=DATE},
+               OFFICE_CODE           = #{officeCode, jdbcType=VARCHAR},
+               REMARK                = #{remark, jdbcType=VARCHAR},
+               UPDATED_BY            = #{adminID, jdbcType=VARCHAR},
+               UPDATE_DATE           = SYSDATE,
+               UPDATED_IP            = #{adminIP, jdbcType=VARCHAR}
+         WHERE PASSPER_NO = #{passperNo, jdbcType=VARCHAR}
+           AND PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND ACTIVITY = 1
+    </update>
+
+    <update id="deleteDocuments">
+        UPDATE HR_PASSPORT_PERSON
+           SET ACTIVITY    = 0,
+               UPDATED_BY  = #{adminID, jdbcType=VARCHAR},
+               UPDATE_DATE = SYSDATE,
+               UPDATED_IP  = #{adminIP, jdbcType=VARCHAR}
+         WHERE PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND ACTIVITY = 1
+           AND PASSPER_NO IN <include refid="nosIn"/>
+    </update>
+
+    <select id="countRecord" resultType="int">
+        SELECT COUNT(*)
+        <choose>
+            <when test="type == 'language'">
+          FROM HR_LANGUAGE_LEVEL A
+         WHERE A.LANGUAGE_NO = #{recordNo, jdbcType=VARCHAR}
+            </when>
+            <when test="type == 'special'">
+          FROM HR_SPECIAL_MATTER A
+         WHERE A.SPECIAL_NO = #{recordNo, jdbcType=VARCHAR}
+            </when>
+            <otherwise>
+          FROM HR_PASSPORT_PERSON A
+         WHERE A.PASSPER_NO = #{recordNo, jdbcType=VARCHAR}
+            </otherwise>
+        </choose>
+           AND A.PERSON_ID = #{personId, jdbcType=VARCHAR}
+           AND A.ACTIVITY = 1
+    </select>
+
+</mapper>

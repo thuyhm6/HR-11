@@ -1,0 +1,29 @@
+﻿CREATE OR REPLACE FUNCTION "GET_LAST_AR_CNT" (IN_CPNY_ID  IN VARCHAR2,
+                                           IN_PAMONTH  IN VARCHAR2,
+                                           IN_PERSONID IN VARCHAR2)
+  RETURN NUMBER IS
+  V_RETURN NUMBER := 0;
+
+  PRIOR_PAMONTH VARCHAR2(20) := get_prior_pamonth(IN_PAMONTH); --参数月上月
+  V_PSTR        VARCHAR2(1000);
+  V_TABLE_NAME  VARCHAR2(30) := 'AR_DETAIL_LASTMONTH_' || UPPER(IN_CPNY_ID);
+
+BEGIN
+
+  BEGIN
+    --上月工资考勤扣款合计
+    V_PSTR := ' SELECT COUNT(T.PERSON_ID) ' || ' FROM ' || V_TABLE_NAME ||
+              ' T ' || ' WHERE T.PA_MONTH = :1 AND T.PERSON_ID = :2';
+
+    EXECUTE IMMEDIATE V_PSTR
+      INTO V_RETURN
+      USING PRIOR_PAMONTH, IN_PERSONID;
+  EXCEPTION
+    WHEN OTHERS THEN
+      V_RETURN := 0;
+  END;
+
+  RETURN V_RETURN;
+END;
+/
+

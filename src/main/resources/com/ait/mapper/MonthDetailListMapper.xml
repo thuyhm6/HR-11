@@ -131,15 +131,28 @@
         <result column="WEEK_TITLE"   property="weekTitle"  jdbcType="VARCHAR"/>
     </resultMap>
 
+    <!-- Hậu tố key cột theo ngày: kỳ P25_31 (25 tháng trước -> cuối tháng này) có 2 lần ngày 25..31 -> ngày 25..31
+         của tháng này (arLoYm) dùng key 'C' || IDAY (DATE_C25...) khớp cột bổ sung trong selectSalaryReport -->
+    <sql id="fixedDateDayKey">
+        <choose>
+            <when test="periodType == 'P25_31'">
+                CASE WHEN REPLACE(SUBSTR(DDATE_STR, 1, 7), '/', '') = #{arLoYm, jdbcType=VARCHAR}
+                          AND TO_NUMBER(SUBSTR(DDATE_STR, 9, 2)) &gt;= 25
+                     THEN 'C' || IDAY ELSE TO_CHAR(IDAY) END
+            </when>
+            <otherwise>IDAY</otherwise>
+        </choose>
+    </sql>
+
     <select id="selectFixedDateList" parameterType="com.ait.ess.tempEmp.dto.MonthDetailListDto"
             resultMap="MonthDetailDateResultMap">
         SELECT DDATE_STR,
                IWEEK,
                TYPEID,
                IDAY,
-               'DATE_' || IDAY      AS DATE_KEY,
-               'DAY_OT_' || IDAY    AS DAY_OT_KEY,
-               'NIGHT_OT_' || IDAY  AS NIGHT_OT_KEY,
+               'DATE_' || <include refid="fixedDateDayKey"/>      AS DATE_KEY,
+               'DAY_OT_' || <include refid="fixedDateDayKey"/>    AS DAY_OT_KEY,
+               'NIGHT_OT_' || <include refid="fixedDateDayKey"/>  AS NIGHT_OT_KEY,
                DECODE(IWEEK, 1, 'Mon', 2, 'Tues', 3, 'Wed', 4, 'Thur', 5, 'Fri', 6, 'Sat', 0, 'Sun') AS WEEK_TITLE
           FROM AR_CALENDER
          WHERE CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
@@ -150,7 +163,7 @@
     <!-- ===== Báo cáo "Công tính lương" (reportType = 305) ===== -->
     <!-- Kỳ dữ liệu: arPeriodFrom/arPeriodTo/arHiYm/arLoYm do service tính (MonthDetailListServiceImpl.applyPeriod)
          theo Tháng + periodType. arHiYm = YYYYMM cột ngày 25..31, arLoYm = YYYYMM cột ngày 1..24
-         (periodType 25_31 không có ngày 1..24 -> NULL) -->
+         (periodType 25_31 không có ngày 1..24 -> NULL; periodType P25_31 có thêm DATE_C25..C31 = ngày 25..31 tháng này) -->
     <sql id="monthRange">
         #{arPeriodFrom, jdbcType=VARCHAR}, #{arPeriodTo, jdbcType=VARCHAR}
     </sql>
@@ -182,7 +195,7 @@
                (SELECT TO_CHAR(HPI.DOB,'DD/MM/YYYY')
                   FROM HR_PERSONAL_INFO HPI
                  WHERE HPI.PERSON_ID = HR.PERSON_ID) DOB,
-               (SELECT PKG_DECRYPT.DECRYPT_DES(HPI.CELLPHONE)
+               (SELECT (HPI.CELLPHONE)
                   FROM HR_PERSONAL_INFO HPI
                  WHERE HPI.PERSON_ID = HR.PERSON_ID) PHONE,
                (SELECT HPI.HOME_ADDRESS
@@ -459,6 +472,32 @@
                TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '24',#{cpnyId, jdbcType=VARCHAR},'NIGHT')) NIGHT_OT_24
               </otherwise>
             </choose>
+            <!-- Kỳ P25_31 (25 tháng trước -> cuối tháng này): ngày 25..31 của tháng này (arLoYm) - key C25..C31 để không
+                 trùng DATE_25..31 (tháng trước). Tháng không có ngày 29..31 thì hàm trả NULL như DATE_31 các kỳ khác. -->
+            <if test="periodType == 'P25_31'">
+               ,
+               AR_GET_DETAIL_VALUE(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '25',#{cpnyId, jdbcType=VARCHAR}) DATE_C25,
+               AR_GET_DETAIL_VALUE(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '26',#{cpnyId, jdbcType=VARCHAR}) DATE_C26,
+               AR_GET_DETAIL_VALUE(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '27',#{cpnyId, jdbcType=VARCHAR}) DATE_C27,
+               AR_GET_DETAIL_VALUE(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '28',#{cpnyId, jdbcType=VARCHAR}) DATE_C28,
+               AR_GET_DETAIL_VALUE(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '29',#{cpnyId, jdbcType=VARCHAR}) DATE_C29,
+               AR_GET_DETAIL_VALUE(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '30',#{cpnyId, jdbcType=VARCHAR}) DATE_C30,
+               AR_GET_DETAIL_VALUE(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '31',#{cpnyId, jdbcType=VARCHAR}) DATE_C31,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '25',#{cpnyId, jdbcType=VARCHAR},'DAY')) DAY_OT_C25,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '26',#{cpnyId, jdbcType=VARCHAR},'DAY')) DAY_OT_C26,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '27',#{cpnyId, jdbcType=VARCHAR},'DAY')) DAY_OT_C27,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '28',#{cpnyId, jdbcType=VARCHAR},'DAY')) DAY_OT_C28,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '29',#{cpnyId, jdbcType=VARCHAR},'DAY')) DAY_OT_C29,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '30',#{cpnyId, jdbcType=VARCHAR},'DAY')) DAY_OT_C30,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '31',#{cpnyId, jdbcType=VARCHAR},'DAY')) DAY_OT_C31,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '25',#{cpnyId, jdbcType=VARCHAR},'NIGHT')) NIGHT_OT_C25,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '26',#{cpnyId, jdbcType=VARCHAR},'NIGHT')) NIGHT_OT_C26,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '27',#{cpnyId, jdbcType=VARCHAR},'NIGHT')) NIGHT_OT_C27,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '28',#{cpnyId, jdbcType=VARCHAR},'NIGHT')) NIGHT_OT_C28,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '29',#{cpnyId, jdbcType=VARCHAR},'NIGHT')) NIGHT_OT_C29,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '30',#{cpnyId, jdbcType=VARCHAR},'NIGHT')) NIGHT_OT_C30,
+               TO_NUMBER(AR_GET_DETAIL_OT(HR.PERSON_ID, <include refid="monthYYYYMM"/> || '31',#{cpnyId, jdbcType=VARCHAR},'NIGHT')) NIGHT_OT_C31
+            </if>
                
           FROM HR_EMPLOYEE HR
          WHERE HR.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
@@ -469,11 +508,8 @@
            AND (HR.DATE_LEFT IS NULL OR TO_CHAR(HR.DATE_LEFT,'YYYY/MM/DD') &gt; #{arPeriodFrom, jdbcType=VARCHAR})
            AND TO_CHAR(HR.DATE_STARTED,'YYYY/MM/DD') &lt;= #{arPeriodTo, jdbcType=VARCHAR}
             <if test="keyword != null and keyword != ''">
-                AND (
-                    UPPER(HR.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
-                    OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%'
-                    OR UPPER(HR.ENGLISH_NAME) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
-                )
+                AND (UPPER(HR.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                     OR CONVERTTOUNSIGN(UPPER(HR.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
             </if>
             <if test="quickFilter != null and quickFilter != ''">
                 AND (
@@ -3866,7 +3902,7 @@ SELECT TO_CHAR(TO_DATE(#{arMonth, jdbcType=VARCHAR},'MMYYYY'),'YYYYMM') as AR_MO
                (SELECT TO_CHAR(HPI.DOB,'DD/MM/YYYY')
                   FROM HR_PERSONAL_INFO HPI
                  WHERE HPI.PERSON_ID = HR.PERSON_ID) DOB,
-               (SELECT PKG_DECRYPT.DECRYPT_DES(HPI.CELLPHONE)
+               (SELECT HPI.CELLPHONE
                   FROM HR_PERSONAL_INFO HPI
                  WHERE HPI.PERSON_ID = HR.PERSON_ID) PHONE,
                (SELECT HPI.HOME_ADDRESS
@@ -4209,7 +4245,7 @@ SELECT TO_CHAR(TO_DATE(#{arMonth, jdbcType=VARCHAR},'MMYYYY'),'YYYYMM') as AR_MO
                (SELECT TO_CHAR(HPI.DOB,'DD/MM/YYYY')
                   FROM HR_PERSONAL_INFO HPI
                  WHERE HPI.PERSON_ID = HR.PERSON_ID) DOB,
-               (SELECT PKG_DECRYPT.DECRYPT_DES(HPI.CELLPHONE)
+               (SELECT HPI.CELLPHONE
                   FROM HR_PERSONAL_INFO HPI
                  WHERE HPI.PERSON_ID = HR.PERSON_ID) PHONE,
                (SELECT HPI.HOME_ADDRESS

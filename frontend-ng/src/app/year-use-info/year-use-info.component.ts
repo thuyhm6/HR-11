@@ -11,6 +11,7 @@ import { YearUseInfoService } from './year-use-info.service';
 import { EssBasicInfoDto, YearUseLeaveUsageDto, YearUseVacationDto } from './year-use-info.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này (toàn bộ tái sử dụng namespace yuif, essEmpCard,
  *  common đã có sẵn - không thêm key mới) - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
@@ -35,7 +36,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-year-use-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -69,7 +70,6 @@ export class YearUseInfoComponent implements OnInit {
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
     this.loadBasicInfo();
-    this.search();
   }
 
   search(): void {

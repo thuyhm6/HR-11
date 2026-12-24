@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
@@ -64,10 +63,8 @@ public class ArMacRecordEatServiceImpl implements ArMacRecordEatService {
         }
     }
 
-    private static final String DEVICE_DRIVER = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
-    private static final String DEVICE_URL    = "jdbc:sqlserver://10.43.7.249\\WISENETACS:1433;databaseName=WACS;encrypt=false";
-    private static final String DEVICE_USER   = "hrsystem";
-    private static final String DEVICE_PASS   = "5tkatjd!";
+    @Autowired
+    private ArDeviceDbConnector deviceDb;
 
     private static final DateTimeFormatter CARD_TIME_FMT = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm");
 
@@ -98,8 +95,7 @@ public class ArMacRecordEatServiceImpl implements ArMacRecordEatService {
                    + " ORDER BY E.OccuredDateTime DESC";
 
         try {
-            Class.forName(DEVICE_DRIVER);
-            try (Connection conn = DriverManager.getConnection(DEVICE_URL, DEVICE_USER, DEVICE_PASS);
+            try (Connection conn = deviceDb.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
 
                 ps.setString(1, fromDatetime);
@@ -154,10 +150,6 @@ public class ArMacRecordEatServiceImpl implements ArMacRecordEatService {
             result.put("notFound", notFound);
             result.put("message",  "Hoàn tất: " + imported + " bản ghi mới, " + skipped + " bỏ qua (trùng), " + notFound + " không hợp lệ.");
 
-        } catch (ClassNotFoundException e) {
-            log.error("[importMealFromDevice] Không tìm thấy driver SQL Server", e);
-            result.put("success", false);
-            result.put("message", "Không tìm thấy driver kết nối SQL Server.");
         } catch (Exception e) {
             log.error("[importMealFromDevice] Lỗi kết nối hoặc xử lý dữ liệu", e);
             result.put("success", false);

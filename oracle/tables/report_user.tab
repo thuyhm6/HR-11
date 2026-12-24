@@ -1,0 +1,16 @@
+﻿create table REPORT_USER
+(
+  reportuser_id     NUMBER(10) not null,
+  name              VARCHAR2(255 CHAR) not null,
+  password          VARCHAR2(255 CHAR) not null,
+  external_id       VARCHAR2(255 CHAR),
+  email_address     VARCHAR2(255 CHAR),
+  pdf_export_type   NUMBER(10) not null,
+  default_report_id NUMBER(10)
+)
+;
+alter table REPORT_USER
+  add primary key (REPORTUSER_ID);
+alter table REPORT_USER
+  add unique (NAME);
+

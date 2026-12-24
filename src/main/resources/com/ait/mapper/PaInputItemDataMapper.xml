@@ -116,6 +116,25 @@
          ORDER BY PI.ORDER_NO
     </select>
 
+    <!-- ── Kỳ công của tháng lương #{payMonth} (MMYYYY): AR_START_DATE / AR_END_DATE của PA_PAY_SCHEDULE
+         có PAY_DATE trong tháng. Nhiều kế hoạch cùng tháng -> lấy MIN/MAX; không có kế hoạch -> đầu/cuối tháng. -->
+    <sql id="payMonthArStart">
+        SELECT NVL(MIN(PPS.AR_START_DATE), TO_DATE(#{payMonth, jdbcType=VARCHAR}, 'MMYYYY'))
+          FROM PA_PAY_SCHEDULE PPS
+         WHERE PPS.CPNY_ID  = #{cpnyId, jdbcType=VARCHAR}
+           AND PPS.ACTIVITY = 1
+           AND PPS.PAY_DATE &gt;= TO_DATE(#{payMonth, jdbcType=VARCHAR}, 'MMYYYY')
+           AND PPS.PAY_DATE &lt;  ADD_MONTHS(TO_DATE(#{payMonth, jdbcType=VARCHAR}, 'MMYYYY'), 1)
+    </sql>
+    <sql id="payMonthArEnd">
+        SELECT NVL(MAX(PPS.AR_END_DATE), LAST_DAY(TO_DATE(#{payMonth, jdbcType=VARCHAR}, 'MMYYYY')))
+          FROM PA_PAY_SCHEDULE PPS
+         WHERE PPS.CPNY_ID  = #{cpnyId, jdbcType=VARCHAR}
+           AND PPS.ACTIVITY = 1
+           AND PPS.PAY_DATE &gt;= TO_DATE(#{payMonth, jdbcType=VARCHAR}, 'MMYYYY')
+           AND PPS.PAY_DATE &lt;  ADD_MONTHS(TO_DATE(#{payMonth, jdbcType=VARCHAR}, 'MMYYYY'), 1)
+    </sql>
+
     <!-- ── SQL cốt lõi cho danh sách PA_PARAM_DATA ───────────────────────────── -->
     <sql id="baseParamDataSelect">
         SELECT A.PARAM_DATA_NO,
@@ -170,9 +189,9 @@
            AND SY4.LANGUAGE(+)     = #{lang, jdbcType=VARCHAR}
            AND A.ACTIVITY          = 1
            <if test="payMonth != null and payMonth != ''">
-           <!-- Bản ghi có ngày hiệu lực giao với kỳ lương của tháng (PA_GET_PERIOD_DATE_F) -->
-           AND A.START_DATE &lt;= (SELECT PA_GET_PERIOD_DATE_F(#{payMonth, jdbcType=VARCHAR}, #{cpnyId, jdbcType=VARCHAR}, 'E') FROM DUAL)
-           AND NVL(A.END_DATE, DATE '9999-12-31') &gt;= (SELECT PA_GET_PERIOD_DATE_F(#{payMonth, jdbcType=VARCHAR}, #{cpnyId, jdbcType=VARCHAR}, 'S') FROM DUAL)
+           <!-- Bản ghi có ngày hiệu lực giao với kỳ công (AR_START_DATE..AR_END_DATE) của kế hoạch trả lương có PAY_DATE trong tháng -->
+           AND A.START_DATE &lt;= (<include refid="payMonthArEnd"/>)
+           AND NVL(A.END_DATE, DATE '9999-12-31') &gt;= (<include refid="payMonthArStart"/>)
            AND (D.DATE_LEFT IS NULL
                 OR TO_CHAR(D.DATE_LEFT, 'YYYYMM') &gt;= TO_CHAR(ADD_MONTHS(TO_DATE(#{payMonth, jdbcType=VARCHAR}, 'MMYYYY'), -2), 'YYYYMM'))
            </if>
@@ -182,8 +201,9 @@
            <if test="deptNos != null and deptNos != ''">
            AND INSTR(',' || #{deptNos, jdbcType=VARCHAR} || ',', ',' || D.DEPTNO || ',') &gt; 0
            </if>
+           AND D.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
            <if test="empSearch != null and empSearch != ''">
-           AND (D.EMPID LIKE '%' || #{empSearch, jdbcType=VARCHAR} || '%'
+           AND (UPPER(D.EMPID) LIKE '%' || UPPER(#{empSearch, jdbcType=VARCHAR}) || '%'
                 OR CONVERTTOUNSIGN(UPPER(D.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empSearch, jdbcType=VARCHAR})) || '%')
            </if>
     </sql>
@@ -357,9 +377,9 @@
            AND BP.PARAM_NO = A.PARAM_NO
            AND BP.CPNY_ID  = A.CPNY_ID
            <if test="payMonth != null and payMonth != ''">
-           <!-- Bản ghi có ngày hiệu lực giao với kỳ lương của tháng (PA_GET_PERIOD_DATE_F) -->
-           AND A.START_DATE &lt;= (SELECT PA_GET_PERIOD_DATE_F(#{payMonth, jdbcType=VARCHAR}, #{cpnyId, jdbcType=VARCHAR}, 'E') FROM DUAL)
-           AND NVL(A.END_DATE, DATE '9999-12-31') &gt;= (SELECT PA_GET_PERIOD_DATE_F(#{payMonth, jdbcType=VARCHAR}, #{cpnyId, jdbcType=VARCHAR}, 'S') FROM DUAL)
+           <!-- Bản ghi có ngày hiệu lực giao với kỳ công (AR_START_DATE..AR_END_DATE) của kế hoạch trả lương có PAY_DATE trong tháng -->
+           AND A.START_DATE &lt;= (<include refid="payMonthArEnd"/>)
+           AND NVL(A.END_DATE, DATE '9999-12-31') &gt;= (<include refid="payMonthArStart"/>)
            </if>
            <if test="field1Search != null and field1Search != ''">
            AND A.FIELD1_VALUE = #{field1Search, jdbcType=VARCHAR}
@@ -599,6 +619,17 @@
            </if>
          ORDER BY LINE_ID
     </select>
+
+    <!-- ── Chỉ kiểm tra dữ liệu temp (ghi UPLOAD_ERROR_MSG/RESULT_FLAG), CHƯA ghi bảng chính thức ──
+         Dùng cho màn hình Xác nhận import: hiển thị dòng lỗi trước khi người dùng bấm Xác nhận. -->
+    <update id="callValidParamDataTemp" parameterType="map" statementType="CALLABLE">
+        {CALL PKG_WAGEBASE_EXCEL_TEMP_DATE.PR_VALID_TEMP_PAPARAM_DATA(
+            #{adminID,       jdbcType=VARCHAR, mode=IN},
+            #{cpnyId,        jdbcType=VARCHAR, mode=IN},
+            #{distinctField, jdbcType=VARCHAR, mode=IN},
+            #{message,       jdbcType=VARCHAR, mode=INOUT}
+        )}
+    </update>
 
     <!-- ── Gọi stored procedure import từ temp sang chính thức ─────────────── -->
     <update id="callImportParamDataTemp" parameterType="map" statementType="CALLABLE">

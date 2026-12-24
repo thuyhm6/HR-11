@@ -94,6 +94,7 @@
 
     <!-- Fragment 5: Search conditions - Keyword search -->
     <sql id="keywordSearchConditions">
+        AND NVL(he.EMPID, ' ') NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="searchValue != null and searchValue != ''">
             AND (
                 CONVERTTOUNSIGN(UPPER(he.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{searchValue})) || '%'
@@ -115,8 +116,10 @@
         <if test="searchParams.personId != null and searchParams.personId != ''">
             AND hc.PERSON_ID LIKE '%' || #{searchParams.personId} || '%'
         </if>
+        AND NVL(he.EMPID, ' ') NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="searchParams.empId != null and searchParams.empId != ''">
-            AND he.EMPID LIKE '%' || #{searchParams.empId} || '%'
+            AND (UPPER(he.EMPID) LIKE '%' || UPPER(#{searchParams.empId, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(he.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{searchParams.empId, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="searchParams.contractType != null and searchParams.contractType != ''">
             AND hc.CONTRACT_TYPE = #{searchParams.contractType}
@@ -158,8 +161,10 @@
         <if test="searchParams.personId != null and searchParams.personId != ''">
             AND hc.PERSON_ID LIKE '%' || #{searchParams.personId} || '%'
         </if>
+        AND NVL(he.EMPID, ' ') NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="searchParams.empId != null and searchParams.empId != ''">
-            AND he.EMPID LIKE '%' || #{searchParams.empId} || '%'
+            AND (UPPER(he.EMPID) LIKE '%' || UPPER(#{searchParams.empId, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(he.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{searchParams.empId, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="searchParams.contractType != null and searchParams.contractType != ''">
             AND hc.CONTRACT_TYPE = #{searchParams.contractType}
@@ -259,6 +264,7 @@
             <include refid="employeeColumns"/>
         <include refid="baseFromClause"/>
         <include refid="baseWhereClause"/>
+        AND NVL(he.EMPID, ' ') NOT LIKE '111111%' <!-- loại tài khoản admin -->
         AND (
             CONVERTTOUNSIGN(UPPER(he.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword})) || '%'
             OR he.EMPID LIKE '%' || #{keyword} || '%'

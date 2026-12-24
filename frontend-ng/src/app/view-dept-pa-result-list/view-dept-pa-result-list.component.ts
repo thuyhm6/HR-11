@@ -23,6 +23,7 @@ import {
 } from '../view-pa-result-list/view-pa-result-list.model';
 import { PaResultListService } from '../view-pa-result-list/view-pa-result-list.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Cột Số lượng (COUNT nhân viên) đứng trước các cột số - bản gốc viewDeptPaResultList.jsp. */
 const EMP_NUMS_COLUMN: PaResultColumn = { field: 'empNums', key: 'hrm.empinfo.PERSON_NUMBER', fallback: 'Số lượng' };
 const NUMBER_COLUMNS: PaResultColumn[] = [EMP_NUMS_COLUMN, ...PA_RESULT_NUMBER_COLUMNS];
@@ -43,7 +44,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-dept-pa-result-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzCardModule, NzSelectModule, NzTreeSelectModule, NzButtonModule, NzTableModule,
+  imports: [TableQuickFilterDirective, CommonModule, FormsModule, NzCardModule, NzSelectModule, NzTreeSelectModule, NzButtonModule, NzTableModule,
     TranslatePipe],
   templateUrl: './view-dept-pa-result-list.component.html',
   styleUrl: './view-dept-pa-result-list.component.css',

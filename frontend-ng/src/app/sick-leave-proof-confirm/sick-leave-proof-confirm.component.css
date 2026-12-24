@@ -1,0 +1,15 @@
+.slpc-table td,
+.slpc-table th {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.slpc-table td.slpc-wrap {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.slpc-btn-confirm {
+  background-color: #2fb344;
+  border-color: #2fb344;
+}

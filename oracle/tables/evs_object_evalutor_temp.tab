@@ -1,0 +1,25 @@
+﻿create table EVS_OBJECT_EVALUTOR_TEMP
+(
+  cpny_id          VARCHAR2(4),
+  employee_id      VARCHAR2(20),
+  employee_name    VARCHAR2(60),
+  evaluator_id_1   VARCHAR2(20),
+  evaluator_name_1 VARCHAR2(40),
+  evaluator_id_2   VARCHAR2(20),
+  evaluator_name_2 VARCHAR2(40),
+  resume_seq       VARCHAR2(20),
+  create_date      DATE,
+  created_by       VARCHAR2(30),
+  created_ip       VARCHAR2(30),
+  update_date      DATE,
+  updated_by       VARCHAR2(30),
+  updated_ip       VARCHAR2(30),
+  activity         NUMBER default 1,
+  course_enrich    VARCHAR2(30),
+  interact         VARCHAR2(30),
+  upload_by        VARCHAR2(30),
+  line_id          NUMBER,
+  upload_date      DATE
+)
+;
+

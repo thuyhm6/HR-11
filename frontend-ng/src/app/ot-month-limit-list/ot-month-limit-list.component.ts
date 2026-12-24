@@ -15,7 +15,10 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { OtMonthLimitDeptNode, OtMonthLimitPeriod, OtMonthLimitPeriodColumn, OtMonthLimitRow } from './ot-month-limit-list.model';
 import { OtMonthLimitListService } from './ot-month-limit-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** 13 nhóm cột kỳ trên bảng: "Cả năm" (yearTotal, nhãn ghép động với năm đang chọn) + 12 tháng. */
 const PERIOD_COLUMNS: OtMonthLimitPeriodColumn[] = [
   { key: 'yearTotal', labelKey: null },
@@ -64,7 +67,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-ot-month-limit-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -178,7 +181,7 @@ export class OtMonthLimitListComponent implements OnInit {
     ];
     const dataRows = this.filteredRows().map((r, i) => [
       i + 1,
-      r.empId,
+      empIdCell(r.empId),
       r.localName,
       ...this.periodColumns.flatMap((pc) => this.otLimitSubtypes.map((st) => this.fmtQty(this.periodValue(r, pc)[st.key]))),
     ]);

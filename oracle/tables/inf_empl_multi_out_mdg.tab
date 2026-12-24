@@ -1,0 +1,37 @@
+﻿create table INF_EMPL_MULTI_OUT_MDG
+(
+  empid     VARCHAR2(20) not null,
+  zmdept    VARCHAR2(30) not null,
+  zcorp_m   VARCHAR2(21) not null,
+  appintflg CHAR(1) not null,
+  mvalfrmdt VARCHAR2(8) not null,
+  name      VARCHAR2(50),
+  mvaltodt  VARCHAR2(8),
+  mvaltopdt VARCHAR2(8),
+  mjob_duty VARCHAR2(20),
+  mjob_grd  VARCHAR2(20)
+)
+;
+comment on column INF_EMPL_MULTI_OUT_MDG.empid
+  is '社号';
+comment on column INF_EMPL_MULTI_OUT_MDG.zmdept
+  is '部门编号';
+comment on column INF_EMPL_MULTI_OUT_MDG.zcorp_m
+  is '法人编号';
+comment on column INF_EMPL_MULTI_OUT_MDG.appintflg
+  is '职务与否 CHK';
+comment on column INF_EMPL_MULTI_OUT_MDG.mvalfrmdt
+  is '职务 开始日';
+comment on column INF_EMPL_MULTI_OUT_MDG.name
+  is '姓名';
+comment on column INF_EMPL_MULTI_OUT_MDG.mvaltodt
+  is '职务结束日';
+comment on column INF_EMPL_MULTI_OUT_MDG.mvaltopdt
+  is '职务预测结束日';
+comment on column INF_EMPL_MULTI_OUT_MDG.mjob_duty
+  is '职务职责编号';
+comment on column INF_EMPL_MULTI_OUT_MDG.mjob_grd
+  is '职务职级编号';
+alter table INF_EMPL_MULTI_OUT_MDG
+  add constraint PK_INF_EMPL_MULTI_OUT_MDG primary key (EMPID, ZMDEPT, ZCORP_M, APPINTFLG, MVALFRMDT);
+

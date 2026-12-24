@@ -1,0 +1,7 @@
+﻿create sequence ESS_AFFIRM_SEQ
+minvalue 1
+maxvalue 999999999999999999999999999
+start with 6155768
+increment by 1
+nocache;
+

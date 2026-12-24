@@ -1,0 +1,57 @@
+﻿create table IS_PARAM_DATA_OTHER_APPLY
+(
+  param_data_no NUMBER not null,
+  param_no      VARCHAR2(30),
+  field1_value  VARCHAR2(50),
+  return_value  VARCHAR2(200),
+  field2_value  VARCHAR2(50),
+  cpny_id       VARCHAR2(20),
+  start_month   VARCHAR2(30) not null,
+  end_month     VARCHAR2(30),
+  apply_date    DATE,
+  url_str       VARCHAR2(200),
+  file_no       NUMBER,
+  affirm_flag   NUMBER,
+  remark        VARCHAR2(200),
+  affirm_id     VARCHAR2(20),
+  affirm_date   DATE,
+  apply_status  NUMBER,
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  orderno       NUMBER,
+  activity      NUMBER
+)
+;
+comment on column IS_PARAM_DATA_OTHER_APPLY.param_no
+  is '项目NO';
+comment on column IS_PARAM_DATA_OTHER_APPLY.field1_value
+  is '字段1';
+comment on column IS_PARAM_DATA_OTHER_APPLY.return_value
+  is '返回值';
+comment on column IS_PARAM_DATA_OTHER_APPLY.field2_value
+  is '字段2';
+comment on column IS_PARAM_DATA_OTHER_APPLY.cpny_id
+  is '公司ID';
+comment on column IS_PARAM_DATA_OTHER_APPLY.start_month
+  is '开始月';
+comment on column IS_PARAM_DATA_OTHER_APPLY.end_month
+  is '结束月';
+comment on column IS_PARAM_DATA_OTHER_APPLY.url_str
+  is '相关网址';
+comment on column IS_PARAM_DATA_OTHER_APPLY.file_no
+  is '附件NO';
+comment on column IS_PARAM_DATA_OTHER_APPLY.affirm_flag
+  is '决裁标志';
+comment on column IS_PARAM_DATA_OTHER_APPLY.remark
+  is '备注';
+comment on column IS_PARAM_DATA_OTHER_APPLY.affirm_id
+  is '决裁者';
+comment on column IS_PARAM_DATA_OTHER_APPLY.affirm_date
+  is '决裁时间';
+comment on column IS_PARAM_DATA_OTHER_APPLY.apply_status
+  is '申请状态 (0:未申请;1申请)';
+alter table IS_PARAM_DATA_OTHER_APPLY
+  add constraint PK_IS_PARAM_DATA_OTHER_APPLY primary key (PARAM_DATA_NO);
+

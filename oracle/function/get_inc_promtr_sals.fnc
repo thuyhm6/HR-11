@@ -1,0 +1,27 @@
+﻿CREATE OR REPLACE FUNCTION "GET_INC_PROMTR_SALS" (IN_CPNY_ID IN VARCHAR2,
+                                               IN_PAMONTH IN VARCHAR2,
+                                               IN_EMPID   IN VARCHAR2,
+																							 IN_ACCRUAL_YN IN VARCHAR2)
+  RETURN NUMBER IS
+  V_RETURN NUMBER;
+BEGIN
+
+  BEGIN
+    --取CH某人的月销量
+    SELECT T.TOT_SALS_QTY
+      INTO V_RETURN
+      FROM INC_PROMTR_INCTV_HIST T
+     WHERE T.SUBSD_CD = IN_CPNY_ID
+       AND T.INCTV_MON = IN_PAMONTH
+       AND T.EMPNO = IN_EMPID
+			 AND T.ACCRUAL_YN = IN_ACCRUAL_YN
+       AND ROWNUM = 1;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      V_RETURN := 0;
+  END;
+
+  RETURN V_RETURN;
+END;
+/
+

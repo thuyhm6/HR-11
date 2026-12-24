@@ -1,0 +1,20 @@
+﻿create table INF_PHONE_MAC_RECORDS
+(
+  user_no       VARCHAR2(10),
+  card_no       VARCHAR2(16),
+  emp_no        VARCHAR2(16),
+  user_name     VARCHAR2(100 CHAR),
+  store_cd      VARCHAR2(10),
+  store_nm      VARCHAR2(50),
+  work_date     VARCHAR2(8),
+  work_st_time  VARCHAR2(6),
+  work_ed_time  VARCHAR2(6),
+  work_time     VARCHAR2(5),
+  work_fg       VARCHAR2(1),
+  work_fg_nm    VARCHAR2(100 CHAR),
+  transfer_date DATE default SYSDATE,
+  transfer_flag CHAR(1) default 'N'
+)
+;
+create index IDX_INF_PHONE_MAC_RECORDS on INF_PHONE_MAC_RECORDS (CARD_NO, WORK_DATE);
+

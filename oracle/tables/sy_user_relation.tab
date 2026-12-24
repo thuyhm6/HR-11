@@ -1,0 +1,22 @@
+﻿create table SY_USER_RELATION
+(
+  user_no       VARCHAR2(30) not null,
+  role_group_no VARCHAR2(30) not null,
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  orderno       NUMBER(10),
+  activity      NUMBER(1)
+)
+;
+comment on table SY_USER_RELATION
+  is '账户与权限';
+comment on column SY_USER_RELATION.user_no
+  is '登陆者NO';
+comment on column SY_USER_RELATION.role_group_no
+  is '权限组NO';
+create index SY_USER_RALATION_IDX1 on SY_USER_RELATION (USER_NO);
+alter table SY_USER_RELATION
+  add constraint PK_SY_USER_RELATION primary key (USER_NO, ROLE_GROUP_NO);
+

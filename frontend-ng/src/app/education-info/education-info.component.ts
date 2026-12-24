@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -12,6 +13,7 @@ import { NzAutocompleteModule } from 'ng-zorro-antd/auto-complete';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
+import { EmpHandoffService } from '../shared/emp-handoff.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import {
   CodeItem,
@@ -21,15 +23,21 @@ import {
 } from './education-info.model';
 import { EducationInfoService } from './education-info.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
+import { isMonthYear } from '../shared/month-year.util';
+import { RowSelection } from '../shared/row-selection';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đều đã có sẵn (hrm.empinfo.educ.* dành riêng cho
  *  trang này, cộng các key chung), tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
-  'common.stt', 'common.empId', 'common.empName', 'common.action', 'common.addNew', 'common.edit',
+  'common.search.empIdOrName',
+  'common.stt', 'common.empId', 'common.empName', 'common.addNew', 'evsParam.js.selectRow',
   'common.delete', 'common.save', 'common.close', 'common.confirm', 'common.cancel', 'common.yes', 'common.no',
   'common.saveSuccess', 'common.saveFail', 'common.deleteSuccess', 'common.deleteFail',
   'common.loadFail', 'common.noData', 'common.totalRows', 'common.placeholder.enterEmpId', 'common.placeholder.enterEmpName',
-  'common.selectAll', 'essDept.search', 'essDept.clearFilter', 'essDept.exportExcel',
+  'common.selectAll', 'hrm.empinfo.common.monthFormat', 'essDept.search', 'essDept.clearFilter', 'essDept.exportExcel',
   'hrm.empinfo.workexp.selectEmp',
   'hrm.empinfo.educ.addTitle', 'hrm.empinfo.educ.editTitle', 'hrm.empinfo.educ.employee',
   'hrm.empinfo.educ.institutionName', 'hrm.empinfo.educ.degreeCode', 'hrm.empinfo.educ.subject',
@@ -95,7 +103,7 @@ const EMPTY_FORM: EducationForm = {
 @Component({
   selector: 'app-education-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -116,6 +124,8 @@ export class EducationInfoComponent implements OnInit {
 
   readonly rows = signal<HrEducationDto[]>([]);
   readonly loading = signal(false);
+  pageIndex = 1;
+  pageSize = 25;
   readonly errorMessage = signal<string | null>(null);
 
   readonly degreeOptions = signal<CodeItem[]>([]);
@@ -141,7 +151,13 @@ export class EducationInfoComponent implements OnInit {
 
   readonly deleteVisible = signal(false);
   readonly deleting = signal(false);
-  private deleteTarget: HrEducationDto | null = null;
+  /** Các dòng đã tick - dùng cho nút Xóa. */
+  readonly selection = new RowSelection<HrEducationDto>((r) => r.educNo);
+  /** Dòng đang sửa (null = thêm mới). */
+  private editingRow: HrEducationDto | null = null;
+
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly handoff = inject(EmpHandoffService);
 
   constructor(
     private readonly api: EducationInfoService,
@@ -153,7 +169,13 @@ export class EducationInfoComponent implements OnInit {
     this.i18n.loadKeys(I18N_KEYS);
     this.api.getCodeList(DEGREE_PARENT_CODE).subscribe((list) => this.degreeOptions.set(list ?? []));
     this.api.getCodeList(SITE_COUNTRY_PARENT_CODE).subscribe((list) => this.siteCountryOptions.set(list ?? []));
-    this.search();
+    // Mở từ nút "Cập nhật" / "Thẻ nhân sự" của trang Tổng hợp thông tin nhân viên -> tìm sẵn nhân viên đó
+    this.handoff.receive('/education-info').pipe(takeUntilDestroyed(this.destroyRef)).subscribe((emp) => {
+      this.searchEmpId = emp.empId;
+      this.searchLocalName = '';
+      this.searchInstitutionName = '';
+      this.search();
+    });
   }
 
   search(): void {
@@ -164,6 +186,7 @@ export class EducationInfoComponent implements OnInit {
       .subscribe({
         next: (rows) => {
           this.rows.set(rows ?? []);
+          this.selection.clear();
           this.loading.set(false);
         },
         error: () => {
@@ -175,6 +198,7 @@ export class EducationInfoComponent implements OnInit {
   }
 
   clearSearch(): void {
+    this.pageIndex = 1;
     this.searchEmpId = '';
     this.searchLocalName = '';
     this.searchInstitutionName = '';
@@ -185,6 +209,7 @@ export class EducationInfoComponent implements OnInit {
 
   openAddModal(): void {
     this.isNew.set(true);
+    this.editingRow = null;
     this.form = { ...EMPTY_FORM };
     this.empKeyword = '';
     this.empOptions.set([]);
@@ -193,6 +218,7 @@ export class EducationInfoComponent implements OnInit {
 
   openEditModal(row: HrEducationDto): void {
     this.isNew.set(false);
+    this.editingRow = row;
     this.form = {
       educNo: row.educNo,
       personId: row.personId,
@@ -224,7 +250,12 @@ export class EducationInfoComponent implements OnInit {
     this.modalVisible.set(false);
   }
 
-  onEmpKeywordChange(value: string): void {
+  /** nz-autocomplete trả về chính option khi chọn, trả về chuỗi khi gõ. */
+  onEmpKeywordChange(value: string | EmployeeOption): void {
+    if (typeof value !== 'string') {
+      this.onEmpSelected(value);
+      return;
+    }
     this.empKeyword = value;
     this.form.personId = '';
     if (this.empSearchTimer) clearTimeout(this.empSearchTimer);
@@ -254,7 +285,13 @@ export class EducationInfoComponent implements OnInit {
       this.message.warning(this.i18n.t('hrm.empinfo.educ.pleaseSelect', 'Vui lòng chọn Nhân viên và nhập Tên trường'));
       return;
     }
+    if (!isMonthYear(this.form.startDate, this.editingRow?.startDate) || !isMonthYear(this.form.endDate, this.editingRow?.endDate)) {
+      this.message.warning(this.i18n.t('hrm.empinfo.common.monthFormat', 'Vui lòng nhập Từ tháng / Đến tháng theo dạng MM/YYYY'));
+      return;
+    }
     const payload: EducationSavePayload = {
+      // Giữ nguyên các cột không có trên form (mapper update() ghi đè toàn bộ cột)
+      ...this.editingRow,
       educNo: this.form.educNo,
       personId: this.form.personId,
       degreeCode: this.form.degreeCode ?? '',
@@ -292,8 +329,11 @@ export class EducationInfoComponent implements OnInit {
 
   // ==================== Xóa ====================
 
-  openDeleteConfirm(row: HrEducationDto): void {
-    this.deleteTarget = row;
+  openDeleteConfirm(): void {
+    if (!this.selection.count()) {
+      this.message.warning(this.i18n.t('evsParam.js.selectRow', 'Vui lòng chọn ít nhất một dòng để xóa.'));
+      return;
+    }
     this.deleteVisible.set(true);
   }
 
@@ -301,24 +341,18 @@ export class EducationInfoComponent implements OnInit {
     this.deleteVisible.set(false);
   }
 
-  get deleteTargetName(): string {
-    return this.deleteTarget ? `${this.deleteTarget.empId} - ${this.deleteTarget.localName} (${this.deleteTarget.institutionName})` : '';
-  }
-
   confirmDelete(): void {
-    if (!this.deleteTarget?.educNo) return;
+    const total = this.selection.count();
     this.deleting.set(true);
-    this.api.delete(this.deleteTarget.educNo).subscribe({
-      next: () => {
-        this.deleting.set(false);
-        this.deleteVisible.set(false);
+    this.selection.deleteAll((id) => this.api.delete(id)).subscribe((failed) => {
+      this.deleting.set(false);
+      this.deleteVisible.set(false);
+      if (failed) {
+        this.message.error(`${this.i18n.t('common.deleteFail', 'Xóa thất bại!')} (${failed}/${total})`);
+      } else {
         this.message.success(this.i18n.t('common.deleteSuccess', 'Xóa thành công!'));
-        this.search();
-      },
-      error: () => {
-        this.deleting.set(false);
-        this.message.error(this.i18n.t('common.deleteFail', 'Xóa thất bại!'));
-      },
+      }
+      this.search();
     });
   }
 
@@ -341,7 +375,7 @@ export class EducationInfoComponent implements OnInit {
       this.i18n.t('hrm.empinfo.educ.colRemark', 'Ghi chú'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.institutionName, r.degreeName, r.subject,
+      i + 1, empIdCell(r.empId), r.localName, r.institutionName, r.degreeName, r.subject,
       r.startDate, r.endDate, r.schoolLength, r.siteCountryName, r.remark,
     ]);
 

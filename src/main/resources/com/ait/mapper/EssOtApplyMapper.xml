@@ -85,6 +85,15 @@
         FROM DUAL
     </select>
 
+    <select id="countMyEditableOtApply" resultType="int">
+        SELECT COUNT(1)
+          FROM ESS_APPLY_OT
+         WHERE APPLY_NO = #{applyNo, jdbcType=VARCHAR}
+           AND PERSON_ID = #{adminID, jdbcType=VARCHAR}
+           AND ACTIVITY = 1
+           AND AFFIRM_FLAG = '14014306'
+    </select>
+
     <update id="cancelMyOtApplyList">
         UPDATE ESS_APPLY_OT
         SET AFFIRM_FLAG = '14014310',

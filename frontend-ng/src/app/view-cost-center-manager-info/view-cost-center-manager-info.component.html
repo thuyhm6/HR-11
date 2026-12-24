@@ -1,0 +1,139 @@
+<nz-card class="mb-3 sticky-filter-card">
+  <form class="row g-3" (ngSubmit)="search()">
+    <div class="col-md-2">
+      <label class="form-label" for="vccmi_searchCodeNo">{{ 'org.title.COST_CENTER_NO' | translate:'Mã chi phí' }}</label>
+      <input nz-input id="vccmi_searchCodeNo" name="vccmi_searchCodeNo" [(ngModel)]="searchCodeNo">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label" for="vccmi_searchCodeName">{{ 'orgCostCenter.searchName' | translate:'Tên chi phí' }}</label>
+      <input nz-input id="vccmi_searchCodeName" name="vccmi_searchCodeName" [(ngModel)]="searchCodeName">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label" for="vccmi_searchActivity">{{ 'org.title.status' | translate:'Trạng thái' }}</label>
+      <nz-select class="w-100" nzId="vccmi_searchActivity" name="vccmi_searchActivity" nzAllowClear
+                 [(ngModel)]="searchActivity" [nzPlaceHolder]="'common.selectAll' | translate:'-- Tất cả --'">
+        @for (s of statuses(); track s.codeNo) {
+          <nz-option [nzValue]="s.codeNo" [nzLabel]="s.codeName || s.codeNo"></nz-option>
+        }
+      </nz-select>
+    </div>
+    <div class="col-md-6 d-flex align-items-end gap-2 flex-wrap">
+      <button nz-button type="submit" id="vccmi_btnSearch">
+        <i class="bx bx-search"></i> {{ 'org.title.SELECT' | translate:'Tra cứu' }}
+      </button>
+      <button nz-button type="button" id="vccmi_btnAdd" (click)="add()">
+        <i class="bx bx-plus"></i> {{ 'org.title.INSERT' | translate:'Thêm mới' }}
+      </button>
+      <button nz-button nzDanger type="button" id="vccmi_btnDelete" (click)="remove()">
+        <i class="bx bx-trash"></i> {{ 'org.title.DELETE' | translate:'Xóa' }}
+      </button>
+      <button nz-button nzType="primary" type="button" id="vccmi_btnSave" [nzLoading]="saving()" (click)="save()">
+        <i class="bx bx-save"></i> {{ 'org.title.SAVE' | translate:'Lưu' }}
+      </button>
+      <button nz-button type="button" id="vccmi_btnExport" (click)="exportExcel()">
+        <i class="bx bx-export"></i> {{ 'org.title.exportLOtImportExcel' | translate:'Xuất Excel' }}
+      </button>
+    </div>
+  </form>
+</nz-card>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <nz-card>
+      <!-- Bọc div: bảng đặt trực tiếp trong nz-card sẽ bị chèn ô lọc nhanh xuống dưới bảng -->
+      <div>
+        <nz-table [nzData]="rows()" [nzLoading]="loading()" [nzPageSize]="20" [nzShowSizeChanger]="true"
+                  [nzPageSizeOptions]="pageSizeOptions" [nzShowTotal]="vccmiTotalTpl" [nzScroll]="{ x: '1100px' }"
+                  class="table-nowrap" #vccmiTable>
+          <thead>
+            <tr>
+              <th class="text-center" nzWidth="60px">{{ 'common.stt' | translate:'STT' }}</th>
+              <th nzWidth="120px">{{ 'org.title.COST_CENTER_NO' | translate:'Mã chi phí' }}</th>
+              @for (c of nameColumns(); track c.field) {
+                <th nzWidth="200px">{{ c.key | translate:c.label }}</th>
+              }
+              <th nzWidth="110px">{{ 'org.title.status' | translate:'Trạng thái' }}</th>
+              <th class="text-center" nzWidth="110px">{{ 'org.title.START_DATE' | translate:'Ngày tạo' }}</th>
+              <th class="text-center" nzWidth="110px">{{ 'org.title.END_DATE' | translate:'Ngày kết thúc' }}</th>
+              <th nzWidth="240px">{{ 'org.title.UPDATED_IP' | translate:'Người thay đổi' }}</th>
+              <th class="text-center" nzWidth="150px">{{ 'org.title.UPDATE_DATE' | translate:'Thời gian thay đổi' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of vccmiTable.data; track row.seq) {
+              <tr class="vccmi-row" [class.vccmi-row-selected]="form.seq === row.seq" (click)="select(row)">
+                <td class="text-center">{{ (vccmiTable.nzPageIndex - 1) * vccmiTable.nzPageSize + $index + 1 }}</td>
+                <td>{{ row.codeNo }}</td>
+                @for (c of nameColumns(); track c.field) {
+                  <td [attr.title]="row[c.field] || null">{{ row[c.field] }}</td>
+                }
+                <td>{{ row.activityName }}</td>
+                <td class="text-center">{{ row.startDate }}</td>
+                <td class="text-center">{{ row.endDate }}</td>
+                <td [attr.title]="updatedBy(row)">{{ updatedBy(row) }}</td>
+                <td class="text-center">{{ row.updateDateStr }}</td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      </div>
+      <ng-template #vccmiTotalTpl let-total>{{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}</ng-template>
+    </nz-card>
+  </div>
+
+  <div class="col-lg-5">
+    <nz-card [nzTitle]="'org.title.COST_CENTER_MANAGE' | translate:'Quản lý mã chi phí'">
+      <form class="row g-3" (ngSubmit)="save()">
+        <div class="col-md-6">
+          <label class="form-label" for="vccmi_codeNo">
+            {{ 'org.title.COST_CENTER_NO' | translate:'Mã chi phí' }} <span class="text-danger">*</span>
+          </label>
+          <input nz-input id="vccmi_codeNo" name="vccmi_codeNo" maxlength="20" [(ngModel)]="form.codeNo" [readonly]="!!form.seq">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="vccmi_activity">{{ 'org.title.status' | translate:'Trạng thái' }}</label>
+          <nz-select class="w-100" nzId="vccmi_activity" name="vccmi_activity" [(ngModel)]="form.activity">
+            @for (s of statuses(); track s.codeNo) {
+              <nz-option [nzValue]="s.codeNo" [nzLabel]="s.codeName || s.codeNo"></nz-option>
+            }
+          </nz-select>
+        </div>
+        @for (c of nameColumns(); track c.field) {
+          <div class="col-md-6">
+            <label class="form-label" [for]="'vccmi_' + c.field">{{ c.key | translate:c.label }}</label>
+            <input nz-input [id]="'vccmi_' + c.field" [name]="'vccmi_' + c.field" maxlength="100" [(ngModel)]="form[c.field]">
+          </div>
+        }
+        <div class="w-100 m-0"></div>
+        <div class="col-md-6">
+          <label class="form-label" for="vccmi_start">{{ 'org.title.START_DATE' | translate:'Ngày tạo' }}</label>
+          <nz-date-picker class="w-100" nzId="vccmi_start" name="vccmi_start" nzFormat="dd/MM/yyyy" [(ngModel)]="form.start"></nz-date-picker>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="vccmi_end">{{ 'org.title.END_DATE' | translate:'Ngày kết thúc' }}</label>
+          <nz-date-picker class="w-100" nzId="vccmi_end" name="vccmi_end" nzFormat="dd/MM/yyyy" [(ngModel)]="form.end"></nz-date-picker>
+        </div>
+        @if (cpnyId() === 'SST') {
+          <div class="col-md-6">
+            <label class="form-label" for="vccmi_businessScope">{{ 'org.title.BUSINESS_SCOPE' | translate:'Phạm vi công việc' }}</label>
+            <input nz-input id="vccmi_businessScope" name="vccmi_businessScope" [(ngModel)]="form.businessScope">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="vccmi_profitCenter">{{ 'org.title.PROFIT_CENTER' | translate:'Trung tâm lợi nhuận' }}</label>
+            <input nz-input id="vccmi_profitCenter" name="vccmi_profitCenter" [(ngModel)]="form.profitCenter">
+          </div>
+        }
+        @if (form.seq) {
+          <div class="col-md-6">
+            <div class="form-label">{{ 'org.title.UPDATED_IP' | translate:'Người thay đổi' }}</div>
+            <div class="text-muted">{{ updatedBy(form) }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-label">{{ 'org.title.UPDATE_DATE' | translate:'Thời gian thay đổi' }}</div>
+            <div class="text-muted">{{ form.updateDateStr }}</div>
+          </div>
+        }
+      </form>
+    </nz-card>
+  </div>
+</div>

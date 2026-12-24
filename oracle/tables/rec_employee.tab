@@ -1,0 +1,107 @@
+﻿create table REC_EMPLOYEE
+(
+  rec_employee_no        NUMBER not null,
+  emp_name               VARCHAR2(30),
+  cert_type_code         VARCHAR2(30),
+  cert_number            VARCHAR2(30),
+  emp_telphone           VARCHAR2(30),
+  emp_address            VARCHAR2(80),
+  sex_code               VARCHAR2(30),
+  nationality_code       VARCHAR2(30),
+  emp_birthday           VARCHAR2(30),
+  final_school           VARCHAR2(80),
+  final_edu_code         VARCHAR2(30),
+  final_grad_date        VARCHAR2(30),
+  emp_email              VARCHAR2(30),
+  post_type_code         VARCHAR2(30),
+  work_experience        VARCHAR2(30),
+  file_path              VARCHAR2(150),
+  rec_type               NUMBER default 0,
+  create_date            DATE,
+  created_by             VARCHAR2(30),
+  update_date            DATE,
+  updated_by             VARCHAR2(30),
+  activity               NUMBER(1) default 1,
+  file_name              VARCHAR2(30),
+  interview_time         DATE,
+  interview_address      VARCHAR2(80),
+  confirm                NUMBER(1) default 0,
+  idcard_start_date      VARCHAR2(30),
+  idcard_address         VARCHAR2(80),
+  marital_status_code    VARCHAR2(30),
+  subject                VARCHAR2(80),
+  graduation_achievement VARCHAR2(30),
+  average_score          VARCHAR2(30),
+  language_ability       VARCHAR2(30),
+  line_id                VARCHAR2(30),
+  old_company            VARCHAR2(200),
+  interview_period       VARCHAR2(30)
+)
+;
+comment on table REC_EMPLOYEE
+  is '¿¿-¿¿¿¿¿';
+comment on column REC_EMPLOYEE.rec_employee_no
+  is '¿¿';
+comment on column REC_EMPLOYEE.emp_name
+  is '¿¿';
+comment on column REC_EMPLOYEE.cert_type_code
+  is '¿¿¿¿';
+comment on column REC_EMPLOYEE.cert_number
+  is '¿¿¿¿';
+comment on column REC_EMPLOYEE.emp_telphone
+  is '¿¿';
+comment on column REC_EMPLOYEE.emp_address
+  is '¿¿';
+comment on column REC_EMPLOYEE.sex_code
+  is '¿¿';
+comment on column REC_EMPLOYEE.nationality_code
+  is '¿¿';
+comment on column REC_EMPLOYEE.emp_birthday
+  is '¿¿';
+comment on column REC_EMPLOYEE.final_school
+  is '¿¿¿¿';
+comment on column REC_EMPLOYEE.final_edu_code
+  is '¿¿¿¿';
+comment on column REC_EMPLOYEE.final_grad_date
+  is '¿¿¿¿';
+comment on column REC_EMPLOYEE.emp_email
+  is '¿¿¿¿';
+comment on column REC_EMPLOYEE.post_type_code
+  is '¿¿¿¿';
+comment on column REC_EMPLOYEE.work_experience
+  is '¿¿¿¿';
+comment on column REC_EMPLOYEE.file_path
+  is '¿¿¿¿';
+comment on column REC_EMPLOYEE.rec_type
+  is '¿¿¿¿0¿¿¿¿1¿¿¿¿¿2¿¿¿¿¿3¿¿¿¿¿¿';
+comment on column REC_EMPLOYEE.activity
+  is '¿¿¿¿0';
+comment on column REC_EMPLOYEE.file_name
+  is '¿¿¿¿';
+comment on column REC_EMPLOYEE.interview_time
+  is '面试时间';
+comment on column REC_EMPLOYEE.interview_address
+  is '面试地点';
+comment on column REC_EMPLOYEE.confirm
+  is '确认状态';
+comment on column REC_EMPLOYEE.idcard_start_date
+  is '签发日期';
+comment on column REC_EMPLOYEE.idcard_address
+  is '签发地点';
+comment on column REC_EMPLOYEE.marital_status_code
+  is '结婚状态';
+comment on column REC_EMPLOYEE.subject
+  is '专业';
+comment on column REC_EMPLOYEE.graduation_achievement
+  is '毕业成绩';
+comment on column REC_EMPLOYEE.average_score
+  is '平均分数';
+comment on column REC_EMPLOYEE.language_ability
+  is '外语能力';
+comment on column REC_EMPLOYEE.old_company
+  is '工作单位';
+comment on column REC_EMPLOYEE.interview_period
+  is '招聘期间';
+alter table REC_EMPLOYEE
+  add constraint PK_REC_EMPLOYEE primary key (REC_EMPLOYEE_NO);
+

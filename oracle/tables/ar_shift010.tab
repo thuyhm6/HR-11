@@ -1,0 +1,48 @@
+﻿create table AR_SHIFT010
+(
+  shift_no            VARCHAR2(30) not null,
+  datatype            NUMBER,
+  shift_id            VARCHAR2(20),
+  cpny_id             VARCHAR2(20),
+  dept_distinguish_no VARCHAR2(30),
+  deduct_time         NUMBER,
+  ot_time_start       VARCHAR2(20),
+  create_date         DATE,
+  created_by          VARCHAR2(20),
+  update_date         DATE,
+  updated_by          VARCHAR2(20),
+  activity            NUMBER,
+  orderno             NUMBER,
+  updated_ip          VARCHAR2(100),
+  created_ip          VARCHAR2(100),
+  ot_allowance        NUMBER,
+  shift_shortname     VARCHAR2(20),
+  shift_length        NUMBER default 0
+)
+;
+comment on table AR_SHIFT010
+  is '考勤班次表';
+comment on column AR_SHIFT010.shift_no
+  is '班次号';
+comment on column AR_SHIFT010.datatype
+  is '日期类型';
+comment on column AR_SHIFT010.shift_id
+  is '班次ID';
+comment on column AR_SHIFT010.cpny_id
+  is '公司ID';
+comment on column AR_SHIFT010.dept_distinguish_no
+  is '部门区分';
+comment on column AR_SHIFT010.deduct_time
+  is '扣除时间';
+comment on column AR_SHIFT010.ot_time_start
+  is '加班开始时间';
+comment on column AR_SHIFT010.ot_allowance
+  is '加班津贴';
+comment on column AR_SHIFT010.shift_shortname
+  is '工作形态';
+comment on column AR_SHIFT010.shift_length
+  is '班次时长统计超时加班用';
+create unique index UQ_AR_SHIFT010 on AR_SHIFT010 (SHIFT_ID, CPNY_ID);
+alter table AR_SHIFT010
+  add constraint PK_AR_SHIFT010 primary key (SHIFT_NO);
+

@@ -22,7 +22,10 @@ import {
   ShiftOption,
 } from './coord-apply-attendance-info.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới đã có sẵn trong message.properties (namespace "cai" dùng riêng cho trang này,
  *  "ex"/"common"/"mep" dùng chung với các trang khác) - không cần thêm key mới. */
 const I18N_KEYS = [
@@ -52,7 +55,7 @@ const POST_FAMILY_PARENT_CODE = '14015812';
 @Component({
   selector: 'app-coord-apply-attendance-info',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -108,7 +111,6 @@ export class CoordApplyAttendanceInfoComponent implements OnInit {
     this.api.getCodeList(POST_FAMILY_PARENT_CODE).subscribe((list) => this.postFamilyOptions.set(list ?? []));
     this.api.getShiftOptions().subscribe((list) => this.shiftOptions.set(list ?? []));
     this.api.getAttendanceItems().subscribe((list) => this.itemOptions.set(list ?? []));
-    this.search();
   }
 
   /** Mặc định Từ ngày = hôm qua, Đến ngày = hôm nay - đúng caiInitDefaultDateRange() bản gốc. */
@@ -184,7 +186,7 @@ export class CoordApplyAttendanceInfoComponent implements OnInit {
       t('cai.col.fromTime', 'Thời gian bắt đầu'), t('cai.col.toTime', 'Thời gian kết thúc'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, r.postGradeName, r.shiftName, r.itemName,
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, r.postGradeName, r.shiftName, r.itemName,
       `${r.quantity || ''} ${r.unit || ''}`.trim(), r.arDateStr, r.fromDate, r.toTime,
     ]);
 

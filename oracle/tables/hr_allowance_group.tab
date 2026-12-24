@@ -1,0 +1,23 @@
+﻿create table HR_ALLOWANCE_GROUP
+(
+  allowance_id       NUMBER,
+  position_allowance NUMBER,
+  duty_allowance     VARCHAR2(100),
+  type_allowance     VARCHAR2(100),
+  cpny_name          VARCHAR2(10),
+  dept_id            VARCHAR2(100),
+  create_date        DATE,
+  created_by         VARCHAR2(20),
+  update_date        DATE,
+  updated_by         VARCHAR2(20),
+  activity           NUMBER(1),
+  orderno            NUMBER(10)
+)
+;
+comment on column HR_ALLOWANCE_GROUP.duty_allowance
+  is '职责';
+comment on column HR_ALLOWANCE_GROUP.type_allowance
+  is '人员类型';
+comment on column HR_ALLOWANCE_GROUP.cpny_name
+  is '公司Id';
+

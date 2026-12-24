@@ -1,0 +1,33 @@
+﻿create table AR_LASTMONTH_CHANGE
+(
+  no           NUMBER not null,
+  person_id    VARCHAR2(20),
+  cpny_id      VARCHAR2(20),
+  date_str     VARCHAR2(20),
+  activity     NUMBER(1) default 0,
+  create_date  DATE,
+  end_date_str VARCHAR2(20),
+  change_type  VARCHAR2(40)
+)
+;
+comment on table AR_LASTMONTH_CHANGE
+  is '追溯change表';
+comment on column AR_LASTMONTH_CHANGE.no
+  is 'seq';
+comment on column AR_LASTMONTH_CHANGE.cpny_id
+  is '法人代码';
+comment on column AR_LASTMONTH_CHANGE.date_str
+  is '开始日期';
+comment on column AR_LASTMONTH_CHANGE.activity
+  is '0：未处理（初始状态） 1：已处理';
+comment on column AR_LASTMONTH_CHANGE.create_date
+  is '创建时间';
+comment on column AR_LASTMONTH_CHANGE.end_date_str
+  is '结束日期';
+comment on column AR_LASTMONTH_CHANGE.change_type
+  is '变更类型';
+create index AR_LASTMONTH_CHANGE_IDX2 on AR_LASTMONTH_CHANGE (CPNY_ID, ACTIVITY);
+create index AR_LASTMONTH_CHANGE_INDEX on AR_LASTMONTH_CHANGE (DATE_STR);
+alter table AR_LASTMONTH_CHANGE
+  add constraint PK_AR_LASTMONTH_CHANGE primary key (NO);
+

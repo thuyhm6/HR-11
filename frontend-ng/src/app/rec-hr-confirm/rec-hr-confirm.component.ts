@@ -22,6 +22,7 @@ import { RecAffirmListComponent } from '../shared/recruit/rec-affirm-list/rec-af
 import { RecHrConfirmItem, RecSearchCriteria } from './rec-hr-confirm.model';
 import { RecHrConfirmService } from './rec-hr-confirm.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   ...REC_COMMON_I18N_KEYS,
   'ess.viewApply.title.humanAffirm', 'ess.affirmApply.title.remark.jinxingzhong', 'ess.affirmApply.title.remark.tongguo',
@@ -44,7 +45,7 @@ const ERRORS_WITH_DETAIL = new Set(['ALREADY_PROCESSED', 'ALREADY_HIRED', 'EMPID
 @Component({
   selector: 'app-rec-hr-confirm',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule, FormsModule, NzTableModule, NzCardModule, NzInputModule, NzSelectModule, NzButtonModule, NzTagModule,
     NzModalModule, TranslatePipe, RecCandidateDetailComponent, RecAffirmListComponent,
   ],
@@ -91,7 +92,6 @@ export class RecHrConfirmComponent implements OnInit {
     this.common.getCpnyId().subscribe((c) => this.cpnyId.set(c));
     this.common.getCodes('postType').subscribe((l) => this.postTypeOptions.set(l));
     this.common.getCodes('finalEdu').subscribe((l) => this.finalEduOptions.set(l));
-    this.search();
   }
 
   get isHae(): boolean {

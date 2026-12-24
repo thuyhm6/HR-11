@@ -1,0 +1,47 @@
+﻿create table HR_TRADEUNION
+(
+  t_id           NUMBER not null,
+  user_id        VARCHAR2(20),
+  responsibitity VARCHAR2(20),
+  adddate        DATE,
+  quitdate       DATE,
+  remark         VARCHAR2(500),
+  pay_flag       VARCHAR2(20),
+  pay_type       VARCHAR2(20),
+  cpny_id        VARCHAR2(20),
+  create_by      VARCHAR2(20),
+  create_date    DATE,
+  update_by      VARCHAR2(20),
+  update_date    DATE,
+  activity       CHAR(1)
+)
+;
+comment on table HR_TRADEUNION
+  is '工会信息';
+comment on column HR_TRADEUNION.t_id
+  is '主键';
+comment on column HR_TRADEUNION.user_id
+  is '用户ID';
+comment on column HR_TRADEUNION.responsibitity
+  is '公会内部职责';
+comment on column HR_TRADEUNION.adddate
+  is '加入日期';
+comment on column HR_TRADEUNION.quitdate
+  is '退出日期';
+comment on column HR_TRADEUNION.remark
+  is '备注';
+comment on column HR_TRADEUNION.pay_flag
+  is '会费支付状态Y：支付 N： 未支付';
+comment on column HR_TRADEUNION.pay_type
+  is '支付方式';
+comment on column HR_TRADEUNION.cpny_id
+  is '公司';
+comment on column HR_TRADEUNION.create_by
+  is '创建人';
+comment on column HR_TRADEUNION.create_date
+  is '创建时间';
+comment on column HR_TRADEUNION.update_by
+  is '修改人';
+comment on column HR_TRADEUNION.update_date
+  is '修改时间';
+

@@ -7,7 +7,6 @@
         <result column="MENU_PARENT_NO" property="menuParentNo" />
         <result column="MENU_CODE" property="menuCode" />
         <result column="MENU_NAME" property="menuName" />
-        <result column="MENU_IMG" property="menuImg" />
         <result column="MENU_URL" property="menuUrl" />
         <result column="DEPTH" property="depth" />
         <result column="ORDER_NO" property="orderNo" />
@@ -19,7 +18,6 @@
         m.MENU_PARENT_NO,
         m.MENU_CODE,
         GET_GLOBAL_NAME(m.MENU_NO, #{lang, jdbcType=VARCHAR}) AS MENU_NAME,
-        m.MENU_IMG,
         m.MENU_URL,
         m.DEPTH,
         m.ORDERNO AS ORDER_NO,
@@ -80,7 +78,6 @@
             m.MENU_PARENT_NO,
             m.MENU_CODE,
             GET_GLOBAL_NAME(m.MENU_NO, #{language, jdbcType=VARCHAR}) AS MENU_NAME,
-            m.MENU_IMG,
             m.MENU_URL,
             m.DEPTH,
             m.ORDERNO AS ORDER_NO,

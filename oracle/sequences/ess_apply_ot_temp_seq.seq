@@ -1,0 +1,7 @@
+﻿create sequence ESS_APPLY_OT_TEMP_SEQ
+minvalue 1
+maxvalue 99999999999999999999
+start with 1064047
+increment by 1
+cache 20;
+

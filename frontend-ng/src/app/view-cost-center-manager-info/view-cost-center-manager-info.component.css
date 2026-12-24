@@ -1,0 +1,7 @@
+.vccmi-row {
+  cursor: pointer;
+}
+
+.vccmi-row-selected > td {
+  background-color: #e6f4ff;
+}

@@ -1,0 +1,29 @@
+﻿create table AR_HOURLY_WORKER
+(
+  hw_name       VARCHAR2(100),
+  empid         VARCHAR2(100),
+  hw_state      VARCHAR2(100),
+  hw_perod      VARCHAR2(100),
+  hw_card_code  VARCHAR2(100),
+  hw_sex        VARCHAR2(100),
+  hw_entry_date DATE,
+  hw_leave_date DATE
+)
+;
+comment on column AR_HOURLY_WORKER.hw_name
+  is '姓名';
+comment on column AR_HOURLY_WORKER.empid
+  is '社号';
+comment on column AR_HOURLY_WORKER.hw_state
+  is '员工状态';
+comment on column AR_HOURLY_WORKER.hw_perod
+  is '期间';
+comment on column AR_HOURLY_WORKER.hw_card_code
+  is '身份证';
+comment on column AR_HOURLY_WORKER.hw_sex
+  is '性别';
+comment on column AR_HOURLY_WORKER.hw_entry_date
+  is '入职日期';
+comment on column AR_HOURLY_WORKER.hw_leave_date
+  is '离职日期';
+

@@ -18,7 +18,9 @@ import {
 } from './view-ot-apply-personal-self-list.model';
 import { ViewOtApplyPersonalSelfListService } from './view-ot-apply-personal-self-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này (toàn bộ tái sử dụng namespace otsl, common đã có
  *  sẵn - không thêm key mới) - tải trước 1 lần ở ngOnInit (xem I18nService). Lưu ý: bảng pivot dùng
  *  otsl.msg.stt/empId/empName/deptName (JS-render bản gốc, VD "Mã NV"), còn modal chi tiết dùng
@@ -48,7 +50,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-ot-apply-personal-self-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -87,7 +89,7 @@ export class ViewOtApplyPersonalSelfListComponent implements OnInit {
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
     this.setDefaultDateRange();
-    this.loadItemsThenSearch();
+    this.loadItems();
   }
 
   search(): void {
@@ -167,7 +169,7 @@ export class ViewOtApplyPersonalSelfListComponent implements OnInit {
     ];
     const dataRows = rows.map((r, i) => [
       i + 1,
-      r.empId,
+      empIdCell(r.empId),
       r.localName,
       r.deptName,
       this.fmtQty(r.total),
@@ -198,15 +200,14 @@ export class ViewOtApplyPersonalSelfListComponent implements OnInit {
     return order.map((pid) => map.get(pid)!);
   }
 
-  private loadItemsThenSearch(): void {
+  /** Chỉ tải danh sách item (cột động) - không tự tìm kiếm, chờ người dùng bấm Tìm kiếm. */
+  private loadItems(): void {
     this.api.getItems().subscribe({
       next: (list) => {
         this.items.set(list ?? []);
-        this.search();
       },
       error: () => {
         this.items.set([]);
-        this.search();
       },
     });
   }

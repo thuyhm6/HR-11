@@ -1,0 +1,66 @@
+﻿create table HR_PERSONAL_WEI
+(
+  person_id               VARCHAR2(30) not null,
+  final_degree_code       VARCHAR2(30),
+  sexcode                 VARCHAR2(30),
+  dob                     DATE,
+  nation_code             VARCHAR2(30),
+  nationality_code        VARCHAR2(30),
+  marital_status_code     VARCHAR2(30),
+  wedding_date            DATE,
+  idcard_no               VARCHAR2(30),
+  home_address            VARCHAR2(200),
+  email                   VARCHAR2(100),
+  reg_type_code           VARCHAR2(50),
+  reg_place               VARCHAR2(100),
+  office_phone            VARCHAR2(40),
+  home_phone              VARCHAR2(40),
+  cellphone               VARCHAR2(40),
+  photo_path              VARCHAR2(100),
+  house_tp                VARCHAR2(20),
+  wedd_date               DATE,
+  create_date             DATE,
+  created_by              VARCHAR2(20),
+  update_date             DATE,
+  updated_by              VARCHAR2(20),
+  orderno                 NUMBER(10),
+  activity                NUMBER(1),
+  residential_distinction VARCHAR2(30),
+  exist_single            VARCHAR2(40),
+  sing_id                 VARCHAR2(30),
+  company_phone           VARCHAR2(40),
+  email_second            VARCHAR2(100),
+  file_location           VARCHAR2(100),
+  file_enter              DATE,
+  file_out                DATE,
+  created_ip              VARCHAR2(100),
+  updated_ip              VARCHAR2(100),
+  contact_phone           VARCHAR2(50),
+  ext                     VARCHAR2(50),
+  interested              VARCHAR2(100),
+  old_department          VARCHAR2(30),
+  marriage_supplement     VARCHAR2(30),
+  character_code          VARCHAR2(40),
+  safe_type_code          VARCHAR2(30),
+  political_status        VARCHAR2(30),
+  children_code           VARCHAR2(30),
+  safe_address_code       VARCHAR2(100),
+  insurance_distinguish   VARCHAR2(30),
+  idcard_expire_date      VARCHAR2(30),
+  long_term               VARCHAR2(30),
+  remark                  VARCHAR2(50),
+  group_residence         VARCHAR2(50),
+  insurance_xz            VARCHAR2(50)
+)
+;
+comment on column HR_PERSONAL_WEI.idcard_expire_date
+  is '身份证到期日期';
+comment on column HR_PERSONAL_WEI.long_term
+  is '长期（Y长期  N非长期）';
+comment on column HR_PERSONAL_WEI.remark
+  is '备注';
+comment on column HR_PERSONAL_WEI.group_residence
+  is '是否集体户口（Y为是，N为否）';
+comment on column HR_PERSONAL_WEI.insurance_xz
+  is '保险性质';
+

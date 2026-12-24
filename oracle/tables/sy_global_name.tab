@@ -1,0 +1,25 @@
+﻿create table SY_GLOBAL_NAME
+(
+  seq         NUMBER,
+  no          VARCHAR2(30) not null,
+  language    VARCHAR2(20) not null,
+  content     VARCHAR2(200),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER,
+  orderno     NUMBER
+)
+;
+comment on table SY_GLOBAL_NAME
+  is '国际化信息';
+comment on column SY_GLOBAL_NAME.no
+  is '项目NO';
+comment on column SY_GLOBAL_NAME.language
+  is '语言';
+comment on column SY_GLOBAL_NAME.content
+  is '国际化内容';
+alter table SY_GLOBAL_NAME
+  add constraint PK_SY_GLOBAL_NAME primary key (NO, LANGUAGE);
+

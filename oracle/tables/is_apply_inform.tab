@@ -1,0 +1,36 @@
+﻿create table IS_APPLY_INFORM
+(
+  inform_id           NUMBER,
+  param_no            VARCHAR2(20),
+  cpny_id             VARCHAR2(20),
+  apply_inform_mark   NUMBER,
+  inform_date         DATE,
+  deptno              VARCHAR2(20),
+  param_data_no       VARCHAR2(20),
+  param_data_no_other VARCHAR2(20),
+  create_date         DATE,
+  created_by          VARCHAR2(20),
+  update_date         DATE,
+  updated_by          VARCHAR2(20),
+  activity            NUMBER
+)
+;
+comment on table IS_APPLY_INFORM
+  is '保险标记通知表';
+comment on column IS_APPLY_INFORM.inform_id
+  is 'ID';
+comment on column IS_APPLY_INFORM.param_no
+  is '输入项目NO';
+comment on column IS_APPLY_INFORM.cpny_id
+  is '法人ID';
+comment on column IS_APPLY_INFORM.apply_inform_mark
+  is '申请通知标记 (只有是在1的情况下表示已通知 否则都是未通知)';
+comment on column IS_APPLY_INFORM.inform_date
+  is '通知的时间';
+comment on column IS_APPLY_INFORM.deptno
+  is '部门NO';
+comment on column IS_APPLY_INFORM.param_data_no
+  is 'IS_PARAM_DATA_OTHER_APPLY表(param_data_no)';
+comment on column IS_APPLY_INFORM.param_data_no_other
+  is 'IS_PARAM_DATA_OTHER(表)PARAM_DATA_NO';
+

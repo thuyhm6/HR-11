@@ -1,0 +1,50 @@
+﻿create table PA_PARAM_DATA_BAK
+(
+  param_data_no     NUMBER not null,
+  param_no          VARCHAR2(30) not null,
+  person_id         VARCHAR2(50) not null,
+  return_value      VARCHAR2(200),
+  start_month       VARCHAR2(30) not null,
+  end_month         VARCHAR2(30),
+  batch_import_mark NUMBER,
+  is_apply          VARCHAR2(5),
+  apply_no          VARCHAR2(20),
+  remark            VARCHAR2(200),
+  cpny_id           VARCHAR2(30),
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  orderno           NUMBER,
+  activity          NUMBER(1),
+  created_ip        VARCHAR2(20),
+  updated_ip        VARCHAR2(20)
+)
+;
+comment on table PA_PARAM_DATA_BAK
+  is '工资输入项目数据表 4月14备份';
+comment on column PA_PARAM_DATA_BAK.param_data_no
+  is '序号';
+comment on column PA_PARAM_DATA_BAK.param_no
+  is '参数序号';
+comment on column PA_PARAM_DATA_BAK.person_id
+  is '工号';
+comment on column PA_PARAM_DATA_BAK.return_value
+  is '返回值';
+comment on column PA_PARAM_DATA_BAK.start_month
+  is '开始月';
+comment on column PA_PARAM_DATA_BAK.end_month
+  is '结束月';
+comment on column PA_PARAM_DATA_BAK.batch_import_mark
+  is '批量项目导入标记 (当项目是批量导入时为1)';
+comment on column PA_PARAM_DATA_BAK.is_apply
+  is '数据是否来自禀议申请（Y为来自禀议申请，工资数据处不可以直接更改）';
+comment on column PA_PARAM_DATA_BAK.apply_no
+  is '禀议申请数据关联NO';
+comment on column PA_PARAM_DATA_BAK.remark
+  is '备注';
+comment on column PA_PARAM_DATA_BAK.cpny_id
+  is '公司ID';
+create index PA_PARAM_DATA_INX1 on PA_PARAM_DATA_BAK (CPNY_ID, PERSON_ID, PARAM_NO, ACTIVITY, START_MONTH, END_MONTH);
+create unique index PK_PA_PARAM_DATA_BAK on PA_PARAM_DATA_BAK (PARAM_DATA_NO);
+

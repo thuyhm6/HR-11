@@ -157,6 +157,7 @@
                    AND HE.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
                    AND HE.ACTIVITY = 1
                    AND NVL(HE.EMP_OFFICE, ' ') &lt;&gt; '15120'
+                AND HE.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
                 <if test="keyword != null and keyword != ''">
                    AND (UPPER(HE.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
                         OR CONVERTTOUNSIGN(UPPER(HE.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')

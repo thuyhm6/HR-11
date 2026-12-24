@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.ait.util.ExcelCellUtil;
 
 @Service
 public class PaArSummaryManageServiceImpl implements PaArSummaryManageService {
@@ -149,7 +150,7 @@ public class PaArSummaryManageServiceImpl implements PaArSummaryManageService {
                     Map<String, BigDecimal> values = valueMap.getOrDefault(e.getKey(), Map.of());
                     Row row = sheet.createRow(rowIdx++);
                     int c = 0;
-                    row.createCell(c++).setCellValue(nvl(emp.getEmpId()));
+                    ExcelCellUtil.setEmpIdCell(row.createCell(c++), emp.getEmpId());
                     row.createCell(c++).setCellValue(nvl(emp.getLocalName()));
                     row.createCell(c++).setCellValue(nvl(emp.getDeptName()));
                     for (PaArSummaryOptionDto item : items) {

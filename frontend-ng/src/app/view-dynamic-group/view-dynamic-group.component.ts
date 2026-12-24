@@ -19,12 +19,16 @@ import { ChangeUserService } from '../change-user/change-user.service';
 import { ArEmpGroupDto, ArEmpGroupSavePayload } from './view-dynamic-group.model';
 import { ViewDynamicGroupService } from './view-dynamic-group.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - phần lớn tái dùng namespace dynGroup.x đã có sẵn
  *  từ bản Thymeleaf gốc, cộng thêm 2 key cột còn thiếu (dynGroup.colUpdatedBy/colUpdateDate) và các key
  *  dùng chung common.x, empSearch.x, arSupervisor.x cho modal chọn nhân viên (xem giải thích ở
  *  constructor, cùng pattern ViewAttendanceKeeperComponent). Tải trước 1 lần ở ngOnInit. */
 const I18N_KEYS = [
+  'common.search.empIdOrName',
   'dynGroup.pageTitle', 'dynGroup.colNo', 'dynGroup.colEmpId', 'dynGroup.colEmpName', 'dynGroup.colUpdatedBy',
   'dynGroup.colUpdateDate', 'dynGroup.colAction', 'dynGroup.modalAddTitle', 'dynGroup.confirmDelete',
   'dynGroup.saveSuccess', 'dynGroup.saveFail', 'dynGroup.deleteSuccess', 'dynGroup.deleteFail',
@@ -59,7 +63,7 @@ const EMP_OFFICE_PARENT_CODE = '15118';
 @Component({
   selector: 'app-view-dynamic-group',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -115,7 +119,6 @@ export class ViewDynamicGroupComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
     this.empApi.getAuthorizedDepartments().subscribe({
       next: (list) => this.deptNodes.set(this.buildPickerDeptTree(list ?? [])),
       error: () =>
@@ -242,7 +245,7 @@ export class ViewDynamicGroupComponent implements OnInit {
       this.i18n.t('dynGroup.colUpdateDate', 'Ngày cập nhật'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, r.updatedBy, this.toDmyHm(r.updateDate),
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, r.updatedBy, this.toDmyHm(r.updateDate),
     ]);
 
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);

@@ -1,15 +1,18 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Injectable, signal } from '@angular/core';
+import { Observable, Subject } from 'rxjs';
 import { AuthDeptNode } from '../change-user/change-user.model';
 import {
   DataTablesResponse,
+  PaImportConfirmContext,
+  PaImportTempValidateResponse,
   PaDistinctValuesResponse,
   PaInputItemDataActionResponse,
   PaInputItemDataDto,
   PaInputItemDataImportResponse,
   PaInputItemDataListParams,
   PaInputItemDataSavePayload,
+  PaParamDataTempRow,
   PaInputItemListItem,
 } from './view-pa-input-item-data.model';
 
@@ -19,6 +22,11 @@ const API_BASE = '/pa/salary/inputItemData/api';
  *  phân trang server-side kiểu DataTables cũ draw/start/length + recordsFiltered). */
 @Injectable({ providedIn: 'root' })
 export class ViewPaInputItemDataService {
+  /** Ngữ cảnh import đang chờ xác nhận - trang nhập dữ liệu set trước khi mở tab Xác nhận import. */
+  readonly importContext = signal<PaImportConfirmContext | null>(null);
+  /** Phát paramNo sau khi tab Xác nhận import ghi dữ liệu thành công -> trang nhập dữ liệu tải lại bảng. */
+  readonly importConfirmed$ = new Subject<string>();
+
   constructor(private readonly http: HttpClient) {}
 
   getItemList(itemType: string): Observable<PaInputItemListItem[]> {
@@ -87,8 +95,34 @@ export class ViewPaInputItemDataService {
     return '/sy/excel/api/downloadTemplate?templateName=Payroll_Input_Template';
   }
 
-  importResultTabUrl(paramNo: string): string {
-    return `/pa/salary/viewImportExcelTempPaParamList?paramNo=${encodeURIComponent(paramNo)}`;
+  /** Bước 2 của import: gọi PKG_WAGEBASE_EXCEL_TEMP_DATE.PR_IMPORT_PAPARAM_DATA chuyển dữ liệu
+   *  PA_PARAM_DATA_TEMP sang bảng chính thức - đúng PaInputItemDataController#saveImportTemp. */
+  saveImportTemp(paramNo: string): Observable<PaInputItemDataActionResponse> {
+    return this.http.post<PaInputItemDataActionResponse>(`${API_BASE}/importTemp/save`, null, {
+      params: new HttpParams().set('paramNo', paramNo),
+      withCredentials: true,
+    });
+  }
+
+  /** Chỉ kiểm tra PA_PARAM_DATA_TEMP (PKG_WAGEBASE_EXCEL_TEMP_DATE.PR_VALID_TEMP_PAPARAM_DATA) - đánh dấu
+   *  dòng lỗi để hiển thị ở tab Xác nhận import, chưa ghi bảng chính thức. */
+  validateImportTemp(paramNo: string): Observable<PaImportTempValidateResponse> {
+    return this.http.post<PaImportTempValidateResponse>(`${API_BASE}/importTemp/validate`, null, {
+      params: new HttpParams().set('paramNo', paramNo),
+      withCredentials: true,
+    });
+  }
+
+  /** Hủy bỏ import - xóa dữ liệu temp của người upload hiện tại. */
+  clearImportTemp(): Observable<PaInputItemDataActionResponse> {
+    return this.http.delete<PaInputItemDataActionResponse>(`${API_BASE}/importTemp/clear`, { withCredentials: true });
+  }
+
+  /** Dữ liệu PA_PARAM_DATA_TEMP của người upload hiện tại (errorOnly='Y' chỉ lấy dòng lỗi). */
+  getImportTempList(errorOnly?: 'Y' | 'N'): Observable<PaParamDataTempRow[]> {
+    let params = new HttpParams();
+    if (errorOnly) params = params.set('errorOnly', errorOnly);
+    return this.http.get<PaParamDataTempRow[]>(`${API_BASE}/importTemp/list`, { params, withCredentials: true });
   }
 
   /** Phòng ban được phân quyền PA (khác /ar/attendanceSettings/api/arSupervisor/authorized-departments

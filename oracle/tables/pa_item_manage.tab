@@ -1,0 +1,51 @@
+﻿create table PA_ITEM_MANAGE
+(
+  seq          NUMBER not null,
+  pa_item_seq  VARCHAR2(20),
+  pa_des       VARCHAR2(200),
+  code_40      VARCHAR2(20),
+  code_50      VARCHAR2(20),
+  code_name    VARCHAR2(200),
+  code_name_40 VARCHAR2(200),
+  code_name_50 VARCHAR2(200),
+  start_date   VARCHAR2(20),
+  end_date     VARCHAR2(20),
+  activity     VARCHAR2(20),
+  create_date  DATE,
+  created_by   VARCHAR2(20),
+  created_ip   VARCHAR2(20),
+  update_date  DATE,
+  updated_by   VARCHAR2(20),
+  updated_ip   VARCHAR2(20),
+  cpny_id      VARCHAR2(20)
+)
+;
+comment on table PA_ITEM_MANAGE
+  is '财务代码管理';
+comment on column PA_ITEM_MANAGE.seq
+  is 'SEQ';
+comment on column PA_ITEM_MANAGE.pa_item_seq
+  is '工资代码';
+comment on column PA_ITEM_MANAGE.pa_des
+  is '工资代码描述';
+comment on column PA_ITEM_MANAGE.code_40
+  is '40 财务代码';
+comment on column PA_ITEM_MANAGE.code_50
+  is '50 财务代码';
+comment on column PA_ITEM_MANAGE.code_name
+  is '科目名称';
+comment on column PA_ITEM_MANAGE.code_name_40
+  is '40科目名称';
+comment on column PA_ITEM_MANAGE.code_name_50
+  is '50科目名称';
+comment on column PA_ITEM_MANAGE.start_date
+  is '开始日期';
+comment on column PA_ITEM_MANAGE.end_date
+  is '结束日期';
+comment on column PA_ITEM_MANAGE.activity
+  is '状态';
+comment on column PA_ITEM_MANAGE.cpny_id
+  is '法人代码';
+alter table PA_ITEM_MANAGE
+  add constraint PK_PA_ITEM_MANAGE primary key (SEQ);
+

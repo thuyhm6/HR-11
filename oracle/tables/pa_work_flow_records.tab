@@ -1,0 +1,22 @@
+﻿create table PA_WORK_FLOW_RECORDS
+(
+  pa_work_flow_records_no NUMBER not null,
+  pa_work_flow_no         NUMBER not null,
+  flow_step               NUMBER,
+  create_date             DATE,
+  created_by              VARCHAR2(20),
+  created_ip              VARCHAR2(20)
+)
+;
+comment on table PA_WORK_FLOW_RECORDS
+  is '工资工作流程执行记录';
+comment on column PA_WORK_FLOW_RECORDS.pa_work_flow_no
+  is '工资工作流程No';
+comment on column PA_WORK_FLOW_RECORDS.flow_step
+  is '工作流程步骤1生成对象2考勤生成3工资生成4工资确认5工资开放6工资取消确认7工资取消开放';
+alter table PA_WORK_FLOW_RECORDS
+  add constraint PA_WORK_FLOW_RECORDS_NO primary key (PA_WORK_FLOW_RECORDS_NO);
+alter table PA_WORK_FLOW_RECORDS
+  add constraint PA_WORK_FLOW_RECORDS_FK foreign key (PA_WORK_FLOW_NO)
+  references PA_WORK_FLOW (PA_WORK_FLOW_NO) on delete cascade;
+

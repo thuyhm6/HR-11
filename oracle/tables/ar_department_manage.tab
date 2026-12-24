@@ -1,0 +1,52 @@
+﻿create table AR_DEPARTMENT_MANAGE
+(
+  manage_no                    NUMBER,
+  cpny_id                      VARCHAR2(500),
+  dept_no                      VARCHAR2(100),
+  dept_name                    VARCHAR2(100),
+  parent_dept_no               VARCHAR2(100),
+  lock_date                    VARCHAR2(20),
+  lock_atten_flag              VARCHAR2(1),
+  lock_ot_flag                 VARCHAR2(1),
+  lock_ot_limit_flag           VARCHAR2(1),
+  create_date                  DATE,
+  created_by                   VARCHAR2(20),
+  created_ip                   VARCHAR2(20),
+  update_date                  DATE,
+  updated_by                   VARCHAR2(20),
+  updated_ip                   VARCHAR2(20),
+  activity                     NUMBER,
+  orderno                      NUMBER,
+  remark                       VARCHAR2(500),
+  affirm_flag                  VARCHAR2(1),
+  lock_atten_ex_flag           VARCHAR2(1),
+  lock_atten_annual_flag       VARCHAR2(1),
+  lock_atten_annual_night_flag VARCHAR2(1),
+  lock_atten_night_flag        VARCHAR2(1),
+  lock_atten_ex_night_flag     VARCHAR2(1),
+  lock_ot_night_flag           VARCHAR2(1)
+)
+;
+comment on table AR_DEPARTMENT_MANAGE
+  is '部门最终管理';
+comment on column AR_DEPARTMENT_MANAGE.cpny_id
+  is '法人编码';
+comment on column AR_DEPARTMENT_MANAGE.dept_no
+  is '部门ID';
+comment on column AR_DEPARTMENT_MANAGE.parent_dept_no
+  is '父部门ID';
+comment on column AR_DEPARTMENT_MANAGE.lock_date
+  is '锁定日期';
+comment on column AR_DEPARTMENT_MANAGE.lock_atten_flag
+  is '考勤锁定标识：1锁定；0未锁定';
+comment on column AR_DEPARTMENT_MANAGE.lock_ot_flag
+  is '加班锁定标识：1锁定；0未锁定';
+comment on column AR_DEPARTMENT_MANAGE.lock_ot_limit_flag
+  is '加班上限锁定标示：1锁定；0为锁定';
+comment on column AR_DEPARTMENT_MANAGE.remark
+  is '备注';
+comment on column AR_DEPARTMENT_MANAGE.affirm_flag
+  is '审批锁定标识：1锁定；0未锁定';
+comment on column AR_DEPARTMENT_MANAGE.lock_atten_ex_flag
+  is '考勤异常锁定标识：1锁定；0未锁定';
+

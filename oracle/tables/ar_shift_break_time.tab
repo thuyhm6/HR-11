@@ -1,0 +1,33 @@
+﻿create table AR_SHIFT_BREAK_TIME
+(
+  shift_no         NUMBER,
+  break_start_time VARCHAR2(50),
+  begin_day_offset NUMBER(10),
+  end_day_offset   NUMBER(10),
+  create_date      DATE,
+  created_by       VARCHAR2(100),
+  update_date      DATE,
+  updated_by       VARCHAR2(100),
+  activity         NUMBER,
+  created_ip       VARCHAR2(100),
+  updated_ip       VARCHAR2(100),
+  break_end_time   VARCHAR2(50),
+  date_type        VARCHAR2(50),
+  orderno          NUMBER
+)
+;
+comment on table AR_SHIFT_BREAK_TIME
+  is '班次休息时间/加班扣除时间';
+comment on column AR_SHIFT_BREAK_TIME.shift_no
+  is '班次号';
+comment on column AR_SHIFT_BREAK_TIME.break_start_time
+  is '休息开始时间';
+comment on column AR_SHIFT_BREAK_TIME.begin_day_offset
+  is '开始时间,跨越的天数';
+comment on column AR_SHIFT_BREAK_TIME.end_day_offset
+  is '结束时间,跨越的天数';
+comment on column AR_SHIFT_BREAK_TIME.break_end_time
+  is '休息结束时间';
+comment on column AR_SHIFT_BREAK_TIME.date_type
+  is '日期类型';
+

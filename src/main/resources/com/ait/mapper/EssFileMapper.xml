@@ -75,6 +75,16 @@
          ORDER BY APPLY_NO, CREATE_DATE, FILE_NO
     </select>
 
+    <update id="relinkFiles">
+        UPDATE ESS_FILE
+           SET APPLY_NO = #{newApplyNo, jdbcType=VARCHAR},
+               UPDATE_DATE = SYSDATE,
+               UPDATED_BY = #{adminID, jdbcType=VARCHAR}
+         WHERE APPLY_TYPE = #{applyType, jdbcType=VARCHAR}
+           AND APPLY_NO = #{oldApplyNo, jdbcType=VARCHAR}
+           AND ACTIVITY = 1
+    </update>
+
     <update id="deactivateFiles">
         UPDATE ESS_FILE
            SET ACTIVITY = 0,

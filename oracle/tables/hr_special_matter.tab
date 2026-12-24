@@ -1,0 +1,29 @@
+﻿create table HR_SPECIAL_MATTER
+(
+  special_no        NUMBER,
+  person_id         VARCHAR2(30),
+  create_date       DATE,
+  created_by        VARCHAR2(30),
+  created_ip        VARCHAR2(30),
+  update_date       DATE,
+  updated_by        VARCHAR2(30),
+  updated_ip        VARCHAR2(30),
+  activity          NUMBER default 1,
+  registration_date DATE,
+  infor_dis_code    VARCHAR2(30),
+  generation_title  VARCHAR2(1000),
+  special_content   VARCHAR2(1000),
+  start_date        DATE,
+  end_date          DATE,
+  ot_flag           NUMBER default 1
+)
+;
+comment on column HR_SPECIAL_MATTER.registration_date
+  is '注册日';
+comment on column HR_SPECIAL_MATTER.infor_dis_code
+  is '信息区分代码';
+comment on column HR_SPECIAL_MATTER.generation_title
+  is '生成题目';
+comment on column HR_SPECIAL_MATTER.special_content
+  is '内容';
+

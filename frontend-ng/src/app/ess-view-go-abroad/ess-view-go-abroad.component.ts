@@ -82,12 +82,10 @@ export class EssViewGoAbroadComponent implements OnInit {
     this.api.getRegisterList().subscribe({
       next: (list) => {
         this.registers.set(list ?? []);
-        // Giống bản gốc: mặc định chọn đợt mới nhất (BE đã sắp xếp SEQ giảm dần) và hiển thị luôn
+        // Mặc định chọn đợt mới nhất (BE đã sắp xếp SEQ giảm dần); không tự tìm kiếm - chờ người dùng bấm Tìm kiếm.
         this.selectedSeq = this.registers()[0]?.seq ?? null;
-        if (this.selectedSeq) {
-          this.search();
-        } else {
-          this.loading.set(false);
+        this.loading.set(false);
+        if (!this.selectedSeq) {
           this.loaded.set(true);
         }
       },

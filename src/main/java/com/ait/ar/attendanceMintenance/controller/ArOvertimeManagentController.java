@@ -143,6 +143,10 @@ public class ArOvertimeManagentController {
                     ? "Loi he thong khi luu du lieu import."
                     : e.getMessage());
         }
+        // Đơn import có MISDOCID (do procedure tạo) thì được gửi sang Cleverse; không có thì bị bỏ qua
+        if (Boolean.TRUE.equals(response.get("success"))) {
+            cleverseApprovalService.sendAffirmInfoEmailApproval();
+        }
         return ResponseEntity.ok(response);
     }
 
@@ -160,6 +164,10 @@ public class ArOvertimeManagentController {
             response.put("error", e.getMessage() == null || e.getMessage().isBlank()
                     ? "Lỗi hệ thống khi lưu tăng ca."
                     : e.getMessage());
+        }
+        // Đồng bộ sang hộp phê duyệt Cleverse sau khi transaction lưu đơn đã commit
+        if (Boolean.TRUE.equals(response.get("success"))) {
+            cleverseApprovalService.sendAffirmInfoEmailApproval();
         }
         return ResponseEntity.ok(response);
     }
@@ -201,6 +209,10 @@ public class ArOvertimeManagentController {
             response.put("error", e.getMessage() == null || e.getMessage().isBlank()
                     ? "Lỗi hệ thống khi lưu lại đơn tăng ca."
                     : e.getMessage());
+        }
+        // Văn bản cũ đã được hủy trên Cleverse (afterCommit) -> gửi đơn mới thay thế
+        if (Boolean.TRUE.equals(response.get("success"))) {
+            cleverseApprovalService.sendAffirmInfoEmailApproval();
         }
         return ResponseEntity.ok(response);
     }

@@ -18,6 +18,8 @@ import { TabService } from '../shell/tab.service';
 import { OtApplyInfoListService } from './ot-apply-info-list.service';
 import { CodeItem, EssBasicInfoDto, OtApplyDetailResponse, OtApplyDisplayRow } from './ot-apply-info-list.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { SstOtApplyInfoComponent } from '../sst-ot-apply-info/sst-ot-apply-info.component';
+import { SstOtEditData } from '../sst-ot-apply-info/sst-ot-apply-info.model';
 
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
@@ -35,12 +37,15 @@ const I18N_KEYS = [
   'common.no.serial', 'common.startTime', 'common.endTime', 'common.duration', 'common.reason',
   'common.status', 'common.name', 'common.empId', 'common.deptName', 'common.position', 'common.close',
   'common.selectAll', 'common.stt', 'common.totalRows', 'common.print', 'ess.infoApply.title.overtimeApply',
+  'common.edit', 'common.action', 'ess.applyEdit.titleOt',
 ];
 
 /** applyNo chỉ hủy được khi AFFIRM_FLAG thuộc nhóm này (Gửi/Đang duyệt/Đã duyệt) - đúng
  *  ['14014306','14014307','14014308'] của bản gốc (giống hệt CANCELABLE_FLAGS ở
  *  apply-attendance-info-list, dùng chung mã trạng thái duyệt trong hệ thống). */
 const CANCELABLE_FLAGS = ['14014306', '14014307', '14014308'];
+/** Chỉ sửa được đơn ở trạng thái Gửi (chưa ai duyệt) - backend kiểm tra lại (countMyEditableOtApply). */
+const EDITABLE_FLAG = '14014306';
 
 /**
  * Bản Angular của ess/infoApply/viewPOtApplyInfoList.html (Thymeleaf + jQuery) - Danh sách đơn xin
@@ -68,6 +73,7 @@ const CANCELABLE_FLAGS = ['14014306', '14014307', '14014308'];
     NzAlertModule,
     NzSpinModule,
     OtApplyDetailComponent,
+    SstOtApplyInfoComponent,
     TranslatePipe,
   ],
   templateUrl: './ot-apply-info-list.component.html',
@@ -109,6 +115,11 @@ export class OtApplyInfoListComponent implements OnInit {
   readonly detailData = signal<OtApplyDetailResponse | null>(null);
   @ViewChild(OtApplyDetailComponent) private otdDetail?: OtApplyDetailComponent;
 
+  /** Đơn đang sửa (modal "Sửa đơn xin tăng ca" - nhúng form SstOtApplyInfoComponent ở chế độ sửa). */
+  readonly editData = signal<SstOtEditData | null>(null);
+  /** Dòng đang mở popup chi tiết - dùng cho nút "Sửa" ở footer popup. */
+  private detailRow: OtApplyDisplayRow | null = null;
+
   otTypeCode: string | null = null;
   affirmFlag: string | null = null;
   fromDate: Date | null = null;
@@ -128,7 +139,6 @@ export class OtApplyInfoListComponent implements OnInit {
     this.api.getCodeList('31').subscribe((list) => this.otTypeOptions.set(list ?? []));
     this.api.getCodeList('14014304').subscribe((list) => this.affirmFlagOptions.set(list ?? []));
     this.initDefaultDateRange();
-    this.search();
   }
 
   search(): void {
@@ -205,6 +215,7 @@ export class OtApplyInfoListComponent implements OnInit {
   }
 
   openDetail(row: OtApplyDisplayRow): void {
+    this.detailRow = row;
     this.detailVisible.set(true);
     this.detailLoading.set(true);
     this.detailErrorMessage.set(null);
@@ -223,6 +234,43 @@ export class OtApplyInfoListComponent implements OnInit {
 
   closeDetail(): void {
     this.detailVisible.set(false);
+  }
+
+  isEditable(row: { affirmFlag?: string | null } | null | undefined): boolean {
+    return !!row && String(row.affirmFlag) === EDITABLE_FLAG;
+  }
+
+  detailEditable(): boolean {
+    return this.isEditable(this.detailRow);
+  }
+
+  /** Mở modal sửa đơn: điền sẵn ngày, giờ bắt đầu/kết thúc, bảo cơm, lý do của đơn cũ
+   *  (loại tăng ca tự xác định lại theo ngày như form xin tăng ca). */
+  openEdit(row: OtApplyDisplayRow): void {
+    if (!this.isEditable(row)) return;
+    this.detailVisible.set(false);
+    this.editData.set({
+      applyNo: String(row.applyNo),
+      applyOtDate: row.applyOtDate,
+      otFromTime: row.otFromTime,
+      otToTime: row.otToTime,
+      deductYn: row.deductYn,
+      reason: row.applyOtRemark,
+    });
+  }
+
+  editDetailRow(): void {
+    if (this.detailRow) this.openEdit(this.detailRow);
+  }
+
+  closeEdit(): void {
+    this.editData.set(null);
+  }
+
+  /** Xin phép lại thành công (đơn cũ đã bị thay) - đóng modal và tải lại danh sách. */
+  onEditSaved(): void {
+    this.editData.set(null);
+    this.search();
   }
 
   printDetail(): void {

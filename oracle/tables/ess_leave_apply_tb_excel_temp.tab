@@ -1,0 +1,22 @@
+﻿create table ESS_LEAVE_APPLY_TB_EXCEL_TEMP
+(
+  deptno           VARCHAR2(50),
+  empid            VARCHAR2(50),
+  apply_name       VARCHAR2(50),
+  leave_type_code  VARCHAR2(50),
+  leave_from_date  VARCHAR2(50),
+  leave_from_time  VARCHAR2(50),
+  leave_to_date    VARCHAR2(50),
+  leave_to_time    VARCHAR2(50),
+  apply_length     VARCHAR2(50),
+  leave_reason     VARCHAR2(2000),
+  affirm_flag      VARCHAR2(20),
+  upload_by        VARCHAR2(10),
+  upload_date      DATE,
+  cpny_id          VARCHAR2(8),
+  line_id          VARCHAR2(8),
+  upload_error_msg VARCHAR2(2000),
+  result_flag      VARCHAR2(1) default 'N'
+)
+;
+

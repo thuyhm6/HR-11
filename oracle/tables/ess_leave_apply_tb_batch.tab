@@ -1,0 +1,47 @@
+﻿create table ESS_LEAVE_APPLY_TB_BATCH
+(
+  person_id       VARCHAR2(30),
+  apply_date      DATE,
+  leave_from_time DATE,
+  leave_to_time   DATE,
+  leave_reason    VARCHAR2(2000),
+  leave_type_no   VARCHAR2(40),
+  leave_type_code VARCHAR2(40),
+  apply_length    NUMBER(6,2),
+  apply_no        NUMBER,
+  batch_apply_no  VARCHAR2(40) not null,
+  create_date     DATE,
+  created_by      VARCHAR2(20),
+  updated_by      VARCHAR2(20),
+  update_date     DATE,
+  orderno         NUMBER,
+  activity        NUMBER
+)
+;
+comment on table ESS_LEAVE_APPLY_TB_BATCH
+  is '休假批量申请表';
+comment on column ESS_LEAVE_APPLY_TB_BATCH.person_id
+  is '申请人id';
+comment on column ESS_LEAVE_APPLY_TB_BATCH.apply_date
+  is '申请日期';
+comment on column ESS_LEAVE_APPLY_TB_BATCH.leave_from_time
+  is '休假开始日期';
+comment on column ESS_LEAVE_APPLY_TB_BATCH.leave_to_time
+  is '休假结束日期';
+comment on column ESS_LEAVE_APPLY_TB_BATCH.leave_reason
+  is '休假事由';
+comment on column ESS_LEAVE_APPLY_TB_BATCH.leave_type_no
+  is '休假NO(21)';
+comment on column ESS_LEAVE_APPLY_TB_BATCH.leave_type_code
+  is '休假类型';
+comment on column ESS_LEAVE_APPLY_TB_BATCH.apply_length
+  is '休假时长';
+comment on column ESS_LEAVE_APPLY_TB_BATCH.apply_no
+  is 'ESS_LEAVE_APPLY_TB的seq';
+comment on column ESS_LEAVE_APPLY_TB_BATCH.batch_apply_no
+  is 'seq';
+create index ESS_LEAVE_APP_BATCH_IDX1 on ESS_LEAVE_APPLY_TB_BATCH (APPLY_NO);
+create index ESS_LEAVE_APP_BATCH_IDX2 on ESS_LEAVE_APPLY_TB_BATCH (PERSON_ID);
+alter table ESS_LEAVE_APPLY_TB_BATCH
+  add constraint PK_ESS_LEAVE_APPLY_TB_BATCH primary key (BATCH_APPLY_NO);
+

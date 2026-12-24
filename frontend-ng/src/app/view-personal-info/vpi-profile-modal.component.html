@@ -1,0 +1,85 @@
+<nz-modal [nzVisible]="visible()" [nzWidth]="mode === 'profile' ? '1100px' : '760px'" [nzMaskClosable]="false"
+          [nzTitle]="mode === 'profile' ? ('vpi.section.personalInfo' | translate:'Thông tin cá nhân') : ('epi.section.basicInfo' | translate:'Thông tin cơ bản')"
+          [nzOkText]="'common.save' | translate:'Lưu'" [nzCancelText]="'common.close' | translate:'Đóng'"
+          [nzOkLoading]="saving()" [nzOkDisabled]="loading()"
+          (nzOnOk)="save()" (nzOnCancel)="visible.set(false)" (nzAfterClose)="closed.emit()">
+  <ng-container *nzModalContent>
+    <nz-spin [nzSpinning]="loading()">
+      <div class="mb-3 fw-semibold">{{ info.localName }} / {{ info.empId }} / {{ info.deptName }}</div>
+
+      <!-- ===== Thông tin cơ bản: chỉ sửa ngày kết thúc thử việc ===== -->
+      <div class="row g-3" *ngIf="mode === 'basicInfo'">
+        <div class="col-md-6">
+          <label class="form-label">{{ 'epi.field.position' | translate:'Chức vụ' }}</label>
+          <input nz-input [value]="info.postGradeNoName ?? ''" readonly>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ 'vpi.field.empType' | translate:'Loại nhân viên' }}</label>
+          <input nz-input [value]="info.empTypeName ?? ''" readonly>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ 'vpi.field.status' | translate:'Trạng thái' }}</label>
+          <input nz-input [value]="info.empOfficeName ?? ''" readonly>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ 'vpi.field.costCenter' | translate:'Mã chi phí' }}</label>
+          <input nz-input [value]="info.costCenterName ?? ''" readonly>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ 'epi.field.startDate' | translate:'Ngày vào làm' }}</label>
+          <input nz-input [value]="info.dateStarted ?? ''" readonly>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ 'hr.enpinfo.title.EMP.PROBATION_END_DATE' | translate:'Ngày kết thúc thử việc' }}</label>
+          <nz-date-picker class="w-100" [(ngModel)]="endProbationDate" nzFormat="dd/MM/yyyy"></nz-date-picker>
+        </div>
+      </div>
+
+      <!-- ===== Thông tin cá nhân ===== -->
+      <div class="row g-3" *ngIf="profile as p">
+        <div class="col-md-3">
+          <label class="form-label" for="vpi-pf-localName">{{ 'epi.field.fullName' | translate:'Họ tên' }} <span class="text-danger">*</span></label>
+          <input nz-input id="vpi-pf-localName" [(ngModel)]="p.localName">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="vpi-pf-englishName">{{ 'hrm.empinfo.ENGLISH_NAME' | translate:'Tên tiếng Anh' }}</label>
+          <input nz-input id="vpi-pf-englishName" [(ngModel)]="p.englishName">
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+          <label nz-checkbox [ngModel]="p.armyOrNot === 'Y'" (ngModelChange)="setYn('armyOrNot', $event)">
+            {{ 'epi.field.militaryService' | translate:'Tham gia quân đội' }}
+          </label>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+          <label nz-checkbox [ngModel]="p.obstacleOrNot === 'Y'" (ngModelChange)="setYn('obstacleOrNot', $event)">
+            {{ 'epi.field.disability' | translate:'Khuyết tật' }}
+          </label>
+        </div>
+
+        <div class="col-md-3" *ngFor="let f of fields">
+          <label class="form-label" [attr.for]="'vpi-pf-' + f.key">{{ f.i18n | translate:f.fb }}</label>
+          <ng-container [ngSwitch]="f.kind">
+            <input *ngSwitchCase="'text'" nz-input [id]="'vpi-pf-' + f.key" [(ngModel)]="p[f.key]" [attr.maxlength]="f.max">
+            <nz-select *ngSwitchCase="'code'" class="w-100" [nzId]="'vpi-pf-' + f.key" [(ngModel)]="p[f.key]" nzAllowClear nzShowSearch>
+              <nz-option *ngFor="let c of codes()[f.key] ?? []" [nzValue]="c.codeNo" [nzLabel]="c.codeName"></nz-option>
+            </nz-select>
+            <ng-container *ngSwitchCase="'date'">
+              <nz-date-picker class="w-100" [nzId]="'vpi-pf-' + f.key" [(ngModel)]="dates[f.key]"
+                              (ngModelChange)="onDateChange(f.key)" nzFormat="dd/MM/yyyy"></nz-date-picker>
+              <small class="text-muted" *ngIf="f.key === 'idcardStartDate' && p.idcardStartDate && !dates[f.key] && !idcardDateChanged">{{ p.idcardStartDate }}</small>
+            </ng-container>
+          </ng-container>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">{{ 'epi.field.education' | translate:'Trình độ học vấn' }}</label>
+          <input nz-input [value]="info.degreeName ?? ''" readonly>
+        </div>
+      </div>
+
+      <div class="text-muted small mt-3" *ngIf="updatedText()">
+        {{ 'hrm.empinfo.UPDATED_BY' | translate:'Người thay đổi' }}: {{ updatedText() }}
+      </div>
+    </nz-spin>
+  </ng-container>
+</nz-modal>

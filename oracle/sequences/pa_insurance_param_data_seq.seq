@@ -1,0 +1,7 @@
+﻿create sequence PA_INSURANCE_PARAM_DATA_SEQ
+minvalue 1
+maxvalue 999999999999999999999999999
+start with 83
+increment by 1
+nocache;
+

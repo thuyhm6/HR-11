@@ -1,0 +1,40 @@
+﻿create table AR_DETAIL_SPC_SH
+(
+  pk_no         NUMBER not null,
+  person_id     VARCHAR2(30),
+  from_time     DATE,
+  to_time       DATE,
+  ar_date_str   VARCHAR2(10),
+  ar_month_str  VARCHAR2(6),
+  quantity      NUMBER(6,2),
+  lock_yn       VARCHAR2(1),
+  date_type     NUMBER,
+  unit          VARCHAR2(20),
+  item_no       VARCHAR2(30),
+  shift_no      VARCHAR2(30),
+  status_code   VARCHAR2(30),
+  status_name   VARCHAR2(30),
+  remark        VARCHAR2(50),
+  create_date   DATE,
+  created_by    VARCHAR2(20),
+  update_date   DATE,
+  updated_by    VARCHAR2(20),
+  orderno       NUMBER,
+  activity      NUMBER default 1,
+  group_id      VARCHAR2(20),
+  post_grade_no VARCHAR2(20),
+  dept_no       VARCHAR2(20)
+)
+;
+comment on column AR_DETAIL_SPC_SH.group_id
+  is '班组';
+comment on column AR_DETAIL_SPC_SH.post_grade_no
+  is '职级';
+comment on column AR_DETAIL_SPC_SH.dept_no
+  is '部门';
+create index IDX2_AR_DETAIL_SPC_SH on AR_DETAIL_SPC_SH (AR_DATE_STR);
+create index IDX3_AR_DETAIL_SPC_SH on AR_DETAIL_SPC_SH (ITEM_NO);
+create index IDX_AR_DETAIL_SPC_SH on AR_DETAIL_SPC_SH (PERSON_ID);
+alter table AR_DETAIL_SPC_SH
+  add constraint PK_AR_DETAIL_SPC_SH primary key (PK_NO);
+

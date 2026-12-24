@@ -13,8 +13,8 @@
         </div>
         <div class="col-md-3">
           <label class="form-label" for="vdpi_keyword">{{ 'essDept.keyword' | translate:'Mã nhân viên / Họ tên' }}</label>
-          <input id="vdpi_keyword" nz-input [(ngModel)]="keyword" name="keyword"
-                 [placeholder]="'vdp.search.empKeyword.placeholder' | translate:'Nhập mã hoặc họ tên'">
+          <app-emp-keyword-input inputId="vdpi_keyword" [(ngModel)]="keyword" name="keyword"
+                 [placeholder]="'vdp.search.empKeyword.placeholder' | translate:'Nhập mã hoặc họ tên'"></app-emp-keyword-input>
         </div>
         <div class="col-md-2">
           <label class="form-label" for="vdpi_empTypeCode">{{ 'essDept.empType' | translate:'Loại nhân viên' }}</label>

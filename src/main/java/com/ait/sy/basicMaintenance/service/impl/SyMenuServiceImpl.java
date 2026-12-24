@@ -43,7 +43,6 @@ public class SyMenuServiceImpl implements SyMenuService {
         menu.setMenuNo(seqId);
         menu.setMenuParentNo(dto.getMenuParentNo());
         menu.setMenuCode(dto.getMenuCode());
-        menu.setMenuImg(dto.getMenuImg());
         menu.setDepth(dto.getDepth() == null ? 0 : dto.getDepth());
         menu.setMenuUrl(dto.getMenuUrl());
         menu.setOrderNo(dto.getOrderNo() == null ? 0 : dto.getOrderNo());

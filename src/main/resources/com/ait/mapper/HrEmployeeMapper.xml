@@ -173,6 +173,7 @@
     <!-- Fragment 6: Advanced search conditions -->
     <sql id="advancedSearchConditions">
         <if test="searchParams != null and !searchParams.isEmpty()">
+            AND he.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
             <if test="searchParams.empId != null and searchParams.empId != ''">
                 AND he.EMPID LIKE '%' || #{searchParams.empId} || '%'
             </if>
@@ -232,6 +233,7 @@
 
     <!-- Fragment 7: Direct parameter search conditions (for export) -->
     <sql id="directSearchConditions">
+        AND he.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="empId != null and empId != ''">
             AND he.EMPID LIKE '%' || #{empId} || '%'
         </if>
@@ -424,9 +426,10 @@
                 #{code, jdbcType=VARCHAR}
             </foreach>
         </if>
+        AND he.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="keyword != null and keyword != ''">
-            AND (he.EMPID LIKE '%' || #{keyword, jdbcType=VARCHAR} || '%'
-                OR CONVERTTOUNSIGN(UPPER(he.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
+            AND (UPPER(he.EMPID) LIKE '%' || UPPER(#{keyword, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(he.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{keyword, jdbcType=VARCHAR})) || '%')
         </if>
         AND EXISTS (
               SELECT B1.DEPTID
@@ -484,6 +487,7 @@
         <include refid="baseFromClause"/>
         <include refid="baseWhereClause"/>
         <include refid="activeEmployeesFilter"/>
+        AND he.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="empId != null and empId != ''">
             AND he.EMPID LIKE '%' || #{empId} || '%'
         </if>

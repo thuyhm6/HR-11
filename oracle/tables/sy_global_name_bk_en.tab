@@ -1,0 +1,15 @@
+﻿create table SY_GLOBAL_NAME_BK_EN
+(
+  seq         NUMBER,
+  no          VARCHAR2(30) not null,
+  language    VARCHAR2(20) not null,
+  content     VARCHAR2(200),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  activity    NUMBER,
+  orderno     NUMBER
+)
+;
+

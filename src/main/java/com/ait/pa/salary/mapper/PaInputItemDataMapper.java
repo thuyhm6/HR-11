@@ -55,5 +55,7 @@ public interface PaInputItemDataMapper {
 
     List<PaParamDataTempDto> selectParamDataTempList(PaParamDataTempDto dto);
 
+    void callValidParamDataTemp(Map<String, Object> params);
+
     void callImportParamDataTemp(Map<String, Object> params);
 }

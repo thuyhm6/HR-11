@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    Trang chủ ESS (Dashboard) - port từ main_partner.jsp + sqlLogin.xml (dự án Hanwha_HTSV).
+    #interCpnyID# -> #{cpnyId}, #interLanguage# -> #{lang}, #adminID# -> #{adminID}
+    (đều do LanguageParameterInterceptor tự inject).
+-->
+<mapper namespace="com.ait.ess.dashboard.mapper.EssDashboardMapper">
+
+    <resultMap id="AttExResultMap" type="com.ait.ess.dashboard.dto.EssDashboardAttExDto">
+        <result property="pkNo" column="PK_NO"/>
+        <result property="itemNo" column="ITEM_NO"/>
+        <result property="itemName" column="ITEM_NAME"/>
+        <result property="arDateStr" column="AR_DATE_STR"/>
+        <result property="empNum" column="EMP_NUM"/>
+    </resultMap>
+
+    <resultMap id="ApplyResultMap" type="com.ait.ess.dashboard.dto.EssDashboardApplyDto">
+        <result property="applyNo" column="APPLY_NO"/>
+        <result property="applyTime" column="APPLY_TIME"/>
+        <result property="typeNo" column="TYPE_NO"/>
+        <result property="typeName" column="TYPE_NAME"/>
+        <result property="typeCode" column="TYPE_CODE"/>
+        <result property="typeCodeName" column="TYPE_CODE_NAME"/>
+        <result property="fromTime" column="FROM_TIME"/>
+        <result property="toTime" column="TO_TIME"/>
+        <result property="applyLength" column="APPLY_LENGTH"/>
+        <result property="dayHours" column="DAY_HOURS"/>
+        <result property="personId" column="PERSON_ID"/>
+        <result property="affirmFlag" column="AFFIRM_FLAG"/>
+        <result property="affirmFlagName" column="AFFIRM_FLAG_NAME"/>
+        <result property="confirmFlag" column="CONFIRM_FLAG"/>
+    </resultMap>
+
+    <resultMap id="ApprovalResultMap" type="com.ait.ess.dashboard.dto.EssDashboardApprovalDto">
+        <result property="seq" column="SEQ"/>
+        <result property="applyNo" column="APPLY_NO"/>
+        <result property="title" column="TITLE"/>
+        <result property="applyPersonInfo" column="APPLY_PERSON_INFO"/>
+        <result property="applyAffirmFlag" column="APPLY_AFFIRM_FLAG"/>
+        <result property="updateDate" column="UPDATE_DATE"/>
+        <result property="empid" column="EMPID"/>
+        <result property="deptName" column="DEPT_NAME"/>
+    </resultMap>
+
+    <resultMap id="NoticeResultMap" type="com.ait.ess.dashboard.dto.EssDashboardNoticeDto">
+        <result property="id" column="ID"/>
+        <result property="title" column="TITLE"/>
+        <result property="content" column="CONTENT"/>
+        <result property="fromDate" column="FROM_DATE"/>
+        <result property="toDate" column="TO_DATE"/>
+    </resultMap>
+
+    <resultMap id="AbnormalDetailResultMap" type="com.ait.ess.dashboard.dto.EssDashboardAbnormalDetailDto">
+        <result property="pkNo" column="PK_NO"/>
+        <result property="personId" column="PERSON_ID"/>
+        <result property="empid" column="EMPID"/>
+        <result property="localName" column="LOCAL_NAME"/>
+        <result property="deptName" column="DEPT_NAME"/>
+        <result property="itemNo" column="ITEM_NO"/>
+        <result property="itemName" column="ITEM_NAME"/>
+        <result property="arDateStr" column="AR_DATE_STR"/>
+        <result property="fromTime" column="FROM_TIME"/>
+        <result property="toTime" column="TO_TIME"/>
+        <result property="quantity" column="QUANTITY"/>
+        <result property="indoorTime" column="INDOOR_TIME"/>
+        <result property="outdoorTime" column="OUTDOOR_TIME"/>
+    </resultMap>
+
+    <!-- Item chấm công bất thường (nhóm 218197) -->
+    <sql id="abnormalItems">('141443', '141441', '141442', '14015448')</sql>
+    <!-- Item nghỉ phép (nhóm 21) -->
+    <sql id="leaveItems">('141456', '141454', '141464', '90000286', '90000287', '90000288', '90000289',
+        '90000290', '90000291', '141461', '90000292', '90000293', '90000294', '141460')</sql>
+    <!-- Item tăng ca (nhóm 31) -->
+    <sql id="otItems">('90000295', '90000296', '90000297', '90000298', '90000299', '90000300', '90000301')</sql>
+
+    <!-- Loại các ngày đã có đơn xin bất thường đang chờ duyệt / đã duyệt -->
+    <sql id="notAppliedCard">
+        AND AR.AR_DATE_STR NOT IN (SELECT CARD.AR_DATE_STR
+                                     FROM ESS_CARD_APPLY_TB CARD
+                                    WHERE CARD.AFFIRM_FLAG IN ('14014306', '14014307')
+                                      AND CARD.PERSON_ID = AR.PERSON_ID)
+    </sql>
+
+    <!-- Nhân viên thuộc cây phòng ban mà user hiện tại là trưởng phòng -->
+    <sql id="managedDeptTree">
+        EXISTS (SELECT B1.DEPTID
+                  FROM HR_DEPARTMENT B1
+                 WHERE B1.DEPTNO = HR.DEPTNO
+                 START WITH B1.DEPTNO IN (SELECT HRD.DEPTID
+                                            FROM HR_DEPARTMENT HRD
+                                           WHERE HRD.MANAGER_EMP_ID = #{adminID, jdbcType=VARCHAR})
+               CONNECT BY PRIOR B1.DEPTNO = B1.PARENT_DEPT_NO)
+    </sql>
+
+    <select id="countSupervisorDept" resultType="int">
+        SELECT COUNT(1)
+          FROM AR_SUPERVISOR_INFO
+         WHERE PERSON_ID = #{adminID, jdbcType=VARCHAR}
+    </select>
+
+    <select id="countManagedDept" resultType="int">
+        SELECT COUNT(1)
+          FROM HR_DEPARTMENT
+         WHERE MANAGER_EMP_ID = #{adminID, jdbcType=VARCHAR}
+    </select>
+
+    <select id="selectAttendanceEx" resultMap="AttExResultMap">
+        SELECT AR.PK_NO,
+               AR.ITEM_NO,
+               GET_GLOBAL_NAME(AR.ITEM_NO, #{lang, jdbcType=VARCHAR}) ITEM_NAME,
+               REPLACE(TO_CHAR(TO_DATE(AR.AR_DATE_STR, 'YYYY/MM/DD'), 'DD/MM/YYYY'), '/', '-') AR_DATE_STR,
+               NULL EMP_NUM
+          FROM AR_DETAIL_HTSV AR
+         WHERE AR.ACTIVITY = 1
+           AND AR.PERSON_ID = #{adminID, jdbcType=VARCHAR}
+           AND AR.ITEM_NO IN <include refid="abnormalItems"/>
+           AND AR.AR_DATE_STR BETWEEN TO_CHAR(SYSDATE - 30, 'YYYY/MM/DD') AND TO_CHAR(SYSDATE, 'YYYY/MM/DD')
+           <include refid="notAppliedCard"/>
+         ORDER BY AR.AR_DATE_STR DESC
+    </select>
+
+    <select id="selectAttendanceExCoor" resultMap="AttExResultMap">
+        SELECT AR.ITEM_NO,
+               COUNT(1) EMP_NUM,
+               GET_GLOBAL_NAME(AR.ITEM_NO, #{lang, jdbcType=VARCHAR}) ITEM_NAME,
+               TO_CHAR(TO_DATE(AR.AR_DATE_STR, 'YYYY/MM/DD'), 'DD/MM/YYYY') AR_DATE_STR
+          FROM AR_DETAIL_HTSV AR, HR_EMPLOYEE HR
+         WHERE AR.PERSON_ID = HR.PERSON_ID
+           AND AR.ITEM_NO IN <include refid="abnormalItems"/>
+           AND HR.PERSON_ID NOT LIKE '111111%'
+           AND AR.AR_DATE_STR BETWEEN TO_CHAR(SYSDATE - 7, 'YYYY/MM/DD') AND TO_CHAR(SYSDATE - 1, 'YYYY/MM/DD')
+           <include refid="notAppliedCard"/>
+           <choose>
+               <when test="mode == 'MANAGE'">
+                   AND <include refid="managedDeptTree"/>
+               </when>
+               <otherwise>
+                   AND EXISTS (SELECT SI.DEPTNO
+                                 FROM AR_SUPERVISOR_INFO SI
+                                WHERE SI.DEPTNO = HR.DEPTNO
+                                  AND SI.PERSON_ID = #{adminID, jdbcType=VARCHAR})
+               </otherwise>
+           </choose>
+         GROUP BY AR.ITEM_NO, AR.AR_DATE_STR
+         ORDER BY AR.AR_DATE_STR, AR.ITEM_NO DESC
+    </select>
+
+    <select id="selectAttendanceManagement" resultMap="AttExResultMap">
+        SELECT COUNT(1) EMP_NUM,
+               GET_GLOBAL_NAME('21', #{lang, jdbcType=VARCHAR}) ITEM_NAME,
+               TO_CHAR(TO_DATE(AR.AR_DATE_STR, 'YYYY/MM/DD'), 'DD/MM/YYYY') AR_DATE_STR
+          FROM AR_DETAIL_HTSV AR, HR_EMPLOYEE HR
+         WHERE AR.PERSON_ID = HR.PERSON_ID
+           AND AR.ITEM_NO IN <include refid="leaveItems"/>
+           AND HR.PERSON_ID NOT LIKE '111111%'
+           AND AR.AR_DATE_STR = TO_CHAR(SYSDATE - 1, 'YYYY/MM/DD')
+           AND <include refid="managedDeptTree"/>
+         GROUP BY AR.AR_DATE_STR
+    </select>
+
+    <select id="selectOtManagement" resultMap="AttExResultMap">
+        SELECT COUNT(1) EMP_NUM,
+               GET_GLOBAL_NAME('31', #{lang, jdbcType=VARCHAR}) ITEM_NAME,
+               TO_CHAR(TO_DATE(AR.AR_DATE_STR, 'YYYY/MM/DD'), 'DD/MM/YYYY') AR_DATE_STR
+          FROM AR_DETAIL_HTSV AR, HR_EMPLOYEE HR
+         WHERE AR.PERSON_ID = HR.PERSON_ID
+           AND AR.ITEM_NO IN <include refid="otItems"/>
+           AND HR.PERSON_ID NOT LIKE '111111%'
+           AND AR.AR_DATE_STR = TO_CHAR(SYSDATE - 1, 'YYYY/MM/DD')
+           AND <include refid="managedDeptTree"/>
+         GROUP BY AR.AR_DATE_STR
+    </select>
+
+    <select id="selectApplyList" resultMap="ApplyResultMap">
+        SELECT *
+          FROM (SELECT TB.APPLY_NO,
+                       TO_CHAR(TB.APPLY_TIME, 'DD/MM/YYYY HH24:MI') APPLY_TIME,
+                       TO_CHAR(TB.LEAVE_TYPE_NO) TYPE_NO,
+                       GET_GLOBAL_NAME(TB.LEAVE_TYPE_NO, #{lang, jdbcType=VARCHAR}) TYPE_NAME,
+                       TO_CHAR(TB.LEAVE_TYPE_CODE) TYPE_CODE,
+                       GET_GLOBAL_NAME(TB.LEAVE_TYPE_CODE, #{lang, jdbcType=VARCHAR}) TYPE_CODE_NAME,
+                       TO_CHAR(TB.LEAVE_FROM_TIME, 'DD/MM/YYYY HH24:MI') FROM_TIME,
+                       TO_CHAR(TB.LEAVE_TO_TIME, 'DD/MM/YYYY HH24:MI') TO_TIME,
+                       TO_CHAR(TB.APPLY_LENGTH) APPLY_LENGTH,
+                       TO_CHAR(AR_GET_DAY_HOURS(TB.PERSON_ID, TO_CHAR(TB.LEAVE_FROM_TIME, 'YYYY/MM/DD'))) DAY_HOURS,
+                       TB.PERSON_ID,
+                       TO_CHAR(TB.AFFIRM_FLAG) AFFIRM_FLAG,
+                       GET_GLOBAL_NAME(TB.AFFIRM_FLAG, #{lang, jdbcType=VARCHAR}) AFFIRM_FLAG_NAME,
+                       TO_CHAR(TB.CONFIRM_FLAG) CONFIRM_FLAG
+                  FROM ESS_LEAVE_APPLY_TB TB
+                 WHERE TB.PERSON_ID = #{adminID, jdbcType=VARCHAR}
+                   AND TB.ACTIVITY = '1'
+                   AND TB.BATCH_YN &lt;&gt; '2'
+                   AND TB.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                UNION ALL
+                SELECT OT.APPLY_NO,
+                       TO_CHAR(OT.APPLY_TIME, 'DD/MM/YYYY HH24:MI') APPLY_TIME,
+                       TO_CHAR(OT.OT_TYPE_NO) TYPE_NO,
+                       GET_GLOBAL_NAME(OT.OT_TYPE_NO, #{lang, jdbcType=VARCHAR}) TYPE_NAME,
+                       TO_CHAR(OT.OT_TYPE_CODE) TYPE_CODE,
+                       GET_GLOBAL_NAME(OT.OT_TYPE_CODE, #{lang, jdbcType=VARCHAR}) TYPE_CODE_NAME,
+                       TO_CHAR(OT.OT_FROM_TIME, 'DD/MM/YYYY HH24:MI') FROM_TIME,
+                       TO_CHAR(OT.OT_TO_TIME, 'DD/MM/YYYY HH24:MI') TO_TIME,
+                       TO_CHAR(OT.OT_APPLY_HOUR) APPLY_LENGTH,
+                       TO_CHAR(AR_GET_DAY_HOURS(OT.PERSON_ID, TO_CHAR(OT.OT_FROM_TIME, 'YYYY/MM/DD'))) DAY_HOURS,
+                       OT.PERSON_ID,
+                       TO_CHAR(OT.AFFIRM_FLAG) AFFIRM_FLAG,
+                       GET_GLOBAL_NAME(OT.AFFIRM_FLAG, #{lang, jdbcType=VARCHAR}) AFFIRM_FLAG_NAME,
+                       TO_CHAR(OT.CONFIRM_FLAG) CONFIRM_FLAG
+                  FROM ESS_APPLY_OT OT
+                 WHERE OT.PERSON_ID = #{adminID, jdbcType=VARCHAR}
+                   AND OT.ACTIVITY = '1'
+                   AND OT.BATCH_YN &lt;&gt; '2'
+                   AND OT.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                UNION ALL
+                SELECT CARD.APPLY_NO,
+                       TO_CHAR(CARD.APPLY_TIME, 'DD/MM/YYYY HH24:MI') APPLY_TIME,
+                       '218197' TYPE_NO,
+                       GET_GLOBAL_NAME('218197', #{lang, jdbcType=VARCHAR}) TYPE_NAME,
+                       TO_CHAR(CARD.ITEM_NO) TYPE_CODE,
+                       GET_GLOBAL_NAME(CARD.ITEM_NO, #{lang, jdbcType=VARCHAR}) TYPE_CODE_NAME,
+                       TO_CHAR(CARD.IN_TIME, 'DD/MM/YYYY HH24:MI') FROM_TIME,
+                       TO_CHAR(CARD.OUT_TIME, 'DD/MM/YYYY HH24:MI') TO_TIME,
+                       TO_CHAR(CARD.WORK_HOUR) APPLY_LENGTH,
+                       TO_CHAR(AR_GET_DAY_HOURS(CARD.PERSON_ID, TO_CHAR(CARD.FROM_TIME, 'YYYY/MM/DD'))) DAY_HOURS,
+                       CARD.PERSON_ID,
+                       TO_CHAR(CARD.AFFIRM_FLAG) AFFIRM_FLAG,
+                       GET_GLOBAL_NAME(CARD.AFFIRM_FLAG, #{lang, jdbcType=VARCHAR}) AFFIRM_FLAG_NAME,
+                       TO_CHAR(CARD.CONFIRM_FLAG) CONFIRM_FLAG
+                  FROM ESS_CARD_APPLY_TB CARD
+                 WHERE CARD.PERSON_ID = #{adminID, jdbcType=VARCHAR}
+                   AND CARD.ACTIVITY = '1'
+                   AND CARD.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}) A
+         WHERE TO_DATE(A.FROM_TIME, 'DD/MM/YYYY HH24:MI') BETWEEN SYSDATE - 30 AND SYSDATE
+         ORDER BY TO_DATE(A.APPLY_TIME, 'DD/MM/YYYY HH24:MI') DESC
+    </select>
+
+    <select id="selectApprovalInfo" resultMap="ApprovalResultMap">
+        SELECT S.SEQ,
+               S.APPLY_NO,
+               S.TITLE,
+               S.APPLY_PERSON_INFO,
+               GET_CODE_NAME(S.APPLY_AFFIRM_FLAG, #{lang, jdbcType=VARCHAR}) APPLY_AFFIRM_FLAG,
+               TO_CHAR(S.UPDATE_DATE, 'DD/MM/YYYY HH24:MI') UPDATE_DATE,
+               HR.EMPID,
+               GET_DEPT_NAME(HR.DEPTNO, #{lang, jdbcType=VARCHAR}) DEPT_NAME
+          FROM SY_AFFIRM_EMAIL S, HR_EMPLOYEE HR
+         WHERE S.APPLY_PERSON_ID = HR.PERSON_ID
+           AND S.ACTIVITY = 0
+           AND S.AFFIRM_PERSON_ID = #{adminID, jdbcType=VARCHAR}
+           AND S.APPLY_AFFIRM_FLAG NOT IN ('14014310', '14014309', '14014308')
+           AND NOT EXISTS (SELECT 1 FROM ESS_LEAVE_APPLY_TB TB WHERE TB.APPLY_NO = S.APPLY_NO AND TB.BATCH_YN = 2)
+           AND NOT EXISTS (SELECT 1 FROM ESS_APPLY_OT OT WHERE OT.APPLY_NO = S.APPLY_NO AND OT.BATCH_YN = 2)
+         ORDER BY S.CREATE_DATE DESC
+    </select>
+
+    <select id="selectNoticeList" resultMap="NoticeResultMap">
+        SELECT *
+          FROM (SELECT TO_CHAR(T.ID) ID,
+                       T.TITLE,
+                       T.CONTENT,
+                       TO_CHAR(T.FROM_DATE, 'YYYY.MM.DD') FROM_DATE,
+                       TO_CHAR(T.TO_DATE, 'YYYY.MM.DD') TO_DATE
+                  FROM NOTICE_INFO T
+                 WHERE SYSDATE &gt;= T.FROM_DATE
+                   AND SYSDATE &lt;= T.TO_DATE
+                   AND T.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                   AND T.ACTIVITY = 1
+                UNION ALL
+                SELECT TO_CHAR(HR.SEQ), HR.NAME, HR.EMAIL_CONTENT, HR.START_DATE, HR.END_DATE
+                  FROM HR_ACTIVITY_INFO HR
+                 WHERE HR.START_DATE &gt;= TO_CHAR(SYSDATE, 'YYYY.MM.DD')
+                   AND HR.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                   AND HR.ACTIVITY = 1)
+         ORDER BY FROM_DATE DESC
+    </select>
+
+    <select id="selectAbnormalDetail" resultMap="AbnormalDetailResultMap">
+        SELECT AR.PK_NO,
+               AR.PERSON_ID,
+               HR.EMPID,
+               HR.LOCAL_NAME,
+               GET_DEPT_NAME(HR.DEPTNO, #{lang, jdbcType=VARCHAR}) DEPT_NAME,
+               AR.ITEM_NO,
+               GET_GLOBAL_NAME(AR.ITEM_NO, #{lang, jdbcType=VARCHAR}) ITEM_NAME,
+               TO_CHAR(TO_DATE(AR.AR_DATE_STR, 'YYYY/MM/DD'), 'DD/MM/YYYY') AR_DATE_STR,
+               TO_CHAR(AR.FROM_TIME, 'DD/MM/YYYY HH24:MI') FROM_TIME,
+               TO_CHAR(AR.TO_TIME, 'DD/MM/YYYY HH24:MI') TO_TIME,
+               TO_CHAR(AR.QUANTITY) QUANTITY,
+               GET_AR_MAC_TIME(AR.PERSON_ID, AR.AR_DATE_STR, 'IN') INDOOR_TIME,
+               GET_AR_MAC_TIME(AR.PERSON_ID, AR.AR_DATE_STR, 'OUT') OUTDOOR_TIME
+          FROM AR_DETAIL_HTSV AR, HR_EMPLOYEE HR
+         WHERE AR.PERSON_ID = HR.PERSON_ID
+           AND AR.AR_DATE_STR &lt; TO_CHAR(SYSDATE, 'YYYY/MM/DD')
+           <include refid="notAppliedCard"/>
+           AND <include refid="managedDeptTree"/>
+           <if test="arDateStr != null and arDateStr != ''">
+               AND AR.AR_DATE_STR = TO_CHAR(TO_DATE(#{arDateStr, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 'YYYY/MM/DD')
+           </if>
+           <if test="itemNo != null and itemNo != ''">
+               AND AR.ITEM_NO = #{itemNo, jdbcType=VARCHAR}
+           </if>
+           <choose>
+               <when test="itemType == '21'">
+                   AND AR.ITEM_NO IN <include refid="leaveItems"/>
+               </when>
+               <when test="itemType == '31'">
+                   AND AR.ITEM_NO IN <include refid="otItems"/>
+               </when>
+               <when test="itemType == '218197'">
+                   AND AR.ITEM_NO IN <include refid="abnormalItems"/>
+               </when>
+           </choose>
+         ORDER BY HR.EMPID, AR.ITEM_NO
+    </select>
+
+</mapper>

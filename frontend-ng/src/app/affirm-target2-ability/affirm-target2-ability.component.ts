@@ -243,7 +243,7 @@ export class AffirmTarget2AbilityComponent implements OnInit {
         this.noticeVisible.set(false);
         this.resumeOptions.set(rows);
         this.resumeSeq = rows[0].seq;
-        this.search();
+        // Không tự tìm kiếm khi mở trang - chỉ chọn mặc định, chờ người dùng bấm Tìm kiếm.
       },
       error: () => this.message.error(this.i18n.t('common.loadFail', 'Tải dữ liệu thất bại!')),
     });

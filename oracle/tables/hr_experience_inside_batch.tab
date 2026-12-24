@@ -1,0 +1,137 @@
+﻿create table HR_EXPERIENCE_INSIDE_BATCH
+(
+  seq                 VARCHAR2(20) not null,
+  register_seq        VARCHAR2(20),
+  cpny_id             VARCHAR2(20),
+  empid               VARCHAR2(20),
+  local_name          VARCHAR2(30),
+  old_deptno          VARCHAR2(20),
+  old_deptname        VARCHAR2(200),
+  old_post_grade_no   VARCHAR2(20),
+  old_post_grade_name VARCHAR2(200),
+  start_date          VARCHAR2(20),
+  trans_code          VARCHAR2(30),
+  trans_reason        VARCHAR2(30),
+  deptno              VARCHAR2(50),
+  deptname            VARCHAR2(100),
+  main_business       VARCHAR2(30),
+  position_no         VARCHAR2(30),
+  level_grade         VARCHAR2(40),
+  work_area           VARCHAR2(300),
+  cost_center         VARCHAR2(30),
+  create_date         DATE,
+  created_by          VARCHAR2(30),
+  created_ip          VARCHAR2(100),
+  update_date         DATE,
+  updated_by          VARCHAR2(30),
+  updated_ip          VARCHAR2(100),
+  activity            NUMBER(1) default 0,
+  line_id             VARCHAR2(20),
+  new_post_grade_no   VARCHAR2(20),
+  english_name        VARCHAR2(30),
+  korean_name         VARCHAR2(30),
+  recruit_type        VARCHAR2(100),
+  date_started        VARCHAR2(100),
+  affirm_work_age     VARCHAR2(100),
+  emp_type_code       VARCHAR2(100),
+  employee_owned      VARCHAR2(100),
+  status_code         VARCHAR2(100),
+  end_probation_date  VARCHAR2(100),
+  duty_no             VARCHAR2(100),
+  post_family         VARCHAR2(100),
+  wage_type           VARCHAR2(100),
+  work_hour_type      VARCHAR2(100),
+  filenumber          VARCHAR2(100),
+  position            VARCHAR2(100),
+  pay_step_no         VARCHAR2(100),
+  remarks             VARCHAR2(200)
+)
+;
+comment on table HR_EXPERIENCE_INSIDE_BATCH
+  is '统一发令';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.seq
+  is 'SEQ';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.register_seq
+  is '注册日';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.cpny_id
+  is '公司ID';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.empid
+  is '员工编码';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.local_name
+  is '姓名';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.old_deptno
+  is '旧部门代码';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.old_deptname
+  is '就部门名称';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.old_post_grade_no
+  is '职级';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.old_post_grade_name
+  is '职级名称';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.start_date
+  is '生效日期';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.trans_code
+  is '发令区分(ParentCodeNo14013956)';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.trans_reason
+  is '发令原因';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.deptno
+  is '部门';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.deptname
+  is '部门名称';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.main_business
+  is '主要业务';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.position_no
+  is '职责(职务)';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.level_grade
+  is '级别';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.work_area
+  is '工作地';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.cost_center
+  is '成本中心';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.created_ip
+  is '创建者的ip地址';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.updated_ip
+  is '变更者的ip地址';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.activity
+  is '0:未确认  1:确认  2:删除';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.line_id
+  is 'excel行号';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.new_post_grade_no
+  is '职级(TSTO)';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.english_name
+  is '英文姓名';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.korean_name
+  is '韩文姓名';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.recruit_type
+  is '招聘渠道';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.date_started
+  is '入职日期';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.affirm_work_age
+  is '额外认定工龄';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.emp_type_code
+  is '员工类型';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.employee_owned
+  is '员工所属';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.status_code
+  is '员工状态';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.end_probation_date
+  is '试用结束日期';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.duty_no
+  is '岗位';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.post_family
+  is '职群';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.wage_type
+  is '工资类型';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.work_hour_type
+  is '工时';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.filenumber
+  is '档案编号';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.position
+  is '职种';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.pay_step_no
+  is '号俸';
+comment on column HR_EXPERIENCE_INSIDE_BATCH.remarks
+  is '备注';
+create index IDX_HR_EXPERIENCE_INSIDE_BATCH on HR_EXPERIENCE_INSIDE_BATCH (REGISTER_SEQ, CPNY_ID);
+alter table HR_EXPERIENCE_INSIDE_BATCH
+  add constraint PK_HR_EXPERIENCE_INSIDE_BATCH primary key (SEQ);
+

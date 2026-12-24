@@ -25,7 +25,7 @@ export class ViewOtReportService {
     });
   }
 
-  buildExportUrl(params: Pick<ViewOtReportSearchParams, 'month' | 'year' | 'keyword' | 'deptNos'>): string {
+  buildExportUrl(params: Pick<ViewOtReportSearchParams, 'fromDate' | 'toDate' | 'keyword' | 'deptNos'>): string {
     let httpParams = new HttpParams();
     for (const [key, value] of Object.entries(params)) {
       httpParams = httpParams.set(key, String(value));

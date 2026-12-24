@@ -1,0 +1,7 @@
+﻿create sequence IS_PARAM_DATA_SEQ
+minvalue 1
+maxvalue 999999999999999999999999999
+start with 2709577
+increment by 1
+cache 20;
+

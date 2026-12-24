@@ -1,0 +1,93 @@
+.vecpl-mono {
+  font-family: Consolas, 'Courier New', monospace;
+}
+
+.vecpl-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 13px;
+}
+
+.vecpl-step {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #f0f0f0;
+  background: #fafafa;
+}
+
+.vecpl-step-ERROR {
+  border-color: #ffccc7;
+  background: #fff2f0;
+}
+
+.vecpl-step-WARNING {
+  border-color: #ffe58f;
+  background: #fffbe6;
+}
+
+.vecpl-step-SUCCESS {
+  border-color: #d9f7be;
+  background: #f6ffed;
+}
+
+.vecpl-step-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vecpl-step-no,
+.vecpl-step-title {
+  font-weight: 600;
+}
+
+.vecpl-step-time {
+  margin-left: auto;
+  color: #8c8c8c;
+  font-size: 12px;
+}
+
+.vecpl-step-msg {
+  margin-top: 4px;
+  white-space: pre-wrap;
+}
+
+.vecpl-details {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  word-break: break-word;
+}
+
+.vecpl-detail-ok {
+  color: #389e0d;
+}
+
+.vecpl-detail-warning {
+  color: #d48806;
+}
+
+.vecpl-detail-error {
+  color: #cf1322;
+}
+
+.vecpl-table-title {
+  margin: 8px 0 4px;
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.vecpl-error {
+  margin: 0;
+  padding: 8px;
+  max-height: 320px;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #ffccc7;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

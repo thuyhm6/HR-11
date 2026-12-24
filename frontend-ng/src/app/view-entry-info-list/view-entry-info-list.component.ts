@@ -16,7 +16,10 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { ViewEntryInfoListService } from './view-entry-info-list.service';
 import { AuthDeptNode, EssEntryInfoListDto, ShiftOption } from './view-entry-info-list.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới đã có sẵn trong message.properties (namespace "acrd" dùng riêng cho trang
  *  này, "common"/"attSearch"/"acr" dùng chung với các trang khác) - không cần thêm key mới. */
 const I18N_KEYS = [
@@ -49,7 +52,7 @@ const MISSING_CARD_OPTIONS: { value: string; labelKey: string; fallback: string 
 @Component({
   selector: 'app-view-entry-info-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -101,7 +104,6 @@ export class ViewEntryInfoListComponent implements OnInit {
     this.initDefaultDateRange();
     this.loadDeptTree();
     this.api.getShiftList().subscribe((list) => this.shiftOptions.set(list ?? []));
-    this.search();
   }
 
   private initDefaultDateRange(): void {
@@ -189,7 +191,7 @@ export class ViewEntryInfoListComponent implements OnInit {
       t('acrd.col.eatTime', 'Eat time'),
     ];
     const dataRows = this.rows().map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptTeam, r.deptName, r.postGradeNoName,
+      i + 1, empIdCell(r.empId), r.localName, r.deptTeam, r.deptName, r.postGradeNoName,
       r.arDateStr, r.inDay, r.inTime, r.outDay, r.outTime, r.leaveContent,
       this.shiftLabel(r), r.changeShiftPerson, r.eatTimes,
     ]);

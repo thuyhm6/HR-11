@@ -1,0 +1,42 @@
+﻿create table SY_FILE_ROOM
+(
+  seq         VARCHAR2(20) not null,
+  title       VARCHAR2(200),
+  remark      VARCHAR2(4000),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  created_ip  VARCHAR2(50),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  updated_ip  VARCHAR2(50),
+  activity    VARCHAR2(20) default '14013948',
+  cpny_id     VARCHAR2(20)
+)
+;
+comment on table SY_FILE_ROOM
+  is '资料室';
+comment on column SY_FILE_ROOM.seq
+  is 'seq';
+comment on column SY_FILE_ROOM.title
+  is '标题';
+comment on column SY_FILE_ROOM.remark
+  is '备注';
+comment on column SY_FILE_ROOM.create_date
+  is '修改时间';
+comment on column SY_FILE_ROOM.created_by
+  is '修改人';
+comment on column SY_FILE_ROOM.created_ip
+  is '创建人IP地址';
+comment on column SY_FILE_ROOM.update_date
+  is '更新时间';
+comment on column SY_FILE_ROOM.updated_by
+  is '更新人';
+comment on column SY_FILE_ROOM.updated_ip
+  is '修改人IP地址';
+comment on column SY_FILE_ROOM.activity
+  is '状态';
+comment on column SY_FILE_ROOM.cpny_id
+  is '法人';
+alter table SY_FILE_ROOM
+  add constraint PK_SY_FILE_ROOM primary key (SEQ);
+

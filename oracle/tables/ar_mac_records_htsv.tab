@@ -1,0 +1,41 @@
+﻿create table AR_MAC_RECORDS_HTSV
+(
+  record_no   NUMBER(10),
+  card_no     VARCHAR2(50),
+  person_id   VARCHAR2(30),
+  door_type   VARCHAR2(10),
+  r_time      DATE,
+  insert_by   VARCHAR2(10),
+  remark      VARCHAR2(2000),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  created_ip  VARCHAR2(100),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  updated_ip  VARCHAR2(100),
+  activity    NUMBER,
+  ar_date_str VARCHAR2(20)
+)
+;
+comment on table AR_MAC_RECORDS_HTSV
+  is '打卡记录表';
+comment on column AR_MAC_RECORDS_HTSV.record_no
+  is 'SEQ';
+comment on column AR_MAC_RECORDS_HTSV.card_no
+  is '卡号';
+comment on column AR_MAC_RECORDS_HTSV.person_id
+  is 'seq';
+comment on column AR_MAC_RECORDS_HTSV.door_type
+  is '打卡类型';
+comment on column AR_MAC_RECORDS_HTSV.r_time
+  is '打卡时间';
+comment on column AR_MAC_RECORDS_HTSV.remark
+  is '备注';
+comment on column AR_MAC_RECORDS_HTSV.ar_date_str
+  is '考勤日期';
+create index IDX2_AR_MAC_REC_TSTO on AR_MAC_RECORDS_HTSV (PERSON_ID, TO_CHAR(R_TIME,'yyyy/mm/dd'), INSERT_BY);
+create index IDX3_AR_MAC_REC_TSTO on AR_MAC_RECORDS_HTSV (PERSON_ID, TO_CHAR(R_TIME,'YYYY/MM/DD HH24:MI:SS'), INSERT_BY);
+create index IDX4_AR_MAC_REC_TSTO on AR_MAC_RECORDS_HTSV (AR_DATE_STR);
+create index IDX_AR_MAC_REC_TSTO on AR_MAC_RECORDS_HTSV (PERSON_ID, R_TIME);
+create unique index IDX_TIME_PERSON on AR_MAC_RECORDS_HTSV (PERSON_ID, R_TIME, RECORD_NO);
+

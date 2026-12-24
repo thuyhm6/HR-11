@@ -10,6 +10,7 @@ import { TranslatePipe } from '../../../i18n/translate.pipe';
 import { AFFIRM_FLAG_LABELS, CPNY_HAE, RecAffirm } from '../recruit-common.model';
 import { RecruitCommonService } from '../recruit-common.service';
 
+import { TableQuickFilterDirective } from '../../../shared/table-quick-filter/table-quick-filter.directive';
 /** Key dùng lại từ viewInterviewAffirmList.jsp bản gốc. */
 const I18N_KEYS = [
   ...Object.values(AFFIRM_FLAG_LABELS).map((v) => v.key),
@@ -28,7 +29,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-rec-affirm-list',
   standalone: true,
-  imports: [CommonModule, NzModalModule, NzTableModule, NzTagModule, NzButtonModule, TranslatePipe],
+  imports: [TableQuickFilterDirective, CommonModule, NzModalModule, NzTableModule, NzTagModule, NzButtonModule, TranslatePipe],
   templateUrl: './rec-affirm-list.component.html',
 })
 export class RecAffirmListComponent implements OnInit {

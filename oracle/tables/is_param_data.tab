@@ -1,0 +1,45 @@
+﻿create table IS_PARAM_DATA
+(
+  param_data_no     NUMBER,
+  param_no          VARCHAR2(30) not null,
+  person_id         VARCHAR2(30) not null,
+  return_value      VARCHAR2(200),
+  cpny_id           VARCHAR2(20),
+  start_month       VARCHAR2(30) not null,
+  end_month         VARCHAR2(30),
+  remark            VARCHAR2(200),
+  batch_import_mark NUMBER,
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  orderno           NUMBER,
+  activity          NUMBER
+)
+;
+comment on table IS_PARAM_DATA
+  is '保险数据';
+comment on column IS_PARAM_DATA.param_no
+  is '参数NO';
+comment on column IS_PARAM_DATA.person_id
+  is '员工号';
+comment on column IS_PARAM_DATA.return_value
+  is '返回值';
+comment on column IS_PARAM_DATA.cpny_id
+  is '公司ID';
+comment on column IS_PARAM_DATA.start_month
+  is '开始月';
+comment on column IS_PARAM_DATA.end_month
+  is '结束月';
+comment on column IS_PARAM_DATA.remark
+  is '备注';
+comment on column IS_PARAM_DATA.batch_import_mark
+  is '批量导入项目需求(1:导入的标记为1)';
+create index INX_IS_PARAM_DATA1 on IS_PARAM_DATA (CPNY_ID, PERSON_ID, PARAM_NO, START_MONTH, END_MONTH, ACTIVITY);
+create index INX_IS_PARAM_DATA2 on IS_PARAM_DATA (CPNY_ID, PARAM_NO, START_MONTH, END_MONTH, PERSON_ID, ACTIVITY);
+alter table IS_PARAM_DATA
+  add constraint FK_IS_PARAM_DATA foreign key (PARAM_NO)
+  references IS_PARAM_ITEM_PARAM (PARAM_NO)
+  disable
+  novalidate;
+

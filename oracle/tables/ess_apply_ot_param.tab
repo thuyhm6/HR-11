@@ -1,0 +1,20 @@
+﻿create table ESS_APPLY_OT_PARAM
+(
+  adjust_yn    NUMBER(20),
+  special_yn   NUMBER(20),
+  ot_type_code VARCHAR2(40),
+  cpny_id      VARCHAR2(40),
+  type_id      NUMBER(20)
+)
+;
+comment on column ESS_APPLY_OT_PARAM.adjust_yn
+  is '调休(1,0)';
+comment on column ESS_APPLY_OT_PARAM.special_yn
+  is '特殊(1,0)';
+comment on column ESS_APPLY_OT_PARAM.ot_type_code
+  is '加班类型';
+comment on column ESS_APPLY_OT_PARAM.cpny_id
+  is '法人 ';
+comment on column ESS_APPLY_OT_PARAM.type_id
+  is '加班类型1440(平日),1441(公休),1442(节假日)';
+

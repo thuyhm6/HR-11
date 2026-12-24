@@ -118,9 +118,10 @@
                E.POST_GRADE_NAME
           FROM HR_EMPLOYEE E
          WHERE E.ACTIVITY = 1
+        AND E.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="affirmorKeyword != null and affirmorKeyword != ''">
-            AND (CONVERTTOUNSIGN(UPPER(E.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{affirmorKeyword, jdbcType=VARCHAR})) || '%'
-              OR E.EMPID      LIKE '%' || #{affirmorKeyword, jdbcType=VARCHAR} || '%')
+            AND (UPPER(E.EMPID) LIKE '%' || UPPER(#{affirmorKeyword, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(E.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{affirmorKeyword, jdbcType=VARCHAR})) || '%')
         </if>
          ORDER BY E.EMPID ASC
     </select>

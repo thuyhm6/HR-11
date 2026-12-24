@@ -28,7 +28,20 @@
         <result property="otTotalMonth" column="OT_TOTAIL_MONTH"/>
         <result property="remark" column="REMARK"/>
         <result property="misDocId" column="MISDOCID"/>
+        <result property="affirmFlag" column="AFFIRM_FLAG"/>
         <result property="timeFlag" column="TIME_FLAG"/>
+        <result property="applySource" column="APPLY_SOURCE"/>
+        <result property="applyTypeNameEn" column="APPLY_TYPE_NAME_EN"/>
+        <result property="workDate" column="WORK_DATE"/>
+        <result property="affirmFlagNameKo" column="AFFIRM_FLAG_NAME_KO"/>
+        <result property="otTotalYear" column="OT_TOTAL_YEAR"/>
+        <result property="mealYn" column="MEAL_YN"/>
+        <result property="deptNameKo" column="DEPT_NAME_KO"/>
+        <result property="positionNameKo" column="POSITION_NAME_KO"/>
+        <result property="affirmFlagNameVi" column="AFFIRM_FLAG_NAME_VI"/>
+        <result property="vacTotal" column="VAC_TOTAL"/>
+        <result property="vacUsed" column="VAC_USED"/>
+        <result property="vacRemain" column="VAC_REMAIN"/>
     </resultMap>
 
     <resultMap id="CleverseApprovalSignerResultMap" type="com.ait.cleverse.dto.CleverseApprovalSignerDto">
@@ -42,6 +55,10 @@
         <result property="email" column="EMAIL"/>
         <result property="applyType" column="APPLY_TYPE"/>
         <result property="applyFlag" column="APPLY_FLAG"/>
+        <result property="localName" column="LOCAL_NAME"/>
+        <result property="affirmFlag" column="AFFIRM_FLAG"/>
+        <result property="affirmDate" column="AFFIRM_DATE"/>
+        <result property="affirmContent" column="AFFIRM_CONTENT"/>
     </resultMap>
 
     <!-- Port sys.endEmail.getWaitSendApplyInfoList: interLanguage -> #{lang}, interCpnyID / 'HAE' -> #{cpnyId}
@@ -50,50 +67,82 @@
     <select id="selectWaitSendApplyList" resultMap="CleverseApprovalApplyResultMap">
         <![CDATA[
         SELECT APPLY_DATA.*,
-               (GET_AR_OT_TOTAIL(TO_CHAR(TO_DATE(APPLY_DATA.FROM_TIME, 'DD/MM/YYYY HH24:MI'), 'YYYY/MM/DD'), #{cpnyId, jdbcType=VARCHAR}, APPLY_DATA.PERSON_ID, '30')
-              + GET_AR_OT_TOTAIL(TO_CHAR(TO_DATE(APPLY_DATA.FROM_TIME, 'DD/MM/YYYY HH24:MI'), 'YYYY/MM/DD'), #{cpnyId, jdbcType=VARCHAR}, APPLY_DATA.PERSON_ID, '301')) OT_TOTAIL_MONTH
+               /* Giống bản HAE: chỉ đơn tăng ca (OT / OT Over) mới tính tổng giờ tăng ca tháng */
+               CASE WHEN APPLY_DATA.APPLY_SOURCE = 'OT' THEN
+               (GET_AR_OT_TOTAIL(APPLY_DATA.WORK_DAY_KEY, #{cpnyId, jdbcType=VARCHAR}, APPLY_DATA.PERSON_ID, '30')
+              + GET_AR_OT_TOTAIL(APPLY_DATA.WORK_DAY_KEY, #{cpnyId, jdbcType=VARCHAR}, APPLY_DATA.PERSON_ID, '301'))
+               END OT_TOTAIL_MONTH,
+               /* Tổng giờ tăng ca lũy kế năm (mã '200' - giống màn hình Quản lý tăng ca) - cột 금년누적시간 */
+               CASE WHEN APPLY_DATA.APPLY_SOURCE = 'OT' THEN
+                    GET_AR_OT_TOTAIL(APPLY_DATA.WORK_DAY_KEY, #{cpnyId, jdbcType=VARCHAR}, APPLY_DATA.PERSON_ID, '200')
+               END OT_TOTAL_YEAR,
+               /* Thông tin phép năm - chỉ đơn nghỉ phép năm (LEAVE_TYPE_CODE = '26'), giống bảng trên HR */
+               VAC.VAC_TOTAL,
+               VAC.VAC_USED,
+               VAC.VAC_REMAIN
           FROM (SELECT HR.LOCAL_NAME,
                        HR.ENGLISH_NAME,
                        HR.EMPID,
                        HR.PERSON_ID,
-                       GET_DEPT_NAME(HR.DEPTNO, #{lang, jdbcType=VARCHAR}) DEPT_NAME,
-                       GET_GLOBAL_NAME(HR.POSITION_NO, #{lang, jdbcType=VARCHAR}) POSITION_NAME,
+                       /* Văn bản Cleverse song ngữ Việt / Hàn */
+                       GET_DEPT_NAME(HR.DEPTNO, 'vi') DEPT_NAME,
+                       GET_DEPT_NAME(HR.DEPTNO, 'ko') DEPT_NAME_KO,
+                       GET_GLOBAL_NAME(HR.POST_GRADE_NO, 'vi') POSITION_NAME,
+                       GET_GLOBAL_NAME(HR.POST_GRADE_NO, 'ko') POSITION_NAME_KO,
                        A.APPLY_NO,
                        A.APPLY_TYPE_NO,
                        A.APPLY_TYPE_CODE,
                        GET_GLOBAL_NAME(A.APPLY_TYPE_CODE, 'ko') APPLY_TYPE_NAME_KO,
                        GET_GLOBAL_NAME(A.APPLY_TYPE_CODE, 'vi') APPLY_TYPE_NAME_VI,
                        A.APPLY_TYPE_NAME,
+                       /* Tên loại đơn tiếng Anh cho tiêu đề văn bản Cleverse; thiếu bản dịch thì dùng tên theo ngôn ngữ session */
+                       NVL(GET_GLOBAL_NAME(A.APPLY_TYPE_CODE, 'en'), A.APPLY_TYPE_NAME) APPLY_TYPE_NAME_EN,
+                       TO_CHAR(A.WORK_DAY, 'DD/MM/YYYY') WORK_DATE,
+                       TO_CHAR(A.WORK_DAY, 'YYYY/MM/DD') WORK_DAY_KEY,
+                       GET_GLOBAL_NAME(A.AFFIRM_FLAG, 'ko') AFFIRM_FLAG_NAME_KO,
+                       GET_GLOBAL_NAME(A.AFFIRM_FLAG, 'vi') AFFIRM_FLAG_NAME_VI,
+                       /* 식사여부 / Bảo cơm: chỉ theo lựa chọn "Bảo cơm / Nghỉ ngơi (30')" trên đơn (DEDUCT_YN = 1) */
+                       CASE WHEN A.APPLY_SOURCE = 'OT' AND A.DEDUCT_YN = '1' THEN '1' ELSE '0' END MEAL_YN,
                        A.APPLY_TIME,
                        A.ORDER_TIME,
                        A.FROM_TIME,
                        A.TO_TIME,
                        A.APPLY_LENGTH,
-                       CASE WHEN A.APPLY_TYPE_CODE = '141474' THEN
+                       A.APPLY_SOURCE,
+                       /* Chỉ đơn nghỉ phép mới cần ATT_LENGTH. Bản cũ tính cho mọi đơn và chia cho AR_GET_DAY_HOURS: đơn tăng ca /
+                          bất thường nộp vào ngày 0 giờ công (ngày nghỉ, lễ, chưa xếp ca) -> ORA-01476 làm hỏng CẢ câu truy vấn
+                          -> không đơn nào được gửi Cleverse. DAY_HOURS = NULLIF(..., 0) nên chia cho NULL thay vì 0. */
+                       CASE WHEN A.APPLY_SOURCE <> 'LEAVE' THEN NULL
+                            WHEN A.APPLY_TYPE_CODE = '141474' THEN
                                  GET_AR_LEAVE_LENGTH(HR.PERSON_ID, #{cpnyId, jdbcType=VARCHAR},
                                                      TO_DATE(A.FROM_TIME, 'DD/MM/YYYY HH24:MI'),
                                                      TO_DATE(A.TO_TIME, 'DD/MM/YYYY HH24:MI'), '141474') || ' minutes'
+                            WHEN A.DAY_HOURS IS NULL THEN A.APPLY_LENGTH || ' hours'
                             ELSE
-                                 CASE WHEN A.APPLY_LENGTH >= AR_GET_DAY_HOURS(HR.PERSON_ID, A.ORDER_TIME) THEN
-                                           TO_CHAR(TRUNC(A.APPLY_LENGTH / AR_GET_DAY_HOURS(HR.PERSON_ID, A.ORDER_TIME)))
-                                           || CASE WHEN ROUND(A.APPLY_LENGTH / AR_GET_DAY_HOURS(HR.PERSON_ID, A.ORDER_TIME)) > 1 THEN ' days ' ELSE ' day ' END
-                                           || CASE WHEN MOD(A.APPLY_LENGTH, AR_GET_DAY_HOURS(HR.PERSON_ID, A.ORDER_TIME)) > 1
-                                                        THEN TO_CHAR(MOD(A.APPLY_LENGTH, AR_GET_DAY_HOURS(HR.PERSON_ID, A.ORDER_TIME))) || ' hours'
-                                                   WHEN MOD(A.APPLY_LENGTH, AR_GET_DAY_HOURS(HR.PERSON_ID, A.ORDER_TIME)) > 0
-                                                        THEN TO_CHAR(MOD(A.APPLY_LENGTH, AR_GET_DAY_HOURS(HR.PERSON_ID, A.ORDER_TIME))) || ' hour'
+                                 CASE WHEN A.APPLY_LENGTH >= A.DAY_HOURS THEN
+                                           TO_CHAR(TRUNC(A.APPLY_LENGTH / A.DAY_HOURS))
+                                           || CASE WHEN ROUND(A.APPLY_LENGTH / A.DAY_HOURS) > 1 THEN ' days ' ELSE ' day ' END
+                                           || CASE WHEN MOD(A.APPLY_LENGTH, A.DAY_HOURS) > 1
+                                                        THEN TO_CHAR(MOD(A.APPLY_LENGTH, A.DAY_HOURS)) || ' hours'
+                                                   WHEN MOD(A.APPLY_LENGTH, A.DAY_HOURS) > 0
+                                                        THEN TO_CHAR(MOD(A.APPLY_LENGTH, A.DAY_HOURS)) || ' hour'
                                                    ELSE NULL END
                                       ELSE
-                                           CASE WHEN MOD(A.APPLY_LENGTH, AR_GET_DAY_HOURS(HR.PERSON_ID, A.ORDER_TIME)) > 1
-                                                     THEN TO_CHAR(MOD(A.APPLY_LENGTH, AR_GET_DAY_HOURS(HR.PERSON_ID, A.ORDER_TIME))) || ' hours'
-                                                WHEN MOD(A.APPLY_LENGTH, AR_GET_DAY_HOURS(HR.PERSON_ID, A.ORDER_TIME)) > 0
-                                                     THEN TO_CHAR(MOD(A.APPLY_LENGTH, AR_GET_DAY_HOURS(HR.PERSON_ID, A.ORDER_TIME))) || ' hour'
+                                           CASE WHEN MOD(A.APPLY_LENGTH, A.DAY_HOURS) > 1
+                                                     THEN TO_CHAR(MOD(A.APPLY_LENGTH, A.DAY_HOURS)) || ' hours'
+                                                WHEN MOD(A.APPLY_LENGTH, A.DAY_HOURS) > 0
+                                                     THEN TO_CHAR(MOD(A.APPLY_LENGTH, A.DAY_HOURS)) || ' hour'
                                                 ELSE '0 hour' END
                                  END
                        END ATT_LENGTH,
                        CASE WHEN A.APPLY_LENGTH > 1 THEN A.APPLY_LENGTH || ' hours' ELSE A.APPLY_LENGTH || ' hour' END OT_LENGTH,
                        A.REMARK,
                        A.MISDOCID
-                  FROM (SELECT ATT.APPLY_NO,
+                  FROM (SELECT /*+ NO_MERGE */ U.*,
+                               /* Giờ công/ngày - tính 1 lần/dòng (bản HAE), chỉ cho đơn nghỉ phép */
+                               CASE WHEN U.APPLY_SOURCE = 'LEAVE'
+                                    THEN NULLIF(AR_GET_DAY_HOURS(U.PERSON_ID, U.ORDER_TIME), 0) END DAY_HOURS
+                          FROM (SELECT ATT.APPLY_NO,
                                ATT.PERSON_ID,
                                ATT.LEAVE_TYPE_NO APPLY_TYPE_NO,
                                ATT.LEAVE_TYPE_CODE APPLY_TYPE_CODE,
@@ -104,7 +153,11 @@
                                TO_CHAR(ATT.LEAVE_TO_TIME, 'DD/MM/YYYY HH24:MI') TO_TIME,
                                ATT.APPLY_LENGTH,
                                ATT.LEAVE_REASON REMARK,
-                               ATT.MISDOCID
+                               ATT.MISDOCID,
+                               'LEAVE' APPLY_SOURCE,
+                               '0' DEDUCT_YN,
+                               TO_CHAR(ATT.AFFIRM_FLAG) AFFIRM_FLAG,
+                               TRUNC(ATT.LEAVE_FROM_TIME) WORK_DAY
                           FROM ESS_LEAVE_APPLY_TB ATT
                          WHERE ATT.AFFIRM_FLAG IN ('14014306', '14014307')
                            AND ATT.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
@@ -127,7 +180,11 @@
                                TO_CHAR(OT.OT_TO_TIME, 'DD/MM/YYYY HH24:MI') TO_TIME,
                                OT.OT_APPLY_HOUR APPLY_LENGTH,
                                OT.APPLY_OT_REMARK REMARK,
-                               OT.MISDOCID
+                               OT.MISDOCID,
+                               'OT' APPLY_SOURCE,
+                               TO_CHAR(NVL(OT.DEDUCT_YN, 0)) DEDUCT_YN,
+                               TO_CHAR(OT.AFFIRM_FLAG) AFFIRM_FLAG,
+                               TRUNC(NVL(OT.APPLY_OT_DATE, OT.OT_FROM_TIME)) WORK_DAY
                           FROM ESS_APPLY_OT OT
                          WHERE OT.AFFIRM_FLAG IN ('14014306', '14014307')
                            AND OT.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
@@ -150,7 +207,11 @@
                                TO_CHAR(OTO.OT_TO_TIME, 'DD/MM/YYYY HH24:MI') TO_TIME,
                                OTO.OT_APPLY_HOUR APPLY_LENGTH,
                                OTO.APPLY_OT_REMARK REMARK,
-                               OTO.MISDOCID
+                               OTO.MISDOCID,
+                               'OT' APPLY_SOURCE,
+                               '0' DEDUCT_YN,
+                               TO_CHAR(OTO.AFFIRM_FLAG) AFFIRM_FLAG,
+                               TRUNC(OTO.OT_FROM_TIME) WORK_DAY
                           FROM ESS_APPLY_OT_OVER OTO
                          WHERE OTO.AFFIRM_FLAG IN ('14014306', '14014307')
                            AND OTO.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
@@ -175,7 +236,11 @@
                                     THEN ROUND((CARD.OUT_TIME - CARD.IN_TIME) * 24, 2) - 1
                                     ELSE ROUND((CARD.OUT_TIME - CARD.IN_TIME) * 24, 2) END APPLY_LENGTH,
                                CARD.APPLY_REASON REMARK,
-                               CARD.MISDOCID
+                               CARD.MISDOCID,
+                               'CARD' APPLY_SOURCE,
+                               '0' DEDUCT_YN,
+                               TO_CHAR(CARD.AFFIRM_FLAG) AFFIRM_FLAG,
+                               TRUNC(CARD.IN_TIME) WORK_DAY
                           FROM ESS_CARD_APPLY_TB CARD
                          WHERE CARD.AFFIRM_FLAG IN ('14014306', '14014307')
                            AND CARD.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
@@ -197,18 +262,57 @@
                                TO_CHAR(TR.UPDATE_DATE, 'DD/MM/YYYY HH24:MI') TO_TIME,
                                TR.ACTIVITY APPLY_LENGTH,
                                TR.REMARK REMARK,
-                               TR.MISDOCID
+                               TR.MISDOCID,
+                               'TRAINING' APPLY_SOURCE,
+                               '0' DEDUCT_YN,
+                               TO_CHAR(TR.AFFIRM_FLAG) AFFIRM_FLAG,
+                               TRUNC(TR.START_DATE) WORK_DAY
                           FROM EDU_TRAINING_REGISTER TR
                          WHERE TR.AFFIRM_FLAG IN ('14014306', '14014307')
                            AND TR.PERSON_ID IS NOT NULL
                            AND TR.ACTIVITY = 1
                            AND TR.CREATED_BY NOT LIKE '111111%'
                            AND TR.SEND_EMAIL_FLAG = 0
-                           AND TR.MISDOCID IS NOT NULL) A,
+                           AND TR.MISDOCID IS NOT NULL) U) A,
                        HR_EMPLOYEE HR
                  WHERE A.PERSON_ID = HR.PERSON_ID
                    AND A.PERSON_ID NOT LIKE '111111%'
-                   AND HR.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}) APPLY_DATA
+                   AND HR.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+        ]]><if test="applyNo != null and applyNo != ''">
+                   /* Màn hình kiểm tra đồng bộ Cleverse (/view-ess-check-param-list): chỉ lấy 1 đơn */
+                   AND TO_CHAR(A.APPLY_NO) = #{applyNo, jdbcType=VARCHAR}
+        </if><![CDATA[
+                   /* Mọi loại đơn (nghỉ phép, tăng ca, bất thường, đào tạo) chỉ gửi Cleverse cho nhân viên
+                      POST_FAMILY = 14015813. Đơn của nhân viên khác giữ SEND_EMAIL_FLAG = 0 và duyệt trong hệ thống HR. */
+                   AND HR.POST_FAMILY = '14015813') APPLY_DATA
+          /* Cùng công thức EssLeaveApplyMapper.selectMyVacationInfo (màn hình chi tiết đơn nghỉ trên HR) nhưng theo
+             PERSON_ID của đơn (scheduler không có session adminID). Chỉ tính cho người có đơn phép năm đang chờ gửi. */
+          LEFT JOIN (SELECT V.PERSON_ID,
+                            SUM(V.TOT_VAC_CNT + V.ADD_VAC + V.LAST_YEAR_VAC) VAC_TOTAL,
+                            SUM(V.USE_VAC + V.AFFIRM_USE_VAC + V.USE_VAC_CNT) VAC_USED,
+                            SUM(V.TOT_VAC_CNT + V.ADD_VAC + V.LAST_YEAR_VAC - V.USE_VAC - V.AFFIRM_USE_VAC - V.USE_VAC_CNT) VAC_REMAIN
+                       FROM (SELECT E.PERSON_ID,
+                                    E.TOT_VAC_CNT,
+                                    E.ADD_VAC,
+                                    E.USE_VAC_CNT,
+                                    E.LAST_YEAR_VAC,
+                                    AR_USE_VACATION(TO_CHAR(E.STRT_DATE, 'YYYY/MM/DD'), TO_CHAR(E.END_DATE, 'YYYY/MM/DD'), E.CPNY_ID, E.PERSON_ID, 'CONFIRM') USE_VAC,
+                                    AR_USE_VACATION(TO_CHAR(E.STRT_DATE, 'YYYY/MM/DD'), TO_CHAR(E.END_DATE, 'YYYY/MM/DD'), E.CPNY_ID, E.PERSON_ID, 'AFFIRM') AFFIRM_USE_VAC
+                               FROM AR_VAC_EMP E
+                              WHERE E.ACTIVITY = 1
+                                AND SYSDATE BETWEEN E.STRT_DATE AND E.END_DATE
+                                AND E.PERSON_ID IN (SELECT L.PERSON_ID
+                                                      FROM ESS_LEAVE_APPLY_TB L
+                                                     WHERE L.LEAVE_TYPE_CODE = '26'
+                                                       AND L.AFFIRM_FLAG IN ('14014306', '14014307')
+                                                       AND L.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+                                                       AND L.ACTIVITY = 1
+                                                       AND L.SEND_EMAIL_FLAG = 0
+                                                       AND L.MISDOCID IS NOT NULL)) V
+                      GROUP BY V.PERSON_ID) VAC
+            ON VAC.PERSON_ID = APPLY_DATA.PERSON_ID
+           AND APPLY_DATA.APPLY_SOURCE = 'LEAVE'
+           AND APPLY_DATA.APPLY_TYPE_CODE = '26'
          ORDER BY APPLY_DATA.ORDER_TIME
         ]]>
     </select>
@@ -231,6 +335,34 @@
            AND S.APPLY_NO = #{applyNo, jdbcType=VARCHAR}
            AND S.AFFIRM_TYPE <> 3
            AND S.AFFIRM_FLAG = 0
+         ORDER BY S.AFFIRM_LEVEL
+        ]]>
+    </select>
+
+    <!-- Các cấp duyệt (AFFIRM_TYPE = 1) đã xử lý (AFFIRM_FLAG 1 duyệt / 2 từ chối) - dùng để:
+         (1) phát hiện cấp đã duyệt trên VHR mà Cleverse chưa biết (resyncAfterHrAffirm),
+         (2) hiển thị bảng "Lịch sử phê duyệt" trong văn bản gửi Cleverse. -->
+    <select id="selectProcessedAffirmListByApplyNo" resultMap="CleverseApprovalSignerResultMap">
+        <![CDATA[
+        SELECT S.SEQ,
+               S.AFFIRM_TYPE,
+               '1' ASSIGN_TYPE,
+               NULL RECEIVER_TYPE,
+               E.EMPID AFFIRM_EMPID,
+               S.AFFIRM_PERSON_ID,
+               S.AFFIRM_LEVEL,
+               (SELECT P.EMAIL FROM HR_PERSONAL_INFO P WHERE P.PERSON_ID = E.PERSON_ID) EMAIL,
+               S.APPLY_TYPE,
+               S.APPLY_FLAG,
+               E.LOCAL_NAME,
+               TO_CHAR(S.AFFIRM_FLAG) AFFIRM_FLAG,
+               TO_CHAR(S.AFFIRM_DATE, 'DD/MM/YYYY HH24:MI') AFFIRM_DATE,
+               S.AFFIRM_CONTENT
+          FROM SY_AFFIRM_EMAIL S, HR_EMPLOYEE E
+         WHERE S.AFFIRM_PERSON_ID = E.PERSON_ID
+           AND S.APPLY_NO = #{applyNo, jdbcType=VARCHAR}
+           AND S.AFFIRM_TYPE = 1
+           AND S.AFFIRM_FLAG <> 0
          ORDER BY S.AFFIRM_LEVEL
         ]]>
     </select>
@@ -312,6 +444,9 @@
                    AND CARD.ACTIVITY = '1'
                    AND CARD.SEND_EMAIL_FLAG = 1
                    AND CARD.MISDOCID IS NOT NULL) A
+        ]]><if test="applyNo != null and applyNo != ''">
+         WHERE TO_CHAR(A.APPLY_NO) = #{applyNo, jdbcType=VARCHAR}
+        </if><![CDATA[
          ORDER BY A.APPLY_NO
         ]]>
     </select>
@@ -323,12 +458,18 @@
                HR.LOCAL_NAME,
                HR.EMPID,
                GET_DEPT_NAME(HR.DEPTNO, 'vi') DEPT_NAME,
-               GET_GLOBAL_NAME(HR.POSITION_NO, 'vi') POSITION_NAME,
+               GET_DEPT_NAME(HR.DEPTNO, 'ko') DEPT_NAME_KO,
+               GET_GLOBAL_NAME(HR.POST_GRADE_NO, 'vi') POSITION_NAME,
+               GET_GLOBAL_NAME(HR.POST_GRADE_NO, 'ko') POSITION_NAME_KO,
                ATT.LEAVE_TYPE_NO APPLY_TYPE_NO,
                ATT.LEAVE_TYPE_CODE APPLY_TYPE_CODE,
                GET_GLOBAL_NAME(ATT.LEAVE_TYPE_CODE, 'vi') APPLY_TYPE_NAME_VI,
                GET_GLOBAL_NAME(ATT.LEAVE_TYPE_CODE, 'ko') APPLY_TYPE_NAME_KO,
                TO_CHAR(ATT.APPLY_TIME, 'DD/MM/YYYY') APPLY_TIME,
+               TO_CHAR(ATT.LEAVE_FROM_TIME, 'DD/MM/YYYY') WORK_DATE,
+               GET_GLOBAL_NAME(ATT.AFFIRM_FLAG, 'ko') AFFIRM_FLAG_NAME_KO,
+               GET_GLOBAL_NAME(ATT.AFFIRM_FLAG, 'vi') AFFIRM_FLAG_NAME_VI,
+               'LEAVE' APPLY_SOURCE,
                TO_CHAR(ATT.LEAVE_FROM_TIME, 'DD/MM/YYYY HH24:MI') FROM_TIME,
                TO_CHAR(ATT.LEAVE_TO_TIME, 'DD/MM/YYYY HH24:MI') TO_TIME,
                ATT.APPLY_LENGTH,
@@ -377,4 +518,225 @@
            SET SEND_EMAIL_FLAG = 1
          WHERE APPLY_NO = #{applyNo, jdbcType=VARCHAR}
     </update>
+
+    <!-- Port sys.endEmail.getNeedCancelApprovalList (Hanwha_HAE): MISDOCID của các đơn đã gửi Cleverse để hủy văn bản
+         khi đơn bị hủy / sửa / xin phép lại. Gọi TRƯỚC khi xóa đơn (xin phép lại) hoặc SAU khi cập nhật trạng thái hủy
+         (cancelledOnly = 1, chỉ lấy đơn thực sự đã chuyển sang 14014310). -->
+    <sql id="sentMisDocIdCond">
+           AND T.SEND_EMAIL_FLAG = 1
+           AND T.MISDOCID IS NOT NULL
+        <if test="cancelledOnly == '1'">
+           AND T.AFFIRM_FLAG = '14014310'
+        </if>
+           AND TO_CHAR(T.APPLY_NO) IN
+        <foreach collection="applyNos" item="no" open="(" separator="," close=")">
+            #{no, jdbcType=VARCHAR}
+        </foreach>
+    </sql>
+
+    <!-- Trạng thái hiện tại (MISDOCID, AFFIRM_FLAG) của các đơn đã gửi Cleverse - resyncAfterHrAffirm đọc lại SAU khi
+         duyệt trên VHR đã commit. params: applyNos, cancelledOnly = '0' -->
+    <select id="selectSentApplyStateList" resultMap="CleverseApprovalApplyResultMap">
+        SELECT TO_CHAR(T.APPLY_NO) APPLY_NO, TO_CHAR(T.MISDOCID) MISDOCID, TO_CHAR(T.AFFIRM_FLAG) AFFIRM_FLAG, 'LEAVE' APPLY_SOURCE
+          FROM ESS_LEAVE_APPLY_TB T WHERE TO_CHAR(T.ACTIVITY) = '1' <include refid="sentMisDocIdCond"/>
+        UNION ALL
+        SELECT TO_CHAR(T.APPLY_NO), TO_CHAR(T.MISDOCID), TO_CHAR(T.AFFIRM_FLAG), 'OT'
+          FROM ESS_APPLY_OT T WHERE TO_CHAR(T.ACTIVITY) = '1' <include refid="sentMisDocIdCond"/>
+        UNION ALL
+        SELECT TO_CHAR(T.APPLY_NO), TO_CHAR(T.MISDOCID), TO_CHAR(T.AFFIRM_FLAG), 'OT_OVER'
+          FROM ESS_APPLY_OT_OVER T WHERE TO_CHAR(T.ACTIVITY) = '1' <include refid="sentMisDocIdCond"/>
+        UNION ALL
+        SELECT TO_CHAR(T.APPLY_NO), TO_CHAR(T.MISDOCID), TO_CHAR(T.AFFIRM_FLAG), 'CARD'
+          FROM ESS_CARD_APPLY_TB T WHERE TO_CHAR(T.ACTIVITY) = '1' <include refid="sentMisDocIdCond"/>
+    </select>
+
+    <!-- Gửi lại đơn sang Cleverse với MISDOCID mới sau khi đã hủy văn bản cũ (cấp duyệt xử lý trên VHR).
+         Chỉ cập nhật khi đơn vẫn đúng văn bản cũ, đã gửi và còn chờ duyệt - tránh ghi đè khi 2 luồng chạy đồng thời.
+         params: applyNo, oldMisDocId, newMisDocId -->
+    <sql id="renewMisDocIdSet">
+           SET MISDOCID = #{newMisDocId, jdbcType=VARCHAR},
+               SEND_EMAIL_FLAG = 0
+         WHERE TO_CHAR(APPLY_NO) = #{applyNo, jdbcType=VARCHAR}
+           AND TO_CHAR(MISDOCID) = #{oldMisDocId, jdbcType=VARCHAR}
+           AND SEND_EMAIL_FLAG = 1
+           AND TO_CHAR(AFFIRM_FLAG) IN ('14014306', '14014307')
+    </sql>
+
+    <update id="updateAttApplyRenewMisDocId">
+        UPDATE ESS_LEAVE_APPLY_TB <include refid="renewMisDocIdSet"/>
+    </update>
+
+    <update id="updateOtApplyRenewMisDocId">
+        UPDATE ESS_APPLY_OT <include refid="renewMisDocIdSet"/>
+    </update>
+
+    <update id="updateOtOverApplyRenewMisDocId">
+        UPDATE ESS_APPLY_OT_OVER <include refid="renewMisDocIdSet"/>
+    </update>
+
+    <update id="updateCardApplyRenewMisDocId">
+        UPDATE ESS_CARD_APPLY_TB <include refid="renewMisDocIdSet"/>
+    </update>
+
+    <!-- MISDOCID mới cho đơn sửa tại chỗ (cùng công thức với câu INSERT đơn). Lấy riêng vì trong câu UPDATE,
+         MISDOCID.NEXTVAL dễ bị nhầm với cột MISDOCID của bảng. -->
+    <select id="selectNextMisDocId" resultType="java.lang.String">
+        SELECT TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS') || LPAD(MISDOCID.NEXTVAL, 7, 0) FROM DUAL
+    </select>
+
+    <!-- Chẩn đoán khi scheduler không tìm thấy đơn: thống kê đơn 30 ngày gần đây (không lọc công ty để thấy được sai cpny-id) -->
+    <select id="selectApplyStatusSummary" resultType="map">
+        SELECT SRC, CPNY_ID, AFFIRM_FLAG, SEND_EMAIL_FLAG, HAS_MISDOCID, COUNT(1) CNT
+          FROM (SELECT 'LEAVE' SRC, T.CPNY_ID, TO_CHAR(T.AFFIRM_FLAG) AFFIRM_FLAG, TO_CHAR(T.SEND_EMAIL_FLAG) SEND_EMAIL_FLAG,
+                       CASE WHEN T.MISDOCID IS NULL THEN 'N' ELSE 'Y' END HAS_MISDOCID
+                  FROM ESS_LEAVE_APPLY_TB T
+                 WHERE TO_CHAR(T.ACTIVITY) = '1' AND T.CREATE_DATE &gt;= SYSDATE - 30
+                UNION ALL
+                SELECT 'OT', T.CPNY_ID, TO_CHAR(T.AFFIRM_FLAG), TO_CHAR(T.SEND_EMAIL_FLAG),
+                       CASE WHEN T.MISDOCID IS NULL THEN 'N' ELSE 'Y' END
+                  FROM ESS_APPLY_OT T
+                 WHERE TO_CHAR(T.ACTIVITY) = '1' AND T.CREATE_DATE &gt;= SYSDATE - 30
+                UNION ALL
+                SELECT 'OT_OVER', T.CPNY_ID, TO_CHAR(T.AFFIRM_FLAG), TO_CHAR(T.SEND_EMAIL_FLAG),
+                       CASE WHEN T.MISDOCID IS NULL THEN 'N' ELSE 'Y' END
+                  FROM ESS_APPLY_OT_OVER T
+                 WHERE TO_CHAR(T.ACTIVITY) = '1' AND T.CREATE_DATE &gt;= SYSDATE - 30
+                UNION ALL
+                SELECT 'CARD', T.CPNY_ID, TO_CHAR(T.AFFIRM_FLAG), TO_CHAR(T.SEND_EMAIL_FLAG),
+                       CASE WHEN T.MISDOCID IS NULL THEN 'N' ELSE 'Y' END
+                  FROM ESS_CARD_APPLY_TB T
+                 WHERE TO_CHAR(T.ACTIVITY) = '1' AND T.CREATE_DATE &gt;= SYSDATE - 30)
+         GROUP BY SRC, CPNY_ID, AFFIRM_FLAG, SEND_EMAIL_FLAG, HAS_MISDOCID
+         ORDER BY SRC, CPNY_ID, AFFIRM_FLAG, SEND_EMAIL_FLAG, HAS_MISDOCID
+    </select>
+
+    <select id="selectSentMisDocIds" resultType="java.lang.String">
+        SELECT T.MISDOCID FROM ESS_LEAVE_APPLY_TB T WHERE 1 = 1 <include refid="sentMisDocIdCond"/>
+        UNION
+        SELECT T.MISDOCID FROM ESS_APPLY_OT T WHERE 1 = 1 <include refid="sentMisDocIdCond"/>
+        UNION
+        SELECT T.MISDOCID FROM ESS_APPLY_OT_OVER T WHERE 1 = 1 <include refid="sentMisDocIdCond"/>
+        UNION
+        SELECT T.MISDOCID FROM ESS_CARD_APPLY_TB T WHERE 1 = 1 <include refid="sentMisDocIdCond"/>
+    </select>
+
+    <!-- ===================== Màn hình kiểm tra đồng bộ Cleverse (/view-ess-check-param-list) ===================== -->
+
+    <resultMap id="CleverseSyncTraceApplyResultMap" type="com.ait.cleverse.dto.CleverseSyncTraceApplyDto">
+        <id property="applyNo" column="APPLY_NO"/>
+        <result property="applySource" column="APPLY_SOURCE"/>
+        <result property="misDocId" column="MISDOCID"/>
+        <result property="cpnyId" column="CPNY_ID"/>
+        <result property="activity" column="ACTIVITY"/>
+        <result property="affirmFlag" column="AFFIRM_FLAG"/>
+        <result property="affirmFlagName" column="AFFIRM_FLAG_NAME"/>
+        <result property="sendEmailFlag" column="SEND_EMAIL_FLAG"/>
+        <result property="personId" column="PERSON_ID"/>
+        <result property="empId" column="EMPID"/>
+        <result property="localName" column="LOCAL_NAME"/>
+        <result property="empCpnyId" column="EMP_CPNY_ID"/>
+        <result property="postFamily" column="POST_FAMILY"/>
+        <result property="applyTypeName" column="APPLY_TYPE_NAME"/>
+        <result property="fromTime" column="FROM_TIME"/>
+        <result property="toTime" column="TO_TIME"/>
+        <result property="applyTime" column="APPLY_TIME"/>
+        <result property="createdBy" column="CREATED_BY"/>
+    </resultMap>
+
+    <resultMap id="CleverseSyncTraceAffirmResultMap" type="com.ait.cleverse.dto.CleverseSyncTraceAffirmDto">
+        <id property="seq" column="SEQ"/>
+        <result property="affirmType" column="AFFIRM_TYPE"/>
+        <result property="affirmLevel" column="AFFIRM_LEVEL"/>
+        <result property="affirmPersonId" column="AFFIRM_PERSON_ID"/>
+        <result property="affirmEmpId" column="AFFIRM_EMPID"/>
+        <result property="affirmName" column="AFFIRM_NAME"/>
+        <result property="email" column="EMAIL"/>
+        <result property="affirmFlag" column="AFFIRM_FLAG"/>
+        <result property="affirmDate" column="AFFIRM_DATE"/>
+        <result property="affirmContent" column="AFFIRM_CONTENT"/>
+        <result property="applyType" column="APPLY_TYPE"/>
+        <result property="applyFlag" column="APPLY_FLAG"/>
+        <result property="activity" column="ACTIVITY"/>
+    </resultMap>
+
+    <!-- Điều kiện chung: theo MISDOCID (đã bỏ tiền tố) hoặc theo APPLY_NO, KHÔNG lọc trạng thái / công ty để thấy rõ
+         vì sao đơn không được đồng bộ. params: misDocId | applyNo -->
+    <sql id="traceApplyCond">
+        <choose>
+            <when test="applyNo != null and applyNo != ''">
+               AND TO_CHAR(T.APPLY_NO) = #{applyNo, jdbcType=VARCHAR}
+            </when>
+            <otherwise>
+               AND T.MISDOCID = #{misDocId, jdbcType=VARCHAR}
+            </otherwise>
+        </choose>
+    </sql>
+
+    <!-- Tìm đơn trong 5 bảng đơn (nghỉ phép, tăng ca, OT over, quẹt thẻ, đào tạo) theo MISDOCID / APPLY_NO -->
+    <select id="selectTraceApplyList" resultMap="CleverseSyncTraceApplyResultMap">
+        SELECT D.*,
+               HR.EMPID,
+               HR.LOCAL_NAME,
+               HR.CPNY_ID EMP_CPNY_ID,
+               HR.POST_FAMILY,
+               GET_GLOBAL_NAME(D.AFFIRM_FLAG, #{lang, jdbcType=VARCHAR}) AFFIRM_FLAG_NAME
+          FROM (SELECT 'LEAVE' APPLY_SOURCE, TO_CHAR(T.APPLY_NO) APPLY_NO, T.MISDOCID, T.CPNY_ID, TO_CHAR(T.ACTIVITY) ACTIVITY,
+                       TO_CHAR(T.AFFIRM_FLAG) AFFIRM_FLAG, TO_CHAR(T.SEND_EMAIL_FLAG) SEND_EMAIL_FLAG, T.PERSON_ID,
+                       GET_GLOBAL_NAME(T.LEAVE_TYPE_CODE, #{lang, jdbcType=VARCHAR}) APPLY_TYPE_NAME,
+                       TO_CHAR(T.LEAVE_FROM_TIME, 'DD/MM/YYYY HH24:MI') FROM_TIME,
+                       TO_CHAR(T.LEAVE_TO_TIME, 'DD/MM/YYYY HH24:MI') TO_TIME,
+                       TO_CHAR(T.APPLY_TIME, 'DD/MM/YYYY HH24:MI') APPLY_TIME, T.CREATED_BY
+                  FROM ESS_LEAVE_APPLY_TB T WHERE 1 = 1 <include refid="traceApplyCond"/>
+                UNION ALL
+                SELECT 'OT', TO_CHAR(T.APPLY_NO), T.MISDOCID, T.CPNY_ID, TO_CHAR(T.ACTIVITY),
+                       TO_CHAR(T.AFFIRM_FLAG), TO_CHAR(T.SEND_EMAIL_FLAG), T.PERSON_ID,
+                       GET_GLOBAL_NAME(T.OT_TYPE_CODE, #{lang, jdbcType=VARCHAR}),
+                       TO_CHAR(T.OT_FROM_TIME, 'DD/MM/YYYY HH24:MI'), TO_CHAR(T.OT_TO_TIME, 'DD/MM/YYYY HH24:MI'),
+                       TO_CHAR(T.APPLY_TIME, 'DD/MM/YYYY HH24:MI'), T.CREATED_BY
+                  FROM ESS_APPLY_OT T WHERE 1 = 1 <include refid="traceApplyCond"/>
+                UNION ALL
+                SELECT 'OT_OVER', TO_CHAR(T.APPLY_NO), T.MISDOCID, T.CPNY_ID, TO_CHAR(T.ACTIVITY),
+                       TO_CHAR(T.AFFIRM_FLAG), TO_CHAR(T.SEND_EMAIL_FLAG), T.PERSON_ID,
+                       GET_GLOBAL_NAME(T.OT_TYPE_CODE, #{lang, jdbcType=VARCHAR}),
+                       TO_CHAR(T.OT_FROM_TIME, 'DD/MM/YYYY HH24:MI'), TO_CHAR(T.OT_TO_TIME, 'DD/MM/YYYY HH24:MI'),
+                       TO_CHAR(T.APPLY_TIME, 'DD/MM/YYYY HH24:MI'), T.CREATED_BY
+                  FROM ESS_APPLY_OT_OVER T WHERE 1 = 1 <include refid="traceApplyCond"/>
+                UNION ALL
+                SELECT 'CARD', TO_CHAR(T.APPLY_NO), T.MISDOCID, T.CPNY_ID, TO_CHAR(T.ACTIVITY),
+                       TO_CHAR(T.AFFIRM_FLAG), TO_CHAR(T.SEND_EMAIL_FLAG), T.PERSON_ID,
+                       GET_GLOBAL_NAME(T.ITEM_NO, #{lang, jdbcType=VARCHAR}),
+                       TO_CHAR(T.IN_TIME, 'DD/MM/YYYY HH24:MI'), TO_CHAR(T.OUT_TIME, 'DD/MM/YYYY HH24:MI'),
+                       TO_CHAR(T.APPLY_TIME, 'DD/MM/YYYY HH24:MI'), T.CREATED_BY
+                  FROM ESS_CARD_APPLY_TB T WHERE 1 = 1 <include refid="traceApplyCond"/>
+                UNION ALL
+                SELECT 'TRAIN', TO_CHAR(T.APPLY_NO), T.MISDOCID, NULL, TO_CHAR(T.ACTIVITY),
+                       TO_CHAR(T.AFFIRM_FLAG), TO_CHAR(T.SEND_EMAIL_FLAG), T.PERSON_ID,
+                       NULL,
+                       TO_CHAR(T.START_DATE, 'DD/MM/YYYY'), TO_CHAR(T.END_DATE, 'DD/MM/YYYY'),
+                       TO_CHAR(T.CREATE_DATE, 'DD/MM/YYYY HH24:MI'), T.CREATED_BY
+                  FROM EDU_TRAINING_REGISTER T WHERE 1 = 1 <include refid="traceApplyCond"/>) D
+          LEFT JOIN HR_EMPLOYEE HR ON HR.PERSON_ID = D.PERSON_ID
+         ORDER BY D.APPLY_NO
+    </select>
+
+    <!-- Toàn bộ tuyến duyệt / người nhận (SY_AFFIRM_EMAIL) của đơn - params: applyNo -->
+    <select id="selectTraceAffirmList" resultMap="CleverseSyncTraceAffirmResultMap">
+        SELECT S.SEQ,
+               S.AFFIRM_TYPE,
+               S.AFFIRM_LEVEL,
+               S.AFFIRM_PERSON_ID,
+               E.EMPID AFFIRM_EMPID,
+               E.LOCAL_NAME AFFIRM_NAME,
+               (SELECT P.EMAIL FROM HR_PERSONAL_INFO P WHERE P.PERSON_ID = E.PERSON_ID) EMAIL,
+               S.AFFIRM_FLAG,
+               TO_CHAR(S.AFFIRM_DATE, 'DD/MM/YYYY HH24:MI') AFFIRM_DATE,
+               S.AFFIRM_CONTENT,
+               S.APPLY_TYPE,
+               S.APPLY_FLAG,
+               S.ACTIVITY
+          FROM SY_AFFIRM_EMAIL S
+          LEFT JOIN HR_EMPLOYEE E ON E.PERSON_ID = S.AFFIRM_PERSON_ID
+         WHERE S.APPLY_NO = #{applyNo, jdbcType=VARCHAR}
+         ORDER BY S.AFFIRM_TYPE, LPAD(S.AFFIRM_LEVEL, 5, '0'), S.SEQ
+    </select>
 </mapper>

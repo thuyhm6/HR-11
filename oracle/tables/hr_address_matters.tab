@@ -1,0 +1,32 @@
+﻿create table HR_ADDRESS_MATTERS
+(
+  address_no           NUMBER(10) not null,
+  person_id            VARCHAR2(300) not null,
+  address_type         VARCHAR2(300),
+  effective_start_date DATE,
+  address_content      VARCHAR2(1000),
+  activity             NUMBER default 1,
+  nationality          VARCHAR2(200),
+  create_date          DATE,
+  update_date          DATE,
+  created_by           VARCHAR2(400),
+  updated_by           VARCHAR2(400),
+  created_ip           VARCHAR2(400),
+  updated_ip           VARCHAR2(400)
+)
+;
+comment on table HR_ADDRESS_MATTERS
+  is '人事模块-地址事项表';
+comment on column HR_ADDRESS_MATTERS.person_id
+  is '员工号';
+comment on column HR_ADDRESS_MATTERS.address_type
+  is '地址类型';
+comment on column HR_ADDRESS_MATTERS.effective_start_date
+  is '有效开始日期';
+comment on column HR_ADDRESS_MATTERS.address_content
+  is '地址内容';
+comment on column HR_ADDRESS_MATTERS.nationality
+  is '国家';
+alter table HR_ADDRESS_MATTERS
+  add constraint PK_HR_ADDRESS_MATTERS primary key (ADDRESS_NO, PERSON_ID);
+

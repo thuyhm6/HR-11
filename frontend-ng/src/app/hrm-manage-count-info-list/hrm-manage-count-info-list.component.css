@@ -1,0 +1,31 @@
+.hmcl-cell {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hmcl-btn-export {
+  color: #1d6f42;
+  border-color: #1d6f42;
+}
+
+.hmcl-col-badge ::ng-deep .ant-badge-count {
+  background-color: #1677ff;
+  box-shadow: none;
+}
+
+.hmcl-col-groups {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.hmcl-col-group {
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.hmcl-col-group-title {
+  font-weight: 600;
+}

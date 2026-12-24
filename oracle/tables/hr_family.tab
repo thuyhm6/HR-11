@@ -1,0 +1,112 @@
+﻿create table HR_FAMILY
+(
+  family_no                NUMBER(10) not null,
+  person_id                VARCHAR2(30) not null,
+  fam_type_code            VARCHAR2(20),
+  fam_name                 VARCHAR2(40),
+  fam_borndate             DATE,
+  fam_idcard               VARCHAR2(100),
+  fam_phone                VARCHAR2(200),
+  fam_company_name         VARCHAR2(100),
+  live_yn                  VARCHAR2(30),
+  emergency_contact_yn     VARCHAR2(30),
+  fam_person_id            VARCHAR2(30),
+  fam_address              VARCHAR2(300),
+  fam_yinyangli            VARCHAR2(30),
+  tax_yn                   VARCHAR2(30),
+  gender                   VARCHAR2(10),
+  address_postal           VARCHAR2(10),
+  create_date              DATE,
+  created_by               VARCHAR2(20),
+  update_date              DATE,
+  updated_by               VARCHAR2(20),
+  orderno                  NUMBER(10),
+  activity                 NUMBER(1),
+  fam_email                VARCHAR2(40),
+  fam_education            VARCHAR2(30),
+  isemergencyaddress       VARCHAR2(5),
+  nationality              VARCHAR2(20),
+  work_phone               VARCHAR2(100),
+  welfare_type             VARCHAR2(20),
+  created_ip               VARCHAR2(40),
+  updated_ip               VARCHAR2(40),
+  fam_english_name         VARCHAR2(100),
+  fam_korean_name          VARCHAR2(100),
+  fam_another_name         VARCHAR2(100),
+  effective_start_date     DATE,
+  fam_family_phone         VARCHAR2(100),
+  remarks                  VARCHAR2(1000),
+  emergency_liaison_office VARCHAR2(5),
+  ocupation                VARCHAR2(100),
+  age                      VARCHAR2(20),
+  note                     VARCHAR2(100)
+)
+;
+comment on table HR_FAMILY
+  is '家庭关系表';
+comment on column HR_FAMILY.person_id
+  is '员工号';
+comment on column HR_FAMILY.fam_type_code
+  is '关系';
+comment on column HR_FAMILY.fam_name
+  is '名字';
+comment on column HR_FAMILY.fam_borndate
+  is '出生日期';
+comment on column HR_FAMILY.fam_idcard
+  is '身份证号';
+comment on column HR_FAMILY.fam_phone
+  is '手机号码';
+comment on column HR_FAMILY.fam_company_name
+  is '工作单位/职位';
+comment on column HR_FAMILY.live_yn
+  is '是否一同居住';
+comment on column HR_FAMILY.emergency_contact_yn
+  is '是否紧急联系人';
+comment on column HR_FAMILY.fam_person_id
+  is '亲属员工号';
+comment on column HR_FAMILY.fam_address
+  is '地址';
+comment on column HR_FAMILY.fam_yinyangli
+  is '阴阳历区分';
+comment on column HR_FAMILY.tax_yn
+  is 'Whether a person is Tax deduction or not
+';
+comment on column HR_FAMILY.gender
+  is '性别';
+comment on column HR_FAMILY.address_postal
+  is '邮编';
+comment on column HR_FAMILY.fam_email
+  is '邮箱';
+comment on column HR_FAMILY.fam_education
+  is '学历';
+comment on column HR_FAMILY.isemergencyaddress
+  is '是否设置为紧急联系地址1是  否为空';
+comment on column HR_FAMILY.nationality
+  is '国籍';
+comment on column HR_FAMILY.work_phone
+  is '工作处电话';
+comment on column HR_FAMILY.welfare_type
+  is '福利状态';
+comment on column HR_FAMILY.fam_english_name
+  is '英文姓名';
+comment on column HR_FAMILY.fam_korean_name
+  is '韩文姓名';
+comment on column HR_FAMILY.fam_another_name
+  is '别称';
+comment on column HR_FAMILY.effective_start_date
+  is '有效开始日期';
+comment on column HR_FAMILY.fam_family_phone
+  is '家庭电话';
+comment on column HR_FAMILY.remarks
+  is '备注';
+comment on column HR_FAMILY.emergency_liaison_office
+  is '是否为紧急联络处(是:Y否:N)';
+comment on column HR_FAMILY.ocupation
+  is '职业';
+comment on column HR_FAMILY.age
+  is '年龄';
+comment on column HR_FAMILY.note
+  is '备注';
+alter table HR_FAMILY
+  add constraint PK_HR_EMP_FAMILY primary key (PERSON_ID, FAMILY_NO);
+

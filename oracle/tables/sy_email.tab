@@ -1,0 +1,48 @@
+﻿create table SY_EMAIL
+(
+  seq              VARCHAR2(20) not null,
+  email            VARCHAR2(200),
+  email_title      VARCHAR2(200),
+  email_content    VARCHAR2(4000),
+  send_flag        VARCHAR2(1),
+  activity         VARCHAR2(1),
+  create_date      DATE,
+  created_ip       VARCHAR2(20),
+  created_by       VARCHAR2(20),
+  update_date      DATE,
+  updated_ip       VARCHAR2(20),
+  updated_by       VARCHAR2(20),
+  mail_login_empid VARCHAR2(20)
+)
+;
+comment on table SY_EMAIL
+  is '需要发送的邮件';
+comment on column SY_EMAIL.seq
+  is 'SEQ';
+comment on column SY_EMAIL.email
+  is '收件地址';
+comment on column SY_EMAIL.email_title
+  is '邮件标题';
+comment on column SY_EMAIL.email_content
+  is '邮件内容';
+comment on column SY_EMAIL.send_flag
+  is '1,已发送成功 ，0.待发送 ，3.需要先根据模板填充数据 2.不需要发送 4.发送失败';
+comment on column SY_EMAIL.activity
+  is '1';
+comment on column SY_EMAIL.create_date
+  is '创建日期';
+comment on column SY_EMAIL.created_ip
+  is '创建IP';
+comment on column SY_EMAIL.created_by
+  is '创建人';
+comment on column SY_EMAIL.update_date
+  is '更新日期';
+comment on column SY_EMAIL.updated_ip
+  is '更新IP';
+comment on column SY_EMAIL.updated_by
+  is '更新人';
+comment on column SY_EMAIL.mail_login_empid
+  is '单点登录的empid';
+alter table SY_EMAIL
+  add constraint PK_SY_EMAIL primary key (SEQ);
+

@@ -37,7 +37,7 @@
       <h6 class="fw-bold mb-2">{{ 'mep.section.insideProcess' | translate:'Quá trình nội bộ' }}</h6>
       <nz-alert *ngIf="insideErrorMessage()" nzType="error" [nzMessage]="insideErrorMessage() ?? ''" class="mb-2"></nz-alert>
       <div class="table-responsive">
-        <nz-table [nzData]="insideRows()" [nzLoading]="insideLoading()" [nzShowPagination]="false" nzSize="small">
+        <nz-table noQuickFilter [nzData]="insideRows()" [nzLoading]="insideLoading()" [nzShowPagination]="false" nzSize="small">
           <thead>
             <tr>
               <th class="text-center" style="width:60px">{{ 'common.stt' | translate:'STT' }}</th>

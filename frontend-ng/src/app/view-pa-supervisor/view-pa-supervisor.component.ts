@@ -20,7 +20,10 @@ import { ChangeUserService } from '../change-user/change-user.service';
 import { DeptTreeNode, PaSupervisorDto, PaSupervisorSavePayload } from './view-pa-supervisor.model';
 import { ViewPaSupervisorService } from './view-pa-supervisor.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - đã có sẵn đầy đủ ở namespace pa.supervisor.*
  *  (dùng chung cho cả bản Thymeleaf gốc) cộng thêm common.*, essDept.exportExcel và các key
  *  empSearch.x / arSupervisor.x / epi.field.position / vdp.search.dept.placeholder /
@@ -79,7 +82,7 @@ const EMPTY_FORM: SupervisorForm = { personId: null, empDisplay: '', activity: 1
 @Component({
   selector: 'app-view-pa-supervisor',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -164,7 +167,6 @@ export class ViewPaSupervisorComponent implements OnInit {
       error: () => this.deptTreeNodes.set([]),
     });
     this.empApi.getCodeList(EMP_OFFICE_PARENT_CODE).subscribe((list) => this.empOfficeOptions.set(list ?? []));
-    this.search();
   }
 
   private loadDeptTree(): void {
@@ -534,7 +536,7 @@ export class ViewPaSupervisorComponent implements OnInit {
       this.i18n.t('pa.supervisor.createDate', 'Thời gian tạo'),
     ];
     const dataRows = list.map((r, i) => [
-      i + 1, r.empId, r.localName, r.deptName, this.empOfficeLabel(r.empOffice), r.orderNo, r.createdBy,
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, this.empOfficeLabel(r.empOffice), r.orderNo, r.createdBy,
       this.toDmy(r.createDate),
     ]);
 

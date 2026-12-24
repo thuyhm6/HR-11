@@ -1,0 +1,17 @@
+﻿create table HR_UNIFORM_CHANGE_DETAIL
+(
+  change_no NUMBER(12) not null,
+  item_no   NUMBER(10) not null,
+  item_size VARCHAR2(30),
+  quantity  NUMBER(5)
+)
+;
+alter table HR_UNIFORM_CHANGE_DETAIL
+  add constraint PK_HR_UNIFORM_CHANGE_DETAIL primary key (CHANGE_NO, ITEM_NO);
+alter table HR_UNIFORM_CHANGE_DETAIL
+  add constraint FK_HR_UNIFORM_CD_CHANGE foreign key (CHANGE_NO)
+  references HR_UNIFORM_CHANGE (CHANGE_NO);
+alter table HR_UNIFORM_CHANGE_DETAIL
+  add constraint FK_HR_UNIFORM_CD_ITEM foreign key (ITEM_NO)
+  references HR_UNIFORM_ITEM (ITEM_NO);
+

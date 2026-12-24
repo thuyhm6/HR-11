@@ -15,6 +15,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { AuthDeptNode, CodeItem, EmployeeSearchDto } from './change-user.model';
 import { ChangeUserService } from './change-user.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
   'ess.changeUser.empSearch', 'ess.changeUser.changeBtn', 'ess.changeUser.noEmpSelected',
@@ -41,7 +42,7 @@ const EMP_OFFICE_PARENT_CODE = '15118';
 @Component({
   selector: 'app-change-user',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, 
     CommonModule,
     FormsModule,
     NzTableModule,

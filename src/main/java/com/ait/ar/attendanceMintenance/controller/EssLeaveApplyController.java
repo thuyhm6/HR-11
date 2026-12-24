@@ -4,6 +4,7 @@ import com.ait.ar.attendanceMintenance.dto.EssLeaveApplyDto;
 import com.ait.ar.attendanceMintenance.dto.EssLeaveApplyImportTempDto;
 import com.ait.sy.syAffirm.dto.SyAffirmEmailDto;
 import com.ait.ar.attendanceMintenance.service.EssLeaveApplyService;
+import com.ait.cleverse.service.CleverseApprovalService;
 import com.ait.sy.syAffirm.service.SyAffirmEmailService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +27,9 @@ public class EssLeaveApplyController {
 
     @Autowired
     private SyAffirmEmailService affirmorService;
+
+    @Autowired
+    private CleverseApprovalService cleverseApprovalService;
 
     @GetMapping("/api/leaveApply/list")
     @ResponseBody
@@ -90,6 +94,10 @@ public class EssLeaveApplyController {
                     params != null ? params.keySet() : null, e);
             response.put("success", false);
             response.put("error", "Loi he thong khi luu don nghi phep.");
+        }
+        // Đồng bộ sang hộp phê duyệt Cleverse sau khi transaction lưu đơn đã commit
+        if (Boolean.TRUE.equals(response.get("success"))) {
+            cleverseApprovalService.sendAffirmInfoEmailApproval();
         }
         return ResponseEntity.ok(response);
     }
@@ -174,6 +182,10 @@ public class EssLeaveApplyController {
             response.put("success", false);
             response.put("error", e.getMessage() != null && !e.getMessage().isBlank() ? e.getMessage() : "Lỗi hệ thống khi lưu lại đơn nghỉ phép.");
         }
+        // Văn bản cũ đã được hủy trên Cleverse (afterCommit) -> gửi đơn mới thay thế
+        if (Boolean.TRUE.equals(response.get("success"))) {
+            cleverseApprovalService.sendAffirmInfoEmailApproval();
+        }
         return ResponseEntity.ok(response);
     }
 
@@ -191,6 +203,10 @@ public class EssLeaveApplyController {
             response.put("error", e.getMessage() == null || e.getMessage().isBlank()
                     ? "Loi he thong khi luu du lieu import."
                     : e.getMessage());
+        }
+        // Đơn import có MISDOCID (do procedure tạo) thì được gửi sang Cleverse; không có thì bị bỏ qua
+        if (Boolean.TRUE.equals(response.get("success"))) {
+            cleverseApprovalService.sendAffirmInfoEmailApproval();
         }
         return ResponseEntity.ok(response);
     }

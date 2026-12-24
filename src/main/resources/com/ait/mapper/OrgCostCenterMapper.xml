@@ -98,4 +98,96 @@
         UPDATE ORG_COST_CENTER SET ACTIVITY = '0' WHERE SEQ = #{seq} 
     </delete>
 
+    <!-- ===== Trang viewCostCenterManagerInfo (Quản lý mã chi phí) ===== -->
+    <resultMap id="ManagerResultMap" type="com.ait.org.orgManage.model.OrgCostCenter" extends="BaseResultMap">
+        <result column="ACTIVITY_NAME" property="activityName" jdbcType="VARCHAR" />
+        <result column="UPDATED_EMPID" property="updatedEmpId" jdbcType="VARCHAR" />
+        <result column="UPDATED_NAME" property="updatedName" jdbcType="VARCHAR" />
+        <result column="UPDATE_DATE_STR" property="updateDateStr" jdbcType="VARCHAR" />
+    </resultMap>
+
+    <select id="selectManagerList" resultMap="ManagerResultMap">
+        SELECT A.SEQ, A.CPNY_ID, A.CODE_NO, A.CODE_NAME, A.CODE_ENG_NAME, A.CODE_KOREAN_NAME, A.CODE_VIETNAMESE_NAME,
+               A.START_DATE, A.END_DATE, A.ACTIVITY,
+               GET_GLOBAL_NAME(A.ACTIVITY, #{lang, jdbcType=VARCHAR}) ACTIVITY_NAME,
+               A.ORDERNO, A.BUSINESS_SCOPE, A.PROFIT_CENTER, A.UPDATED_IP,
+               B.EMPID UPDATED_EMPID, B.LOCAL_NAME UPDATED_NAME,
+               TO_CHAR(A.UPDATE_DATE, 'DD/MM/YYYY HH24:MI') UPDATE_DATE_STR
+          FROM ORG_COST_CENTER A
+          LEFT JOIN HR_EMPLOYEE B ON A.UPDATED_BY = B.PERSON_ID
+         WHERE A.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+           AND A.ACTIVITY &lt;&gt; '0'
+        <if test="codeNo != null and codeNo != ''">
+           AND UPPER(A.CODE_NO) LIKE '%' || UPPER(#{codeNo, jdbcType=VARCHAR}) || '%'
+        </if>
+        <if test="codeName != null and codeName != ''">
+           AND (CONVERTTOUNSIGN(UPPER(A.CODE_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{codeName, jdbcType=VARCHAR})) || '%'
+             OR UPPER(A.CODE_ENG_NAME) LIKE '%' || UPPER(#{codeName, jdbcType=VARCHAR}) || '%')
+        </if>
+        <if test="activity != null and activity != ''">
+           AND A.ACTIVITY = #{activity, jdbcType=VARCHAR}
+        </if>
+         ORDER BY A.CODE_NO
+    </select>
+
+    <!-- Đếm cả dòng đã xóa/ngừng dùng vì UQ_ORG_COST_CENTER (CPNY_ID, CODE_NO) không phân biệt ACTIVITY -->
+    <select id="countManagerCodeNo" resultType="int">
+        SELECT COUNT(1)
+          FROM ORG_COST_CENTER
+         WHERE CODE_NO = #{codeNo, jdbcType=VARCHAR}
+           AND CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+    </select>
+
+    <select id="selectNextSeq" resultType="string" useCache="false" flushCache="true">
+        SELECT TO_CHAR(ORG_COST_CENTER_SEQ.NEXTVAL) FROM DUAL
+    </select>
+
+    <!-- Chỉ công ty HAE nhập riêng 4 tên; công ty khác (HTSV...) dùng tên tiếng Anh cho mọi ngôn ngữ như bản gốc -->
+    <insert id="insertManager" parameterType="com.ait.org.orgManage.model.OrgCostCenter">
+        INSERT INTO ORG_COST_CENTER (
+            SEQ, CPNY_ID, CODE_NO, CODE_NAME, CODE_ENG_NAME, CODE_KOREAN_NAME, CODE_VIETNAMESE_NAME,
+            START_DATE, END_DATE, ACTIVITY, ORDERNO, PROFIT_CENTER, BUSINESS_SCOPE,
+            CREATE_DATE, CREATED_BY, CREATED_IP, UPDATE_DATE, UPDATED_BY, UPDATED_IP
+        ) VALUES (
+            #{seq, jdbcType=VARCHAR}, #{cpnyId, jdbcType=VARCHAR}, #{codeNo, jdbcType=VARCHAR},
+            CASE WHEN #{cpnyId, jdbcType=VARCHAR} = 'HAE' THEN #{codeName, jdbcType=VARCHAR} ELSE #{codeEngName, jdbcType=VARCHAR} END,
+            #{codeEngName, jdbcType=VARCHAR},
+            CASE WHEN #{cpnyId, jdbcType=VARCHAR} = 'HAE' THEN #{codeKoreanName, jdbcType=VARCHAR} ELSE #{codeEngName, jdbcType=VARCHAR} END,
+            CASE WHEN #{cpnyId, jdbcType=VARCHAR} = 'HAE' THEN #{codeVietnameseName, jdbcType=VARCHAR} ELSE #{codeEngName, jdbcType=VARCHAR} END,
+            #{startDate, jdbcType=VARCHAR}, #{endDate, jdbcType=VARCHAR}, #{activity, jdbcType=VARCHAR},
+            (SELECT NVL(MAX(ORDERNO), 0) + 1 FROM ORG_COST_CENTER WHERE CPNY_ID = #{cpnyId, jdbcType=VARCHAR}),
+            #{profitCenter, jdbcType=VARCHAR}, #{businessScope, jdbcType=VARCHAR},
+            SYSDATE, #{adminID, jdbcType=VARCHAR}, #{adminIP, jdbcType=VARCHAR},
+            SYSDATE, #{adminID, jdbcType=VARCHAR}, #{adminIP, jdbcType=VARCHAR}
+        )
+    </insert>
+
+    <update id="updateManager" parameterType="com.ait.org.orgManage.model.OrgCostCenter">
+        UPDATE ORG_COST_CENTER
+           SET START_DATE = #{startDate, jdbcType=VARCHAR},
+               END_DATE = #{endDate, jdbcType=VARCHAR},
+               CODE_NAME = CASE WHEN CPNY_ID = 'HAE' THEN #{codeName, jdbcType=VARCHAR} ELSE #{codeEngName, jdbcType=VARCHAR} END,
+               CODE_ENG_NAME = #{codeEngName, jdbcType=VARCHAR},
+               CODE_KOREAN_NAME = CASE WHEN CPNY_ID = 'HAE' THEN #{codeKoreanName, jdbcType=VARCHAR} ELSE #{codeEngName, jdbcType=VARCHAR} END,
+               CODE_VIETNAMESE_NAME = CASE WHEN CPNY_ID = 'HAE' THEN #{codeVietnameseName, jdbcType=VARCHAR} ELSE #{codeEngName, jdbcType=VARCHAR} END,
+               ACTIVITY = #{activity, jdbcType=VARCHAR},
+               PROFIT_CENTER = #{profitCenter, jdbcType=VARCHAR},
+               BUSINESS_SCOPE = #{businessScope, jdbcType=VARCHAR},
+               UPDATE_DATE = SYSDATE,
+               UPDATED_BY = #{adminID, jdbcType=VARCHAR},
+               UPDATED_IP = #{adminIP, jdbcType=VARCHAR}
+         WHERE SEQ = #{seq, jdbcType=VARCHAR}
+           AND CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+    </update>
+
+    <update id="deleteManager">
+        UPDATE ORG_COST_CENTER
+           SET ACTIVITY = '0',
+               UPDATE_DATE = SYSDATE,
+               UPDATED_BY = #{adminID, jdbcType=VARCHAR},
+               UPDATED_IP = #{adminIP, jdbcType=VARCHAR}
+         WHERE SEQ = #{seq, jdbcType=VARCHAR}
+           AND CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+    </update>
+
 </mapper>

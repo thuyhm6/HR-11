@@ -1,0 +1,334 @@
+﻿CREATE OR REPLACE PROCEDURE "SY_SYNC_GHRCODE_INFO" IS
+
+  V_RET               INT := 0;
+  OUT_STR             VARCHAR2(50);
+  V_PARENT_CODE_COUNT INT := 0;
+  V_PARENT_CODE       VARCHAR2(50);
+
+  --定义GHR CODE游标
+  CURSOR CUR_GHR_CODE_IF IS
+    SELECT SUBSIDIARY_CODE, CODE_TYPE, CODE, CHR_CODE_NO
+      FROM SY_CODE_IF
+     WHERE SYNC_FLAG = 'N';
+
+  --定义GHR系统主CODE游标
+  CURSOR CUR_GHR_PARENT_CODE_IF IS
+    SELECT DISTINCT SUBSIDIARY_CODE, CODE_TYPE
+      FROM SY_CODE_IF
+     WHERE SYNC_FLAG = 'N'
+       AND CODE_TYPE NOT IN ('IF_JOB_DETAIL',
+                             'IF_JOB_DETAIL_1',
+                             'IF_POSITION',
+                             'IF_POSITION_1',
+                             'IF_GRADE',
+                             'IF_GRADE_1');
+
+BEGIN
+
+  OUT_STR := '操作成功';
+  SELECT COUNT(1) INTO V_RET FROM XGINF_CODE_IF WHERE NVL(TRANSFER_FLAG, 'N') = 'N';
+
+  IF V_RET = 1 THEN
+    OUT_STR := '没有需要更新的信息';
+    RETURN;
+  END IF;
+
+  BEGIN
+    UPDATE XGINF_CODE_IF SET TRANSFER_FLAG = '0' WHERE NVL(TRANSFER_FLAG, 'N') = 'N';
+  EXCEPTION
+    WHEN OTHERS THEN
+      ROLLBACK;
+      OUT_STR := '操作失败';
+  END;
+
+  BEGIN
+    /*新增code信息*/
+    INSERT INTO SY_CODE_IF
+      (SUBSIDIARY_CODE,
+       CODE_TYPE,
+       CODE,
+       CODE_NAME,
+       ENABLED_FLAG,
+       START_DATE_ACTIVE,
+       END_DATE_ACTIVE,
+       SYNC_FLAG,
+       HEADER)
+      SELECT SUBSIDIARY_CODE,
+             CODE_TYPE,
+             CODE N,
+             CODE_NAME,
+             ENABLED_FLAG,
+             START_DATE_ACTIVE,
+             END_DATE_ACTIVE,
+             'N',
+             'I'
+        FROM XGINF_CODE_IF XX
+       WHERE XX.TRANSFER_FLAG = '0'
+         AND XX.HEADER IN ('I', 'U')
+         AND (SUBSIDIARY_CODE, CODE_TYPE, CODE) NOT IN
+             (SELECT SUBSIDIARY_CODE, CODE_TYPE, CODE FROM SY_CODE_IF);
+
+  EXCEPTION
+    WHEN OTHERS THEN
+      ROLLBACK;
+      OUT_STR := '操作失败';
+  END;
+
+  BEGIN
+    /*修改家庭信息*/
+    UPDATE SY_CODE_IF HRE
+       SET (SUBSIDIARY_CODE,
+            CODE_TYPE,
+            CODE,
+            CODE_NAME,
+            ENABLED_FLAG,
+            START_DATE_ACTIVE,
+            END_DATE_ACTIVE,
+            HEADER,
+            SYNC_FLAG) =
+           (SELECT SUBSIDIARY_CODE,
+                   CODE_TYPE,
+                   CODE,
+                   CODE_NAME,
+                   ENABLED_FLAG,
+                   START_DATE_ACTIVE,
+                   END_DATE_ACTIVE,
+                   'U',
+                   'N'
+              FROM XGINF_CODE_IF XX
+             WHERE XX.Subsidiary_Code = HRE.Subsidiary_Code
+               AND XX.CODE_TYPE = HRE.Code_Type
+               AND XX.CODE = HRE.CODE
+               AND XX.TRANSFER_FLAG = '0'
+               AND XX.HEADER = 'U')
+     WHERE (HRE.SUBSIDIARY_CODE, HRE.CODE_TYPE, HRE.CODE) IN
+           (SELECT SUBSIDIARY_CODE, CODE_TYPE, CODE
+              FROM XGINF_CODE_IF XX
+             WHERE XX.TRANSFER_FLAG = '0'
+               AND XX.HEADER = 'U');
+
+  EXCEPTION
+    WHEN OTHERS THEN
+      ROLLBACK;
+      OUT_STR := '操作失败';
+  END;
+
+  /* 删除CODE信息 */
+  BEGIN
+    UPDATE SY_CODE_IF A
+       SET ENABLED_FLAG = 'N', SYNC_FLAG = 'N', HEADER = 'U'
+     WHERE (SUBSIDIARY_CODE, CODE_TYPE, CODE) IN
+           (SELECT SUBSIDIARY_CODE, CODE_TYPE, CODE
+              FROM XGINF_CODE_IF XX
+             WHERE XX.HEADER = 'D'
+               AND XX.TRANSFER_FLAG = '0');
+  EXCEPTION
+    WHEN OTHERS THEN
+      ROLLBACK;
+      OUT_STR := '操作失败';
+  END;
+
+  /*给没有ID的CODE生成ID，已有的无需重复生成*/
+  FOR CODE_ROW IN CUR_GHR_CODE_IF LOOP
+    IF CODE_ROW.CHR_CODE_NO is NULL THEN
+      UPDATE SY_CODE_IF SY
+         SET CHR_CODE_NO = sy_global_no_seq.nextval
+       WHERE SY.SUBSIDIARY_CODE = CODE_ROW.SUBSIDIARY_CODE
+         AND SY.CODE_TYPE = CODE_ROW.CODE_TYPE
+         AND SY.CODE = CODE_ROW.CODE;
+    END IF;
+  END LOOP;
+
+  /*循环主CODE*/
+  FOR CODE_ROW IN CUR_GHR_PARENT_CODE_IF LOOP
+    SELECT COUNT(1)
+      INTO V_PARENT_CODE_COUNT
+      FROM SY_CODE_IF
+     WHERE SYNC_FLAG = 'Y'
+       AND SUBSIDIARY_CODE = CODE_ROW.SUBSIDIARY_CODE
+       AND CODE_TYPE = CODE_ROW.CODE_TYPE;
+    /*插入主CODE*/
+    IF V_PARENT_CODE_COUNT = 0 THEN
+      SELECT sy_global_no_seq.nextval INTO V_PARENT_CODE FROM DUAL;
+      INSERT INTO SY_CODE
+        (CODE_NO, DEPTH, CREATE_DATE, CREATED_BY, ACTIVITY, PARENT_CODE_NO)
+      VALUES
+        (V_PARENT_CODE, 1, SYSDATE, 'INTERFACE', 1, 147777);
+
+      /*插入主CODE NAME*/
+      INSERT INTO SY_GLOBAL_NAME
+        (SEQ, NO, LANGUAGE, CONTENT, CREATE_DATE, CREATED_BY, ACTIVITY)
+      VALUES
+        (SY_GLOBAL_SEQ.NEXTVAL,
+         V_PARENT_CODE,
+         'en',
+         CODE_ROW.SUBSIDIARY_CODE || '_' || CODE_ROW.CODE_TYPE,
+         SYSDATE,
+         'INTERFACE',
+         1);
+      INSERT INTO SY_GLOBAL_NAME
+        (SEQ, NO, LANGUAGE, CONTENT, CREATE_DATE, CREATED_BY, ACTIVITY)
+      VALUES
+        (SY_GLOBAL_SEQ.NEXTVAL,
+         V_PARENT_CODE,
+         'zh',
+         CODE_ROW.SUBSIDIARY_CODE || '_' || CODE_ROW.CODE_TYPE,
+         SYSDATE,
+         'INTERFACE',
+         1);
+      INSERT INTO SY_GLOBAL_NAME
+        (SEQ, NO, LANGUAGE, CONTENT, CREATE_DATE, CREATED_BY, ACTIVITY)
+      VALUES
+        (SY_GLOBAL_SEQ.NEXTVAL,
+         V_PARENT_CODE,
+         'ko',
+         CODE_ROW.SUBSIDIARY_CODE || '_' || CODE_ROW.CODE_TYPE,
+         SYSDATE,
+         'INTERFACE',
+         1);
+    END IF;
+
+    INSERT INTO SY_CODE
+      (CODE_NO, DEPTH, CREATE_DATE, CREATED_BY, ACTIVITY, PARENT_CODE_NO)
+      SELECT SY.CHR_CODE_NO,
+             2,
+             SYSDATE,
+             'INTERFACE',
+             DECODE(ENABLED_FLAG, 'Y', 1, 0),
+             V_PARENT_CODE
+        FROM SY_CODE_IF SY
+       WHERE SY.SUBSIDIARY_CODE = CODE_ROW.SUBSIDIARY_CODE
+         AND SY.CODE_TYPE = CODE_ROW.CODE_TYPE
+         AND SY.SYNC_FLAG = 'N'
+         AND SY.HEADER = 'I';
+
+  END LOOP;
+
+  INSERT INTO HR_DUTY
+    (DUTY_NO, CREATE_DATE, CREATED_BY, ACTIVITY, CPNY_ID)
+    SELECT CHR_CODE_NO, SYSDATE, 'INTERFACE', DECODE(ENABLED_FLAG, 'Y', 1, 0), SUBSIDIARY_CODE
+      FROM SY_CODE_IF
+     WHERE CODE_TYPE IN ('IF_JOB_DETAIL','IF_JOB_DETAIL_1')
+     AND SYNC_FLAG = 'N'
+     AND HEADER = 'I';
+
+  INSERT INTO HR_POST
+    (POST_NO, CREATE_DATE, CREATED_BY, ACTIVITY, CPNY_ID)
+    SELECT CHR_CODE_NO, SYSDATE, 'INTERFACE', DECODE(ENABLED_FLAG, 'Y', 1, 0), SUBSIDIARY_CODE
+      FROM SY_CODE_IF
+     WHERE CODE_TYPE IN ('IF_GRADE','IF_GRADE_1')
+     AND SYNC_FLAG = 'N'
+     AND HEADER = 'I';
+
+  INSERT INTO HR_POSITION
+    (POSITION_NO, CREATE_DATE, CREATED_BY, ACTIVITY, CPNY_ID)
+    SELECT CHR_CODE_NO, SYSDATE, 'INTERFACE', DECODE(ENABLED_FLAG, 'Y', 1, 0), SUBSIDIARY_CODE
+      FROM SY_CODE_IF
+     WHERE CODE_TYPE IN ('IF_POSITION','IF_POSITION_1')
+     AND SYNC_FLAG = 'N'
+     AND HEADER = 'I';
+
+
+    INSERT INTO SY_GLOBAL_NAME
+      (SEQ, NO, LANGUAGE, CONTENT, CREATE_DATE, CREATED_BY, ACTIVITY)
+      SELECT SY_GLOBAL_SEQ.NEXTVAL,
+             CHR_CODE_NO,
+             'en',
+             CODE_NAME,
+             SYSDATE,
+             'INTERFACE',
+             DECODE(ENABLED_FLAG, 'Y', 1, 0)
+        FROM SY_CODE_IF SY
+       WHERE SY.SYNC_FLAG = 'N'
+         AND SY.HEADER = 'I';
+
+    INSERT INTO SY_GLOBAL_NAME
+      (SEQ, NO, LANGUAGE, CONTENT, CREATE_DATE, CREATED_BY, ACTIVITY)
+      SELECT SY_GLOBAL_SEQ.NEXTVAL,
+             CHR_CODE_NO,
+             'zh',
+             CODE_NAME,
+             SYSDATE,
+             'INTERFACE',
+             DECODE(ENABLED_FLAG, 'Y', 1, 0)
+        FROM SY_CODE_IF SY
+       WHERE SY.SYNC_FLAG = 'N'
+         AND SY.HEADER = 'I';
+
+    INSERT INTO SY_GLOBAL_NAME
+      (SEQ, NO, LANGUAGE, CONTENT, CREATE_DATE, CREATED_BY, ACTIVITY)
+      SELECT SY_GLOBAL_SEQ.NEXTVAL,
+             CHR_CODE_NO,
+             'ko',
+             CODE_NAME,
+             SYSDATE,
+             'INTERFACE',
+             DECODE(ENABLED_FLAG, 'Y', 1, 0)
+        FROM SY_CODE_IF SY
+       WHERE SY.SYNC_FLAG = 'N'
+         AND SY.HEADER = 'I';
+
+   UPDATE HR_POST SY1
+       SET ACTIVITY =
+           (SELECT DECODE(ENABLED_FLAG, 'Y', 1, 0)
+              FROM SY_CODE_IF SY2
+             WHERE SY1.POST_NO = SY2.CHR_CODE_NO)
+      WHERE SY1.POST_NO IN (
+      SELECT CHR_CODE_NO
+       FROM SY_CODE_IF
+             WHERE SYNC_FLAG = 'N'
+               AND HEADER = 'U');
+
+   UPDATE HR_POSITION SY1
+       SET ACTIVITY =
+           (SELECT DECODE(ENABLED_FLAG, 'Y', 1, 0)
+              FROM SY_CODE_IF SY2
+             WHERE SY1.POSITION_NO = SY2.CHR_CODE_NO)
+      WHERE SY1.POSITION_NO IN (
+        SELECT CHR_CODE_NO
+         FROM SY_CODE_IF
+               WHERE SYNC_FLAG = 'N'
+                 AND HEADER = 'U');
+
+   UPDATE HR_DUTY SY1
+       SET ACTIVITY =
+           (SELECT DECODE(ENABLED_FLAG, 'Y', 1, 0)
+              FROM SY_CODE_IF SY2
+             WHERE SY1.DUTY_NO = SY2.CHR_CODE_NO)
+       WHERE SY1.DUTY_NO IN (
+        SELECT CHR_CODE_NO
+         FROM SY_CODE_IF
+               WHERE SYNC_FLAG = 'N'
+                 AND HEADER = 'U');
+
+   UPDATE SY_CODE SY1
+       SET ACTIVITY =
+           (SELECT DECODE(ENABLED_FLAG, 'Y', 1, 0)
+              FROM SY_CODE_IF SY2
+             WHERE SY1.CODE_NO = SY2.CHR_CODE_NO)
+       WHERE SY1.CODE_NO IN (
+        SELECT CHR_CODE_NO
+         FROM SY_CODE_IF
+               WHERE SYNC_FLAG = 'N'
+                 AND HEADER = 'U');
+
+    UPDATE SY_GLOBAL_NAME SY1
+       SET (CONTENT, ACTIVITY) =
+           (SELECT CODE_NAME, DECODE(ENABLED_FLAG, 'Y', 1, 0)
+              FROM SY_CODE_IF SY2
+             WHERE SY1.NO = SY2.CHR_CODE_NO)
+       WHERE SY1.NO IN (
+        SELECT CHR_CODE_NO
+         FROM SY_CODE_IF
+               WHERE SYNC_FLAG = 'N'
+                 AND HEADER = 'U');
+
+  IF OUT_STR = '操作成功' THEN
+    UPDATE SY_CODE_IF SET SYNC_FLAG = 'Y' WHERE SYNC_FLAG = 'N';
+    UPDATE XGINF_CODE_IF SET TRANSFER_FLAG = 'Y',
+       TRANSFER_DATE = SYSDATE WHERE TRANSFER_FLAG = '0';
+    COMMIT;
+  END IF;
+END SY_SYNC_GHRCODE_INFO;
+/
+

@@ -1,0 +1,30 @@
+﻿create table SY_AFFIRMOR_LIST
+(
+  affirmor_no NUMBER(10) not null,
+  duty_no     VARCHAR2(60),
+  person_id   VARCHAR2(30),
+  dept_no     VARCHAR2(50),
+  cpny_id     VARCHAR2(20) not null,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER(10),
+  activity    NUMBER(1)
+)
+;
+comment on table SY_AFFIRMOR_LIST
+  is '决裁角色表';
+comment on column SY_AFFIRMOR_LIST.affirmor_no
+  is 'SEQ(sy_affirmor_list_SEQ)';
+comment on column SY_AFFIRMOR_LIST.duty_no
+  is '职务NO';
+comment on column SY_AFFIRMOR_LIST.person_id
+  is '员工的PERSON_ID';
+comment on column SY_AFFIRMOR_LIST.dept_no
+  is '部门序号(cpny_id+dept_id)';
+comment on column SY_AFFIRMOR_LIST.cpny_id
+  is '公司ID';
+alter table SY_AFFIRMOR_LIST
+  add constraint AFFIRMORID primary key (AFFIRMOR_NO, CPNY_ID);
+

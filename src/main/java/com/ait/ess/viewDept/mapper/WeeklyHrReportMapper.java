@@ -10,8 +10,11 @@ import java.util.List;
 @Mapper
 public interface WeeklyHrReportMapper {
 
-    List<WeeklyDeptCountDto> selectDeptCounts(@Param("weekEndDate") String weekEndDate);
+    /** allCompany = true: bỏ giới hạn cây phòng ban adminID quản lý (xem toàn công ty - trang HR). */
+    List<WeeklyDeptCountDto> selectDeptCounts(@Param("weekEndDate") String weekEndDate,
+                                              @Param("allCompany") boolean allCompany);
 
     List<WeeklyJoinResignDto> selectJoinResignByPostGrade(@Param("weekStart") String weekStart,
-                                                            @Param("weekEnd") String weekEnd);
+                                                            @Param("weekEnd") String weekEnd,
+                                                            @Param("allCompany") boolean allCompany);
 }

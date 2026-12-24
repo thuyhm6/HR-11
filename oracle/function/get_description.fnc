@@ -1,0 +1,35 @@
+﻿CREATE OR REPLACE FUNCTION "GET_DESCRIPTION" (VAR_CODE VARCHAR2)
+
+RETURN VARCHAR
+IS  VAR_DESCRIPTION VARCHAR2(40);
+
+
+BEGIN
+
+
+
+   BEGIN
+     select nvl(s.description,s.code_no)
+       INTO VAR_DESCRIPTION
+       from sy_code s
+      where code_no = VAR_CODE
+        and rownum=1;
+
+
+
+     EXCEPTION WHEN NO_DATA_FOUND
+      THEN VAR_DESCRIPTION := VAR_CODE;
+           IF  VAR_DESCRIPTION IS NULL THEN
+                VAR_DESCRIPTION := VAR_CODE;
+           END IF;
+
+   WHEN
+   OTHERS THEN RAISE;
+   END;
+
+   RETURN VAR_DESCRIPTION;
+
+
+END;
+/
+

@@ -1,0 +1,86 @@
+<nz-card>
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h6 class="mb-0 text-primary fw-bold">
+      {{ 'pa.inputItemData.importConfirmTitle' | translate:'Xác nhận dữ liệu import' }}
+      <span *ngIf="paramName()" class="text-dark fw-normal">- {{ paramName() }}</span>
+    </h6>
+    <div class="d-flex gap-2">
+      <button nz-button nzType="default" type="button" [nzLoading]="cancelling()" [disabled]="saving()" (click)="cancel()">
+        <i class="bx bx-x"></i> {{ 'al.btn.cancel' | translate:'Hủy bỏ' }}
+      </button>
+      <button nz-button nzType="primary" type="button" [nzLoading]="saving()" [disabled]="!canConfirm() || cancelling()"
+              (click)="confirm()">
+        <i class="bx bx-check"></i> {{ 'common.confirm' | translate:'Xác nhận' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Tổng hợp kết quả kiểm tra -->
+  <div class="d-flex gap-4 mb-3 flex-wrap">
+    <span>{{ 'common.totalRows' | translate:'Tổng số dòng:' }} <b>{{ rows().length }}</b></span>
+    <span class="text-success">{{ 'pa.inputItemData.importValidCount' | translate:'Dòng hợp lệ' }}: <b>{{ validCount() }}</b></span>
+    <span class="text-danger">{{ 'pa.inputItemData.importErrorCount' | translate:'Dòng lỗi' }}: <b>{{ errorCount() + fileErrors().length }}</b></span>
+  </div>
+
+  <ng-container *ngIf="!loading()">
+    <nz-alert *ngIf="systemError()" nzType="error" nzShowIcon [nzMessage]="systemError() ?? ''" class="mb-3"></nz-alert>
+    <nz-alert *ngIf="!systemError() && hasError()" nzType="error" nzShowIcon class="mb-3"
+              [nzMessage]="'pa.inputItemData.importHasError' | translate:'Dữ liệu upload có lỗi, vui lòng sửa file Excel và upload lại.'"></nz-alert>
+    <nz-alert *ngIf="!hasError() && rows().length > 0" nzType="success" nzShowIcon class="mb-3"
+              [nzMessage]="'pa.inputItemData.importNoError' | translate:'Dữ liệu hợp lệ, bấm Xác nhận để đưa dữ liệu vào hệ thống.'"></nz-alert>
+  </ng-container>
+
+  <!-- Lỗi đọc file: các dòng thiếu thông tin bắt buộc, không được ghi vào bảng tạm -->
+  <div *ngIf="fileErrors().length" class="mb-3">
+    <div class="fw-bold text-danger mb-1">{{ 'pa.inputItemData.importFileErrors' | translate:'Các dòng không đọc được từ file Excel' }}</div>
+    <ul class="vietp-file-errors mb-0">
+      <li *ngFor="let e of fileErrors()">{{ e }}</li>
+    </ul>
+  </div>
+
+  <div class="mb-2" *ngIf="errorCount() > 0">
+    <label nz-checkbox [ngModel]="errorOnly()" (ngModelChange)="errorOnly.set($event)">
+      {{ 'pa.inputItemData.importErrorOnly' | translate:'Chỉ hiển thị dòng lỗi' }}
+    </label>
+  </div>
+
+  <nz-table #vietpTable [nzData]="displayRows()" [nzLoading]="loading()" nzSize="small" [nzPageSize]="20"
+            [nzPageSizeOptions]="pageSizeOptions" [nzShowSizeChanger]="true" [nzShowTotal]="vietpTotalTpl"
+            [nzScroll]="{ x: '1200px', y: 'calc(100vh - 420px)' }">
+    <thead>
+      <tr>
+        <th class="text-center" nzWidth="70px">{{ 'pa.inputItemData.importLine' | translate:'Dòng' }}</th>
+        <th nzWidth="110px">{{ 'pa.inputItemData.empId' | translate:'Mã NV' }}</th>
+        <th nzWidth="170px">{{ 'pa.inputItemData.localName' | translate:'Họ tên' }}</th>
+        <th class="text-center" nzWidth="110px">{{ 'common.startDate' | translate:'Ngày bắt đầu' }}</th>
+        <th class="text-center" nzWidth="110px">{{ 'common.endDate' | translate:'Ngày kết thúc' }}</th>
+        <th class="text-end" nzWidth="120px">{{ 'pa.inputItemData.returnValue' | translate:'Giá trị' }}</th>
+        <th nzWidth="160px">{{ 'pa.inputItemData.remark' | translate:'Ghi chú' }}</th>
+        <th class="text-center" nzWidth="100px">{{ 'common.status' | translate:'Trạng thái' }}</th>
+        <th>{{ 'pa.inputItemData.importErrorMsg' | translate:'Nội dung lỗi' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngIf="!loading() && displayRows().length === 0">
+        <td colspan="9" class="text-center text-muted">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
+      </tr>
+      <tr *ngFor="let r of vietpTable.data" [class.vietp-row-error]="isErrorRow(r)">
+        <td class="text-center">{{ r.lineId != null ? r.lineId + 1 : '' }}</td>
+        <td>{{ r.empId }}</td>
+        <td [attr.title]="r.localName || null">{{ r.localName }}</td>
+        <td class="text-center">{{ displayDate(r.startDate, r.startMonth) }}</td>
+        <td class="text-center">{{ displayDate(r.endDate, r.endMonth) }}</td>
+        <td class="text-end">{{ formatNumber(r.returnValue) }}</td>
+        <td [attr.title]="r.remark || null">{{ r.remark }}</td>
+        <td class="text-center">
+          <nz-tag *ngIf="isErrorRow(r)" nzColor="error">{{ 'common.error' | translate:'Lỗi' }}</nz-tag>
+          <nz-tag *ngIf="!isErrorRow(r)" nzColor="success">{{ 'hrm.uniform.import.ok' | translate:'Hợp lệ' }}</nz-tag>
+        </td>
+        <td class="text-danger">{{ r.uploadErrorMsg }}</td>
+      </tr>
+    </tbody>
+    <ng-template #vietpTotalTpl let-total>
+      {{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}
+    </ng-template>
+  </nz-table>
+</nz-card>

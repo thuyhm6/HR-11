@@ -1,0 +1,11 @@
+﻿create table TB_LOGIN_INFO
+(
+  seq        VARCHAR2(20) not null,
+  user_no    VARCHAR2(20),
+  ip         VARCHAR2(20),
+  login_date DATE
+)
+;
+alter table TB_LOGIN_INFO
+  add constraint PK_TB_LOGIN_INFO primary key (SEQ);
+

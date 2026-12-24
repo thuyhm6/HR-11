@@ -1,0 +1,7 @@
+﻿create sequence PA_CAL_FORMULAR_SST_SEQ
+minvalue 1
+maxvalue 9999999999999999
+start with 358541
+increment by 1
+nocache;
+

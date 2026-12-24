@@ -77,6 +77,8 @@ public interface HrRecruitManageService {
     /** Thêm 1 dòng trống vào đợt (nút "Thêm" bản gốc). @return SEQ dòng mới */
     String addEmptyRblBatchItem(String registerSeq) throws BusinessException;
     void updateRblBatchItem(HrRecruitBatchDto dto) throws BusinessException;
+    /** Lưu nhiều dòng sửa trên lưới trong 1 transaction (bản gốc addRecruitBatchInfo). */
+    Map<String, Object> saveRblBatchItems(List<HrRecruitBatchDto> list);
     Map<String, Object> deleteRblBatchItem(String seq);
     Map<String, Object> importRblBatchExcel(MultipartFile file, String registerSeq);
 }

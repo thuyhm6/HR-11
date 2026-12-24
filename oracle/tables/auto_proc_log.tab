@@ -1,0 +1,8 @@
+﻿create table AUTO_PROC_LOG
+(
+  proc_name   VARCHAR2(100),
+  info        VARCHAR2(1500),
+  create_date DATE
+)
+;
+

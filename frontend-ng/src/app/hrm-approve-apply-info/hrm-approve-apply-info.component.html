@@ -17,8 +17,8 @@
       </div>
       <div class="col-auto d-flex align-items-center gap-2">
         <label class="form-label mb-0 fw-semibold">{{ 'hmai.filter.keyword' | translate:'Mã NV / Tên NV' }}</label>
-        <input nz-input [(ngModel)]="keyword" name="haaiKeyword" style="width:200px;"
-               [placeholder]="'hmai.filter.keyword' | translate:'Mã NV / Tên NV'">
+        <app-emp-keyword-input [(ngModel)]="keyword" name="haaiKeyword" style="width:200px;"
+               [placeholder]="'hmai.filter.keyword' | translate:'Mã NV / Tên NV'"></app-emp-keyword-input>
       </div>
       <div class="col-auto ms-auto">
         <button nz-button nzType="primary" nzSize="small" type="submit">
@@ -41,7 +41,7 @@
   <div class="col-xl-5 col-lg-6">
     <div class="card h-100">
       <div class="card-body p-0">
-        <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+        <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
                   [nzTotal]="recordsTotal()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
                   [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzShowTotal]="haaiTotalTpl"
                   (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
@@ -62,7 +62,7 @@
             <tr *ngIf="!loading() && rows().length === 0">
               <td colspan="8" class="text-center text-muted">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
             </tr>
-            <tr *ngFor="let row of rows(); let i = index" class="haai-row-clickable"
+            <tr *ngFor="let row of qfTbl1.data; let i = index" class="haai-row-clickable"
                 [class.haai-row-active]="selectedRow() === row" (click)="openDetail(row)">
               <td class="text-center">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
               <td class="text-center text-nowrap">{{ row.empCode }}</td>

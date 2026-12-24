@@ -30,5 +30,12 @@ public interface PaInputItemDataService {
 
     List<PaParamDataTempDto> getParamDataTempList(PaParamDataTempDto dto);
 
+    /** Chỉ kiểm tra PA_PARAM_DATA_TEMP (đánh dấu dòng lỗi), không ghi bảng chính thức.
+     *  Trả "" nếu hợp lệ, thông báo lỗi nếu có dòng lỗi / lỗi hệ thống. */
+    String validateParamDataTemp(String paramNo);
+
     String saveParamDataTemp(String paramNo);
+
+    /** Xóa dữ liệu PA_PARAM_DATA_TEMP của người upload hiện tại (bấm Hủy bỏ ở màn hình Xác nhận). */
+    void clearParamDataTemp();
 }

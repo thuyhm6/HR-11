@@ -93,7 +93,6 @@ export class EduCourseApplyComponent implements OnInit {
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
     this.loadDefaultMakers();
-    this.search();
   }
 
   private loadDefaultMakers(): void {

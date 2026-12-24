@@ -1,0 +1,19 @@
+﻿create table AR_DETAIL_EXTRA_CALC
+(
+  seq        VARCHAR2(30) not null,
+  cpny_id    VARCHAR2(8) not null,
+  person_id  VARCHAR2(30) not null,
+  empid      VARCHAR2(20) not null,
+  id_card_no VARCHAR2(20) not null,
+  from_date  VARCHAR2(8) not null,
+  to_date    VARCHAR2(8) not null,
+  calc_flag  VARCHAR2(1) default '0' not null,
+  update_dt  DATE default SYSDATE,
+  calc_date  DATE
+)
+;
+create unique index AR_DETAIL_EXTRA_IDX1 on AR_DETAIL_EXTRA_CALC (SEQ);
+create index AR_DETAIL_EXTRA_IDX2 on AR_DETAIL_EXTRA_CALC (CALC_FLAG, TO_DATE);
+alter table AR_DETAIL_EXTRA_CALC
+  add constraint PK_AR_DETAIL_EXTRA primary key (CPNY_ID, PERSON_ID, EMPID, TO_DATE);
+

@@ -1,0 +1,50 @@
+﻿create table ORG_EXPERIRNCE_INSIDE_DEPT
+(
+  seq              VARCHAR2(20) not null,
+  resume_no        VARCHAR2(20),
+  cpny_id          VARCHAR2(20),
+  start_date       VARCHAR2(20),
+  deptno           VARCHAR2(20),
+  deptname         VARCHAR2(100),
+  current_deptno   VARCHAR2(20),
+  current_deptname VARCHAR2(100),
+  experience_type  VARCHAR2(20),
+  remark           VARCHAR2(500),
+  update_date      DATE,
+  updated_by       VARCHAR2(20),
+  updated_ip       VARCHAR2(50),
+  order_no         NUMBER(10),
+  order_no_type    NUMBER(10)
+)
+;
+comment on table ORG_EXPERIRNCE_INSIDE_DEPT
+  is '部门变更履历';
+comment on column ORG_EXPERIRNCE_INSIDE_DEPT.seq
+  is 'SEQ';
+comment on column ORG_EXPERIRNCE_INSIDE_DEPT.resume_no
+  is '发令改编NO';
+comment on column ORG_EXPERIRNCE_INSIDE_DEPT.cpny_id
+  is '法人区分';
+comment on column ORG_EXPERIRNCE_INSIDE_DEPT.start_date
+  is '生效日期';
+comment on column ORG_EXPERIRNCE_INSIDE_DEPT.deptno
+  is '以前部门号';
+comment on column ORG_EXPERIRNCE_INSIDE_DEPT.deptname
+  is '以前部门名称';
+comment on column ORG_EXPERIRNCE_INSIDE_DEPT.current_deptno
+  is '现在部门号';
+comment on column ORG_EXPERIRNCE_INSIDE_DEPT.current_deptname
+  is '现在部门名称';
+comment on column ORG_EXPERIRNCE_INSIDE_DEPT.experience_type
+  is '组织改编 区分代码';
+comment on column ORG_EXPERIRNCE_INSIDE_DEPT.remark
+  is '备注';
+comment on column ORG_EXPERIRNCE_INSIDE_DEPT.update_date
+  is '变更时间';
+comment on column ORG_EXPERIRNCE_INSIDE_DEPT.updated_by
+  is '变更者';
+comment on column ORG_EXPERIRNCE_INSIDE_DEPT.updated_ip
+  is '变更IP';
+alter table ORG_EXPERIRNCE_INSIDE_DEPT
+  add constraint PK_ORG_EXPERIRNCE_INSIDE_DEPT primary key (SEQ);
+

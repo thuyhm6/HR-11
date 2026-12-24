@@ -1,0 +1,52 @@
+.mcil-btn-export {
+  color: #52c41a;
+  border-color: #52c41a;
+}
+
+.mcil-stat-card {
+  border-left: 4px solid #1a3fa0;
+  text-align: center;
+}
+.mcil-stat-join { border-left-color: #52c41a; }
+.mcil-stat-leave { border-left-color: #f5222d; }
+.mcil-stat-end { border-left-color: #1a3fa0; }
+
+.mcil-stat-label {
+  color: #6c757d;
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.mcil-stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1a3fa0;
+  line-height: 1.2;
+}
+.mcil-stat-join .mcil-stat-value { color: #389e0d; }
+.mcil-stat-leave .mcil-stat-value { color: #cf1322; }
+
+.mcil-clickable {
+  cursor: pointer;
+  transition: box-shadow 0.2s;
+}
+.mcil-clickable:hover {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.mcil-chart {
+  min-height: 360px;
+}
+
+.mcil-link {
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.mcil-link-join { color: #389e0d; }
+.mcil-link-leave { color: #cf1322; }
+
+.mcil-total-row td {
+  font-weight: 700;
+  background: #fafafa;
+}

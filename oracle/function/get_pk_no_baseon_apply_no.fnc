@@ -1,0 +1,55 @@
+﻿CREATE OR REPLACE FUNCTION "GET_PK_NO_BASEON_APPLY_NO" (IN_APPLY_NO IN VARCHAR2,IN_CPNY_ID IN VARCHAR2)
+   RETURN VARCHAR2
+IS
+   VAR_PK_NO   VARCHAR2 (100);
+
+BEGIN
+  IF  IN_CPNY_ID = 'HTSV' THEN
+   BEGIN
+      SELECT A.FROM_TIME INTO VAR_PK_NO FROM (SELECT ATT.APPLY_NO,
+                     ATT.PERSON_ID,
+                     TO_CHAR(ATT.LEAVE_FROM_TIME, 'YYYY/MM/DD') FROM_TIME,
+                     TO_CHAR(ATT.LEAVE_TO_TIME, 'YYYY/MM/DD') TO_TIME
+                FROM ESS_LEAVE_APPLY_TB ATT
+               WHERE ATT.ACTIVITY = 1
+
+              UNION ALL
+              SELECT OT.APPLY_NO,
+                     OT.PERSON_ID,
+                     TO_CHAR(OT.APPLY_TIME, 'YYYY/MM/DD') APPLY_TIME,
+                     TO_CHAR(OT.APPLY_TIME, 'YYYY/MM/DD') ORDER_TIME
+                FROM ESS_APPLY_OT OT
+               WHERE OT.ACTIVITY = 1
+
+              UNION ALL
+              SELECT CARD.APPLY_NO,
+                     CARD.PERSON_ID,
+                     TO_CHAR(CARD.FROM_TIME, 'YYYY/MM/DD') FROM_TIME,
+                     TO_CHAR(CARD.TO_TIME, 'YYYY/MM/DD') TO_TIME
+                FROM ESS_CARD_APPLY_TB CARD
+               WHERE CARD.ACTIVITY = '1' ) A
+
+                 WHERE A.APPLY_NO = IN_APPLY_NO;
+   EXCEPTION
+      WHEN NO_DATA_FOUND
+      THEN
+         VAR_PK_NO := '';
+   END;
+ ELSE
+     BEGIN
+      SELECT a.Pk_No
+        INTO VAR_PK_NO
+        FROM AR_DETAIL_SST_APPLY A
+       WHERE A.APPLY_NO=IN_APPLY_NO
+        AND ROWNUM =1 ;
+   EXCEPTION
+      WHEN NO_DATA_FOUND
+      THEN
+         VAR_PK_NO := '';
+   END;
+ END IF;
+
+   RETURN VAR_PK_NO;
+END GET_PK_NO_BASEON_APPLY_NO;
+/
+

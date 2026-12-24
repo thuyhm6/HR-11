@@ -1,0 +1,45 @@
+﻿create table PA_SALARYCALCULATERESULT
+(
+  id                 NUMBER not null,
+  person_id          VARCHAR2(30),
+  cpny_id            VARCHAR2(20),
+  username           VARCHAR2(30),
+  item_id            VARCHAR2(50),
+  functionflag       VARCHAR2(10),
+  result_distinguish VARCHAR2(10),
+  create_date        DATE,
+  create_by          VARCHAR2(30),
+  update_date        DATE,
+  update_by          VARCHAR2(30),
+  orderno            VARCHAR2(10),
+  activity           NUMBER(1),
+  data_type          NUMBER(1)
+)
+;
+comment on table PA_SALARYCALCULATERESULT
+  is '工资计算结果记录表';
+comment on column PA_SALARYCALCULATERESULT.id
+  is '表序列';
+comment on column PA_SALARYCALCULATERESULT.person_id
+  is '用户编号';
+comment on column PA_SALARYCALCULATERESULT.cpny_id
+  is '公司编号';
+comment on column PA_SALARYCALCULATERESULT.username
+  is '登录的USER ID';
+comment on column PA_SALARYCALCULATERESULT.item_id
+  is '计算项目编号';
+comment on column PA_SALARYCALCULATERESULT.functionflag
+  is '区分标示（1.工资计算结果，2.奖金计算结果，3.保险计算结果）';
+comment on column PA_SALARYCALCULATERESULT.result_distinguish
+  is '计算结果区分标示menuno';
+comment on column PA_SALARYCALCULATERESULT.create_date
+  is '创建日期';
+comment on column PA_SALARYCALCULATERESULT.create_by
+  is '创建人';
+comment on column PA_SALARYCALCULATERESULT.update_date
+  is '更新日期';
+comment on column PA_SALARYCALCULATERESULT.update_by
+  is '更新人';
+comment on column PA_SALARYCALCULATERESULT.data_type
+  is '1:人事 2:考勤 3:工资 4:保险';
+

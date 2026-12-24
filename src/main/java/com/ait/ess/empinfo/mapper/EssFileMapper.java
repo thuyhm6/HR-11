@@ -24,4 +24,8 @@ public interface EssFileMapper {
     /** Vô hiệu hóa (ACTIVITY = 0) các file thuộc (APPLY_TYPE, APPLY_NO); fileNos rỗng = toàn bộ file. */
     int deactivateFiles(@Param("applyType") String applyType, @Param("applyNo") String applyNo,
                         @Param("fileNos") List<String> fileNos);
+
+    /** Chuyển các file đang hoạt động của đơn cũ sang đơn mới (sửa đơn = xóa đơn cũ, tạo đơn mới). */
+    int relinkFiles(@Param("applyType") String applyType, @Param("oldApplyNo") String oldApplyNo,
+                    @Param("newApplyNo") String newApplyNo);
 }

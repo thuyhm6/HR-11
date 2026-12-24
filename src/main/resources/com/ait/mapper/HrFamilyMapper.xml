@@ -63,8 +63,11 @@
         LEFT JOIN HR_EMPLOYEE t2 ON t1.PERSON_ID = t2.PERSON_ID
         LEFT JOIN HR_DEPARTMENT t3 ON t2.DEPTNO = t3.DEPTNO
         WHERE 1=1 AND (t1.ACTIVITY = 1 OR t1.ACTIVITY IS NULL)
+        AND t2.EMPID NOT LIKE '111111%' <!-- loại tài khoản admin -->
         <if test="empId != null and empId != ''">
-            AND t2.EMPID LIKE '%' || #{empId} || '%'
+            <!-- empId = từ khóa "Mã nhân viên/Họ tên" (ô tìm kiếm dùng chung app-emp-keyword-input) -->
+            AND (UPPER(t2.EMPID) LIKE '%' || UPPER(#{empId, jdbcType=VARCHAR}) || '%'
+                 OR CONVERTTOUNSIGN(UPPER(t2.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{empId, jdbcType=VARCHAR})) || '%')
         </if>
         <if test="personId != null and personId != ''">
             AND t1.PERSON_ID = #{personId}
@@ -73,7 +76,7 @@
             AND CONVERTTOUNSIGN(UPPER(t2.LOCAL_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{localName})) || '%'
         </if>
         <if test="famName != null and famName != ''">
-            AND t1.FAM_NAME LIKE '%' || #{famName} || '%'
+            AND CONVERTTOUNSIGN(UPPER(t1.FAM_NAME)) LIKE '%' || CONVERTTOUNSIGN(UPPER(#{famName, jdbcType=VARCHAR})) || '%'
         </if>
         ORDER BY t1.FAMILY_NO DESC
     </select>

@@ -1,0 +1,35 @@
+﻿create table HR_OPERATION
+(
+  operation_no      VARCHAR2(30) not null,
+  operation_id      VARCHAR2(50),
+  currency_no       VARCHAR2(20),
+  currency_id       VARCHAR2(50),
+  language          VARCHAR2(30),
+  operation_code_no VARCHAR2(30),
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  orderno           NUMBER,
+  activity          NUMBER
+)
+;
+comment on table HR_OPERATION
+  is '国家表';
+comment on column HR_OPERATION.operation_no
+  is '国家NO';
+comment on column HR_OPERATION.operation_id
+  is '国家ID';
+comment on column HR_OPERATION.currency_no
+  is '币种NO';
+comment on column HR_OPERATION.currency_id
+  is '币种ID';
+comment on column HR_OPERATION.language
+  is '语言';
+comment on column HR_OPERATION.operation_code_no
+  is '国家对应的SY_CODE';
+alter table HR_OPERATION
+  add constraint PK_HR_OPERATION primary key (OPERATION_NO);
+alter table HR_OPERATION
+  add constraint UK_HR_OPERATION unique (OPERATION_ID);
+

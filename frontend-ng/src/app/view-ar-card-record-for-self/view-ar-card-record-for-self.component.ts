@@ -15,7 +15,9 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { ViewArCardRecordForSelfService } from './view-ar-card-record-for-self.service';
 import { ArCardRecordForSelfDto, AuthDeptNode, ImportDeviceResult } from './view-ar-card-record-for-self.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới đã có sẵn trong messages.properties/messages_vi_VN.properties (namespace "acr"
  *  dùng chung với ViewArCardRecordComponent vì cùng nội dung cột/label, "common" dùng chung) - không cần
  *  bổ sung key mới. */
@@ -44,7 +46,7 @@ const I18N_KEYS = [
 @Component({
   selector: 'app-view-ar-card-record-for-self',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -97,7 +99,6 @@ export class ViewArCardRecordForSelfComponent implements OnInit {
     this.i18n.loadKeys(I18N_KEYS);
     this.initDefaultDateRange();
     this.loadDeptTree();
-    this.search();
   }
 
   private initDefaultDateRange(): void {

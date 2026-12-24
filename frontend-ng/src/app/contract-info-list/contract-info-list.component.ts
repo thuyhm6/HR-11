@@ -23,9 +23,13 @@ import {
 } from './contract-info-list.model';
 import { ContractInfoListService } from './contract-info-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { empIdCell } from '../shared/excel-export.util';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Các key message.properties dùng trong trang này - tải trước 1 lần ở ngOnInit (xem I18nService). */
 const I18N_KEYS = [
+  'common.search.empIdOrName',
   'hrm.viewContract.title.contractNo', 'hrm.viewContract.title.contractNoPlaceholder',
   'hrm.viewContract.title.empId', 'hrm.viewContract.title.empIdPlaceholder',
   'hrm.viewContract.title.contractType', 'hrm.viewContract.title.dept', 'hrm.viewContract.title.deptPlaceholder',
@@ -119,7 +123,7 @@ const EMPTY_FORM: ContractForm = {
 @Component({
   selector: 'app-contract-info-list',
   standalone: true,
-  imports: [
+  imports: [TableQuickFilterDirective, EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -192,7 +196,6 @@ export class ContractInfoListComponent implements OnInit {
 
   ngOnInit(): void {
     this.i18n.loadKeys(I18N_KEYS);
-    this.search();
   }
 
   search(): void {
@@ -457,7 +460,7 @@ export class ContractInfoListComponent implements OnInit {
       this.i18n.t('hrm.viewContract.title.createDate', 'Ngày tạo'),
     ];
     const dataRows = list.map((r, i) => [
-      i + 1, r.contractNo, r.empId, r.contractName, r.contractTypeName,
+      i + 1, r.contractNo, empIdCell(r.empId), r.contractName, r.contractTypeName,
       this.formatDisplayDate(r.startContractDate), this.formatDisplayDate(r.endContractDate),
       r.deptNo, r.workPosition, r.salary,
       r.activity === 'ACTIVE'

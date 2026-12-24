@@ -1,0 +1,25 @@
+﻿create table AR_SCHEDULE_TEMP
+(
+  person_id        VARCHAR2(30),
+  shift_no         VARCHAR2(30),
+  ar_date_str      VARCHAR2(20) not null,
+  cpny_id          VARCHAR2(20),
+  employee_id      VARCHAR2(10),
+  employee_name    VARCHAR2(30),
+  date_type        VARCHAR2(20),
+  create_date      DATE,
+  created_by       VARCHAR2(30),
+  created_ip       VARCHAR2(30),
+  update_date      DATE,
+  updated_by       VARCHAR2(30),
+  updated_ip       VARCHAR2(30),
+  activity         NUMBER,
+  line_id          VARCHAR2(30),
+  upload_by        VARCHAR2(30),
+  upload_date      DATE,
+  result_flag      VARCHAR2(2),
+  upload_error_msg VARCHAR2(100),
+  remark           VARCHAR2(1000)
+)
+;
+

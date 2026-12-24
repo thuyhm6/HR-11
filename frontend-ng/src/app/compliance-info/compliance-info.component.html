@@ -1,0 +1,132 @@
+<div class="row">
+  <div class="col-12">
+    <!-- Điều kiện tìm kiếm - đứng im khi cuộn (xem .sticky-filter-card trong styles.css) -->
+    <nz-card class="mb-3 sticky-filter-card">
+      <form class="row g-3" (ngSubmit)="pageIndex = 1; search()">
+        <div class="col-md-3">
+          <label class="form-label">{{ 'common.search.empIdOrName' | translate:'Mã nhân viên / Họ tên' }}</label>
+          <app-emp-keyword-input [(ngModel)]="searchKeyword" name="cpiSearchEmpId"
+                 [placeholder]="'empSearch.placeholder.keyword' | translate:'Nhập mã NV hoặc họ tên...'"></app-emp-keyword-input>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ 'hrm.empinfo.compliance.content' | translate:'Nội dung cam kết' }}</label>
+          <input nz-input [(ngModel)]="searchContent" name="cpiSearchContent">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'common.year' | translate:'Năm' }}</label>
+          <nz-date-picker class="w-100" nzMode="year" [(ngModel)]="searchYear" name="cpiSearchYear"></nz-date-picker>
+        </div>
+        <div class="col-md-3 d-flex align-items-end gap-2 flex-wrap">
+          <button nz-button nzType="primary" type="submit">
+            <i class="bx bx-search"></i> {{ 'essDept.search' | translate:'Tra cứu' }}
+          </button>
+          <button nz-button type="button" (click)="clearSearch()">
+            <i class="bx bx-x"></i> {{ 'essDept.clearFilter' | translate:'Xóa lọc' }}
+          </button>
+        </div>
+        <div class="col-12 d-flex gap-2 flex-wrap">
+          <button nz-button nzType="primary" type="button" (click)="openAddModal()">
+            <i class="bx bx-plus"></i> {{ 'common.addNew' | translate:'Thêm mới' }}
+          </button>
+          <button nz-button nzDanger type="button" (click)="openDeleteConfirm()">
+            <i class="bx bx-trash"></i> {{ 'common.delete' | translate:'Xóa' }}<span *ngIf="selection.count()">&nbsp;({{ selection.count() }})</span>
+          </button>
+          <button nz-button nzType="default" type="button" class="cpi-btn-export" (click)="exportExcel()">
+            <i class="bx bx-export"></i> {{ 'essDept.exportExcel' | translate:'Xuất excel' }}
+          </button>
+        </div>
+      </form>
+    </nz-card>
+
+    <nz-card>
+      <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
+
+      <!-- nzWidth khai báo cho từng cột để đồng bộ độ rộng header/body khi dùng nzScroll. -->
+      <nz-table [nzData]="rows()" [nzLoading]="loading()" [(nzPageIndex)]="pageIndex" [(nzPageSize)]="pageSize" [nzShowSizeChanger]="true"
+                [nzPageSizeOptions]="pageSizeOptions" [nzShowTotal]="cpiTotalTpl"
+                [nzScroll]="{ x: '1300px', y: 'calc(100vh - 420px)' }" #cpiTable>
+        <thead>
+          <tr>
+            <th nzWidth="45px" [nzChecked]="selection.allChecked(cpiTable.data)" [nzIndeterminate]="selection.someChecked(cpiTable.data)"
+                (nzCheckedChange)="selection.toggleAll(cpiTable.data, $event)"></th>
+            <th class="text-center" nzWidth="60px">{{ 'common.stt' | translate:'STT' }}</th>
+            <th class="text-center" nzWidth="100px">{{ 'common.empId' | translate:'Mã NV' }}</th>
+            <th nzWidth="150px">{{ 'common.empName' | translate:'Họ tên' }}</th>
+            <th nzWidth="160px">{{ 'common.deptName' | translate:'Phòng ban' }}</th>
+            <th nzWidth="120px">{{ 'hrSearch.grade' | translate:'Chức cấp' }}</th>
+            <th class="text-center" nzWidth="80px">{{ 'common.year' | translate:'Năm' }}</th>
+            <th nzWidth="280px">{{ 'hrm.empinfo.compliance.content' | translate:'Nội dung cam kết' }}</th>
+            <th class="text-center" nzWidth="120px">{{ 'hrm.empinfo.compliance.signedDate' | translate:'Ngày xác nhận' }}</th>
+            <th nzWidth="200px">{{ 'hrm.empinfo.punish.remarks' | translate:'Ghi chú' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="!loading() && rows().length === 0">
+            <td colspan="10" class="text-center text-muted">{{ 'common.noData' | translate:'Không có dữ liệu' }}</td>
+          </tr>
+          <tr *ngFor="let row of cpiTable.data; let i = index" class="cpi-row" (click)="openEditModal(row)">
+            <td [nzChecked]="selection.isChecked(row)" (nzCheckedChange)="selection.toggle(row, $event)"
+                (click)="$event.stopPropagation()"></td>
+            <td class="text-center">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+            <td class="text-center" [attr.title]="row.empId || null">{{ row.empId }}</td>
+            <td [attr.title]="row.localName || null">{{ row.localName }}</td>
+            <td [attr.title]="row.deptName || null">{{ row.deptName }}</td>
+            <td [attr.title]="row.postGradeName || null">{{ row.postGradeName }}</td>
+            <td class="text-center">{{ row.signedDate | date:'yyyy' }}</td>
+            <td [attr.title]="row.complianceContent || null">{{ row.complianceContent }}</td>
+            <td class="text-center">{{ row.signedDate | date:'dd/MM/yyyy' }}</td>
+            <td [attr.title]="row.remarks || null">{{ row.remarks }}</td>
+          </tr>
+        </tbody>
+        <ng-template #cpiTotalTpl let-total>
+          {{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}
+        </ng-template>
+      </nz-table>
+    </nz-card>
+  </div>
+</div>
+
+<!-- Modal Thêm mới / Cập nhật -->
+<nz-modal [nzVisible]="modalVisible()" [nzTitle]="modalTitle()" nzWidth="800px"
+          (nzOnCancel)="closeModal()" (nzOnOk)="saveForm()" [nzOkLoading]="saving()"
+          [nzOkText]="'common.save' | translate:'Lưu'" [nzCancelText]="'common.close' | translate:'Đóng'">
+  <ng-container *nzModalContent>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.punish.employee' | translate:'Nhân viên' }} <span class="text-danger">*</span></label>
+        <input nz-input [ngModel]="empKeyword" (ngModelChange)="onEmpKeywordChange($event)"
+               [nzAutocomplete]="cpiEmpAuto" [placeholder]="'hrm.empinfo.workexp.selectEmp' | translate:'Chọn nhân viên...'">
+        <nz-autocomplete #cpiEmpAuto>
+          <nz-auto-option *ngFor="let opt of empOptions()" [nzValue]="opt" [nzLabel]="opt.empId + ' - ' + opt.localName">
+            {{ opt.empId }} - {{ opt.localName }} <small class="text-muted">({{ opt.deptName }})</small>
+          </nz-auto-option>
+        </nz-autocomplete>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.compliance.signedDate' | translate:'Ngày xác nhận' }} <span class="text-danger">*</span></label>
+        <nz-date-picker class="w-100" [(ngModel)]="form.signedDate" nzFormat="dd/MM/yyyy"></nz-date-picker>
+      </div>
+      <div class="col-12">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.compliance.content' | translate:'Nội dung cam kết' }} <span class="text-danger">*</span></label>
+        <textarea nz-input [(ngModel)]="form.complianceContent" rows="3" maxlength="500"></textarea>
+      </div>
+      <div class="col-12">
+        <label class="form-label fw-semibold">{{ 'hrm.empinfo.punish.remarks' | translate:'Ghi chú' }}</label>
+        <textarea nz-input [(ngModel)]="form.remarks" rows="2" maxlength="1000"></textarea>
+      </div>
+    </div>
+  </ng-container>
+</nz-modal>
+
+<!-- Modal xác nhận xóa -->
+<nz-modal [nzVisible]="deleteVisible()" [nzTitle]="'common.confirm' | translate:'Xác nhận'"
+          (nzOnCancel)="closeDeleteConfirm()" (nzOnOk)="confirmDelete()" [nzOkLoading]="deleting()"
+          [nzOkText]="'common.confirm' | translate:'Xác nhận'" [nzCancelText]="'common.cancel' | translate:'Hủy'">
+  <ng-container *nzModalContent>
+    <p class="mb-1">{{ 'hrm.empinfo.punish.confirmDelete' | translate:'Bạn có chắc chắn muốn xóa bản ghi này?' }}</p>
+    <ul class="cpi-delete-list fw-bold mb-0">
+      <li *ngFor="let r of selection.rows()">{{ r.empId }} - {{ r.localName }}<span *ngIf="r.complianceContent"> ({{ r.complianceContent }})</span></li>
+    </ul>
+  </ng-container>
+</nz-modal>

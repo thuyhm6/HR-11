@@ -1,0 +1,19 @@
+﻿create table ESS_ANNUAL_APPLY_BATCH_TEMP
+(
+  empid            NVARCHAR2(20),
+  local_name       NVARCHAR2(20),
+  vac_num          NVARCHAR2(20),
+  remark           NVARCHAR2(2000),
+  upload_error_msg VARCHAR2(1000),
+  line_id          NUMBER(20) not null,
+  result_flag      VARCHAR2(1),
+  upload_by        VARCHAR2(10) not null,
+  upload_date      DATE,
+  cpny_id          VARCHAR2(8) not null
+)
+;
+comment on table ESS_ANNUAL_APPLY_BATCH_TEMP
+  is '年假调整导入临时表';
+alter table ESS_ANNUAL_APPLY_BATCH_TEMP
+  add constraint PK_ESS_ANNUAL_APPLY_BATCH_TEMP primary key (CPNY_ID, UPLOAD_BY, LINE_ID);
+

@@ -1,0 +1,63 @@
+﻿create table AR_CALENDER_GROUP
+(
+  ddate          DATE not null,
+  iyear          NUMBER(10),
+  imonth         NUMBER(10),
+  iday           NUMBER(10),
+  iweek          NUMBER(10),
+  workdayflag    NUMBER(10) not null,
+  typeid         NUMBER(10),
+  overtypeid     NUMBER(10),
+  typeid_default NUMBER(10),
+  group_id       VARCHAR2(20) not null,
+  shift_no       NUMBER,
+  ar_date_str    VARCHAR2(10),
+  cpny_id        VARCHAR2(20) not null,
+  create_date    DATE,
+  created_by     VARCHAR2(20),
+  update_date    DATE,
+  updated_by     VARCHAR2(20),
+  activity       NUMBER,
+  orderno        NUMBER,
+  operation_id   VARCHAR2(2),
+  updated_ip     VARCHAR2(100),
+  created_ip     VARCHAR2(100)
+)
+;
+comment on table AR_CALENDER_GROUP
+  is '班次日历';
+comment on column AR_CALENDER_GROUP.ddate
+  is 'DDATE';
+comment on column AR_CALENDER_GROUP.iyear
+  is 'IYEAR';
+comment on column AR_CALENDER_GROUP.imonth
+  is 'IMONTH';
+comment on column AR_CALENDER_GROUP.iday
+  is 'IDAY';
+comment on column AR_CALENDER_GROUP.iweek
+  is 'IWEEK';
+comment on column AR_CALENDER_GROUP.workdayflag
+  is 'WORKDAYFLAG';
+comment on column AR_CALENDER_GROUP.typeid
+  is 'TYPEID';
+comment on column AR_CALENDER_GROUP.overtypeid
+  is 'OVERTYPEID';
+comment on column AR_CALENDER_GROUP.typeid_default
+  is 'TYPEID_DEFAULT';
+comment on column AR_CALENDER_GROUP.group_id
+  is 'GROUP_ID';
+comment on column AR_CALENDER_GROUP.shift_no
+  is 'SHIFT_NO';
+comment on column AR_CALENDER_GROUP.ar_date_str
+  is '考勤日期(YYYY/MM/DD)';
+comment on column AR_CALENDER_GROUP.cpny_id
+  is '法人？分';
+comment on column AR_CALENDER_GROUP.operation_id
+  is '国家ID';
+create index AR_CALENDER_GROUP_DX1 on AR_CALENDER_GROUP (CPNY_ID, DDATE, IWEEK, TYPEID);
+create index AR_CALENDER_GROUP_IDX2 on AR_CALENDER_GROUP (CPNY_ID, IYEAR, IMONTH, IDAY);
+create index IDX_AR_CALENDER_GROUP_N1 on AR_CALENDER_GROUP (GROUP_ID, DDATE, CPNY_ID, TYPEID);
+create index INDEX_DATE_STR_GROUP on AR_CALENDER_GROUP (CPNY_ID, AR_DATE_STR);
+alter table AR_CALENDER_GROUP
+  add constraint PK_AR_CALENDER_GROUP primary key (GROUP_ID, DDATE);
+

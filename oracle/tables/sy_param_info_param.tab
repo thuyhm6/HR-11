@@ -1,0 +1,16 @@
+﻿create table SY_PARAM_INFO_PARAM
+(
+  param_no    VARCHAR2(30) not null,
+  param_value VARCHAR2(300),
+  cpny_id     VARCHAR2(50) not null,
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  orderno     NUMBER,
+  activity    NUMBER
+)
+;
+alter table SY_PARAM_INFO_PARAM
+  add constraint PK_SY_PARAM_INFO_PARAM primary key (PARAM_NO, CPNY_ID);
+

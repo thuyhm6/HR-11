@@ -21,6 +21,7 @@ import { AuthDeptNode, CheckAttendanceExRow, CodeItem } from './check-attendance
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { AttendanceExApplyDetailComponent } from '../shared/attendance-ex-apply-detail/attendance-ex-apply-detail.component';
 import { AttendanceExApplyDetail } from '../shared/attendance-ex-apply-detail/attendance-ex-apply-detail.model';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
 
 /** Toàn bộ key đã có sẵn trong 5 file messages*.properties (dùng lại key của JSP bản gốc). */
 const I18N_KEYS = [
@@ -52,7 +53,7 @@ const CANCELABLE_AFFIRM_FLAGS = new Set(['14014306', '14014307', '14014308']);
 @Component({
   selector: 'app-check-attendance-ex-for-batch',
   standalone: true,
-  imports: [
+  imports: [EmpKeywordInputComponent, 
     CommonModule,
     FormsModule,
     NzTableModule,
@@ -138,7 +139,6 @@ export class CheckAttendanceExForBatchComponent implements OnInit {
       next: (list) => this.affirmFlagOptions.set(list ?? []),
       error: () => this.affirmFlagOptions.set([]),
     });
-    this.search();
   }
 
   /** Bản gốc: lần đầu vào trang mặc định từ ngày 1 đến ngày cuối tháng hiện tại. */

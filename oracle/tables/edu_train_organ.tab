@@ -1,0 +1,45 @@
+﻿create table EDU_TRAIN_ORGAN
+(
+  organ_no       NUMBER not null,
+  organ_name     VARCHAR2(1000) not null,
+  linkman        VARCHAR2(1000),
+  address        VARCHAR2(1000),
+  office_phone   VARCHAR2(1000),
+  cellphone      VARCHAR2(1000),
+  url_net        VARCHAR2(1000),
+  main_field     VARCHAR2(1000),
+  work_together  VARCHAR2(1000),
+  organ_abstract NVARCHAR2(1000),
+  activity       NUMBER default 1,
+  create_date    DATE,
+  created_by     VARCHAR2(30),
+  created_ip     VARCHAR2(30),
+  update_date    DATE,
+  updated_by     VARCHAR2(30),
+  updated_ip     VARCHAR2(30),
+  cpny_id        VARCHAR2(30)
+)
+;
+comment on table EDU_TRAIN_ORGAN
+  is '培训教育------------培训设置-------------培训机构表';
+comment on column EDU_TRAIN_ORGAN.organ_name
+  is '培训机构名称';
+comment on column EDU_TRAIN_ORGAN.linkman
+  is '联系人';
+comment on column EDU_TRAIN_ORGAN.address
+  is '联系地址';
+comment on column EDU_TRAIN_ORGAN.office_phone
+  is '办公室电话';
+comment on column EDU_TRAIN_ORGAN.cellphone
+  is '移动电话';
+comment on column EDU_TRAIN_ORGAN.url_net
+  is '网络地址';
+comment on column EDU_TRAIN_ORGAN.main_field
+  is '主营领域';
+comment on column EDU_TRAIN_ORGAN.work_together
+  is '合作情况及评价';
+comment on column EDU_TRAIN_ORGAN.organ_abstract
+  is '机构简介';
+alter table EDU_TRAIN_ORGAN
+  add constraint PK_EDU_TRAIN_ORGAN primary key (ORGAN_NO);
+

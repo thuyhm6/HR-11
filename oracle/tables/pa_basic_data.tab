@@ -1,0 +1,47 @@
+﻿create table PA_BASIC_DATA
+(
+  basic_data_no     NUMBER not null,
+  param_no          VARCHAR2(30),
+  person_id         VARCHAR2(30) not null,
+  start_date        DATE not null,
+  end_date          DATE,
+  return_value      VARCHAR2(50),
+  remark            VARCHAR2(200),
+  cpny_id           VARCHAR2(20),
+  batch_import_mark NUMBER,
+  create_date       DATE,
+  created_by        VARCHAR2(20),
+  update_date       DATE,
+  updated_by        VARCHAR2(20),
+  orderno           NUMBER,
+  activity          NUMBER(1),
+  up_flag           VARCHAR2(10) default 'Y'
+)
+;
+comment on table PA_BASIC_DATA
+  is '基础项目数据表';
+comment on column PA_BASIC_DATA.basic_data_no
+  is '序号';
+comment on column PA_BASIC_DATA.param_no
+  is '基础项目参数号';
+comment on column PA_BASIC_DATA.person_id
+  is '工号';
+comment on column PA_BASIC_DATA.start_date
+  is '开始日期';
+comment on column PA_BASIC_DATA.end_date
+  is '结束日期';
+comment on column PA_BASIC_DATA.return_value
+  is '返回值';
+comment on column PA_BASIC_DATA.remark
+  is '备注';
+comment on column PA_BASIC_DATA.cpny_id
+  is '公司ID';
+comment on column PA_BASIC_DATA.batch_import_mark
+  is '批量导入数据表示 (信息来自批量导入页面 字段标记为1)';
+comment on column PA_BASIC_DATA.up_flag
+  is '项目删除标记（Y是不删除）';
+create index INX_PA_BASIC_DATA on PA_BASIC_DATA (CPNY_ID);
+create index INX_PA_BASIC_DATA2 on PA_BASIC_DATA (CPNY_ID, PERSON_ID, PARAM_NO, START_DATE, END_DATE, UP_FLAG);
+alter table PA_BASIC_DATA
+  add constraint PK_PA_BASIC_DATA primary key (PERSON_ID, BASIC_DATA_NO, START_DATE);
+

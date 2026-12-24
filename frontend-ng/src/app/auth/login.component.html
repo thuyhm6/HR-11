@@ -7,8 +7,8 @@
     <div class="login-image-wrap">
       <img src="/assets/images/login-img-1.jpg" alt="VHR System">
       <div class="login-tagline">
-        <span>Đăng nhập vào hệ thống</span>
-        <small>© 2026 VHR System. Tất cả quyền được bảo lưu.</small>
+        <span>{{ 'login.title' | translate:'Đăng nhập vào hệ thống' }}</span>
+        <small>{{ 'login.copyright' | translate:'© 2026 Hanwha Vision Vietnam HR System Management.' }}</small>
       </div>
     </div>
   </div>
@@ -18,8 +18,8 @@
     <div class="login-card">
       <div class="login-right-header">
         <div class="icon-wrap"><i class="fas fa-sign-in-alt"></i></div>
-        <h4>Đăng nhập</h4>
-        <p>Đăng nhập vào hệ thống</p>
+        <h4>{{ 'login.YONGHU_DENGLU.Z' | translate:'Đăng nhập' }}</h4>
+        <p>{{ 'login.title' | translate:'Đăng nhập vào hệ thống' }}</p>
       </div>
 
       <div *ngIf="successMessage()" class="alert alert-success alert-dismissible fade show" role="alert">
@@ -32,30 +32,38 @@
       <form (ngSubmit)="onSubmit()">
         <div class="form-floating">
           <input type="text" class="form-control" id="username" name="username"
-                 placeholder="Tên đăng nhập" [(ngModel)]="username" required>
-          <label for="username"><i class="fas fa-user me-2"></i>Tên đăng nhập</label>
+                 [placeholder]="'login.username' | translate:'Tên đăng nhập'" [(ngModel)]="username" required>
+          <label for="username"><i class="fas fa-user me-2"></i>{{ 'login.username' | translate:'Tên đăng nhập' }}</label>
         </div>
 
         <div class="form-floating">
           <input type="password" class="form-control" id="password" name="password"
-                 placeholder="Mật khẩu" [(ngModel)]="password" required>
-          <label for="password"><i class="fas fa-lock me-2"></i>Mật khẩu</label>
+                 [placeholder]="'login.password' | translate:'Mật khẩu'" [(ngModel)]="password" required>
+          <label for="password"><i class="fas fa-lock me-2"></i>{{ 'login.password' | translate:'Mật khẩu' }}</label>
         </div>
 
-        <div class="form-check mb-3">
+        <div class="form-floating">
+          <select class="form-select" id="lgn-language" name="language"
+                  [ngModel]="i18n.currentLang()" (ngModelChange)="onLanguageChange($event)">
+            <option *ngFor="let lang of languages" [value]="lang.code">{{ lang.nativeName }}</option>
+          </select>
+          <label for="lgn-language"><i class="fas fa-globe me-2"></i>{{ 'topbar.language' | translate:'Ngôn ngữ' }}</label>
+        </div>
+
+        <div *ngIf="showRememberMe" class="form-check mb-3">
           <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe"
                  [(ngModel)]="rememberMe" (change)="onRememberMeChange()">
           <label class="form-check-label" for="rememberMe">
-            <i class="fas fa-bookmark me-2"></i>Ghi nhớ đăng nhập
+            <i class="fas fa-bookmark me-2"></i>{{ 'login.remember' | translate:'Ghi nhớ đăng nhập' }}
           </label>
         </div>
 
         <button type="submit" class="btn btn-primary btn-login w-100" [disabled]="loading()">
-          <i class="fas fa-sign-in-alt me-2"></i>{{ loading() ? 'Đang đăng nhập...' : 'Đăng nhập' }}
+          <i class="fas fa-sign-in-alt me-2"></i>{{ loading() ? ('login.loggingIn' | translate:'Đang đăng nhập...') : ('login.button' | translate:'Đăng nhập') }}
         </button>
       </form>
 
-      <div class="login-footer">© 2026 VHR System. Tất cả quyền được bảo lưu.</div>
+      <div class="login-footer">{{ 'login.copyright' | translate:'© 2026 Hanwha Vision Vietnam HR System Management.' }}</div>
     </div>
   </div>
 </div>

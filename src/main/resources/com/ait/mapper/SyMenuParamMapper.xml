@@ -9,7 +9,6 @@
         <id column="MENU_NO" property="menuNo"/>
         <result column="MENU_PARENT_NO" property="menuParentNo"/>
         <result column="MENU_CODE" property="menuCode"/>
-        <result column="MENU_IMG" property="menuImg"/>
         <result column="DEPTH" property="depth"/>
         <result column="MENU_URL" property="menuUrl"/>
         <result column="CREATE_DATE" property="createDate"/>

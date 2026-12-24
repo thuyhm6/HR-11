@@ -1,0 +1,72 @@
+﻿create table HR_EDUCATION
+(
+  educ_no              NUMBER(10) not null,
+  person_id            VARCHAR2(30) not null,
+  degree_code          VARCHAR2(20),
+  final_degree_whether VARCHAR2(1) default 'N',
+  degrees_code         VARCHAR2(50),
+  institution_name     VARCHAR2(200),
+  subject              VARCHAR2(100),
+  start_date           VARCHAR2(20),
+  end_date             VARCHAR2(20),
+  school_length        VARCHAR2(20),
+  thesis_name_local    VARCHAR2(50),
+  thesis_name_eng      VARCHAR2(50),
+  subject_second       VARCHAR2(100),
+  edu_deg_num          VARCHAR2(50),
+  site_country         VARCHAR2(20),
+  remark               VARCHAR2(500),
+  create_date          DATE,
+  created_by           VARCHAR2(20),
+  created_ip           VARCHAR2(60),
+  update_date          DATE,
+  updated_by           VARCHAR2(20),
+  updated_ip           VARCHAR2(20),
+  orderno              NUMBER(10),
+  activity             NUMBER default 1,
+  place                VARCHAR2(100),
+  study_experience     VARCHAR2(20) default 'N',
+  file_name            VARCHAR2(20),
+  file_url             VARCHAR2(20)
+)
+;
+comment on table HR_EDUCATION
+  is '毕业学校 ';
+comment on column HR_EDUCATION.person_id
+  is '员工号';
+comment on column HR_EDUCATION.degree_code
+  is '学历';
+comment on column HR_EDUCATION.final_degree_whether
+  is '认定学历与否(Y,N)';
+comment on column HR_EDUCATION.degrees_code
+  is '学位';
+comment on column HR_EDUCATION.institution_name
+  is '学校名';
+comment on column HR_EDUCATION.subject
+  is '专业';
+comment on column HR_EDUCATION.start_date
+  is '开始时间';
+comment on column HR_EDUCATION.end_date
+  is '结束时间';
+comment on column HR_EDUCATION.school_length
+  is '学制';
+comment on column HR_EDUCATION.thesis_name_local
+  is '论文名称';
+comment on column HR_EDUCATION.thesis_name_eng
+  is '论文英文名称';
+comment on column HR_EDUCATION.subject_second
+  is '第二专业';
+comment on column HR_EDUCATION.edu_deg_num
+  is '毕业证书编号';
+comment on column HR_EDUCATION.site_country
+  is '所在国家';
+comment on column HR_EDUCATION.remark
+  is '备注';
+comment on column HR_EDUCATION.place
+  is '地点';
+comment on column HR_EDUCATION.study_experience
+  is '是否有留学经历';
+create unique index HR_EDUCTION on HR_EDUCATION (EDUC_NO);
+alter table HR_EDUCATION
+  add constraint PK_HR_EDUCTION primary key (PERSON_ID, EDUC_NO);
+

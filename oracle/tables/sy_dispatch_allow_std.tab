@@ -1,0 +1,43 @@
+﻿create table SY_DISPATCH_ALLOW_STD
+(
+  pqd_no                NUMBER(36) not null,
+  pqd_faren             VARCHAR2(50) not null,
+  pqd_zhize             VARCHAR2(50) not null,
+  pqd_chengshidengji    VARCHAR2(50) not null,
+  pqd_diqumingcheng     VARCHAR2(50) not null,
+  pqd_shuzhi            NUMBER(10,2) not null,
+  pqd_defult_zhi        NUMBER(10,2),
+  pqd_shengfen          VARCHAR2(50),
+  pqd_chengshimingcheng VARCHAR2(50),
+  pqd_001               VARCHAR2(30),
+  pqd_002               VARCHAR2(30),
+  pqd_003               VARCHAR2(30),
+  pqd_004               VARCHAR2(30),
+  pqd_beizhu            VARCHAR2(80),
+  create_date           DATE,
+  created_by            VARCHAR2(20),
+  update_date           DATE,
+  updated_by            VARCHAR2(20),
+  orderno               NUMBER(10),
+  activity              NUMBER(1)
+)
+;
+comment on table SY_DISPATCH_ALLOW_STD
+  is '派遣地津贴标准';
+comment on column SY_DISPATCH_ALLOW_STD.pqd_no
+  is '序号';
+comment on column SY_DISPATCH_ALLOW_STD.pqd_faren
+  is '所属法人';
+comment on column SY_DISPATCH_ALLOW_STD.pqd_chengshidengji
+  is '城市等级';
+comment on column SY_DISPATCH_ALLOW_STD.pqd_shuzhi
+  is '数值';
+comment on column SY_DISPATCH_ALLOW_STD.pqd_shengfen
+  is '省份';
+comment on column SY_DISPATCH_ALLOW_STD.pqd_chengshimingcheng
+  is '城市名称';
+comment on column SY_DISPATCH_ALLOW_STD.pqd_beizhu
+  is '备注';
+alter table SY_DISPATCH_ALLOW_STD
+  add constraint SY_DISPATCH_ASTD_PRI primary key (PQD_FAREN, PQD_ZHIZE, PQD_CHENGSHIDENGJI, PQD_DIQUMINGCHENG, PQD_SHUZHI);
+

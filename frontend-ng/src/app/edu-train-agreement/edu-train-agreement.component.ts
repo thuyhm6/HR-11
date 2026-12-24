@@ -31,6 +31,8 @@ import {
 } from './edu-train-agreement.model';
 import { EduTrainAgreementService } from './edu-train-agreement.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
+import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
+import { exportCell } from '../shared/excel-export.util';
 
 /** Key message.properties dùng trong trang - hầu hết dùng lại key sẵn có của bản JSP gốc (edu.trainAgreement.*). */
 const I18N_KEYS = [
@@ -95,7 +97,7 @@ function emptyForm(): AgreementForm {
 @Component({
   selector: 'app-edu-train-agreement',
   standalone: true,
-  imports: [
+  imports: [EmpKeywordInputComponent, 
     CommonModule, FormsModule, NzTableModule, NzCardModule, NzInputModule, NzButtonModule, NzModalModule, NzAlertModule,
     NzDatePickerModule, NzTreeSelectModule, TranslatePipe, EduEmployeePickerComponent, EduFileAttachComponent, EduImportErrorsComponent,
   ],
@@ -167,7 +169,6 @@ export class EduTrainAgreementComponent implements OnInit {
       next: (list) => this.deptNodes.set(buildDeptTree(list ?? []).nodes),
       error: () => this.deptNodes.set([]),
     });
-    this.search();
   }
 
   // ==================== Tìm kiếm ====================
@@ -392,7 +393,7 @@ export class EduTrainAgreementComponent implements OnInit {
 
   /** Bản gốc trainAgreeImportDemoLoad?flag=export: xuất theo điều kiện đang lọc, cùng cột với file mẫu. */
   exportExcel(): void {
-    const data = this.filteredRows().map((r) => AGREEMENT_EXCEL_COLUMNS.map((c) => (c.field ? (r[c.field] as string | null) ?? '' : '')));
+    const data = this.filteredRows().map((r) => AGREEMENT_EXCEL_COLUMNS.map((c) => (c.field ? exportCell(c.field, (r[c.field] as string | null) ?? '') : '')));
     writeExcel('trainAgreement', AGREEMENT_EXCEL_COLUMNS.map((c) => c.header), data);
   }
 

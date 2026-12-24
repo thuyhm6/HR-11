@@ -1,0 +1,20 @@
+﻿create table AR_MAC_RECORDS_SPC_NJ
+(
+  record_no   NUMBER(10),
+  card_no     VARCHAR2(50),
+  person_id   VARCHAR2(30),
+  door_type   VARCHAR2(10),
+  r_time      DATE,
+  insert_by   VARCHAR2(10),
+  remark      VARCHAR2(2000),
+  create_date DATE,
+  created_by  VARCHAR2(20),
+  created_ip  VARCHAR2(100),
+  update_date DATE,
+  updated_by  VARCHAR2(20),
+  updated_ip  VARCHAR2(100),
+  activity    NUMBER,
+  ar_date_str VARCHAR2(20)
+)
+;
+

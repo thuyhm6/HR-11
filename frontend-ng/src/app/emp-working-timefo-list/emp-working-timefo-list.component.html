@@ -5,8 +5,8 @@
       <form class="row g-3 align-items-end" (ngSubmit)="search()">
         <div class="col-md-3">
           <label class="form-label">{{ 'common.search.empIdOrName' | translate:'Mã nhân viên / Họ tên' }}</label>
-          <input nz-input [(ngModel)]="keyword" name="keyword"
-                 [placeholder]="'common.placeholder.enterEmpId' | translate:'Nhập mã hoặc họ tên'">
+          <app-emp-keyword-input [(ngModel)]="keyword" name="keyword"
+                 [placeholder]="'common.placeholder.enterEmpId' | translate:'Nhập mã hoặc họ tên'"></app-emp-keyword-input>
         </div>
         <div class="col-md-2">
           <label class="form-label">{{ 'common.fromDate' | translate:'Từ ngày' }}</label>
@@ -26,12 +26,12 @@
         <div class="col-md-2">
           <label class="form-label">{{ 'ewtl.minDays' | translate:'Số ngày OUT liên tiếp tối thiểu' }}</label>
           <nz-input-number class="w-100" [(ngModel)]="minDays" name="minDays"
-                           [nzMin]="minConsecutiveDays" [nzMax]="366" [nzStep]="1"></nz-input-number>
+                           [nzMin]="1" [nzMax]="366" [nzStep]="1" [nzPrecision]="0"></nz-input-number>
         </div>
         <div class="col-12 d-flex align-items-center gap-2 flex-wrap">
           <span class="ewtl-hint">
             <i class="bx bx-info-circle"></i>
-            {{ 'ewtl.hint' | translate:'Chỉ hiển thị nhân viên có dữ liệu quẹt thẻ OUT liên tiếp từ 13 ngày trở lên và có dữ liệu chấm công chi tiết trong chuỗi ngày đó.' }}
+            {{ ('ewtl.hint' | translate:'Chỉ hiển thị nhân viên có dữ liệu quẹt thẻ OUT liên tiếp từ {0} ngày trở lên và có dữ liệu chấm công chi tiết trong chuỗi ngày đó.').replace('{0}', '' + appliedMinDays()) }}
           </span>
           <div class="ms-auto d-flex gap-2 flex-wrap">
             <button nz-button nzType="primary" type="submit">
@@ -51,7 +51,7 @@
     <nz-card>
       <nz-alert *ngIf="errorMessage()" nzType="error" [nzMessage]="errorMessage() ?? ''" class="mb-3"></nz-alert>
 
-      <nz-table [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
+      <nz-table #qfTbl1 [nzData]="rows()" [nzFrontPagination]="false" [nzLoading]="loading()"
                 [nzTotal]="recordsTotal()" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
                 [nzPageSizeOptions]="pageSizeOptions" nzShowSizeChanger [nzShowTotal]="ewtlTotalTpl"
                 (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)"
@@ -72,7 +72,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of rows(); let i = index" class="ewtl-row" (dblclick)="openDetail(row)">
+          <tr *ngFor="let row of qfTbl1.data; let i = index" class="ewtl-row" (dblclick)="openDetail(row)">
             <td class="text-center">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
             <td class="text-center">{{ row.empId }}</td>
             <td [attr.title]="row.localName || null">{{ row.localName }}</td>
@@ -81,7 +81,7 @@
             <td class="text-center">{{ row.streakFrom }}</td>
             <td class="text-center">{{ row.streakTo }}</td>
             <td class="text-center">
-              <nz-tag [nzColor]="row.dayCount >= minConsecutiveDays + 7 ? 'red' : 'orange'">
+              <nz-tag [nzColor]="row.dayCount >= appliedMinDays() + 7 ? 'red' : 'orange'">
                 {{ row.dayCount }} {{ 'ewtl.days' | translate:'ngày' }}
               </nz-tag>
             </td>

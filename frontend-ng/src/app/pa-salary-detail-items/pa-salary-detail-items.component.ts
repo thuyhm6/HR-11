@@ -7,6 +7,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { PaSalaryDetailItemDto, PaSalaryDetailItemsQuery } from '../detail-month-count-info/detail-month-count-info.model';
 import { PaSalaryDetailService } from '../detail-month-count-info/detail-month-count-info.service';
 
+import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   'ess.empInfo.salary_detail', 'ess.empInfo.project', 'ess.empInfo.amount_of_money',
   'pa.detailmonthCountInfoRight.NIANJIALEIJIAE.b', 'pa.salaryDetail.clickRowHint', 'common.noData', 'common.loadFail',
@@ -23,7 +24,7 @@ const ITEM_TYPES = [1, 2, 3];
 @Component({
   selector: 'app-pa-salary-detail-items',
   standalone: true,
-  imports: [CommonModule, NzTableModule, NzAlertModule, TranslatePipe],
+  imports: [TableQuickFilterDirective, CommonModule, NzTableModule, NzAlertModule, TranslatePipe],
   templateUrl: './pa-salary-detail-items.component.html',
   styleUrl: './pa-salary-detail-items.component.css',
 })
