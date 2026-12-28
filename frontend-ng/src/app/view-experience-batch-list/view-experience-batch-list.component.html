@@ -27,7 +27,7 @@
         <button nz-button nzDanger [disabled]="checkedSeqs().size === 0" (click)="deleteSelected()">
           <i class="bx bx-trash"></i> {{ 'button.delete' | translate:'Xóa' }}
         </button>
-        <button nz-button (click)="exportExcel()">
+        <button nz-button [nzLoading]="exporting()" (click)="exportExcel()">
           <i class="bx bx-export"></i> {{ 'hrm.empinfo.EXPORT' | translate:'Xuất Excel' }}
         </button>
         <button nz-button [nzLoading]="importing()" (click)="openImportPicker()">

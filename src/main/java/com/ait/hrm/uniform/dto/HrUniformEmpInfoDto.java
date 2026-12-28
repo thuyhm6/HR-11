@@ -14,6 +14,4 @@ public class HrUniformEmpInfoDto {
     private String dateStarted;
     /** Ngày đổi gần nhất (DD/MM/YYYY), null nếu chưa đổi lần nào. */
     private String lastChangeDate;
-    /** Ngày sớm nhất được đổi tiếp (DD/MM/YYYY), null nếu chưa đổi lần nào. */
-    private String nextEligibleDate;
 }

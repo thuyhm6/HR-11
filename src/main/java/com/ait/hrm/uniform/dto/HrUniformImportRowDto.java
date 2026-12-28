@@ -22,5 +22,11 @@ public class HrUniformImportRowDto {
     private String reason;
     private String remark;
     private List<HrUniformChangeDetailDto> details = new ArrayList<>();
+    /** Y = người quản lý vẫn cho đổi dù vượt Số lượng tối đa trong 6 tháng. */
+    private String forceAllow;
+    /** Lỗi giá trị ô khi đọc file - giữ lại để kiểm tra lại dòng không làm mất lỗi. */
+    private List<String> parseErrors = new ArrayList<>();
     private List<String> errors = new ArrayList<>();
+    /** Lỗi vượt Số lượng tối đa - được bỏ qua khi forceAllow = Y. */
+    private List<String> limitErrors = new ArrayList<>();
 }

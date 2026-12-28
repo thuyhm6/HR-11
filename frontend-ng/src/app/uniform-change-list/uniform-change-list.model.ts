@@ -6,6 +6,8 @@ export interface UniformItem {
   hasSize: string;
   /** Y/N */
   hasQuantity: string;
+  /** Số lượng tối đa 1 nhân viên được đổi trong 6 tháng, null = không giới hạn. */
+  maxQuantity: number | null;
   orderNo: number | null;
   remark: string | null;
   /** 1 = đang dùng, 0 = ngừng dùng */
@@ -37,8 +39,8 @@ export interface UniformChange {
   changeMonth: string;
   reason: string | null;
   remark: string | null;
-  /** DD/MM/YYYY */
-  nextEligibleDate: string;
+  /** Y = người quản lý vẫn cho đổi dù vượt Số lượng tối đa trong 6 tháng. */
+  forceAllow?: string | null;
   details: UniformChangeDetail[];
   /** Tổng số lượng đã đổi theo từng tháng trong 6 tháng trước tháng tra cứu (key YYYY-MM). */
   prevMonthQty?: Record<string, number>;
@@ -63,7 +65,6 @@ export interface UniformEmpInfo {
   sexName: string;
   dateStarted: string;
   lastChangeDate: string | null;
-  nextEligibleDate: string | null;
   error?: string;
 }
 
@@ -81,7 +82,13 @@ export interface UniformImportRow {
   reason: string | null;
   remark: string | null;
   details: UniformChangeDetail[];
+  /** Y = người quản lý vẫn cho đổi dù vượt Số lượng tối đa trong 6 tháng. */
+  forceAllow?: string | null;
+  /** Lỗi giá trị ô khi đọc file (backend dùng khi kiểm tra lại). */
+  parseErrors?: string[];
   errors?: string[];
+  /** Lỗi vượt Số lượng tối đa - được bỏ qua khi forceAllow = Y. */
+  limitErrors?: string[];
 }
 
 /** Tương ứng HrUniformImportResultDto.java */

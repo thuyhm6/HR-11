@@ -22,6 +22,7 @@ import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { LEGACY_TEMPLATE_EXPORT_I18N_KEYS, LegacyTemplateExportService } from '../shared/legacy-template-export.service';
 import { TabService } from '../shell/tab.service';
+import { ImportApplyTempListService } from '../import-apply-temp-list/import-apply-temp-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { OtApplyDetailComponent } from '../shared/ot-apply-detail/ot-apply-detail.component';
 import { OtApplyBatchInfoService } from '../ot-apply-batch-info/ot-apply-batch-info.service';
@@ -57,7 +58,7 @@ const I18N_KEYS = [
   'ar.viewArOvertimeManagentFast.QINGXUANZEZHENGQUERIQI.b', 'ess.infoApply.ApplyReasonNotull',
   'ar.viewArOvertimeManagentFast.JIABANSHIJIANBUNENGLING.b', 'alert.message.GUANLIZHI_MIX_ONE_OTHOUR.b',
   'ess.viewSSTOtApplyInfo.JIABANCHAOGUOYUESHANGXIAN.b', 'ar.alert.message.viewardetail.choosetoadd',
-  'ar.alert.message.viewArAnnualStandard.consubmit', 'alert.message.ess.affirmApply.chooseApplyRecordFirstForBatch',
+  'ess.piciBatch.editConfirm', 'ar.alert.message.viewArAnnualStandard.consubmit', 'alert.message.ess.affirmApply.chooseApplyRecordFirstForBatch',
   'ar.viewApplyAttenanceManagentInfoList.QUEDINGPILIANGQUXIAOMA.b',
   'ar.viewApplyAttenanceManagentInfoList.QINGXUANZEXIUGAINEIRONG.b', 'hr.viewCondSql.title.QINGXUANZE',
   'ess.title.DAORUJIEGUO', 'alert.message.delete_fail', 'alert.message.add_fail',
@@ -115,6 +116,8 @@ const WIDTHS_HR = ['50px', '40px', '150px', '160px', '200px', '200px', '140px', 
 
 /** AFFIRM_FLAG đã hủy - checkbox chọn dòng bị khóa (đúng c1 disabled bản gốc). */
 const AFFIRM_CANCELLED = '14014310';
+/** Từ chối / đã hủy - không tính vào lũy kế tăng ca (GET_AR_OT_TOTAIL). */
+const OT_NOT_COUNTED_FLAGS = ['14014309', AFFIRM_CANCELLED];
 /** Đã duyệt - vẫn cho xem trước tuyến duyệt mới khi sửa (getAffirmor_ess3403 bản gốc). */
 const AFFIRM_APPROVED = '14014308';
 /** POST_FAMILY khối gián tiếp - tăng ca tối thiểu 1 tiếng. */
@@ -247,6 +250,8 @@ export class PiciOtAffirmBatchComponent implements OnInit {
   private readonly templateExport = inject(LegacyTemplateExportService);
   readonly exportingTemplate = signal(false);
 
+  private readonly importResultApi = inject(ImportApplyTempListService);
+
   constructor(
     private readonly api: PiciOtAffirmBatchService,
     private readonly otApi: OtApplyBatchInfoService,
@@ -323,7 +328,14 @@ export class PiciOtAffirmBatchComponent implements OnInit {
       canViewDetail: !!r.personId,
       applyOtDateObj: this.parseDmy(r.applyOtDate),
       empKeyword: r.empId ?? '',
+      editSnapshot: r.affirmFlag ? this.editSignature(r) : null,
+      origOtHours: r.affirmFlag && !OT_NOT_COUNTED_FLAGS.includes(r.affirmFlag) ? parseFloat(r.otApplyHour ?? '') || 0 : 0,
+      origOtMonth: (r.applyOtDate ?? '').substring(3),
     };
+  }
+
+  private editSignature(row: PiciOtApiRow): string {
+    return JSON.stringify([row.applyOtDate, row.otFromTime, row.otToTime, (row.applyOtRemark ?? '').trim(), row.deductYn === '1', row.offsetYn === '1']);
   }
 
   /** Thêm các giờ lẻ (vd 07:32) có trong dữ liệu vào danh sách chọn giờ để nz-select hiển thị được. */
@@ -584,9 +596,9 @@ export class PiciOtAffirmBatchComponent implements OnInit {
     row.offsetYn = row.otToTime < row.otFromTime ? '1' : '0';
   }
 
-  /** Xem trước tuyến duyệt - chỉ với dòng chưa gửi hoặc đã duyệt (getAffirmor_ess3403 bản gốc). */
+  /** Xem trước tuyến duyệt - trang HR chỉ với dòng chưa gửi hoặc đã duyệt (getAffirmor_ess3403 bản gốc). */
   private loadAffirmorPreview(row: PiciOtRow): void {
-    if (row.affirmFlag && row.affirmFlag !== AFFIRM_APPROVED) return;
+    if (this.isHr && row.affirmFlag && row.affirmFlag !== AFFIRM_APPROVED) return;
     if (!row.personId) return;
     this.api.getAffirmorPreview(row.personId, row.otTypeCode ?? '', row.otApplyHour ?? '').subscribe({
       next: (res) => (row.affirmStr = res?.affirmStr ?? ''),
@@ -670,19 +682,31 @@ export class PiciOtAffirmBatchComponent implements OnInit {
   // ==================== Lưu ====================
 
   save(): void {
-    const selected = this.rows().filter((r) => r.selected && !this.isCancelled(r));
+    let selected = this.rows().filter((r) => r.selected && !this.isCancelled(r));
     if (!selected.length) {
       this.showError(this.t('ar.alert.message.viewardetail.choosetoadd', 'Xin chọn dữ liệu cần thêm'));
       return;
+    }
+    if (!this.isHr) {
+      // Đơn đã gửi mà không sửa gì -> bỏ qua, tránh hủy + tạo lại đơn (phải duyệt lại) không cần thiết
+      selected = selected.filter((r) => r.editSnapshot === null || r.editSnapshot !== this.editSignature(r));
+      if (!selected.length) {
+        this.showError(this.t('ar.viewApplyAttenanceManagentInfoList.QINGXUANZEXIUGAINEIRONG.b', 'Xin chọn nội dung sửa'));
+        return;
+      }
     }
     const error = this.validateForSave(selected);
     if (error) {
       this.showError(error);
       return;
     }
+    const editCount = this.isHr ? 0 : selected.filter((r) => r.editSnapshot !== null).length;
     this.modal.confirm({
       nzTitle: this.t(this.L.save[0], this.L.save[1]),
-      nzContent: this.t('ar.alert.message.viewArAnnualStandard.consubmit', 'Đồng ý lưu không?'),
+      nzContent: editCount
+        ? this.t('ess.piciBatch.editConfirm', 'Có {0} đơn đã gửi được sửa. Đơn cũ sẽ bị hủy, tạo đơn mới và gửi duyệt lại từ đầu. Tiếp tục?')
+            .replace('{0}', String(editCount))
+        : this.t('ar.alert.message.viewArAnnualStandard.consubmit', 'Đồng ý lưu không?'),
       nzOnOk: () => this.runSave(selected),
     });
   }
@@ -751,7 +775,9 @@ export class PiciOtAffirmBatchComponent implements OnInit {
       if (hours < 1 && row.postFamily === POST_FAMILY_INDIRECT && fromHour !== 12 && fromHour !== 7 && fromMinute !== 32) {
         return label + this.t('alert.message.GUANLIZHI_MIX_ONE_OTHOUR.b', 'Nhân viên hỗ trợ SX và kỹ thuật xin tăng ca tối thiểu là 1 tiếng!');
       }
-      const monthTotal = parseFloat(row.otTotalMonth ?? '') || 0;
+      // Sửa đơn: lũy kế tháng đang gồm cả số giờ của chính đơn cũ -> trừ ra
+      const ownHours = row.origOtMonth === (row.applyOtDate ?? '').substring(3) ? row.origOtHours : 0;
+      const monthTotal = (parseFloat(row.otTotalMonth ?? '') || 0) - ownHours;
       if (monthTotal + hours > this.monthLimit && String(row.otLimit) === '1') {
         return label + this.t('ess.viewSSTOtApplyInfo.JIABANCHAOGUOYUESHANGXIAN.b', 'Tăng ca vượt quá thời gian tối đa trong tháng, không thể xin tăng ca!');
       }
@@ -869,13 +895,14 @@ export class PiciOtAffirmBatchComponent implements OnInit {
     input.value = '';
     if (!file) return;
     this.importing.set(true);
+    const sourceTabPath = this.tabs.activePath();
     this.otApi.importExcel(file).subscribe({
       next: (res) => {
         this.importing.set(false);
-        if (res?.success) this.message.success(res.message || this.t('common.saveSuccess', 'Lưu thành công!'));
-        else this.message.warning(res?.message || res?.error || this.t('alert.message.add_fail', 'Thêm thất bại!'));
-        this.search();
-        this.tabs.openTab('/ar/attendanceMintenance/viewImportOtTempList', this.t('ess.title.DAORUJIEGUO', 'Kết quả nhập'), 'external');
+        // Upload mới chỉ ghi bảng tạm - tab Kết quả nhập hiển thị kiểm tra từng dòng, xác nhận ở đó mới tạo đơn
+        const fileErrors = res?.errors ?? (res?.success ? [] : [res?.message || res?.error || this.t('alert.message.add_fail', 'Thêm thất bại!')]);
+        this.importResultApi.contexts.ot.set({ fileErrors, sourceTabPath, onSaved: () => this.search() });
+        this.tabs.openTab('/import-ot-temp-list', this.t('ess.title.DAORUJIEGUO', 'Kết quả nhập'), 'route');
       },
       error: () => {
         this.importing.set(false);

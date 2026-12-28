@@ -33,6 +33,8 @@ export const routes: Routes = [
       { path: 'hrm-dashboard', loadComponent: () => import('./hrm-dashboard/hrm-dashboard.component').then(m => m.HrmDashboardComponent), canActivate: [hrmAccessGuard], data: { sysType: '0' } },
       { path: 'pici-ot-affirm-batch', loadComponent: () => import('./pici-ot-affirm-batch/pici-ot-affirm-batch.component').then(m => m.PiciOtAffirmBatchComponent) },
       { path: 'pici-leave-affirm-batch', loadComponent: () => import('./pici-leave-affirm-batch/pici-leave-affirm-batch.component').then(m => m.PiciLeaveAffirmBatchComponent) },
+      { path: 'import-ot-temp-list', loadComponent: () => import('./import-apply-temp-list/import-apply-temp-list.component').then(m => m.ImportApplyTempListComponent) },
+      { path: 'import-leave-temp-list', loadComponent: () => import('./import-apply-temp-list/import-apply-temp-list.component').then(m => m.ImportApplyTempListComponent), data: { importType: 'leave' } },
       { path: 'leave-apply-manage', loadComponent: () => import('./pici-leave-affirm-batch/pici-leave-affirm-batch.component').then(m => m.PiciLeaveAffirmBatchComponent), data: { mode: 'hr' } },
       { path: 'ot-apply-fast', loadComponent: () => import('./pici-ot-affirm-batch/pici-ot-affirm-batch.component').then(m => m.PiciOtAffirmBatchComponent), data: { mode: 'hr' } },
       { path: 'attendance-ex-batch-info', loadComponent: () => import('./attendance-ex-batch-info/attendance-ex-batch-info.component').then(m => m.AttendanceExBatchInfoComponent) },

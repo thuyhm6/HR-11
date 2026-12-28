@@ -24,6 +24,12 @@ public interface EssPiciOtAffirmMapper {
     /** Tạo dòng trống (PERSON_ID rỗng) - đúng ess.infoApply.addOtApplyAffirm bản gốc. */
     int insertEmptyApply(@Param("applyNo") String applyNo);
 
+    /** Khóa dòng đơn (FOR UPDATE) trước khi sửa - tránh 2 người cùng sửa 1 đơn tạo ra 2 đơn mới. */
+    String lockApply(@Param("applyNo") String applyNo);
+
+    /** Tạo đơn mới thay cho đơn cũ khi sửa - giữ các cột không có trên màn hình, phần còn lại do câu UPDATE lưu đơn ghi. */
+    int insertReplacementApply(@Param("applyNo") String applyNo, @Param("oldApplyNo") String oldApplyNo);
+
     /** Tính loại tăng ca / số giờ / giờ ca theo NV + ngày + giờ - đúng ess.infoApply.getValidateInfo. */
     EssPiciOtAffirmDto selectValidateInfo(EssPiciOtAffirmDto dto);
 

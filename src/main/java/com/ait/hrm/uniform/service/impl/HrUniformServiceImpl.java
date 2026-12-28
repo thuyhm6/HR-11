@@ -8,6 +8,7 @@ import com.ait.hrm.uniform.dto.HrUniformEmpInfoDto;
 import com.ait.hrm.uniform.dto.HrUniformImportResultDto;
 import com.ait.hrm.uniform.dto.HrUniformImportRowDto;
 import com.ait.hrm.uniform.dto.HrUniformItemDto;
+import com.ait.hrm.uniform.dto.HrUniformItemQtyDto;
 import com.ait.hrm.uniform.dto.HrUniformMonthQtyDto;
 import com.ait.hrm.uniform.mapper.HrUniformMapper;
 import com.ait.hrm.uniform.service.HrUniformService;
@@ -49,8 +50,9 @@ public class HrUniformServiceImpl implements HrUniformService {
 
     private static final Logger log = LoggerFactory.getLogger(HrUniformServiceImpl.class);
 
-    /** Quy định: mỗi nhân viên chỉ được đổi đồng phục 6 tháng / 1 lần. */
+    /** Quy định: trong 6 tháng bất kỳ, mỗi nhân viên được đổi tối đa HR_UNIFORM_ITEM.MAX_QUANTITY cho từng loại đồng phục. */
     public static final int CHANGE_INTERVAL_MONTHS = 6;
+    private static final int MAX_QUANTITY_LIMIT = 999;
 
     private static final DateTimeFormatter DMY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter YM = DateTimeFormatter.ofPattern("yyyy-MM");
@@ -72,13 +74,18 @@ public class HrUniformServiceImpl implements HrUniformService {
             "localName", List.of("HO TEN", "HO VA TEN", "TEN NHAN VIEN", "NAME", "FULL NAME", "EMPLOYEE NAME"),
             "changeDate", List.of("NGAY DOI", "NGAY DOI DONG PHUC", "CHANGE DATE"),
             "reason", List.of("LI DO", "LY DO", "REASON"),
+            "forceAllow", List.of("VAN CHO DOI", "ALLOW ANYWAY"),
             "remark", List.of("GHI CHU", "REMARK", "NOTE"));
+    /** Giá trị (đã bỏ dấu, viết hoa) chấp nhận ở cột "Vẫn cho đổi". */
+    private static final Set<String> YES_VALUES = Set.of("Y", "YES", "X", "V", "1", "CO", "TRUE");
+    private static final Set<String> NO_VALUES = Set.of("", "N", "NO", "0", "KHONG", "FALSE");
     /** Message key tương ứng từng cột cố định - dùng thêm tiêu đề theo ngôn ngữ hiện tại (file mẫu xuất từ giao diện). */
     private static final Map<String, String> FIXED_HEADER_KEYS = Map.of(
             "empId", "common.empId",
             "localName", "common.empName",
             "changeDate", "hrm.uniform.changeDate",
             "reason", "common.reason",
+            "forceAllow", "hrm.uniform.forceAllow",
             "remark", "common.remark");
 
     @Autowired
@@ -118,6 +125,11 @@ public class HrUniformServiceImpl implements HrUniformService {
             if ("N".equals(dto.getHasSize()) && "N".equals(dto.getHasQuantity())) {
                 throw new BusinessException("HR_UNIFORM", I18nUtil.getMessage("hrm.uniform.msg.itemNeedColumn"));
             }
+            if (dto.getMaxQuantity() != null
+                    && (dto.getMaxQuantity() < 1 || dto.getMaxQuantity() > MAX_QUANTITY_LIMIT)) {
+                throw new BusinessException("HR_UNIFORM", I18nUtil.getMessage("hrm.uniform.msg.maxQuantityInvalid",
+                        new Object[]{MAX_QUANTITY_LIMIT}));
+            }
             if (dto.getOrderNo() == null) dto.setOrderNo(0);
             if (dto.getActivity() == null || dto.getActivity() != 0) dto.setActivity(1);
 
@@ -155,7 +167,6 @@ public class HrUniformServiceImpl implements HrUniformService {
             if (params.getMonth() == null || params.getMonth().isBlank()) {
                 params.setMonth(LocalDate.now().format(YM));
             }
-            params.setIntervalMonths(CHANGE_INTERVAL_MONTHS);
             if (params.getLength() <= 0) params.setLength(25);
 
             int total = mapper.countChangeList(params);
@@ -196,7 +207,7 @@ public class HrUniformServiceImpl implements HrUniformService {
     @Override
     public List<HrUniformChangeDto> getPersonMonthChanges(String personId, String month) {
         try {
-            List<HrUniformChangeDto> list = mapper.selectPersonMonthChanges(personId, month, CHANGE_INTERVAL_MONTHS);
+            List<HrUniformChangeDto> list = mapper.selectPersonMonthChanges(personId, month);
             attachDetails(list);
             return list;
         } catch (Exception e) {
@@ -208,9 +219,22 @@ public class HrUniformServiceImpl implements HrUniformService {
     @Override
     public HrUniformEmpInfoDto getEmpInfo(String empId) {
         try {
-            return mapper.selectEmpInfo(empId, CHANGE_INTERVAL_MONTHS);
+            return mapper.selectEmpInfo(empId);
         } catch (Exception e) {
             log.error("Lỗi khi lấy thông tin nhân viên empId={}: {}", empId, e.getMessage(), e);
+            throw e;
+        }
+    }
+
+    @Override
+    public Map<Long, Integer> getItemUsage(String personId, String changeDate, Long excludeChangeNo) {
+        try {
+            LocalDate date = parseDate(changeDate);
+            if (date == null) return Collections.emptyMap();
+            return usedQuantity(personId, date, excludeChangeNo, Collections.emptyList());
+        } catch (Exception e) {
+            log.error("Lỗi khi lấy số lượng đồng phục đã đổi personId={}, changeDate={}: {}",
+                    personId, changeDate, e.getMessage(), e);
             throw e;
         }
     }
@@ -222,9 +246,13 @@ public class HrUniformServiceImpl implements HrUniformService {
     public List<String> saveChange(HrUniformImportRowDto row) {
         try {
             Map<Long, HrUniformItemDto> items = itemMap(mapper.selectItemList(false));
+            // Nhập tay không đặt được "Vẫn cho đổi"; khi sửa thì giữ theo cờ đã lưu lúc upload
+            row.setForceAllow(row.getChangeNo() == null ? null : mapper.selectForceAllow(row.getChangeNo()));
             validateRow(row, items, new HashMap<>());
-            if (!row.getErrors().isEmpty()) {
-                return row.getErrors();
+            if (!isValid(row)) {
+                List<String> errors = new ArrayList<>(row.getErrors());
+                errors.addAll(row.getLimitErrors());
+                return errors;
             }
             persistRow(row);
             return Collections.emptyList();
@@ -250,7 +278,8 @@ public class HrUniformServiceImpl implements HrUniformService {
         Long changeNo = row.getChangeNo();
         if (changeNo == null) {
             changeNo = mapper.selectNextChangeNo();
-            mapper.insertChange(changeNo, row.getPersonId(), row.getChangeDate(), row.getReason(), row.getRemark());
+            mapper.insertChange(changeNo, row.getPersonId(), row.getChangeDate(), row.getReason(), row.getRemark(),
+                    row.getForceAllow());
         } else {
             mapper.updateChange(changeNo, row.getChangeDate(), row.getReason(), row.getRemark());
             mapper.deleteChangeDetail(changeNo);
@@ -265,20 +294,23 @@ public class HrUniformServiceImpl implements HrUniformService {
     // ==================== Kiểm tra dữ liệu (dùng chung nhập tay + upload) ====================
 
     /**
-     * Kiểm tra 1 dòng: nhân viên tồn tại, ngày đổi hợp lệ, có ít nhất 1 loại đồng phục và quy tắc 6 tháng/1 lần
-     * (so với DB và với các dòng khác cùng nhân viên trong cùng file - batchDates).
+     * Kiểm tra 1 dòng: nhân viên tồn tại, ngày đổi hợp lệ, có ít nhất 1 loại đồng phục và từng loại không vượt
+     * Số lượng tối đa trong 6 tháng - lỗi này ghi riêng vào limitErrors vì được bỏ qua khi "Vẫn cho đổi" (cộng DB và các dòng hợp lệ trước đó của cùng nhân viên trong file - batchQty).
      */
     private void validateRow(HrUniformImportRowDto row, Map<Long, HrUniformItemDto> items,
-                             Map<String, List<LocalDate>> batchDates) {
+                             Map<String, List<HrUniformItemQtyDto>> batchQty) {
         List<String> errors = row.getErrors();
         errors.clear();
+        errors.addAll(row.getParseErrors());
+        row.getLimitErrors().clear();
+        row.setForceAllow("Y".equals(row.getForceAllow()) ? "Y" : "N");
 
         // Nhân viên
         if (row.getEmpId() == null || row.getEmpId().isBlank()) {
             errors.add(I18nUtil.getMessage("hrm.uniform.msg.empIdRequired"));
         } else {
             row.setEmpId(row.getEmpId().trim());
-            HrUniformEmpInfoDto emp = mapper.selectEmpInfo(row.getEmpId(), CHANGE_INTERVAL_MONTHS);
+            HrUniformEmpInfoDto emp = mapper.selectEmpInfo(row.getEmpId());
             if (emp == null) {
                 errors.add(I18nUtil.getMessage("hrm.uniform.msg.empNotFound", new Object[]{row.getEmpId()}));
             } else {
@@ -322,27 +354,71 @@ public class HrUniformServiceImpl implements HrUniformService {
             errors.add(I18nUtil.getMessage("hrm.uniform.msg.noItem"));
         }
 
-        // Quy tắc 6 tháng / 1 lần
-        if (row.getPersonId() != null && changeDate != null) {
-            String conflict = mapper.selectConflictChangeDate(row.getPersonId(), row.getChangeDate(),
-                    CHANGE_INTERVAL_MONTHS, row.getChangeNo());
-            if (conflict != null) {
-                errors.add(I18nUtil.getMessage("hrm.uniform.msg.within6Months",
-                        new Object[]{conflict, CHANGE_INTERVAL_MONTHS}));
-            }
-            List<LocalDate> sameEmp = batchDates.computeIfAbsent(row.getPersonId(), k -> new ArrayList<>());
-            for (LocalDate other : sameEmp) {
-                if (changeDate.isAfter(other.minusMonths(CHANGE_INTERVAL_MONTHS))
-                        && changeDate.isBefore(other.plusMonths(CHANGE_INTERVAL_MONTHS))) {
-                    errors.add(I18nUtil.getMessage("hrm.uniform.msg.duplicateInFile",
-                            new Object[]{other.format(DMY), CHANGE_INTERVAL_MONTHS}));
-                    break;
+        // Số lượng tối đa của từng loại đồng phục trong 6 tháng
+        boolean hasLimit = details.stream().anyMatch(d -> items.get(d.getItemNo()).getMaxQuantity() != null);
+        if (hasLimit && row.getPersonId() != null && changeDate != null) {
+            Map<Long, Integer> used = usedQuantity(row.getPersonId(), changeDate, row.getChangeNo(),
+                    batchQty.getOrDefault(row.getPersonId(), Collections.emptyList()));
+            for (HrUniformChangeDetailDto d : details) {
+                HrUniformItemDto item = items.get(d.getItemNo());
+                int usedQty = used.getOrDefault(d.getItemNo(), 0);
+                if (item.getMaxQuantity() != null && d.getQuantity() > 0
+                        && usedQty + d.getQuantity() > item.getMaxQuantity()) {
+                    row.getLimitErrors().add(I18nUtil.getMessage("hrm.uniform.msg.overMaxQuantity", new Object[]{
+                            item.getItemName(), item.getMaxQuantity(), CHANGE_INTERVAL_MONTHS, usedQty, d.getQuantity()}));
                 }
             }
-            if (errors.isEmpty()) {
-                sameEmp.add(changeDate);
-            }
         }
+    }
+
+    /** Dòng được lưu khi không có lỗi dữ liệu và không vượt Số lượng tối đa (hoặc người quản lý vẫn cho đổi). */
+    private static boolean isValid(HrUniformImportRowDto row) {
+        return row.getErrors().isEmpty() && (row.getLimitErrors().isEmpty() || "Y".equals(row.getForceAllow()));
+    }
+
+    /** Ghi nhận số lượng của dòng hợp lệ để cộng dồn khi kiểm tra các dòng sau của cùng nhân viên trong file. */
+    private void addToBatch(HrUniformImportRowDto row, Map<String, List<HrUniformItemQtyDto>> batchQty) {
+        if (!isValid(row)) return;
+        List<HrUniformItemQtyDto> list = batchQty.computeIfAbsent(row.getPersonId(), k -> new ArrayList<>());
+        row.getDetails().forEach(d ->
+                list.add(new HrUniformItemQtyDto(d.getItemNo(), row.getChangeDate(), d.getQuantity())));
+    }
+
+    /**
+     * Số lượng từng loại đã đổi (DB + extra) trong khoảng 6 tháng có chứa changeDate. Ngày đổi có thể nhập lùi về trước
+     * các lần đổi đã có, nên xét mọi khoảng 6 tháng kết thúc tại changeDate hoặc tại 1 lần đổi sau đó và lấy tổng lớn nhất.
+     */
+    private Map<Long, Integer> usedQuantity(String personId, LocalDate changeDate, Long excludeChangeNo,
+                                            List<HrUniformItemQtyDto> extra) {
+        // +3 ngày: bù chênh lệch số ngày cuối tháng khi cộng/trừ tháng, điều kiện chính xác xét ở inWindow
+        List<HrUniformItemQtyDto> all = new ArrayList<>(mapper.selectPersonItemQty(personId,
+                changeDate.minusMonths(CHANGE_INTERVAL_MONTHS).format(DMY),
+                changeDate.plusMonths(CHANGE_INTERVAL_MONTHS).plusDays(3).format(DMY), excludeChangeNo));
+        all.addAll(extra);
+
+        Set<LocalDate> windowEnds = new HashSet<>();
+        windowEnds.add(changeDate);
+        for (HrUniformItemQtyDto q : all) {
+            LocalDate end = LocalDate.parse(q.getChangeDate(), DMY);
+            if (end.isAfter(changeDate) && inWindow(changeDate, end)) windowEnds.add(end);
+        }
+
+        Map<Long, Integer> used = new HashMap<>();
+        for (LocalDate end : windowEnds) {
+            Map<Long, Integer> sum = new HashMap<>();
+            for (HrUniformItemQtyDto q : all) {
+                if (inWindow(LocalDate.parse(q.getChangeDate(), DMY), end)) {
+                    sum.merge(q.getItemNo(), q.getQuantity(), Integer::sum);
+                }
+            }
+            sum.forEach((itemNo, qty) -> used.merge(itemNo, qty, Math::max));
+        }
+        return used;
+    }
+
+    /** date thuộc khoảng 6 tháng kết thúc tại end: (end - 6 tháng, end]. Đúng ngày tròn 6 tháng thì không tính nữa. */
+    private boolean inWindow(LocalDate date, LocalDate end) {
+        return !date.isAfter(end) && date.isAfter(end.minusMonths(CHANGE_INTERVAL_MONTHS));
     }
 
     // ==================== Upload Excel ====================
@@ -372,7 +448,7 @@ public class HrUniformServiceImpl implements HrUniformService {
             }
 
             Map<Long, HrUniformItemDto> items = itemMap(activeItems);
-            Map<String, List<LocalDate>> batchDates = new HashMap<>();
+            Map<String, List<HrUniformItemQtyDto>> batchQty = new HashMap<>();
             int firstDataRow = headerRowIdx + (hasSubHeader ? 2 : 1);
             for (int r = firstDataRow; r <= sheet.getLastRowNum(); r++) {
                 Row row = sheet.getRow(r);
@@ -393,7 +469,13 @@ public class HrUniformServiceImpl implements HrUniformService {
                 dto.setReason(emptyToNull(cellText(row, fixedCols.get("reason"), formatter)));
                 dto.setRemark(emptyToNull(cellText(row, fixedCols.get("remark"), formatter)));
 
-                List<String> parseErrors = new ArrayList<>();
+                List<String> parseErrors = dto.getParseErrors();
+                String forceText = cellText(row, fixedCols.get("forceAllow"), formatter);
+                if (YES_VALUES.contains(normalize(forceText))) {
+                    dto.setForceAllow("Y");
+                } else if (!NO_VALUES.contains(normalize(forceText))) {
+                    parseErrors.add(I18nUtil.getMessage("hrm.uniform.msg.forceAllowInvalid", new Object[]{forceText}));
+                }
                 for (Map.Entry<Long, int[]> e : itemCols.entrySet()) {
                     String size = e.getValue()[0] >= 0 ? cellText(row, e.getValue()[0], formatter) : "";
                     String qtyText = e.getValue()[1] >= 0 ? cellText(row, e.getValue()[1], formatter) : "";
@@ -413,8 +495,8 @@ public class HrUniformServiceImpl implements HrUniformService {
                     dto.getDetails().add(d);
                 }
 
-                validateRow(dto, items, batchDates);
-                dto.getErrors().addAll(0, parseErrors);
+                validateRow(dto, items, batchQty);
+                addToBatch(dto, batchQty);
                 result.getRows().add(dto);
             }
             countResult(result);
@@ -427,19 +509,36 @@ public class HrUniformServiceImpl implements HrUniformService {
         }
     }
 
+    /** Kiểm tra lần lượt các dòng upload, cộng dồn số lượng các dòng hợp lệ của cùng nhân viên. */
+    private HrUniformImportResultDto checkRows(List<HrUniformImportRowDto> rows) {
+        HrUniformImportResultDto result = new HrUniformImportResultDto();
+        Map<Long, HrUniformItemDto> items = itemMap(mapper.selectItemList(false));
+        Map<String, List<HrUniformItemQtyDto>> batchQty = new HashMap<>();
+        for (HrUniformImportRowDto row : rows) {
+            row.setChangeNo(null); // upload luôn là thêm mới
+            validateRow(row, items, batchQty);
+            addToBatch(row, batchQty);
+            result.getRows().add(row);
+        }
+        countResult(result);
+        return result;
+    }
+
+    @Override
+    public HrUniformImportResultDto validateImport(List<HrUniformImportRowDto> rows) {
+        try {
+            return checkRows(rows);
+        } catch (Exception e) {
+            log.error("Lỗi khi kiểm tra lại dữ liệu upload đổi đồng phục ({} dòng): {}", rows.size(), e.getMessage(), e);
+            throw e;
+        }
+    }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public HrUniformImportResultDto saveImport(List<HrUniformImportRowDto> rows) {
-        HrUniformImportResultDto result = new HrUniformImportResultDto();
         try {
-            Map<Long, HrUniformItemDto> items = itemMap(mapper.selectItemList(false));
-            Map<String, List<LocalDate>> batchDates = new HashMap<>();
-            for (HrUniformImportRowDto row : rows) {
-                row.setChangeNo(null); // upload luôn là thêm mới
-                validateRow(row, items, batchDates);
-                result.getRows().add(row);
-            }
-            countResult(result);
+            HrUniformImportResultDto result = checkRows(rows);
             if (result.getErrorCount() > 0) {
                 return result;
             }
@@ -455,7 +554,7 @@ public class HrUniformServiceImpl implements HrUniformService {
     }
 
     private void countResult(HrUniformImportResultDto result) {
-        int errorCount = (int) result.getRows().stream().filter(r -> !r.getErrors().isEmpty()).count();
+        int errorCount = (int) result.getRows().stream().filter(r -> !isValid(r)).count();
         result.setErrorCount(errorCount);
         result.setValidCount(result.getRows().size() - errorCount);
     }

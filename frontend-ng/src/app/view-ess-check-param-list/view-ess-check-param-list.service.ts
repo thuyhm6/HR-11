@@ -13,4 +13,9 @@ export class ViewEssCheckParamListService {
   sync(misDocId: string): Observable<EssCheckResult> {
     return this.http.post<EssCheckResult>(`${API_BASE}/sync`, { misDocId }, { withCredentials: true });
   }
+
+  /** Duyệt trên VHR tất cả các cấp còn chờ của đơn, rồi hủy văn bản còn treo trên Cleverse. */
+  forceApprove(misDocId: string): Observable<EssCheckResult> {
+    return this.http.post<EssCheckResult>(`${API_BASE}/forceApprove`, { misDocId }, { withCredentials: true });
+  }
 }

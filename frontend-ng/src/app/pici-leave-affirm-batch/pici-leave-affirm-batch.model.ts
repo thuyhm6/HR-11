@@ -45,6 +45,10 @@ export interface PiciLeaveRow extends PiciLeaveApiRow {
   toDateObj: Date | null;
   /** Nội dung ô Mã NV đang nhập (Enter để mở popup tìm nhân viên). */
   empKeyword: string;
+  /** Nội dung lúc tải của đơn đã gửi (null = dòng chưa gửi) - so sánh để biết đơn có được sửa hay không. */
+  editSnapshot: string | null;
+  /** Số giờ phép năm đơn này đang chiếm lúc tải - cộng lại vào phép còn lại khi sửa đơn. */
+  origAnnualHours: number;
 }
 
 export interface PiciLeaveSearchParams {

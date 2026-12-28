@@ -28,4 +28,10 @@ public interface ArDepartmentManageMapper {
          * Update existing department manage lock record
          */
         void updateDeptManage(ArDepartmentManage model);
+
+        /**
+         * Insert/update lock flags of many departments for every day in a date range.
+         * Null flags keep their current value.
+         */
+        int mergeDeptManageRange(java.util.Map<String, Object> params);
 }

@@ -11,13 +11,15 @@
     <h5 class="text-white mb-1">{{ user?.employeeName || user?.username || 'HR System' }}</h5>
 
     <p class="mb-4 lock-screen-subtitle">
-      {{ lockScreen.autoLocked() ? 'Màn hình tự động khóa do không có thao tác' : 'Nhập mật khẩu để tiếp tục' }}
+      {{ lockScreen.autoLocked()
+        ? ('topbar.lockScreen.autoLockMessage' | translate:'Màn hình tự động khóa do không có thao tác')
+        : ('topbar.lockScreen.subtitle' | translate:'Nhập mật khẩu để tiếp tục') }}
     </p>
 
     <div class="mb-2">
       <nz-input-group [nzSuffix]="pwdSuffix" nzSize="large" class="lock-screen-input-group">
         <input #pwdInput nz-input [type]="showPassword ? 'text' : 'password'" class="text-center"
-               placeholder="Nhập mật khẩu" autocomplete="current-password"
+               [placeholder]="'topbar.lockScreen.passwordPlaceholder' | translate:'Nhập mật khẩu'" autocomplete="current-password"
                [(ngModel)]="password" name="lockScreenPassword" (keydown)="onKeydown($event)">
       </nz-input-group>
       <ng-template #pwdSuffix>
@@ -30,11 +32,11 @@
     <div class="d-flex gap-2 justify-content-center mt-3">
       <button nz-button nzType="primary" nzSize="large" class="lock-screen-btn" [nzLoading]="loading()" (click)="onUnlock()">
         <iconify-icon *ngIf="!loading()" icon="solar:lock-keyhole-unlocked-bold-duotone"></iconify-icon>
-        <span>Mở khóa</span>
+        <span>{{ 'topbar.lockScreen.unlockBtn' | translate:'Mở khóa' }}</span>
       </button>
       <a href="/logout" nz-button nzType="default" nzSize="large" nzGhost class="lock-screen-btn">
         <iconify-icon icon="solar:logout-2-bold-duotone"></iconify-icon>
-        <span>Đăng xuất</span>
+        <span>{{ 'topbar.logout' | translate:'Đăng xuất' }}</span>
       </a>
     </div>
   </div>

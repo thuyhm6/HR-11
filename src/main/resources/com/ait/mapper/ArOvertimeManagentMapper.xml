@@ -478,7 +478,11 @@
             ESS.OT_FROM_TIME,
             ESS.OT_TO_DATE,
             ESS.OT_TO_TIME,
-            get_ot_length_spc(get_emp_personid(ESS.EMPID, ESS.CPNY_ID),
+            <!-- Dòng lỗi (sai mã NV / ngày / giờ) không tính số giờ - hàm sẽ ném lỗi làm hỏng cả danh sách -->
+            CASE WHEN HE.PERSON_ID IS NOT NULL
+                  AND PKG_ESS_OT_EXCEL_IMP.ISDATE(ESS.APPLY_OT_DATE || ' ' || ESS.OT_FROM_TIME) = 1
+                  AND PKG_ESS_OT_EXCEL_IMP.ISDATE(ESS.APPLY_OT_DATE || ' ' || ESS.OT_TO_TIME) = 1
+            THEN get_ot_length_spc(HE.PERSON_ID,
                          ESS.CPNY_ID,
                          ESS.APPLY_OT_DATE,
                          get_ot_type_code(get_emp_personid(ESS.EMPID, ESS.CPNY_ID),
@@ -488,14 +492,15 @@
                                           ESS.SPECIAL_YN),
                          ESS.OT_FROM_TIME,
                          ESS.OT_TO_TIME,
-                         ESS.DEDUCT_YN) AS OT_APPLY_HOUR,
+                         ESS.DEDUCT_YN) END AS OT_APPLY_HOUR,
             ESS.APPLY_OT_REMARK,
             ESS.AFFIRM_FLAG,
             GET_GLOBAL_NAME(ESS.AFFIRM_FLAG, #{lang, jdbcType=VARCHAR}) AS AFFIRM_FLAG_NAME,
             GET_AR_OT_TOTAIL(TO_CHAR(SYSDATE, 'YYYY/MM/DD'), HE.CPNY_ID, HE.PERSON_ID, '30') AS OT_TOTAL_MONTH,
             DECODE(HE.OT_LIMIT, '0', 'No', '1', 'Yes') AS OT_LIMIT,
-            ESS.UPLOAD_BY,
-            TO_CHAR(ESS.UPLOAD_DATE, 'YYYY-MM-DD HH24:MI:SS') AS UPLOAD_DATE,
+            GET_UPDATED_INFO(ESS.UPLOAD_BY) AS UPLOAD_BY,
+            <!-- UPLOAD_DATE của bảng này là VARCHAR2 (TO_CHAR kèm format sẽ lỗi ORA-01722) -->
+            ESS.UPLOAD_DATE,
             ESS.CPNY_ID,
             ESS.LINE_ID,
             ESS.UPLOAD_ERROR_MSG,
@@ -512,10 +517,10 @@
            AND ESS.CPNY_ID = HE.CPNY_ID
         WHERE ESS.UPLOAD_BY = #{adminID, jdbcType=VARCHAR}
         <if test="errorOnly != null and errorOnly != '' and errorOnly == 'Y'">
-            AND NVL(TRIM(ESS.UPLOAD_ERROR_MSG), '') &lt;&gt; ''
+            AND TRIM(ESS.UPLOAD_ERROR_MSG) IS NOT NULL
         </if>
         <if test="errorOnly != null and errorOnly != '' and errorOnly == 'N'">
-            AND NVL(TRIM(ESS.UPLOAD_ERROR_MSG), '') = ''
+            AND TRIM(ESS.UPLOAD_ERROR_MSG) IS NULL
         </if>
         ORDER BY
             CASE
@@ -695,14 +700,42 @@
     <resultMap id="ArOtTotalsResultMap" type="com.ait.ar.attendanceMintenance.dto.ArOvertimeManagentDto">
         <result column="OT_TOTAL_MONTH" property="otTotalMonth" />
         <result column="OT_TOTAL_YEAR" property="otTotalYear" />
+        <result column="OT_LIMIT" property="otLimit" />
+        <result column="OT_LIMIT_100" property="otLimit100" />
     </resultMap>
 
     <select id="selectOtTotals" resultMap="ArOtTotalsResultMap"
             parameterType="com.ait.ar.attendanceMintenance.dto.ArOvertimeManagentDto">
         SELECT
             GET_AR_OT_TOTAIL(REPLACE(#{applyOtDate, jdbcType=VARCHAR}, '-', '/'), #{cpnyId, jdbcType=VARCHAR}, #{personId, jdbcType=VARCHAR}, '30') AS OT_TOTAL_MONTH,
-            GET_AR_OT_TOTAIL(REPLACE(#{applyOtDate, jdbcType=VARCHAR}, '-', '/'), #{cpnyId, jdbcType=VARCHAR}, #{personId, jdbcType=VARCHAR}, '200') AS OT_TOTAL_YEAR
+            GET_AR_OT_TOTAIL(REPLACE(#{applyOtDate, jdbcType=VARCHAR}, '-', '/'), #{cpnyId, jdbcType=VARCHAR}, #{personId, jdbcType=VARCHAR}, '200') AS OT_TOTAL_YEAR,
+            (SELECT TO_CHAR(HR.OT_LIMIT) FROM HR_EMPLOYEE HR WHERE HR.PERSON_ID = #{personId, jdbcType=VARCHAR}) AS OT_LIMIT,
+            (SELECT TO_CHAR(HR.OT_LIMIT_100) FROM HR_EMPLOYEE HR WHERE HR.PERSON_ID = #{personId, jdbcType=VARCHAR}) AS OT_LIMIT_100
         FROM DUAL
+    </select>
+
+    <resultMap id="ArOtLimitInfoResultMap" type="com.ait.ar.attendanceMintenance.dto.ArOvertimeManagentDto"
+               extends="ArOtTotalsResultMap">
+        <result column="OT_LENGTH" property="otApplyHour" />
+    </resultMap>
+
+    <!-- Tính đúng như AR_GET_OT_CLASH (kể cả truyền IN_OFFSET vào GET_OT_LENGTH_SPC) để biết mã -3 do tháng hay năm -->
+    <select id="selectOtLimitInfo" resultMap="ArOtLimitInfoResultMap"
+            parameterType="com.ait.ar.attendanceMintenance.dto.ArOvertimeManagentDto">
+        SELECT TO_CHAR(T.OT_LIMIT) AS OT_LIMIT,
+               TO_CHAR(T.OT_LIMIT_100) AS OT_LIMIT_100,
+               GET_AR_OT_TOTAIL(TO_CHAR(T.FROM_TIME, 'YYYY/MM/DD'), T.CPNY_ID, T.PERSON_ID, '30') AS OT_TOTAL_MONTH,
+               GET_AR_OT_TOTAIL(TO_CHAR(T.FROM_TIME, 'YYYY/MM/DD'), T.CPNY_ID, T.PERSON_ID, '200') AS OT_TOTAL_YEAR,
+               GET_OT_LENGTH_SPC(T.PERSON_ID, T.CPNY_ID, TO_CHAR(T.FROM_TIME, 'YYYY-MM-DD'),
+                                 GET_OT_TYPE_CODE(T.PERSON_ID, T.CPNY_ID, TO_CHAR(T.FROM_TIME, 'YYYY-MM-DD'), 0, 0),
+                                 TO_CHAR(T.FROM_TIME, 'HH24:MI'),
+                                 TO_CHAR(T.TO_TIME, 'HH24:MI'),
+                                 #{offsetYn, jdbcType=VARCHAR}) AS OT_LENGTH
+          FROM (SELECT HR.PERSON_ID, HR.CPNY_ID, HR.OT_LIMIT, HR.OT_LIMIT_100,
+                       TO_DATE(#{otFromTime, jdbcType=VARCHAR}, 'YYYY-MM-DD HH24:MI') AS FROM_TIME,
+                       TO_DATE(#{otToTime, jdbcType=VARCHAR}, 'YYYY-MM-DD HH24:MI') AS TO_TIME
+                  FROM HR_EMPLOYEE HR
+                 WHERE HR.PERSON_ID = #{personId, jdbcType=VARCHAR}) T
     </select>
 
     <select id="countOverlapOt" resultType="int"

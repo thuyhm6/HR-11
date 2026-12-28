@@ -3,7 +3,9 @@
 --   HR_UNIFORM_ITEM          : danh mục đồng phục (Quần đen, Áo xanh, ...) = các cột nhóm trong file Excel
 --   HR_UNIFORM_CHANGE        : 1 lần đổi đồng phục của 1 nhân viên (ngày đổi, lý do)
 --   HR_UNIFORM_CHANGE_DETAIL : size / số lượng từng loại đồng phục trong lần đổi
--- Quy tắc: mỗi nhân viên chỉ được đổi đồng phục 6 tháng / 1 lần (kiểm tra ở HrUniformServiceImpl).
+-- Quy tắc: trong 6 tháng, mỗi nhân viên được đổi tối đa MAX_QUANTITY cho từng loại (kiểm tra ở HrUniformServiceImpl).
+-- DB đã tạo bảng trước khi có cột MAX_QUANTITY: chạy alter_hr_uniform_item_max_quantity.sql.
+-- DB đã tạo bảng trước khi có cột FORCE_ALLOW: chạy alter_hr_uniform_change_force_allow.sql.
 -- =====================================================================
 
 CREATE SEQUENCE HR_UNIFORM_ITEM_SEQ START WITH 1 INCREMENT BY 1 NOCACHE;
@@ -15,6 +17,7 @@ CREATE TABLE HR_UNIFORM_ITEM (
     ITEM_NAME    VARCHAR2(200)   NOT NULL,   -- trùng với tiêu đề cột nhóm trong file Excel upload
     HAS_SIZE     CHAR(1)         DEFAULT 'Y',
     HAS_QUANTITY CHAR(1)         DEFAULT 'Y',
+    MAX_QUANTITY NUMBER(5),                  -- số lượng tối đa 1 nhân viên được đổi trong 6 tháng, NULL = không giới hạn
     ORDERNO      NUMBER(5)       DEFAULT 0,
     REMARK       VARCHAR2(500),
     ACTIVITY     NUMBER(1)       DEFAULT 1,
@@ -32,6 +35,7 @@ CREATE TABLE HR_UNIFORM_CHANGE (
     CHANGE_DATE  DATE            NOT NULL,
     REASON       VARCHAR2(500),
     REMARK       VARCHAR2(1000),
+    FORCE_ALLOW  CHAR(1)         DEFAULT 'N', -- Y = người quản lý vẫn cho đổi dù vượt số lượng tối đa
     ACTIVITY     NUMBER(1)       DEFAULT 1,
     CREATE_DATE  DATE            DEFAULT SYSDATE,
     CREATED_BY   VARCHAR2(50),

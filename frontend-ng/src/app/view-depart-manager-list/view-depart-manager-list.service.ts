@@ -4,14 +4,15 @@ import { Observable } from 'rxjs';
 import {
   ArDepartmentManageActionResponse,
   ArDepartmentManageDto,
+  ArDepartmentManageRangeRequest,
   ArDepartmentManageSaveItem,
 } from './view-depart-manager-list.model';
 
 const API_BASE = '/ar/attendanceSettings/api/departmentManage';
 
 /**
- * Gọi lại nguyên các API JSON đã có sẵn ở ArDepartmentManageController (xem viewDepartManagerList.html
- * bản Thymeleaf gốc) - không đổi backend.
+ * list/save: gọi lại nguyên các API JSON đã có sẵn ở ArDepartmentManageController (xem viewDepartManagerList.html
+ * bản Thymeleaf gốc). saveRange: API bổ sung để mở/đóng xin phép theo khoảng ngày.
  */
 @Injectable({ providedIn: 'root' })
 export class ViewDepartManagerListService {
@@ -25,5 +26,9 @@ export class ViewDepartManagerListService {
 
   save(items: ArDepartmentManageSaveItem[]): Observable<ArDepartmentManageActionResponse> {
     return this.http.post<ArDepartmentManageActionResponse>(`${API_BASE}/save`, items, { withCredentials: true });
+  }
+
+  saveRange(req: ArDepartmentManageRangeRequest): Observable<ArDepartmentManageActionResponse> {
+    return this.http.post<ArDepartmentManageActionResponse>(`${API_BASE}/saveRange`, req, { withCredentials: true });
   }
 }

@@ -6,6 +6,7 @@ import com.ait.ar.attendanceMintenance.service.ArOvertimeManagentService;
 import com.ait.ess.empinfo.dto.EssPersonalInfoDto;
 import com.ait.ess.empinfo.mapper.EssPersonalInfoMapper;
 import com.ait.ess.infoApply.dto.EssPiciOtAffirmDto;
+import com.ait.ess.infoApply.mapper.EssOtApplyMapper;
 import com.ait.ess.infoApply.mapper.EssPiciOtAffirmMapper;
 import com.ait.ess.infoApply.service.EssPiciOtAffirmService;
 import com.ait.sy.syAffirm.dto.SyAffirmEmailDto;
@@ -17,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -35,6 +38,7 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
     private static final Logger log = LoggerFactory.getLogger(EssPiciOtAffirmServiceImpl.class);
     private static final String OT_TYPE_NO = "31";
     private static final String AFFIRM_SENT = "14014306";
+    private static final String AFFIRM_CANCELLED = "14014310";
 
     @Autowired
     private EssPiciOtAffirmMapper mapper;
@@ -54,6 +58,9 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
 
     @Autowired
     private EssPersonalInfoMapper essPersonalInfoMapper;
+
+    @Autowired
+    private EssOtApplyMapper otApplyMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -153,8 +160,17 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
             throw new IllegalArgumentException(I18nUtil.getMessage("ar.alert.message.viewardetail.choosetoadd"));
         }
         try {
+            // Tạo toàn bộ đơn mới trước, hủy đơn cũ sau cùng: PKG_AFFIRM_EMAIL.PR_DELETE_OT_CONFIRM có COMMIT bên trong
+            // (AR_DETAIL_CHANGESHIFT_PROC) nên mọi kiểm tra phải xong trước khi gọi, lỗi giữa chừng mới rollback được hết
+            List<String> replacedApplyNos = new ArrayList<>();
             for (EssPiciOtAffirmDto row : rows) {
-                saveOne(row, adminPersonId, hrMode);
+                String replacedApplyNo = saveOne(row, adminPersonId, hrMode);
+                if (replacedApplyNo != null) {
+                    replacedApplyNos.add(replacedApplyNo);
+                }
+            }
+            if (!replacedApplyNos.isEmpty()) {
+                otService.cancelBatchOvertimeApply(replacedApplyNos);
             }
         } catch (IllegalArgumentException e) {
             log.warn("saveBatch piciOtAffirm validation: {}", e.getMessage());
@@ -166,7 +182,8 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
     }
 
     /** 1 dòng - đúng thứ tự xử lý InfoApplyDaoImpl.saveOtApplyAffirmForBatch bản gốc. */
-    private void saveOne(EssPiciOtAffirmDto row, String adminPersonId, boolean hrMode) {
+    // Trang quản lý: đơn đã gửi (kể cả đã duyệt) -> hủy đơn cũ + tạo đơn mới; trả về APPLY_NO đơn cũ cần hủy (null = không có)
+    private String saveOne(EssPiciOtAffirmDto row, String adminPersonId, boolean hrMode) {
         String applyNo = safe(row.getApplyNo());
         String personId = safe(row.getPersonId());
         if (applyNo.isEmpty()) {
@@ -186,11 +203,16 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
         }
 
         // Xóa kết quả xác nhận/duyệt cũ của đơn
-        Map<String, Object> deleteParams = new HashMap<>();
-        deleteParams.put("applyNo", applyNo);
-        deleteParams.put("message", "");
-        otMapper.callDeleteOtConfirm(deleteParams);
-        otMapper.deleteApplyResultByApplyNo(applyNo);
+        EssPiciOtAffirmDto oldApply = null;
+        if (hrMode) {
+            Map<String, Object> deleteParams = new HashMap<>();
+            deleteParams.put("applyNo", applyNo);
+            deleteParams.put("message", "");
+            otMapper.callDeleteOtConfirm(deleteParams);
+            otMapper.deleteApplyResultByApplyNo(applyNo);
+        } else {
+            oldApply = prepareReplace(applyNo, personId, localName);
+        }
 
         List<SyAffirmEmailDto> affirmors = findAffirmors(personId, row.getOtTypeCode(), row.getOtApplyHour());
         if (affirmors.isEmpty()) {
@@ -200,13 +222,21 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
 
         // Bản gốc kiểm tra AR_GET_OT_CLASH ở client (ajax bất đồng bộ nên không chặn được việc lưu) và
         // chỉ chặn -3 ở server -> chuyển toàn bộ về server để chặn đúng.
-        String clashMsg = hrMode ? clashMessageHr(mapper.checkOtClash(row)) : clashMessage(mapper.checkOtClash(row), true);
+        int clashFlag = mapper.checkOtClash(row);
+        String clashMsg = hrMode ? clashMessageHr(clashFlag, row) : clashMessage(clashFlag, true, row);
         if (clashMsg != null) {
             throw new IllegalArgumentException(localName + ": " + clashMsg);
         }
 
         // Hủy văn bản cũ trên Cleverse sau commit (port collectCancelMisDocId bản gốc), đơn được gửi lại với MISDOCID mới
-        cleverseApprovalService.cancelSentApprovalsAfterCommit(Collections.singletonList(applyNo), false);
+        // (sửa đơn ở trang quản lý: văn bản cũ được hủy khi hủy đơn cũ ở cuối saveBatch)
+        if (oldApply == null) {
+            cleverseApprovalService.cancelSentApprovalsAfterCommit(Collections.singletonList(applyNo), false);
+        } else {
+            applyNo = String.valueOf(mapper.getNextApplySeq());
+            mapper.insertReplacementApply(applyNo, oldApply.getApplyNo());
+            row.setApplyNo(applyNo);
+        }
         row.setMisDocId(mapper.selectNextMisDocId());
         mapper.updateOtApply(row);
 
@@ -231,6 +261,44 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
             fillAffirmCommon(affirmor, applyNo, row.getOtTypeCode(), lastName, applyPersonInfo);
             affirmEmailMapper.insert(affirmor);
         }
+
+        if (oldApply == null) {
+            return null;
+        }
+        // Ngày mới cũng không được nằm trong kỳ đã khóa công
+        if (isLocked(applyNo)) {
+            throw new IllegalArgumentException(localName + ": " + I18nUtil.getMessage("ess.applyEdit.locked"));
+        }
+        log.info("saveBatch piciOtAffirm: thay đơn cũ {} bằng đơn mới {}", oldApply.getApplyNo(), applyNo);
+        return oldApply.getApplyNo();
+    }
+
+    /**
+     * Chuẩn bị sửa 1 đơn ở trang quản lý: khóa dòng, kiểm tra trạng thái / khóa công theo dữ liệu trong DB rồi đánh dấu
+     * hủy (chưa commit) để kiểm tra trùng giờ, lũy kế của đơn mới không tính đơn cũ.
+     *
+     * @return đơn cũ, hoặc null nếu là dòng mới chưa gửi (lưu trực tiếp trên dòng đó)
+     */
+    private EssPiciOtAffirmDto prepareReplace(String applyNo, String personId, String localName) {
+        EssPiciOtAffirmDto oldApply = mapper.lockApply(applyNo) == null ? null : mapper.selectByApplyNo(applyNo);
+        if (oldApply != null && isBlank(oldApply.getAffirmFlag())) {
+            return null;
+        }
+        if (oldApply == null || AFFIRM_CANCELLED.equals(oldApply.getAffirmFlag())
+                || !personId.equals(safe(oldApply.getPersonId()))) {
+            throw new IllegalArgumentException(localName + ": " + I18nUtil.getMessage("ess.piciBatch.notEditable"));
+        }
+        int flag = mapper.checkOtClash(oldApply);
+        if (flag == -1 || flag == -2 || isLocked(applyNo)) {
+            throw new IllegalArgumentException(localName + ": " + I18nUtil.getMessage("ess.applyEdit.locked"));
+        }
+        otMapper.cancelOvertimeApply(applyNo);
+        return oldApply;
+    }
+
+    /** Đơn nằm trong ngày đã khóa công (cùng điều kiện với chức năng sửa đơn cá nhân). */
+    private boolean isLocked(String applyNo) {
+        return otApplyMapper.countLockedOtApply(Collections.singletonList(applyNo)) > 0;
     }
 
     private void fillAffirmCommon(SyAffirmEmailDto dto, String applyNo, String otTypeCode, String lastName, String applyPersonInfo) {
@@ -259,7 +327,7 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
                 if (!hrMode && !isBlank(row.getPersonId()) && !isBlank(row.getApplyOtDate())
                         && !isBlank(row.getOtFromTime()) && !isBlank(row.getOtToTime())) {
                     row.setOffsetYn(defaultString(row.getOffsetYn(), "0"));
-                    String clashMsg = clashMessage(mapper.checkOtClash(row), false);
+                    String clashMsg = clashMessage(mapper.checkOtClash(row), false, row);
                     if (clashMsg != null) {
                         throw new IllegalArgumentException(safe(row.getLocalName()) + ": " + clashMsg);
                     }
@@ -284,7 +352,7 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
      * Thông báo theo kết quả AR_GET_OT_CLASH (message key giữ nguyên bản gốc).
      * forSave = false (khi hủy): chỉ chặn -1 (đã chốt công) / -2 (đã khóa) như bản gốc.
      */
-    private String clashMessage(int flag, boolean forSave) {
+    private String clashMessage(int flag, boolean forSave, EssPiciOtAffirmDto row) {
         if (flag == -1) {
             return I18nUtil.getMessage("ar.viewApplyAttenanceManagentInfoList.BAOHANKAOQINGUANBIDESHIJIAN.b");
         }
@@ -298,7 +366,7 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
             return I18nUtil.getMessage("ar.viewArOvertimeManagentFast.JIABANSHIJIANCHONGTUQINGJIANCHA.b");
         }
         if (flag == -3) {
-            return I18nUtil.getMessage("ar.viewAdjustLeaveTSTOBatchList.OvertimeLimit.b");
+            return otLimitMessage(row);
         }
         if (flag == -4) {
             return I18nUtil.getMessage("ar.viewAdjustLeaveTSTOBatchList.WomenOvertime.b");
@@ -310,7 +378,7 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
      * Trang HR (viewArOvertimeManagent_fast): bản gốc chỉ báo trùng giờ (>0) và đã khóa (-2) ở client
      * (-1 bị comment), server luôn chặn -3 (vượt giới hạn) - không kiểm tra -4.
      */
-    private String clashMessageHr(int flag) {
+    private String clashMessageHr(int flag, EssPiciOtAffirmDto row) {
         if (flag > 0) {
             return I18nUtil.getMessage("ar.viewArOvertimeManagentFast.JIABANSHIJIANCHONGTUQINGJIANCHA.b");
         }
@@ -318,9 +386,16 @@ public class EssPiciOtAffirmServiceImpl implements EssPiciOtAffirmService {
             return I18nUtil.getMessage("ar.viewArOvertimeManaget_fast.Include_apply_closed.b");
         }
         if (flag == -3) {
-            return I18nUtil.getMessage("ar.viewAdjustLeaveTSTOBatchList.OvertimeLimit.b");
+            return otLimitMessage(row);
         }
         return null;
+    }
+
+    /** Mã -3: báo rõ vượt giới hạn tháng hay năm (tham số giờ giống mapper.checkOtClash). */
+    private String otLimitMessage(EssPiciOtAffirmDto row) {
+        String date = LocalDate.parse(safe(row.getApplyOtDate()), DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString();
+        return otService.getOtLimitMessage(safe(row.getPersonId()), date + " " + safe(row.getOtFromTime()),
+                date + " " + safe(row.getOtToTime()), row.getOffsetYn());
     }
 
     /** Tuyến duyệt theo PKG_AFFIRM_EMAIL.GET_AFFIRMOR_LIST_IMPROVE (thay getAffirmorListByString bản gốc). */

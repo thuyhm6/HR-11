@@ -1,0 +1,107 @@
+<nz-card>
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h6 class="mb-0 text-primary fw-bold">
+      <ng-container *ngIf="isOt; else iatlLeaveTitle">{{ 'impOt.title' | translate:'Kết quả import tăng ca' }}</ng-container>
+      <ng-template #iatlLeaveTitle>{{ 'impAtt.title' | translate:'Kết quả import chấm công' }}</ng-template>
+    </h6>
+    <button nz-button nzType="primary" type="button" [nzLoading]="saving()" [disabled]="!canConfirm()" (click)="confirm()">
+      <i class="bx bx-check"></i> {{ 'common.confirm' | translate:'Xác nhận' }}
+    </button>
+  </div>
+
+  <div class="d-flex gap-4 mb-3 flex-wrap">
+    <span>{{ 'common.totalRows' | translate:'Tổng số dòng:' }} <b>{{ rows().length }}</b></span>
+    <span class="text-success">{{ 'pa.inputItemData.importValidCount' | translate:'Dòng hợp lệ' }}: <b>{{ validCount() }}</b></span>
+    <span class="text-danger">{{ 'pa.inputItemData.importErrorCount' | translate:'Dòng lỗi' }}: <b>{{ errorCount() + fileErrors().length }}</b></span>
+    <label *ngIf="errorCount() > 0" nz-checkbox [ngModel]="errorOnly()" (ngModelChange)="errorOnly.set($event)">
+      {{ 'impOt.onlyError' | translate:'Chỉ hiển thị dòng lỗi' }}
+    </label>
+  </div>
+
+  <ng-container *ngIf="!loading()">
+    <nz-alert *ngIf="systemError()" nzType="error" nzShowIcon class="mb-3" [nzMessage]="systemError() ?? ''"></nz-alert>
+    <nz-alert *ngIf="!systemError() && hasError()" nzType="error" nzShowIcon class="mb-3"
+              [nzMessage]="'pa.inputItemData.importHasError' | translate:'Dữ liệu upload có lỗi, vui lòng sửa file Excel và upload lại.'"></nz-alert>
+    <nz-alert *ngIf="canConfirm()" nzType="success" nzShowIcon class="mb-3"
+              [nzMessage]="'pa.inputItemData.importNoError' | translate:'Dữ liệu hợp lệ, bấm Xác nhận để đưa dữ liệu vào hệ thống.'"></nz-alert>
+  </ng-container>
+
+  <!-- Dòng không đọc được từ file, không có trong bảng bên dưới -->
+  <div *ngIf="fileErrors().length" class="mb-3">
+    <div class="fw-bold text-danger mb-1">{{ 'pa.inputItemData.importFileErrors' | translate:'Các dòng không đọc được từ file Excel' }}</div>
+    <ul class="iatl-file-errors mb-0">
+      <li *ngFor="let e of fileErrors()">{{ e }}</li>
+    </ul>
+  </div>
+
+  <nz-table #iatlTable class="iatl-table" [nzData]="displayRows()" [nzLoading]="loading()" nzSize="small" nzBordered
+            [nzPageSize]="20" [nzPageSizeOptions]="pageSizeOptions" [nzShowSizeChanger]="true" [nzShowTotal]="iatlTotalTpl"
+            [nzScroll]="{ x: isOt ? '1990px' : '1950px', y: 'calc(100vh - 400px)' }">
+    <thead>
+      <tr>
+        <th class="text-center" nzWidth="60px">{{ 'impOt.line' | translate:'Dòng' }}</th>
+        <th nzWidth="110px">{{ 'common.empId' | translate:'Mã nhân viên' }}</th>
+        <th nzWidth="170px">{{ 'impOt.fullName' | translate:'Họ tên' }}</th>
+        <th class="text-center" nzWidth="90px">{{ 'common.status' | translate:'Trạng thái' }}</th>
+        <th nzWidth="320px">{{ 'impOt.validationResult' | translate:'Kết quả kiểm chứng' }}</th>
+        <th nzWidth="180px">{{ 'common.deptName' | translate:'Phòng ban' }}</th>
+        <ng-container *ngIf="isOt">
+          <th class="text-center" nzWidth="110px">{{ 'impOt.otDate' | translate:'Ngày tăng ca' }}</th>
+          <th class="text-center" nzWidth="80px">{{ 'impOt.fromTime' | translate:'Từ giờ' }}</th>
+          <th class="text-center" nzWidth="80px">{{ 'impOt.toTime' | translate:'Đến giờ' }}</th>
+          <th class="text-center" nzWidth="80px">{{ 'common.hours' | translate:'Số giờ' }}</th>
+          <th class="text-center" nzWidth="110px">{{ 'impOt.totalMonth' | translate:'Tổng tăng ca tháng' }}</th>
+          <th class="text-center" nzWidth="100px">{{ 'impOt.otLimit' | translate:'Giới hạn tăng ca' }}</th>
+          <th class="text-center" nzWidth="90px">{{ 'impOt.deductYn' | translate:'Trừ ăn nghỉ' }}</th>
+          <th class="text-center" nzWidth="80px">{{ 'impOt.specialYn' | translate:'Qua ngày' }}</th>
+        </ng-container>
+        <ng-container *ngIf="!isOt">
+          <th nzWidth="150px">{{ 'impAtt.leaveType' | translate:'Phân loại' }}</th>
+          <th class="text-center" nzWidth="110px">{{ 'impAtt.startDate' | translate:'Ngày bắt đầu' }}</th>
+          <th class="text-center" nzWidth="100px">{{ 'impAtt.startTime' | translate:'Thời gian bắt đầu' }}</th>
+          <th class="text-center" nzWidth="110px">{{ 'impAtt.endDate' | translate:'Ngày kết thúc' }}</th>
+          <th class="text-center" nzWidth="100px">{{ 'impAtt.endTime' | translate:'Thời gian kết thúc' }}</th>
+          <th class="text-center" nzWidth="90px">{{ 'impAtt.duration' | translate:'Thời lượng' }}</th>
+        </ng-container>
+        <th>{{ 'common.reason' | translate:'Lý do' }}</th>
+        <th nzWidth="170px">{{ 'impOt.uploadBy' | translate:'Người tải' }}</th>
+        <th class="text-center" nzWidth="150px">{{ 'impOt.uploadTime' | translate:'Thời gian' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of iatlTable.data" [class.iatl-row-error]="isErrorRow(r)">
+        <td class="text-center">{{ excelLine(r) }}</td>
+        <td>{{ r.empId }}</td>
+        <td [attr.title]="r.applyName || null">{{ r.applyName }}</td>
+        <td class="text-center">
+          <nz-tag *ngIf="isErrorRow(r)" nzColor="error">{{ 'common.error' | translate:'Lỗi' }}</nz-tag>
+          <nz-tag *ngIf="!isErrorRow(r)" nzColor="success">{{ 'hrm.uniform.import.ok' | translate:'Hợp lệ' }}</nz-tag>
+        </td>
+        <td class="text-danger iatl-wrap">{{ r.uploadErrorMsg }}</td>
+        <td [attr.title]="r.deptName || null">{{ r.deptName }}</td>
+        <ng-container *ngIf="isOt">
+          <td class="text-center">{{ displayDate(r.applyOtDate) }}</td>
+          <td class="text-center">{{ r.otFromTime }}</td>
+          <td class="text-center">{{ r.otToTime }}</td>
+          <td class="text-center">{{ r.otApplyHour }}</td>
+          <td class="text-center">{{ r.otTotalMonth }}</td>
+          <td class="text-center">{{ r.otLimit === 'Yes' ? ('common.yes' | translate:'Có') : r.otLimit === 'No' ? ('common.no' | translate:'Không') : '' }}</td>
+          <td class="text-center">{{ r.deductYn === '1' ? ('common.yes' | translate:'Có') : ('common.no' | translate:'Không') }}</td>
+          <td class="text-center">{{ r.specialYn === '1' || r.offsetYn === '1' ? ('common.yes' | translate:'Có') : ('common.no' | translate:'Không') }}</td>
+        </ng-container>
+        <ng-container *ngIf="!isOt">
+          <td [attr.title]="r.leaveTypeName || null">{{ r.leaveTypeName }}</td>
+          <td class="text-center">{{ displayDate(r.leaveFromDate) }}</td>
+          <td class="text-center">{{ r.leaveFromTime }}</td>
+          <td class="text-center">{{ displayDate(r.leaveToDate) }}</td>
+          <td class="text-center">{{ r.leaveToTime }}</td>
+          <td class="text-center">{{ r.applyLength }}</td>
+        </ng-container>
+        <td [attr.title]="(isOt ? r.applyOtRemark : r.leaveReason) || null">{{ isOt ? r.applyOtRemark : r.leaveReason }}</td>
+        <td [attr.title]="r.uploadBy || null">{{ r.uploadBy }}</td>
+        <td class="text-center">{{ r.uploadDate }}</td>
+      </tr>
+    </tbody>
+    <ng-template #iatlTotalTpl let-total>{{ 'common.totalRows' | translate:'Tổng số dòng:' }} {{ total }}</ng-template>
+  </nz-table>
+</nz-card>

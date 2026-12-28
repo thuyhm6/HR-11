@@ -22,6 +22,8 @@ export interface EssCheckStep {
 
 export interface EssCheckResult {
   inputMisDocId: string;
+  /** SYNC: đồng bộ; FORCE_APPROVE: duyệt các cấp còn lại */
+  action?: 'SYNC' | 'FORCE_APPROVE';
   misDocId?: string | null;
   cleverseMisDocId?: string | null;
   applyNo?: string | null;

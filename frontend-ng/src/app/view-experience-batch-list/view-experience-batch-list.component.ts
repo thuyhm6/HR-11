@@ -15,7 +15,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { ExpBatchActionResult, ExpBatchItem, ExpBatchListParams, ExpBatchRegister } from './view-experience-batch-list.model';
 import { ViewExperienceBatchListService } from './view-experience-batch-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
-import { empIdCell } from '../shared/excel-export.util';
+import { empIdCell, EXPORT_MAX_ROWS } from '../shared/excel-export.util';
 
 import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Message key dùng lại nguyên key của viewExperienceBatchList.jsp / viewAddRegisterInfo.jsp bản gốc (dự án HTSV). */
@@ -30,7 +30,7 @@ const I18N_KEYS = [
   'hrm.alert.empinfo.Choice_Perform_operation', 'liang.alert.message.org.execute_success',
   'alert.message.add_success', 'alert.message.add_fail', 'alert.message.delete_success', 'alert.message.delete_fail',
   'ebl.js.selectRegister', 'ebl.js.importSuccess', 'ebl.js.importFailed',
-  'common.total', 'common.noData', 'common.loadFail', 'common.error',
+  'common.total', 'common.noData', 'common.loadFail', 'common.exportFail', 'common.error',
 ];
 
 const PAGE_SIZE = 100;
@@ -71,6 +71,7 @@ export class ViewExperienceBatchListComponent implements OnInit {
   readonly totalRecords = signal(0);
   readonly allProcessed = signal(false);
   readonly loading = signal(false);
+  readonly exporting = signal(false);
   pageIndex = 1;
   readonly checkedSeqs = signal<Set<string>>(new Set());
   readonly importing = signal(false);
@@ -335,11 +336,32 @@ export class ViewExperienceBatchListComponent implements OnInit {
     });
   }
 
+  /** Xuất toàn bộ dữ liệu của đợt đăng ký (tất cả các trang). */
   exportExcel(): void {
-    if (!this.selectedRegisterSeq()) {
+    const registerSeq = this.selectedRegisterSeq();
+    if (!registerSeq) {
       this.message.warning(this.t('ebl.js.selectRegister', 'Vui lòng chọn Ngày đăng ký trước'));
       return;
     }
+    if (this.exporting()) return;
+    this.exporting.set(true);
+    this.api.getBatchList({ draw: 1, start: 0, length: EXPORT_MAX_ROWS, registerSeq }).subscribe({
+      next: (res) => {
+        this.exporting.set(false);
+        if (res.error) {
+          this.message.error(res.error);
+          return;
+        }
+        this.writeExcel(res.data ?? [], registerSeq);
+      },
+      error: () => {
+        this.exporting.set(false);
+        this.message.error(this.i18n.t('common.exportFail', 'Xuất Excel thất bại!'));
+      },
+    });
+  }
+
+  private writeExcel(rows: ExpBatchItem[], registerSeq: string): void {
     const headers = [
       'No.', this.t('hrm.empinfo.Already_processed', 'Đã xử lý'), this.t('hrm.empinfo.name', 'Họ tên'),
       this.t('hrm.empinfo.empid', 'Mã nhân viên'), this.t('hrm.empinfo.starter_START_DATE', 'Thời gian'),
@@ -349,15 +371,14 @@ export class ViewExperienceBatchListComponent implements OnInit {
       this.t('hrm.empinfo.EMP_TYPE_CODE_NAME', 'Loại nhân viên'), this.t('hrm.empinfo.MAIN_BUSINESS_NAME', 'Công việc'),
       this.t('hrm.empinfo.COST_CENTER_NAME_LOCAL', 'Mã chi phí'), this.t('ar.viewarcardrecord.title.beizhu', 'Ghi chú'),
     ];
-    const offset = (this.pageIndex - 1) * this.pageSize;
-    const data = this.rows().map((r, i) => [
-      offset + i + 1, r.activity === '1' ? 'Y' : '', r.localName, empIdCell(r.empId), r.startDate, r.transCodeName,
+    const data = rows.map((r, i) => [
+      i + 1, r.activity === '1' ? 'Y' : '', r.localName, empIdCell(r.empId), r.startDate, r.transCodeName,
       r.transReasonName, r.deptName, r.postFamilyName, r.postGradeName, r.positionNoName, r.empTypeName,
       r.mainBusinessName, r.costCenterName || r.costCenter, r.remarks,
     ]);
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...data]);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'ExperienceBatch');
-    XLSX.writeFile(workbook, `ExperienceBatch_${this.selectedRegisterSeq()}.xlsx`);
+    XLSX.writeFile(workbook, `ExperienceBatch_${registerSeq}.xlsx`);
   }
 }

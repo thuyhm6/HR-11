@@ -31,4 +31,10 @@ public interface ArOvertimeManagentService {
     void resubmitOvertimeApply(ArOvertimeManagentDto dto);
 
     ArOvertimeManagentDto getOtTotals(String personId, String applyOtDate);
+
+    /**
+     * Thông báo khi AR_GET_OT_CLASH trả về -3, phân biệt vượt giới hạn tháng (40h) hay năm (300h).
+     * Tham số phải giống lúc gọi hàm: giờ dạng 'YYYY-MM-DD HH24:MI', offsetYn là IN_OFFSET.
+     */
+    String getOtLimitMessage(String personId, String otFromTime, String otToTime, String offsetYn);
 }

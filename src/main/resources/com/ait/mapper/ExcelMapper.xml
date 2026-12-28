@@ -153,7 +153,7 @@
             #{applyOtRemark, jdbcType=VARCHAR},
             #{affirmFlag, jdbcType=VARCHAR},
             #{adminID, jdbcType=VARCHAR},
-            SYSDATE,
+            TO_CHAR(SYSDATE, 'DD/MM/YYYY HH24:MI'),
             #{cpnyId, jdbcType=VARCHAR},
             #{lineId, jdbcType=VARCHAR},
             #{uploadErrorMsg, jdbcType=VARCHAR},

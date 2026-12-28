@@ -11,6 +11,7 @@
         <result property="itemName"    column="ITEM_NAME"/>
         <result property="hasSize"     column="HAS_SIZE"/>
         <result property="hasQuantity" column="HAS_QUANTITY"/>
+        <result property="maxQuantity" column="MAX_QUANTITY"/>
         <result property="orderNo"     column="ORDERNO"/>
         <result property="remark"      column="REMARK"/>
         <result property="activity"    column="ACTIVITY"/>
@@ -29,7 +30,7 @@
         <result property="changeMonth"      column="CHANGE_MONTH"/>
         <result property="reason"           column="REASON"/>
         <result property="remark"           column="REMARK"/>
-        <result property="nextEligibleDate" column="NEXT_ELIGIBLE_DATE"/>
+        <result property="forceAllow"       column="FORCE_ALLOW"/>
     </resultMap>
 
     <resultMap id="MonthQtyResultMap" type="com.ait.hrm.uniform.dto.HrUniformMonthQtyDto">
@@ -54,13 +55,18 @@
         <result property="sexName"          column="SEX_NAME"/>
         <result property="dateStarted"      column="DATE_STARTED"/>
         <result property="lastChangeDate"   column="LAST_CHANGE_DATE"/>
-        <result property="nextEligibleDate" column="NEXT_ELIGIBLE_DATE"/>
+    </resultMap>
+
+    <resultMap id="ItemQtyResultMap" type="com.ait.hrm.uniform.dto.HrUniformItemQtyDto">
+        <result property="itemNo"     column="ITEM_NO"/>
+        <result property="changeDate" column="CHANGE_DATE"/>
+        <result property="quantity"   column="QUANTITY"/>
     </resultMap>
 
     <!-- ==================== Danh mục đồng phục ==================== -->
 
     <select id="selectItemList" resultMap="ItemResultMap">
-        SELECT I.ITEM_NO, I.ITEM_NAME, I.HAS_SIZE, I.HAS_QUANTITY, I.ORDERNO, I.REMARK, I.ACTIVITY
+        SELECT I.ITEM_NO, I.ITEM_NAME, I.HAS_SIZE, I.HAS_QUANTITY, I.MAX_QUANTITY, I.ORDERNO, I.REMARK, I.ACTIVITY
           FROM HR_UNIFORM_ITEM I
          WHERE I.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
         <choose>
@@ -80,11 +86,12 @@
 
     <insert id="insertItem" parameterType="com.ait.hrm.uniform.dto.HrUniformItemDto">
         INSERT INTO HR_UNIFORM_ITEM (
-            ITEM_NO, CPNY_ID, ITEM_NAME, HAS_SIZE, HAS_QUANTITY, ORDERNO, REMARK, ACTIVITY,
+            ITEM_NO, CPNY_ID, ITEM_NAME, HAS_SIZE, HAS_QUANTITY, MAX_QUANTITY, ORDERNO, REMARK, ACTIVITY,
             CREATE_DATE, CREATED_BY, UPDATE_DATE, UPDATED_BY
         ) VALUES (
             #{itemNo, jdbcType=NUMERIC}, #{cpnyId, jdbcType=VARCHAR}, #{itemName, jdbcType=VARCHAR},
-            #{hasSize, jdbcType=CHAR}, #{hasQuantity, jdbcType=CHAR}, #{orderNo, jdbcType=NUMERIC},
+            #{hasSize, jdbcType=CHAR}, #{hasQuantity, jdbcType=CHAR},
+            #{maxQuantity, jdbcType=NUMERIC}, #{orderNo, jdbcType=NUMERIC},
             #{remark, jdbcType=VARCHAR}, #{activity, jdbcType=NUMERIC},
             SYSDATE, #{adminID, jdbcType=VARCHAR}, SYSDATE, #{adminID, jdbcType=VARCHAR}
         )
@@ -95,6 +102,7 @@
            SET ITEM_NAME    = #{itemName, jdbcType=VARCHAR},
                HAS_SIZE     = #{hasSize, jdbcType=CHAR},
                HAS_QUANTITY = #{hasQuantity, jdbcType=CHAR},
+               MAX_QUANTITY = #{maxQuantity, jdbcType=NUMERIC},
                ORDERNO      = #{orderNo, jdbcType=NUMERIC},
                REMARK       = #{remark, jdbcType=VARCHAR},
                ACTIVITY     = #{activity, jdbcType=NUMERIC},
@@ -143,7 +151,7 @@
                        TO_CHAR(C.CHANGE_DATE, 'MM/YYYY')                            AS CHANGE_MONTH,
                        C.REASON,
                        C.REMARK,
-                       TO_CHAR(ADD_MONTHS(C.CHANGE_DATE, #{intervalMonths, jdbcType=NUMERIC}), 'DD/MM/YYYY') AS NEXT_ELIGIBLE_DATE
+                       C.FORCE_ALLOW
     </sql>
 
     <!-- Chỉ các lần đổi trong tháng đã chọn; 6 tháng trước đó tổng hợp riêng ở selectPrevMonthQty. -->
@@ -222,7 +230,7 @@
         </foreach>
     </select>
 
-    <!-- ==================== Nhân viên + quy tắc 6 tháng/1 lần ==================== -->
+    <!-- ==================== Nhân viên + số lượng đã đổi (kiểm tra Số lượng tối đa / 6 tháng) ==================== -->
 
     <select id="selectEmpInfo" resultMap="EmpInfoResultMap">
         SELECT HE.PERSON_ID,
@@ -234,8 +242,7 @@
                   FROM HR_PERSONAL_INFO PI
                  WHERE PI.PERSON_ID = HE.PERSON_ID)                          AS SEX_NAME,
                TO_CHAR(HE.DATE_STARTED, 'DD/MM/YYYY')                       AS DATE_STARTED,
-               TO_CHAR(L.LAST_DATE, 'DD/MM/YYYY')                           AS LAST_CHANGE_DATE,
-               TO_CHAR(ADD_MONTHS(L.LAST_DATE, #{intervalMonths, jdbcType=NUMERIC}), 'DD/MM/YYYY') AS NEXT_ELIGIBLE_DATE
+               TO_CHAR(L.LAST_DATE, 'DD/MM/YYYY')                           AS LAST_CHANGE_DATE
           FROM HR_EMPLOYEE HE
           LEFT JOIN (SELECT C.PERSON_ID, MAX(C.CHANGE_DATE) AS LAST_DATE
                        FROM HR_UNIFORM_CHANGE C
@@ -247,15 +254,18 @@
            AND ROWNUM = 1
     </select>
 
-    <!-- Vi phạm quy tắc: đã có lần đổi khác cách ngày đổi mới chưa đủ #{intervalMonths} tháng (cả trước và sau). -->
-    <select id="selectConflictChangeDate" resultType="java.lang.String">
-        SELECT TO_CHAR(MAX(C.CHANGE_DATE), 'DD/MM/YYYY')
+    <!-- Số lượng từng loại đồng phục đã đổi trong khoảng ngày; việc cộng theo cửa sổ 6 tháng xử lý ở HrUniformServiceImpl. -->
+    <select id="selectPersonItemQty" resultMap="ItemQtyResultMap">
+        SELECT D.ITEM_NO,
+               TO_CHAR(C.CHANGE_DATE, 'DD/MM/YYYY') AS CHANGE_DATE,
+               NVL(D.QUANTITY, 0)                   AS QUANTITY
           FROM HR_UNIFORM_CHANGE C
+         INNER JOIN HR_UNIFORM_CHANGE_DETAIL D ON D.CHANGE_NO = C.CHANGE_NO
          WHERE C.ACTIVITY  = 1
            AND C.CPNY_ID   = #{cpnyId, jdbcType=VARCHAR}
            AND C.PERSON_ID = #{personId, jdbcType=VARCHAR}
-           AND C.CHANGE_DATE &gt; ADD_MONTHS(TO_DATE(#{changeDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), 0 - #{intervalMonths, jdbcType=NUMERIC})
-           AND C.CHANGE_DATE &lt; ADD_MONTHS(TO_DATE(#{changeDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'), #{intervalMonths, jdbcType=NUMERIC})
+           AND C.CHANGE_DATE &gt;= TO_DATE(#{fromDate, jdbcType=VARCHAR}, 'DD/MM/YYYY')
+           AND C.CHANGE_DATE &lt; TO_DATE(#{toDate, jdbcType=VARCHAR}, 'DD/MM/YYYY') + 1
         <if test="excludeChangeNo != null">
            AND C.CHANGE_NO &lt;&gt; #{excludeChangeNo, jdbcType=NUMERIC}
         </if>
@@ -267,14 +277,21 @@
         SELECT HR_UNIFORM_CHANGE_SEQ.NEXTVAL FROM DUAL
     </select>
 
+    <select id="selectForceAllow" resultType="java.lang.String">
+        SELECT C.FORCE_ALLOW
+          FROM HR_UNIFORM_CHANGE C
+         WHERE C.CHANGE_NO = #{changeNo, jdbcType=NUMERIC}
+           AND C.CPNY_ID   = #{cpnyId, jdbcType=VARCHAR}
+    </select>
+
     <insert id="insertChange">
         INSERT INTO HR_UNIFORM_CHANGE (
-            CHANGE_NO, CPNY_ID, PERSON_ID, CHANGE_DATE, REASON, REMARK, ACTIVITY,
+            CHANGE_NO, CPNY_ID, PERSON_ID, CHANGE_DATE, REASON, REMARK, FORCE_ALLOW, ACTIVITY,
             CREATE_DATE, CREATED_BY, CREATE_IP, UPDATE_DATE, UPDATED_BY, UPDATE_IP
         ) VALUES (
             #{changeNo, jdbcType=NUMERIC}, #{cpnyId, jdbcType=VARCHAR}, #{personId, jdbcType=VARCHAR},
             TO_DATE(#{changeDate, jdbcType=VARCHAR}, 'DD/MM/YYYY'),
-            #{reason, jdbcType=VARCHAR}, #{remark, jdbcType=VARCHAR}, 1,
+            #{reason, jdbcType=VARCHAR}, #{remark, jdbcType=VARCHAR}, #{forceAllow, jdbcType=CHAR}, 1,
             SYSDATE, #{adminID, jdbcType=VARCHAR}, #{adminIP, jdbcType=VARCHAR},
             SYSDATE, #{adminID, jdbcType=VARCHAR}, #{adminIP, jdbcType=VARCHAR}
         )

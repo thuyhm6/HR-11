@@ -142,7 +142,7 @@
         <thead>
           <tr>
             <!-- Kéo mép phải tiêu đề để đổi độ rộng cột, double-click mép để về mặc định -->
-            <th *ngFor="let c of columns; let ci = index" [class.text-center]="c.center" [class.plab-edit-col]="c.edit"
+            <th *ngFor="let c of columns; let ci = index" [nzLeft]="isFixedCol(c.key)" [class.text-center]="c.center" [class.plab-edit-col]="c.edit"
                 nz-resizable nzBounds="window" nzPreview [nzMinWidth]="40" [nzMaxWidth]="800"
                 [nzDisabled]="c.key === 'check'" (nzResizeEnd)="onColResize($event, ci)">
               <nz-resize-handle *ngIf="c.key !== 'check'" nzDirection="right" (dblclick)="resetColWidth(ci)">
@@ -159,7 +159,7 @@
         </thead>
         <tbody>
           <tr *ngFor="let row of plabTable.data; let i = index; trackBy: trackByRow" [class.plab-row-selected]="row.selected">
-            <td *ngFor="let c of columns" [class.text-center]="c.center" [class.plab-wrap]="c.key === 'approver'"
+            <td *ngFor="let c of columns" [nzLeft]="isFixedCol(c.key)" [class.text-center]="c.center" [class.plab-wrap]="c.key === 'approver'"
                 [ngSwitch]="c.key">
               <ng-container *ngSwitchCase="'no'">{{ (plabTable.nzPageIndex - 1) * plabTable.nzPageSize + i + 1 }}</ng-container>
               <label *ngSwitchCase="'check'" nz-checkbox [(ngModel)]="row.selected" [nzDisabled]="isLocked(row)"></label>

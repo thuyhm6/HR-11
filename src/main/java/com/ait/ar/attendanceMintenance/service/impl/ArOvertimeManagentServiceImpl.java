@@ -11,12 +11,14 @@ import com.ait.ess.empinfo.dto.EssPersonalInfoDto;
 import com.ait.ess.empinfo.mapper.EssPersonalInfoMapper;
 import com.ait.sy.syAffirm.dto.SyAffirmEmailDto;
 import com.ait.sy.syAffirm.mapper.SyAffirmEmailMapper;
+import com.ait.util.I18nUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.HashMap;
@@ -32,6 +34,10 @@ public class ArOvertimeManagentServiceImpl implements ArOvertimeManagentService 
     private static final String OT_TYPE_NO = "31";
     private static final String APPLY_AFFIRM_FLAG = "14014306";
     private static final DateTimeFormatter DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    /** Hạn mức giờ tăng ca tháng / năm - trùng với AR_GET_OT_CLASH */
+    private static final double OT_LIMIT_MONTH_HOURS = 40.0;
+    private static final double OT_LIMIT_YEAR_HOURS = 300.0;
 
     @Autowired
     private ArOvertimeManagentMapper mapper;
@@ -215,7 +221,7 @@ public class ArOvertimeManagentServiceImpl implements ArOvertimeManagentService 
         } else if (clashResult == -2) {
             throw new IllegalArgumentException("Thời gian đã khóa, xin kiểm tra lại!");
         } else if (clashResult == -3) {
-            throw new IllegalArgumentException("Bạn đã tăng ca quá thời gian quy định trong tháng, xin liên hệ phòng nhân sự!");
+            throw new IllegalArgumentException(getOtLimitMessage(personId, otFromTime, otToTime, ""));
         } else if (clashResult == -4) {
             throw new IllegalArgumentException("Đang trong thời gian mang thai hoặc nuôi con nhỏ. Không thể tăng ca!");
         }
@@ -423,7 +429,8 @@ public class ArOvertimeManagentServiceImpl implements ArOvertimeManagentService 
                 double batchHours = monthEntry.getValue();
                 String sampleDate = personMonthDate.get(personId).get(monthEntry.getKey());
                 ArOvertimeManagentDto totals = getOtTotals(personId, sampleDate);
-                if (batchHours + parseHours(totals.getOtTotalMonth()) > 40.0) {
+                if (isLimitLocked(totals.getOtLimit())
+                        && batchHours + parseHours(totals.getOtTotalMonth()) > OT_LIMIT_MONTH_HOURS) {
                     throw new IllegalArgumentException("Tổng số giờ tăng ca trong tháng vượt quá 40h, xin kiểm tra lại!");
                 }
             }
@@ -436,7 +443,8 @@ public class ArOvertimeManagentServiceImpl implements ArOvertimeManagentService 
                 double batchHours = yearEntry.getValue();
                 String sampleDate = personYearDate.get(personId).get(yearEntry.getKey());
                 ArOvertimeManagentDto totals = getOtTotals(personId, sampleDate);
-                if (batchHours + parseHours(totals.getOtTotalYear()) > 300.0) {
+                if (isLimitLocked(totals.getOtLimit100())
+                        && batchHours + parseHours(totals.getOtTotalYear()) > OT_LIMIT_YEAR_HOURS) {
                     throw new IllegalArgumentException("Tổng số giờ tăng ca trong năm vượt quá 300h, xin kiểm tra lại!");
                 }
             }
@@ -464,6 +472,44 @@ public class ArOvertimeManagentServiceImpl implements ArOvertimeManagentService 
             log.warn("Lấy tổng tăng ca thất bại person={}, date={}: {}", safePersonId, safeDate, e.getMessage());
             return new ArOvertimeManagentDto();
         }
+    }
+
+    @Override
+    public String getOtLimitMessage(String personId, String otFromTime, String otToTime, String offsetYn) {
+        try {
+            ArOvertimeManagentDto param = new ArOvertimeManagentDto();
+            param.setPersonId(personId);
+            param.setOtFromTime(otFromTime);
+            param.setOtToTime(otToTime);
+            param.setOffsetYn(offsetYn);
+            ArOvertimeManagentDto info = mapper.selectOtLimitInfo(param);
+            if (info == null) {
+                info = new ArOvertimeManagentDto();
+            }
+
+            double hours = parseHours(info.getOtApplyHour());
+            double month = parseHours(info.getOtTotalMonth()) + hours;
+            double year = parseHours(info.getOtTotalYear()) + hours;
+            log.info("OT limit exceeded personId={}, month={}, year={}, otLimit={}, otLimit100={}",
+                    personId, month, year, info.getOtLimit(), info.getOtLimit100());
+            // AR_GET_OT_CLASH xét tháng trước, không phải tháng thì là năm
+            if (isLimitLocked(info.getOtLimit()) && month > OT_LIMIT_MONTH_HOURS) {
+                return limitMessage("essOt.msg.monthLimitExceeded", month, OT_LIMIT_MONTH_HOURS);
+            }
+            return limitMessage("essOt.msg.yearLimitExceeded", year, OT_LIMIT_YEAR_HOURS);
+        } catch (Exception e) {
+            log.error("getOtLimitMessage error personId={}: {}", personId, e.getMessage(), e);
+            throw e;
+        }
+    }
+
+    private String limitMessage(String key, double total, double limit) {
+        return I18nUtil.getMessage(key, new Object[] { formatHours(total), formatHours(limit) });
+    }
+
+    /** 42.50 -> 42.5, 40.0 -> 40 */
+    private String formatHours(double hours) {
+        return BigDecimal.valueOf(Math.round(hours * 100), 2).stripTrailingZeros().toPlainString();
     }
 
     private String buildLastName(ArOvertimeManagentDto dto) {
@@ -520,13 +566,23 @@ public class ArOvertimeManagentServiceImpl implements ArOvertimeManagentService 
         }
     }
 
+    /**
+     * Chỉ áp giới hạn 40h/300h khi nhân viên đang bị khóa (cờ = 1, cài ở màn hình Giới hạn tăng ca),
+     * cùng điều kiện với hàm AR_GET_OT_CLASH.
+     */
+    private boolean isLimitLocked(String limitFlag) {
+        return "1".equals(safeString(limitFlag));
+    }
+
     private void validateOtHourLimits(String personId, String applyOtDate, String otApplyHour) {
         double currentHours = parseHours(otApplyHour);
         ArOvertimeManagentDto totals = getOtTotals(personId, applyOtDate);
-        if (currentHours + parseHours(totals.getOtTotalMonth()) > 40.0) {
+        if (isLimitLocked(totals.getOtLimit())
+                && currentHours + parseHours(totals.getOtTotalMonth()) > OT_LIMIT_MONTH_HOURS) {
             throw new IllegalArgumentException("Tổng số giờ tăng ca trong tháng vượt quá 40h, xin kiểm tra lại!");
         }
-        if (currentHours + parseHours(totals.getOtTotalYear()) > 300.0) {
+        if (isLimitLocked(totals.getOtLimit100())
+                && currentHours + parseHours(totals.getOtTotalYear()) > OT_LIMIT_YEAR_HOURS) {
             throw new IllegalArgumentException("Tổng số giờ tăng ca trong năm vượt quá 300h, xin kiểm tra lại!");
         }
     }

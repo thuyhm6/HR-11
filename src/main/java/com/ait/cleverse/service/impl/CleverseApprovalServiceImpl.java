@@ -478,6 +478,8 @@ public class CleverseApprovalServiceImpl implements CleverseApprovalService {
         String affirmFlagBefore;
         boolean finished;
         boolean needSend;
+        /** true = thao tác "Duyệt các cấp còn lại" (không bắt buộc bật send-flag) */
+        boolean forceApprove;
         boolean changed;
         String timeFlag;
         ApprovalServiceProxy proxy;
@@ -497,14 +499,32 @@ public class CleverseApprovalServiceImpl implements CleverseApprovalService {
     @Override
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public CleverseSyncTraceResultDto traceSynchronizationByMisDocId(String inputMisDocId) {
+        return runTraced(inputMisDocId, false, ctx -> runTrace(ctx, inputMisDocId));
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public CleverseSyncTraceResultDto forceApproveRemainingByMisDocId(String inputMisDocId) {
+        return runTraced(inputMisDocId, true, ctx -> runForceApprove(ctx, inputMisDocId));
+    }
+
+    /**
+     * Khung chung của 2 thao tác thủ công: ghi nhật ký từng bước, bắt lỗi, đọc lại trạng thái đơn khi có thay đổi
+     * và tổng hợp kết quả.
+     */
+    private CleverseSyncTraceResultDto runTraced(String inputMisDocId, boolean forceApprove,
+                                                 java.util.function.Consumer<TraceCtx> body) {
         long startedAt = System.currentTimeMillis();
+        String action = forceApprove ? "Duyệt các cấp còn lại" : "Đồng bộ";
         CleverseSyncTraceResultDto result = new CleverseSyncTraceResultDto();
         result.setInputMisDocId(inputMisDocId);
+        result.setAction(forceApprove ? "FORCE_APPROVE" : "SYNC");
         result.setStartedAt(LocalDateTime.now().format(TRACE_TIME_FORMAT));
         TraceCtx ctx = new TraceCtx(result);
-        log.info("[Cleverse-Trace] Bắt đầu đồng bộ thủ công, misDocId={}", inputMisDocId);
+        ctx.forceApprove = forceApprove;
+        log.info("[Cleverse-Trace] Bắt đầu {} thủ công, misDocId={}", action, inputMisDocId);
         try {
-            runTrace(ctx, inputMisDocId);
+            body.accept(ctx);
         } catch (TraceStop stop) {
             // Bước dừng đã được ghi trạng thái
         } catch (Exception e) {
@@ -540,20 +560,20 @@ public class CleverseApprovalServiceImpl implements CleverseApprovalService {
         }
         if (firstError != null) {
             result.setOverallStatus(CleverseSyncTraceStepDto.ERROR);
-            result.setSummary("Đồng bộ thất bại tại bước " + firstError.getNo() + " - " + firstError.getTitle() + ": "
+            result.setSummary(action + " thất bại tại bước " + firstError.getNo() + " - " + firstError.getTitle() + ": "
                     + firstError.getMessage());
         } else if (firstWarning != null) {
             result.setOverallStatus(CleverseSyncTraceStepDto.WARNING);
-            result.setSummary("Đồng bộ kết thúc, có cảnh báo tại bước " + firstWarning.getNo() + " - "
+            result.setSummary(action + " kết thúc, có cảnh báo tại bước " + firstWarning.getNo() + " - "
                     + firstWarning.getTitle() + ": " + firstWarning.getMessage());
         } else {
             result.setOverallStatus(CleverseSyncTraceStepDto.SUCCESS);
-            result.setSummary(ctx.changed ? "Đồng bộ hoàn tất, dữ liệu VHR / Cleverse đã được cập nhật."
-                    : "Đồng bộ hoàn tất, dữ liệu VHR và Cleverse đã khớp - không cần cập nhật.");
+            result.setSummary(ctx.changed ? action + " hoàn tất, dữ liệu VHR / Cleverse đã được cập nhật."
+                    : action + " hoàn tất, không có dữ liệu nào cần cập nhật.");
         }
         result.setDurationMs(System.currentTimeMillis() - startedAt);
-        log.info("[Cleverse-Trace] Kết thúc misDocId={}, applyNo={}, kết quả={}, {}", inputMisDocId, result.getApplyNo(),
-                result.getOverallStatus(), result.getSummary());
+        log.info("[Cleverse-Trace] Kết thúc {} misDocId={}, applyNo={}, kết quả={}, {}", action, inputMisDocId,
+                result.getApplyNo(), result.getOverallStatus(), result.getSummary());
         return result;
     }
 
@@ -590,6 +610,113 @@ public class CleverseApprovalServiceImpl implements CleverseApprovalService {
         }
     }
 
+    /**
+     * Duyệt tất cả các cấp (AFFIRM_TYPE = 1, AFFIRM_FLAG = 0) còn lại của đơn trên VHR - dùng khi kết quả duyệt trên
+     * Cleverse không đồng bộ về được. Chỉ xử lý trên VHR, không gọi Cleverse.
+     */
+    private void runForceApprove(TraceCtx ctx, String inputMisDocId) {
+        traceConfig(ctx, inputMisDocId);
+        traceFindApply(ctx);
+        traceAffirmLine(ctx);
+        traceForceApproveConditions(ctx);
+        ctx.txTemplate = new TransactionTemplate(transactionManager);
+        lockSyncApply(ctx);
+        try {
+            traceForceApproveExecute(ctx);
+        } finally {
+            syncApplyLock.unlock();
+        }
+    }
+
+    /** Điều kiện duyệt bổ sung: đơn còn hiệu lực và chưa kết thúc. */
+    private void traceForceApproveConditions(TraceCtx ctx) {
+        CleverseSyncTraceStepDto step = beginStep(ctx, "CONDITIONS", "Kiểm tra điều kiện duyệt các cấp còn lại");
+        CleverseSyncTraceApplyDto apply = ctx.apply;
+        List<String> d = step.getDetails();
+        if (!"1".equals(safe(apply.getActivity()).trim())) {
+            d.add("✘ ACTIVITY = " + safe(apply.getActivity()) + " (đơn đã bị vô hiệu / xóa mềm)");
+            throw stop(ctx, CleverseSyncTraceStepDto.ERROR, "Đơn không còn hiệu lực (ACTIVITY = " + safe(apply.getActivity())
+                    + ") - không duyệt.");
+        }
+        d.add("✔ ACTIVITY = 1");
+        String flag = safe(apply.getAffirmFlag()).trim();
+        if (FINISHED_APPLY_FLAGS.contains(flag)) {
+            d.add("✘ AFFIRM_FLAG = " + flag + " (" + safe(apply.getAffirmFlagName()) + ")");
+            throw stop(ctx, CleverseSyncTraceStepDto.ERROR, "Đơn đã kết thúc trên VHR (AFFIRM_FLAG = " + flag + " - "
+                    + safe(apply.getAffirmFlagName()) + ") - không còn cấp nào để duyệt.");
+        }
+        d.add("✔ AFFIRM_FLAG = " + flag + " (" + safe(apply.getAffirmFlagName()) + ") - đơn chưa kết thúc");
+        d.add("• SEND_EMAIL_FLAG = " + safe(apply.getSendEmailFlag()) + ", CPNY_ID = "
+                + (!isBlank(apply.getCpnyId()) ? apply.getCpnyId() : safe(apply.getEmpCpnyId())));
+        endStep(ctx, CleverseSyncTraceStepDto.SUCCESS, "Đơn còn chờ duyệt, có thể duyệt các cấp còn lại.");
+    }
+
+    /** Gọi PR_AFFIRM_EXECUTE (duyệt) lần lượt cho từng cấp còn chờ - 1 transaction, lỗi thì rollback toàn bộ. */
+    private void traceForceApproveExecute(TraceCtx ctx) {
+        CleverseSyncTraceStepDto step = beginStep(ctx, "FORCE_APPROVE",
+                "Duyệt các cấp còn lại trên VHR (PKG_AFFIRM_EMAIL.PR_AFFIRM_EXECUTE)");
+        String applyNo = ctx.apply.getApplyNo();
+        Map<String, Object> params = new HashMap<>();
+        params.put("applyNo", applyNo);
+        // Đọc lại sau khi giữ khóa: scheduler có thể vừa cập nhật. Procedure cập nhật mọi dòng cùng cấp nên gọi 1 lần/cấp
+        Map<String, CleverseApprovalSignerDto> levels = new LinkedHashMap<>();
+        for (CleverseApprovalSignerDto a : nullToEmpty(mapper.selectAffirmListByApplyNo(params))) {
+            if ("1".equals(safe(a.getAffirmType()))) {
+                levels.putIfAbsent(safe(a.getApplyType()) + "|" + safe(a.getApplyFlag()) + "|" + safe(a.getAffirmLevel()), a);
+            }
+        }
+        if (levels.isEmpty()) {
+            throw stop(ctx, CleverseSyncTraceStepDto.WARNING, "Không còn cấp duyệt nào đang chờ (AFFIRM_TYPE = 1, AFFIRM_FLAG = 0)"
+                    + " - không có gì để duyệt.");
+        }
+        step.getDetails().add("Không nhập ý kiến duyệt, không gửi / hủy gì trên Cleverse; người thực hiện ghi vào UPDATED_BY.");
+        CleverseSyncTraceStepDto.Table table = table("Kết quả duyệt từng cấp",
+                "level", "Cấp", "empId", "Người duyệt", "applyType", "APPLY_TYPE", "applyFlag", "APPLY_FLAG",
+                "message", "Thông báo procedure");
+        step.getTables().add(table);
+        String[] failure = new String[1];
+        try {
+            ctx.txTemplate.executeWithoutResult(status -> {
+                for (CleverseApprovalSignerDto affirm : levels.values()) {
+                    Map<String, Object> execParams = new HashMap<>();
+                    execParams.put("applyNo", applyNo);
+                    execParams.put("applyType", safe(affirm.getApplyType()));
+                    execParams.put("applyFlag", safe(affirm.getApplyFlag()));
+                    execParams.put("flag", 1);
+                    execParams.put("affirmContent", "");
+                    // Không đặt adminID: LanguageParameterInterceptor tự gắn tài khoản đang đăng nhập -> UPDATED_BY.
+                    // adminIP = "" (khác null để interceptor không gắn IP): chỉ lưu người thực hiện
+                    execParams.put("adminIP", "");
+                    execParams.put("affirmLevel", safe(affirm.getAffirmLevel()));
+                    execParams.put("message", "");
+                    affirmEmailMapper.callAffirmExecute(execParams);
+                    String message = execParams.get("message") == null ? "" : String.valueOf(execParams.get("message"));
+                    table.getRows().add(row("level", affirm.getAffirmLevel(), "empId", affirm.getAffirmEmpId(),
+                            "applyType", affirm.getApplyType(), "applyFlag", affirm.getApplyFlag(), "message", message));
+                    log.info("[Cleverse-Trace] Duyệt bổ sung applyNo={}, affirmLevel={}, message={}", applyNo,
+                            affirm.getAffirmLevel(), message);
+                    if (message.toUpperCase(Locale.ROOT).contains("ERROR")) {
+                        failure[0] = "cấp " + affirm.getAffirmLevel() + ": " + message;
+                        status.setRollbackOnly();
+                        return;
+                    }
+                }
+            });
+        } catch (Exception e) {
+            log.error("[Cleverse-Trace] Duyệt bổ sung lỗi, applyNo={}", applyNo, e);
+            step.setErrorDetail(describeTraceError(e, null));
+            throw stop(ctx, CleverseSyncTraceStepDto.ERROR, "Lỗi khi gọi PR_AFFIRM_EXECUTE - đã rollback, chưa cấp nào được"
+                    + " duyệt: " + e.getMessage());
+        }
+        if (failure[0] != null) {
+            step.setErrorDetail(failure[0]);
+            throw stop(ctx, CleverseSyncTraceStepDto.ERROR, "PR_AFFIRM_EXECUTE báo lỗi ở " + failure[0]
+                    + " - đã rollback, chưa cấp nào được duyệt.");
+        }
+        ctx.changed = true;
+        endStep(ctx, CleverseSyncTraceStepDto.SUCCESS, "Đã duyệt " + levels.size() + " cấp còn lại trên VHR.");
+    }
+
     /** Bước 1: chuẩn hóa MISDOCID, hiển thị cấu hình, kiểm tra cờ bật/tắt. */
     private void traceConfig(TraceCtx ctx, String inputMisDocId) {
         CleverseSyncTraceStepDto step = beginStep(ctx, "CONFIG", "Kiểm tra MISDOCID và cấu hình Cleverse");
@@ -608,6 +735,11 @@ public class CleverseApprovalServiceImpl implements CleverseApprovalService {
         ctx.misDocId = id;
         ctx.result.setMisDocId(id);
         ctx.result.setCleverseMisDocId(prefix + id);
+        if (ctx.forceApprove) {
+            // Duyệt các cấp còn lại chỉ xử lý trên VHR - không cần cấu hình Cleverse
+            endStep(ctx, CleverseSyncTraceStepDto.SUCCESS, "MISDOCID cần duyệt: " + id + ".");
+            return;
+        }
 
         String send = sendFlag();
         String sync = environment.getProperty("cleverse.approval.sync-flag", "1");

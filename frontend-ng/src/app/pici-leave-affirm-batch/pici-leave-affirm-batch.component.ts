@@ -23,6 +23,7 @@ import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { LEGACY_TEMPLATE_EXPORT_I18N_KEYS, LegacyTemplateExportService } from '../shared/legacy-template-export.service';
 import { TabService } from '../shell/tab.service';
+import { ImportApplyTempListService } from '../import-apply-temp-list/import-apply-temp-list.service';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { LeaveApplyDetailComponent } from '../shared/leave-apply-detail/leave-apply-detail.component';
 import { LeaveApplyDetail } from '../shared/leave-apply-detail/leave-apply-detail.model';
@@ -63,7 +64,7 @@ const I18N_KEYS = [
   'ar.viewApplyAttenanceManagentInfoList.QINGQUEDINGJIESHURIQI.b', 'ar.viewApplyAttenanceManagentInfoList.KAOQINBUNENGWEIKONG.b',
   'ar.viewApplyAttenanceManagentInfoList.NIANJIATIANSHUBUZU.b', 'ar.viewApplyAttenanceManagentInfoList.NIANJIASHISHUBUZU.b',
   'alert.message.ess.infoApply.applyTimeCanNotLessThanMinValue', 'ar.alert.message.viewardetail.choosetoadd',
-  'ar.alert.message.viewArAnnualStandard.consubmit', 'alert.message.ess.affirmApply.chooseApplyRecordFirstForBatch',
+  'ess.piciBatch.editConfirm', 'ar.alert.message.viewArAnnualStandard.consubmit', 'alert.message.ess.affirmApply.chooseApplyRecordFirstForBatch',
   'ar.viewApplyAttenanceManagentInfoList.QUEDINGPILIANGQUXIAOMA.b', 'ar.viewApplyAttenanceManagentInfoList.QINGXUANZEXIUGAINEIRONG.b',
   'ess.title.DAORUJIEGUO', 'alert.message.delete_fail', 'alert.message.add_fail', 'common.deleteSuccess',
   'common.saveSuccess', 'common.loadFail', 'common.totalRows', 'common.print', 'common.close',
@@ -117,6 +118,8 @@ const COLS_MANAGER: ColDef[] = [
   { key: 'hrComment', label: ['evs.affirm.personnel_record.e', 'Ý kiến của nhân sự'], width: '200px' },
   { key: 'creator', label: ['hrm.contract.creator', 'Người tạo'], width: '240px' },
 ];
+/** Các cột khóa bên trái khi cuộn ngang (phải là các cột đầu tiên, liền nhau của COLS_*). */
+const FIXED_LEFT_COLS: readonly string[] = ['no', 'check', 'empId', 'name'];
 const COLS_HR: ColDef[] = [
   { key: 'no', label: ['', 'NO.'], width: '50px', center: true },
   { key: 'check', label: ['', ''], width: '40px', center: true },
@@ -300,6 +303,8 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
   private readonly templateExport = inject(LegacyTemplateExportService);
   readonly exportingTemplate = signal(false);
 
+  private readonly importResultApi = inject(ImportApplyTempListService);
+
   constructor(
     private readonly api: PiciLeaveAffirmBatchService,
     private readonly leaveApi: ApplyAttendanceBatchInfoService,
@@ -368,7 +373,13 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
       fromDateObj: this.parseDmy(r.fromDate),
       toDateObj: this.parseDmy(r.toDate),
       empKeyword: r.empId ?? '',
+      editSnapshot: r.affirmFlag ? this.editSignature(r) : null,
+      origAnnualHours: r.affirmFlag && r.leaveTypeCode === LEAVE_ANNUAL ? parseFloat(r.applyLength ?? '') || 0 : 0,
     };
+  }
+
+  private editSignature(row: PiciLeaveApiRow): string {
+    return JSON.stringify([row.leaveTypeCode, row.fromDate, row.fromTime, row.toDate, row.toTime, (row.leaveReason ?? '').trim()]);
   }
 
   trackByRow = (_: number, row: PiciLeaveRow): string => row.applyNo;
@@ -402,6 +413,10 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
   /** Double-click mép cột -> trả cột đó về độ rộng mặc định. */
   resetColWidth(index: number): void {
     this.onColResize({ width: parseInt(this.columns[index].width, 10) }, index);
+  }
+
+  isFixedCol(key: string): boolean {
+    return FIXED_LEFT_COLS.includes(key);
   }
 
   isLocked(row: PiciLeaveRow): boolean {
@@ -630,9 +645,9 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
     });
   }
 
-  /** Xem trước tuyến duyệt - chỉ dòng chưa gửi hoặc đã duyệt (getAffirmor_ess3401 bản gốc). */
+  /** Xem trước tuyến duyệt - trang HR chỉ dòng chưa gửi hoặc đã duyệt (getAffirmor_ess3401 bản gốc). */
   private loadAffirmorPreview(row: PiciLeaveRow): void {
-    if (row.affirmFlag && row.affirmFlag !== AFFIRM_APPROVED) return;
+    if (this.isHr && row.affirmFlag && row.affirmFlag !== AFFIRM_APPROVED) return;
     if (!row.personId) return;
     this.api.getAffirmorPreview(row.personId, row.leaveTypeCode ?? '', row.applyLength ?? '').subscribe({
       next: (res) => (row.affirmStr = res?.affirmStr ?? ''),
@@ -671,19 +686,31 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
   // ==================== Lưu ====================
 
   save(): void {
-    const selected = this.rows().filter((r) => r.selected && !this.isLocked(r));
+    let selected = this.rows().filter((r) => r.selected && !this.isLocked(r));
     if (!selected.length) {
       this.showError(this.t('ar.alert.message.viewardetail.choosetoadd', 'Xin chọn dữ liệu cần thêm'));
       return;
+    }
+    if (!this.isHr) {
+      // Đơn đã gửi mà không sửa gì -> bỏ qua, tránh hủy + tạo lại đơn (phải duyệt lại) không cần thiết
+      selected = selected.filter((r) => r.editSnapshot === null || r.editSnapshot !== this.editSignature(r));
+      if (!selected.length) {
+        this.showError(this.t('ar.viewApplyAttenanceManagentInfoList.QINGXUANZEXIUGAINEIRONG.b', 'Xin chọn nội dung sửa'));
+        return;
+      }
     }
     const error = this.validateForSave(selected);
     if (error) {
       this.showError(error);
       return;
     }
+    const editCount = this.isHr ? 0 : selected.filter((r) => r.editSnapshot !== null).length;
     this.modal.confirm({
       nzTitle: this.t(this.L.save[0], this.L.save[1]),
-      nzContent: this.t('ar.alert.message.viewArAnnualStandard.consubmit', 'Đồng ý lưu không?'),
+      nzContent: editCount
+        ? this.t('ess.piciBatch.editConfirm', 'Có {0} đơn đã gửi được sửa. Đơn cũ sẽ bị hủy, tạo đơn mới và gửi duyệt lại từ đầu. Tiếp tục?')
+            .replace('{0}', String(editCount))
+        : this.t('ar.alert.message.viewArAnnualStandard.consubmit', 'Đồng ý lưu không?'),
       nzOnOk: () => this.runSave(selected),
     });
   }
@@ -695,7 +722,8 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
       if (!row.personId) {
         return this.t('ar.viewarcardrecord.title.empidnotnull', 'Mã nhân viên không được trống!');
       }
-      if (row.affirmFlag && row.affirmFlag !== AFFIRM_APPROVED) {
+      // Trang quản lý: đơn đã gửi / đang duyệt / đã duyệt đều sửa được (backend hủy đơn cũ + tạo đơn mới)
+      if (this.isHr && row.affirmFlag && row.affirmFlag !== AFFIRM_APPROVED) {
         return label + this.t('ar.viewApplyAttenanceManagentInfoList.SHENPIZHUANGTAIWEITONGGUO.b', 'Chỉ có thể lưu khi trạng thái phê duyệt là duyệt');
       }
       const length = parseFloat(row.applyLength ?? '');
@@ -715,7 +743,7 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
       if (row.leaveTypeCode === LEAVE_ANNUAL) {
         // Bản gốc cố định 8 giờ/ngày khi so với số ngày phép còn lại
         const remain = parseFloat(row.remainVacCnt ?? '') || 0;
-        if (length > remain * 8) {
+        if (length > remain * 8 + (this.isHr ? 0 : row.origAnnualHours)) {
           return this.isHr
             ? label + this.t('ar.viewApplyAttenanceManagentInfoList.NIANJIASHISHUBUZU.b', 'Thời lượng phép năm không đủ')
             : label + this.t('ar.viewApplyAttenanceManagentInfoList.NIANJIATIANSHUBUZU.b', 'Số ngày phép năm không đủ');
@@ -840,13 +868,14 @@ export class PiciLeaveAffirmBatchComponent implements OnInit {
     input.value = '';
     if (!file) return;
     this.importing.set(true);
+    const sourceTabPath = this.tabs.activePath();
     this.leaveApi.importExcel(file).subscribe({
       next: (res) => {
         this.importing.set(false);
-        if (res?.success) this.message.success(res.message || this.t('common.saveSuccess', 'Lưu thành công!'));
-        else this.message.warning(res?.message || res?.error || this.t('alert.message.add_fail', 'Thêm thất bại!'));
-        this.search();
-        this.tabs.openTab('/ar/attendanceMintenance/viewImportAttendanceTempList', this.t('ess.title.DAORUJIEGUO', 'Kết quả nhập'), 'external');
+        // Upload mới chỉ ghi bảng tạm - tab Kết quả nhập hiển thị kiểm tra từng dòng, xác nhận ở đó mới tạo đơn
+        const fileErrors = res?.errors ?? (res?.success ? [] : [res?.message || res?.error || this.t('alert.message.add_fail', 'Thêm thất bại!')]);
+        this.importResultApi.contexts.leave.set({ fileErrors, sourceTabPath, onSaved: () => this.search() });
+        this.tabs.openTab('/import-leave-temp-list', this.t('ess.title.DAORUJIEGUO', 'Kết quả nhập'), 'route');
       },
       error: () => {
         this.importing.set(false);

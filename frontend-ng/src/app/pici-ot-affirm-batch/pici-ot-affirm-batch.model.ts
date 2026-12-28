@@ -49,6 +49,11 @@ export interface PiciOtRow extends PiciOtApiRow {
   applyOtDateObj: Date | null;
   /** Nội dung ô Mã NV đang nhập (Enter để mở popup tìm nhân viên). */
   empKeyword: string;
+  /** Nội dung lúc tải của đơn đã gửi (null = dòng chưa gửi) - so sánh để biết đơn có được sửa hay không. */
+  editSnapshot: string | null;
+  /** Số giờ / tháng (MM/YYYY) đơn này đang chiếm lúc tải - trừ khỏi lũy kế tháng khi sửa đơn. */
+  origOtHours: number;
+  origOtMonth: string;
 }
 
 /** Kết quả GET /api/piciOtAffirm/validate-info (getValidateInfo bản gốc). */

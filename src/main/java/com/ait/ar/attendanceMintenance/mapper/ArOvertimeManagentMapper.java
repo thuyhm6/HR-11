@@ -52,4 +52,7 @@ public interface ArOvertimeManagentMapper {
     int checkOtClash(ArOvertimeManagentDto dto);
 
     ArOvertimeManagentDto selectOtTotals(ArOvertimeManagentDto dto);
+
+    /** Số liệu AR_GET_OT_CLASH dùng để xét giới hạn: cờ khóa, lũy kế tháng/năm và số giờ của đơn (otApplyHour). */
+    ArOvertimeManagentDto selectOtLimitInfo(ArOvertimeManagentDto dto);
 }

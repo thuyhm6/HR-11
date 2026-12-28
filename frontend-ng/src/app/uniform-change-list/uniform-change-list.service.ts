@@ -62,6 +62,13 @@ export class UniformChangeListService {
     return this.http.get<UniformEmpInfo>(`${API_BASE}/change/employee`, { params, withCredentials: true });
   }
 
+  /** Số lượng từng loại (itemNo -> số lượng) đã đổi trong 6 tháng tính theo changeDate (DD/MM/YYYY). */
+  getItemUsage(personId: string, changeDate: string, excludeChangeNo: number | null): Observable<Record<number, number>> {
+    let params = new HttpParams().set('personId', personId).set('changeDate', changeDate);
+    if (excludeChangeNo != null) params = params.set('excludeChangeNo', String(excludeChangeNo));
+    return this.http.get<Record<number, number>>(`${API_BASE}/change/usage`, { params, withCredentials: true });
+  }
+
   insertChange(row: UniformImportRow): Observable<ApiResult> {
     return this.http.post<ApiResult>(`${API_BASE}/change/insert`, row, { withCredentials: true });
   }
@@ -79,6 +86,11 @@ export class UniformChangeListService {
     const formData = new FormData();
     formData.append('file', file);
     return this.http.post<UniformImportResult>(`${API_BASE}/change/import/preview`, formData, { withCredentials: true });
+  }
+
+  /** Kiểm tra lại các dòng của 1 nhân viên sau khi tick / bỏ tick "Vẫn cho đổi", chưa lưu. */
+  validateImport(rows: UniformImportRow[]): Observable<UniformImportResult> {
+    return this.http.post<UniformImportResult>(`${API_BASE}/change/import/validate`, rows, { withCredentials: true });
   }
 
   /** Bước 2 upload: lưu các dòng hợp lệ (backend kiểm tra lại, có lỗi thì không lưu dòng nào). */

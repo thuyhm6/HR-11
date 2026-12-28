@@ -10,6 +10,7 @@ import { NzTreeNodeOptions } from 'ng-zorro-antd/tree';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
@@ -17,6 +18,7 @@ import { AuthDeptNode } from '../manage-emp-position-info/manage-emp-position-in
 import { ManageEmpPositionInfoService } from '../manage-emp-position-info/manage-emp-position-info.service';
 import {
   ArDepartmentManageDto,
+  ArDepartmentManageRangeRequest,
   ArDepartmentManageSaveItem,
   DeptManageRow,
   LockColumnKey,
@@ -35,8 +37,10 @@ const I18N_KEYS = [
   'deptManage.col.updatedBy', 'deptManage.col.updateTime', 'deptManage.btn.openRequest',
   'deptManage.btn.closeRequest', 'deptManage.js.selectDate', 'deptManage.js.loading', 'deptManage.js.noData',
   'deptManage.js.loadError', 'deptManage.js.pleaseSelectGroup', 'deptManage.js.close', 'deptManage.js.open',
-  'deptManage.js.massSuccess', 'deptManage.js.invalidDate', 'deptManage.js.noChanges', 'deptManage.js.saving',
-  'deptManage.js.connError',
+  'deptManage.js.invalidDate', 'deptManage.js.noChanges', 'deptManage.js.saving',
+  'deptManage.js.connError', 'deptManage.js.selectDateRange', 'deptManage.js.invalidDateRange',
+  'deptManage.js.searchFirst', 'deptManage.js.unsavedChanges', 'deptManage.js.confirmRange',
+  'common.startDate', 'common.endDate', 'common.confirm',
   'deptMgr.saveSuccess', 'deptMgr.saveFail',
   'common.save', 'common.stt', 'common.deptName', 'common.status', 'common.date',
   'vdp.search.dept.placeholder', 'mep.msg.loadDeptFailed',
@@ -85,6 +89,7 @@ function emptyColumnState(): Record<LockColumnKey, boolean> {
     NzTreeSelectModule,
     NzCheckboxModule,
     NzTableModule,
+    NzModalModule,
     TranslatePipe,
   ],
   templateUrl: './view-depart-manager-list.component.html',
@@ -95,6 +100,9 @@ export class ViewDepartManagerListComponent implements OnInit {
   readonly allLockColumns = ALL_LOCK_COLUMNS;
 
   lockDate: Date | null = new Date();
+  /** Khoảng ngày áp dụng cho nút Mở/Đóng xin phép. */
+  rangeStart: Date | null = new Date();
+  rangeEnd: Date | null = new Date();
   deptNos: string[] = [];
   readonly deptNodes = signal<NzTreeNodeOptions[]>([]);
   readonly deptTreeErrorMessage = signal<string | null>(null);
@@ -119,6 +127,7 @@ export class ViewDepartManagerListComponent implements OnInit {
     private readonly deptApi: ManageEmpPositionInfoService,
     readonly i18n: I18nService,
     private readonly message: NzMessageService,
+    private readonly modal: NzModalService,
   ) {}
 
   ngOnInit(): void {
@@ -176,6 +185,14 @@ export class ViewDepartManagerListComponent implements OnInit {
     });
   }
 
+  /** Đổi ngày tra cứu thì khoảng ngày áp dụng mặc định theo đúng ngày đó. */
+  onLockDateChange(date: Date | null): void {
+    this.rangeStart = date;
+    this.rangeEnd = date;
+  }
+
+  /** Mở/đóng xin phép cho các phòng ban đang hiển thị, trong khoảng rangeStart - rangeEnd. Lưu thẳng
+   *  xuống DB (có xác nhận) vì bảng chỉ thể hiện được 1 ngày; chỉ các nhóm/ca được tích mới thay đổi. */
   applyMassToggle(locked: boolean): void {
     const checkedCols = ALL_LOCK_COLUMNS.filter((col) => this.massToggle[col]);
     if (checkedCols.length === 0) {
@@ -184,16 +201,70 @@ export class ViewDepartManagerListComponent implements OnInit {
       );
       return;
     }
-    this.rows().forEach((r) => {
-      checkedCols.forEach((col) => {
-        r[col] = locked;
-      });
-      r.modified = true;
-    });
+    const startDate = this.formatYmd(this.rangeStart);
+    const endDate = this.formatYmd(this.rangeEnd);
+    if (!startDate || !endDate) {
+      this.message.warning(
+        this.i18n.t('deptManage.js.selectDateRange', 'Vui lòng chọn ngày bắt đầu và ngày kết thúc'),
+      );
+      return;
+    }
+    if (endDate < startDate) {
+      this.message.warning(
+        this.i18n.t('deptManage.js.invalidDateRange', 'Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu'),
+      );
+      return;
+    }
+    const rows = this.rows();
+    if (rows.length === 0) {
+      this.message.warning(
+        this.i18n.t('deptManage.js.searchFirst', 'Vui lòng tra cứu danh sách phòng ban trước'),
+      );
+      return;
+    }
+    // Áp dụng xong sẽ tải lại bảng nên không để mất các ô đã sửa tay nhưng chưa Lưu
+    if (rows.some((r) => r.modified)) {
+      this.message.warning(
+        this.i18n.t('deptManage.js.unsavedChanges', 'Có thay đổi chưa lưu trên bảng. Vui lòng bấm Lưu hoặc Tra cứu lại trước!'),
+      );
+      return;
+    }
+
+    const req: ArDepartmentManageRangeRequest = { startDate, endDate, deptNos: rows.map((r) => r.deptNo) };
+    checkedCols.forEach((col) => (req[col] = locked ? '1' : '0'));
+
     const action = locked
-      ? this.i18n.t('deptManage.js.close', 'Đóng')
-      : this.i18n.t('deptManage.js.open', 'Mở');
-    this.message.success(`${action}${this.i18n.t('deptManage.js.massSuccess', ' đồng loạt thành công. Vui lòng bấm Lưu để cập nhật!')}`);
+      ? this.i18n.t('deptManage.btn.closeRequest', 'Đóng xin phép')
+      : this.i18n.t('deptManage.btn.openRequest', 'Mở xin phép');
+    this.modal.confirm({
+      nzTitle: this.i18n.t('common.confirm', 'Xác nhận'),
+      nzContent: this.i18n
+        .t('deptManage.js.confirmRange', '[action]: [from] - [to], số phòng ban: [count]. Bạn có chắc muốn thực hiện?')
+        .replace('[action]', action)
+        .replace('[from]', formatDate(this.rangeStart!, 'dd/MM/yyyy', 'vi'))
+        .replace('[to]', formatDate(this.rangeEnd!, 'dd/MM/yyyy', 'vi'))
+        .replace('[count]', String(rows.length)),
+      nzOnOk: () => this.saveRange(req),
+    });
+  }
+
+  private saveRange(req: ArDepartmentManageRangeRequest): void {
+    this.saving.set(true);
+    this.api.saveRange(req).subscribe({
+      next: (res) => {
+        this.saving.set(false);
+        if (res.success) {
+          this.message.success(this.i18n.t('deptMgr.saveSuccess', 'Lưu thành công!'));
+          this.search();
+        } else {
+          this.message.error(res.error || this.i18n.t('deptMgr.saveFail', 'Lưu thất bại!'));
+        }
+      },
+      error: () => {
+        this.saving.set(false);
+        this.message.error(this.i18n.t('deptManage.js.connError', 'Lỗi kết nối'));
+      },
+    });
   }
 
   save(): void {

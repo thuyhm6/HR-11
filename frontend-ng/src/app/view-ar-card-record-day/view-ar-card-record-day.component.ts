@@ -10,15 +10,21 @@ import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzTreeSelectModule } from 'ng-zorro-antd/tree-select';
 import { NzTreeNodeOptions } from 'ng-zorro-antd/tree';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { LEGACY_TEMPLATE_EXPORT_I18N_KEYS, LegacyTemplateExportService } from '../shared/legacy-template-export.service';
 import { ViewArCardRecordDayService } from './view-ar-card-record-day.service';
-import { ArCardRecordDayDto, AuthDeptNode, ShiftOption } from './view-ar-card-record-day.model';
+import {
+  ArCardRecordDayDto,
+  ArCardRecordDaySearchParams,
+  AuthDeptNode,
+  ShiftOption,
+} from './view-ar-card-record-day.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
-import { empIdCell } from '../shared/excel-export.util';
+import { empIdCell, EXPORT_MAX_ROWS } from '../shared/excel-export.util';
 
 import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới đã có sẵn trong messages.properties/messages_vi_VN.properties (namespace "acrd"
@@ -31,7 +37,7 @@ const I18N_KEYS = [
   'common.search', 'common.clearFilter', 'common.exportExcel', 'common.stt', 'common.empId',
   'common.empName', 'acrd.col.team', 'common.position', 'attSearch.workDate', 'acrd.col.inDay',
   'acrd.col.inTime', 'acrd.col.outDay', 'acrd.col.outTime', 'acr.col.remark', 'acrd.col.shiftName',
-  'acrd.col.changeShiftPerson', 'acrd.col.eatTime', 'common.loadFail', 'common.totalRows',
+  'acrd.col.changeShiftPerson', 'acrd.col.eatTime', 'common.loadFail', 'common.exportFail', 'common.totalRows',
   'mep.msg.loadDeptFailed',
 ];
 
@@ -41,9 +47,8 @@ const I18N_KEYS = [
  * nguyên API JSON đã có sẵn ở ArAttendanceSearchController (xem ViewArCardRecordDayService) - không đổi
  * backend. Kiến trúc bám theo ViewArCardRecordComponent (trang chị em cùng controller): nz-table phân
  * trang server-side qua nzFrontPagination=false + DataTablesResponse<T>, nz-tree-select + cascade chọn
- * phòng ban con (expandDeptSelection) thay cho widget DeptTree.js, exportExcel client-side chỉ trên
- * trang dữ liệu đang tải - đúng hành vi DataTables Buttons gốc (không cấu hình
- * exportOptions.modifier.page='all').
+ * phòng ban con (expandDeptSelection) thay cho widget DeptTree.js, exportExcel client-side,
+ * gọi lại API để lấy toàn bộ dữ liệu của tất cả các trang.
  */
 @Component({
   selector: 'app-view-ar-card-record-day',
@@ -69,6 +74,7 @@ export class ViewArCardRecordDayComponent implements OnInit {
 
   readonly rows = signal<ArCardRecordDayDto[]>([]);
   readonly loading = signal(false);
+  readonly exporting = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly recordsTotal = signal(0);
   readonly deptTreeErrorMessage = signal<string | null>(null);
@@ -92,9 +98,13 @@ export class ViewArCardRecordDayComponent implements OnInit {
   private readonly templateExport = inject(LegacyTemplateExportService);
   readonly exportingTemplate = signal(false);
 
+  /** Điều kiện của lần tải dữ liệu gần nhất - xuất Excel dùng lại để khớp với dữ liệu đang hiển thị. */
+  private lastQuery: ArCardRecordDaySearchParams | null = null;
+
   constructor(
     private readonly api: ViewArCardRecordDayService,
     private readonly i18n: I18nService,
+    private readonly message: NzMessageService,
   ) {}
 
   ngOnInit(): void {
@@ -140,13 +150,15 @@ export class ViewArCardRecordDayComponent implements OnInit {
   private loadPage(): void {
     this.loading.set(true);
     this.errorMessage.set(null);
+    const query: ArCardRecordDaySearchParams = {
+      ...this.listFilter(),
+      draw: this.pageIndex,
+      start: (this.pageIndex - 1) * this.pageSize,
+      length: this.pageSize,
+    };
+    this.lastQuery = query;
     this.api
-      .getPageList({
-        ...this.listFilter(),
-        draw: this.pageIndex,
-        start: (this.pageIndex - 1) * this.pageSize,
-        length: this.pageSize,
-      })
+      .getPageList(query)
       .subscribe({
         next: (res) => {
           if (res.error) {
@@ -175,7 +187,7 @@ export class ViewArCardRecordDayComponent implements OnInit {
     return name + (time ? ` (${time})` : '');
   }
 
-  // ==================== Xuất excel (client-side, đúng trang dữ liệu đang tải - xem docblock class) ====================
+  // ==================== Xuất excel (client-side, toàn bộ dữ liệu của tất cả các trang) ====================
 
   /** Bộ lọc hiện tại - dùng chung cho API list và nút "Xuất theo mẫu" (cùng tên field với tham số API list). */
   private listFilter() {
@@ -202,6 +214,25 @@ export class ViewArCardRecordDayComponent implements OnInit {
   }
 
   exportExcel(): void {
+    if (!this.lastQuery || this.exporting()) return;
+    this.exporting.set(true);
+    this.api.getPageList({ ...this.lastQuery, start: 0, length: EXPORT_MAX_ROWS }).subscribe({
+      next: (res) => {
+        this.exporting.set(false);
+        if (res.error) {
+          this.message.error(res.error);
+          return;
+        }
+        this.writeExcel(res.data ?? []);
+      },
+      error: () => {
+        this.exporting.set(false);
+        this.message.error(this.i18n.t('common.exportFail', 'Xuất Excel thất bại!'));
+      },
+    });
+  }
+
+  private writeExcel(rows: ArCardRecordDayDto[]): void {
     const t = (key: string, fallback: string) => this.i18n.t(key, fallback);
     const headers = [
       t('common.stt', 'STT'), t('common.empId', 'Mã nhân viên'), t('common.empName', 'Họ tên'),
@@ -211,7 +242,7 @@ export class ViewArCardRecordDayComponent implements OnInit {
       t('acrd.col.shiftName', 'Ca làm'), t('acrd.col.changeShiftPerson', 'Người thay đổi Ca làm'),
       t('acrd.col.eatTime', 'Eat time'),
     ];
-    const dataRows = this.rows().map((r, i) => [
+    const dataRows = rows.map((r, i) => [
       i + 1, empIdCell(r.empId), r.localName, r.deptTeam, r.deptName, r.postGradeNoName, r.arDateStr,
       r.inDay, r.inTime, r.outDay, r.outTime, r.leaveContent, this.shiftDisplay(r), r.changeShiftPerson, r.eatTimes,
     ]);

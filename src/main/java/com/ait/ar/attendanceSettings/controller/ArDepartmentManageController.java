@@ -1,8 +1,10 @@
 package com.ait.ar.attendanceSettings.controller;
 
 import com.ait.ar.attendanceSettings.dto.ArDepartmentManageDto;
+import com.ait.ar.attendanceSettings.dto.ArDepartmentManageRangeDto;
 import com.ait.ar.attendanceSettings.model.ArDepartmentManage;
 import com.ait.ar.attendanceSettings.service.ArDepartmentManageService;
+import com.ait.exception.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +48,23 @@ public class ArDepartmentManageController {
             log.error("Failed to save department attendance lock info", e);
             result.put("success", false);
             result.put("error", "Loi he thong khi luu chot cong phong ban.");
+        }
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/api/departmentManage/saveRange")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> saveRange(@RequestBody ArDepartmentManageRangeDto dto) {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            service.saveDepartmentManageRange(dto);
+            result.put("success", true);
+        } catch (ValidationException e) {
+            result.put("success", false);
+            result.put("error", e.getMessage());
+        } catch (Exception e) {
+            // Service đã ghi log chi tiết; không trả "error" để frontend hiển thị thông báo đa ngôn ngữ
+            result.put("success", false);
         }
         return ResponseEntity.ok(result);
     }

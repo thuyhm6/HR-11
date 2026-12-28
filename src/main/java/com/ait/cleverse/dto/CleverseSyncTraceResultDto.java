@@ -10,6 +10,8 @@ import java.util.List;
 public class CleverseSyncTraceResultDto {
     /** MISDOCID người dùng nhập */
     private String inputMisDocId;
+    /** SYNC: đồng bộ; FORCE_APPROVE: duyệt các cấp còn lại */
+    private String action;
     /** MISDOCID lưu trong VHR (đã bỏ tiền tố) */
     private String misDocId;
     /** MISDOCID trên Cleverse (tiền tố + MISDOCID) */

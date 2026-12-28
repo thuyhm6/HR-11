@@ -23,6 +23,12 @@ public interface EssPiciLeaveAffirmMapper {
     /** Tạo dòng trống - đúng ess.infoApplyLeave.addAttendanceApplyInfoForBatch. */
     int insertEmptyApply(@Param("applyNo") String applyNo);
 
+    /** Khóa dòng đơn (FOR UPDATE) trước khi sửa - tránh 2 người cùng sửa 1 đơn tạo ra 2 đơn mới. */
+    String lockApply(@Param("applyNo") String applyNo);
+
+    /** Tạo đơn mới thay cho đơn cũ khi sửa - giữ các cột không có trên màn hình, phần còn lại do câu UPDATE lưu đơn ghi. */
+    int insertReplacementApply(@Param("applyNo") String applyNo, @Param("oldApplyNo") String oldApplyNo);
+
     /** AR_GET_DAY_HOURS + GET_AR_LEAVE_LENGTH theo NV/thời gian/loại nghỉ (callength() bản gốc). */
     EssPiciLeaveAffirmDto selectLeaveLength(EssPiciLeaveAffirmDto dto);
 

@@ -8,8 +8,6 @@ public class HrUniformChangeSearchDto {
     private String keyword;
     /** Tháng tra cứu (YYYY-MM). */
     private String month;
-    /** Số tháng trước đó cần tổng hợp - service gán = HrUniformServiceImpl.CHANGE_INTERVAL_MONTHS. */
-    private Integer intervalMonths;
 
     private int draw;
     private int start;

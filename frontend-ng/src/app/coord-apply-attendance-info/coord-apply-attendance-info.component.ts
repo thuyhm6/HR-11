@@ -10,6 +10,7 @@ import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzTreeSelectModule } from 'ng-zorro-antd/tree-select';
 import { NzTreeNodeOptions } from 'ng-zorro-antd/tree';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
@@ -19,11 +20,12 @@ import {
   AuthDeptNode,
   CodeItem,
   CoordApplyAttendanceRow,
+  CoordApplyAttendanceSearchParams,
   ShiftOption,
 } from './coord-apply-attendance-info.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
-import { empIdCell } from '../shared/excel-export.util';
+import { empIdCell, EXPORT_MAX_ROWS } from '../shared/excel-export.util';
 
 import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới đã có sẵn trong message.properties (namespace "cai" dùng riêng cho trang này,
@@ -34,7 +36,7 @@ const I18N_KEYS = [
   'ex.opt.all', 'ex.btn.search', 'ex.btn.export',
   'ex.col.no', 'ex.col.empId', 'ex.col.fullName', 'ex.col.dept', 'ex.col.position',
   'cai.col.shift', 'cai.col.category', 'cai.col.duration', 'cai.col.workDate', 'cai.col.fromTime', 'cai.col.toTime',
-  'common.loadFail', 'common.totalRows', 'mep.msg.loadDeptFailed',
+  'common.loadFail', 'common.exportFail', 'common.totalRows', 'mep.msg.loadDeptFailed',
 ];
 
 /** Mã cha nhóm nhân viên (POST_FAMILY) dùng cho bộ lọc "Nhóm nhân viên" - đúng data-parent-code="14015812" bản gốc. */
@@ -48,9 +50,8 @@ const POST_FAMILY_PARENT_CODE = '14015812';
  * + DataTablesResponse<T>) và AttendanceExBatchInfoComponent/CheckAttendanceExForBatchComponent
  * (nz-tree-select + expandDeptSelection cho bộ lọc phòng ban).
  *
- * Xuất excel làm client-side trên đúng trang dữ liệu đang tải (rows() hiện tại) - giống hệt hành vi bản
- * gốc: nút Excel của DataTables Buttons không cấu hình exportOptions.modifier.page='all' nên mặc định
- * chỉ xuất trang đang hiển thị (dữ liệu ajax serverSide chỉ giữ 1 trang tại 1 thời điểm).
+ * Xuất excel làm client-side: gọi lại API để lấy toàn bộ dữ liệu của tất cả các trang
+ * (khác bản gốc chỉ xuất trang đang hiển thị).
  */
 @Component({
   selector: 'app-coord-apply-attendance-info',
@@ -76,6 +77,7 @@ export class CoordApplyAttendanceInfoComponent implements OnInit {
 
   readonly rows = signal<CoordApplyAttendanceRow[]>([]);
   readonly loading = signal(false);
+  readonly exporting = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly recordsTotal = signal(0);
   readonly deptTreeErrorMessage = signal<string | null>(null);
@@ -99,9 +101,13 @@ export class CoordApplyAttendanceInfoComponent implements OnInit {
   /** id -> danh sách id con trực tiếp - dùng để mở rộng lựa chọn cây phòng ban khi tra cứu (xem search()). */
   private deptChildrenMap = new Map<string, string[]>();
 
+  /** Điều kiện của lần tải dữ liệu gần nhất - xuất Excel dùng lại để khớp với dữ liệu đang hiển thị. */
+  private lastQuery: CoordApplyAttendanceSearchParams | null = null;
+
   constructor(
     private readonly api: CoordApplyAttendanceInfoService,
     private readonly i18n: I18nService,
+    private readonly message: NzMessageService,
   ) {}
 
   ngOnInit(): void {
@@ -141,19 +147,21 @@ export class CoordApplyAttendanceInfoComponent implements OnInit {
   private loadPage(): void {
     this.loading.set(true);
     this.errorMessage.set(null);
+    const query: CoordApplyAttendanceSearchParams = {
+      keyword: this.keyword.trim(),
+      deptNos: this.expandDeptSelection(this.deptNos).join(','),
+      startDate: this.formatYmdSlash(this.fromDate),
+      endDate: this.formatYmdSlash(this.toDate),
+      shiftNo: this.shiftNo ?? '',
+      itemNoSearch: this.itemNoSearch ?? '',
+      postFamily: this.postFamily ?? '',
+      draw: this.pageIndex,
+      start: (this.pageIndex - 1) * this.pageSize,
+      length: this.pageSize,
+    };
+    this.lastQuery = query;
     this.api
-      .getPageList({
-        keyword: this.keyword.trim(),
-        deptNos: this.expandDeptSelection(this.deptNos).join(','),
-        startDate: this.formatYmdSlash(this.fromDate),
-        endDate: this.formatYmdSlash(this.toDate),
-        shiftNo: this.shiftNo ?? '',
-        itemNoSearch: this.itemNoSearch ?? '',
-        postFamily: this.postFamily ?? '',
-        draw: this.pageIndex,
-        start: (this.pageIndex - 1) * this.pageSize,
-        length: this.pageSize,
-      })
+      .getPageList(query)
       .subscribe({
         next: (res) => {
           if (res.error) {
@@ -175,9 +183,28 @@ export class CoordApplyAttendanceInfoComponent implements OnInit {
       });
   }
 
-  // ==================== Xuất excel (client-side, đúng trang dữ liệu đang tải - xem docblock class) ====================
+  // ==================== Xuất excel (client-side, toàn bộ dữ liệu của tất cả các trang) ====================
 
   exportExcel(): void {
+    if (!this.lastQuery || this.exporting()) return;
+    this.exporting.set(true);
+    this.api.getPageList({ ...this.lastQuery, start: 0, length: EXPORT_MAX_ROWS }).subscribe({
+      next: (res) => {
+        this.exporting.set(false);
+        if (res.error) {
+          this.message.error(res.error);
+          return;
+        }
+        this.writeExcel(res.data ?? []);
+      },
+      error: () => {
+        this.exporting.set(false);
+        this.message.error(this.i18n.t('common.exportFail', 'Xuất Excel thất bại!'));
+      },
+    });
+  }
+
+  private writeExcel(rows: CoordApplyAttendanceRow[]): void {
     const t = (key: string, fallback: string) => this.i18n.t(key, fallback);
     const headers = [
       t('ex.col.no', 'No.'), t('ex.col.empId', 'Mã nhân viên'), t('ex.col.fullName', 'Họ tên'),
@@ -185,7 +212,7 @@ export class CoordApplyAttendanceInfoComponent implements OnInit {
       t('cai.col.category', 'Phân loại'), t('cai.col.duration', 'Thời lượng'), t('cai.col.workDate', 'Ngày công'),
       t('cai.col.fromTime', 'Thời gian bắt đầu'), t('cai.col.toTime', 'Thời gian kết thúc'),
     ];
-    const dataRows = this.rows().map((r, i) => [
+    const dataRows = rows.map((r, i) => [
       i + 1, empIdCell(r.empId), r.localName, r.deptName, r.postGradeName, r.shiftName, r.itemName,
       `${r.quantity || ''} ${r.unit || ''}`.trim(), r.arDateStr, r.fromDate, r.toTime,
     ]);

@@ -50,6 +50,7 @@ export interface DataTablesResponse<T> {
   recordsFiltered: number;
   data: T[];
   allProcessed?: boolean;
+  error?: string;
 }
 
 export interface ExpBatchActionResult {

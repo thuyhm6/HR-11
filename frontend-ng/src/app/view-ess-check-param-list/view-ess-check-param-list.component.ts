@@ -1,25 +1,28 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, WritableSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzTimelineModule } from 'ng-zorro-antd/timeline';
 
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
+import { Observable } from 'rxjs';
 import { EssCheckResult, EssCheckStepStatus, EssCheckTable } from './view-ess-check-param-list.model';
 import { ViewEssCheckParamListService } from './view-ess-check-param-list.service';
 
 const I18N_KEYS = [
   'common.noData',
   'sys.essCheckParam.label.misDocId', 'sys.essCheckParam.placeholder.misDocId', 'sys.essCheckParam.btn.sync',
-  'sys.essCheckParam.btn.copy', 'sys.essCheckParam.info', 'sys.essCheckParam.msg.required',
+  'sys.essCheckParam.btn.copy', 'sys.essCheckParam.btn.forceApprove', 'sys.essCheckParam.msg.forceApproveTitle',
+  'sys.essCheckParam.msg.forceApproveConfirm', 'sys.essCheckParam.msg.forceApproveFail', 'common.confirm', 'common.cancel', 'sys.essCheckParam.info', 'sys.essCheckParam.msg.required',
   'sys.essCheckParam.msg.copied', 'sys.essCheckParam.msg.copyFail', 'sys.essCheckParam.msg.syncFail', 'sys.essCheckParam.result.title',
   'sys.essCheckParam.result.applyNo', 'sys.essCheckParam.result.cleverseMisDocId', 'sys.essCheckParam.result.startedAt',
   'sys.essCheckParam.result.duration', 'sys.essCheckParam.step.errorDetail',
@@ -68,7 +71,7 @@ const STATUS_ALERT_TYPE: Record<EssCheckStepStatus, 'success' | 'info' | 'warnin
   standalone: true,
   imports: [
     CommonModule, FormsModule, NzCardModule, NzInputModule, NzButtonModule, NzAlertModule, NzTagModule,
-    NzTimelineModule, NzTableModule, TranslatePipe,
+    NzTimelineModule, NzTableModule, NzModalModule, TranslatePipe,
   ],
   templateUrl: './view-ess-check-param-list.component.html',
   styleUrl: './view-ess-check-param-list.component.css',
@@ -76,6 +79,7 @@ const STATUS_ALERT_TYPE: Record<EssCheckStepStatus, 'success' | 'info' | 'warnin
 export class ViewEssCheckParamListComponent implements OnInit {
   misDocId = '';
   readonly syncing = signal(false);
+  readonly approving = signal(false);
   readonly result = signal<EssCheckResult | null>(null);
   readonly errorMessage = signal<string | null>(null);
 
@@ -83,6 +87,7 @@ export class ViewEssCheckParamListComponent implements OnInit {
     private readonly api: ViewEssCheckParamListService,
     protected readonly i18n: I18nService,
     private readonly message: NzMessageService,
+    private readonly modal: NzModalService,
   ) {}
 
   ngOnInit(): void {
@@ -90,23 +95,53 @@ export class ViewEssCheckParamListComponent implements OnInit {
   }
 
   sync(): void {
+    const id = this.requireMisDocId();
+    if (!id) return;
+    this.run(this.api.sync(id), this.syncing, this.i18n.t('sys.essCheckParam.msg.syncFail', 'Đồng bộ thất bại!'));
+  }
+
+  /** Duyệt hết các cấp còn chờ trên VHR (khi Cleverse không đồng bộ về được) - hỏi xác nhận trước. */
+  confirmForceApprove(): void {
+    const id = this.requireMisDocId();
+    if (!id) return;
+    this.modal.confirm({
+      nzTitle: this.i18n.t('sys.essCheckParam.msg.forceApproveTitle', 'Duyệt các cấp còn lại?'),
+      nzContent: this.i18n.t('sys.essCheckParam.msg.forceApproveConfirm',
+        'Tất cả các cấp đang chờ duyệt của đơn sẽ được DUYỆT trên VHR bằng tài khoản của bạn (chỉ xử lý trên VHR, không thay đổi gì trên Cleverse). Chỉ dùng khi kết quả duyệt trên Cleverse không đồng bộ về được. Tiếp tục?')
+        + ` (MISDOCID: ${id})`,
+      nzOkText: this.i18n.t('common.confirm', 'Xác nhận'),
+      nzOkDanger: true,
+      nzCancelText: this.i18n.t('common.cancel', 'Hủy'),
+      nzOnOk: () => this.run(this.api.forceApprove(id), this.approving,
+        this.i18n.t('sys.essCheckParam.msg.forceApproveFail', 'Duyệt các cấp còn lại thất bại!')),
+    });
+  }
+
+  busy(): boolean {
+    return this.syncing() || this.approving();
+  }
+
+  private requireMisDocId(): string | null {
     const id = this.misDocId.trim();
     if (!id) {
       this.message.warning(this.i18n.t('sys.essCheckParam.msg.required', 'Vui lòng nhập MISDOCID'));
-      return;
+      return null;
     }
-    if (this.syncing()) return;
-    this.syncing.set(true);
+    return this.busy() ? null : id;
+  }
+
+  private run(call: Observable<EssCheckResult>, loading: WritableSignal<boolean>, failText: string): void {
+    loading.set(true);
     this.errorMessage.set(null);
     this.result.set(null);
-    this.api.sync(id).subscribe({
+    call.subscribe({
       next: (res) => {
         this.result.set(res);
-        this.syncing.set(false);
+        loading.set(false);
       },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage.set(err.error?.error || this.i18n.t('sys.essCheckParam.msg.syncFail', 'Đồng bộ thất bại!'));
-        this.syncing.set(false);
+        this.errorMessage.set(err.error?.error || failText);
+        loading.set(false);
       },
     });
   }

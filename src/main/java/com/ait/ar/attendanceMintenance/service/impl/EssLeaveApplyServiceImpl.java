@@ -12,6 +12,7 @@ import com.ait.ess.empinfo.dto.EssPersonalInfoDto;
 import com.ait.ess.empinfo.mapper.EssFileMapper;
 import com.ait.ess.empinfo.mapper.EssPersonalInfoMapper;
 
+import com.ait.util.I18nUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -71,6 +72,10 @@ public class EssLeaveApplyServiceImpl implements EssLeaveApplyService {
         essLeaveApplymapper.callImportAttendanceTemp(params);
 
         String message = toTrimmedString(params.get("message"));
+        // NG = còn dòng lỗi, procedure không tạo đơn nào
+        if ("NG".equals(message)) {
+            throw new IllegalStateException(I18nUtil.getMessage("pa.inputItemData.importHasError"));
+        }
         if (isProcedureErrorMessage(message)) {
             throw new IllegalStateException(message);
         }

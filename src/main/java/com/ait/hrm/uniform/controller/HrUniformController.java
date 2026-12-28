@@ -33,7 +33,7 @@ import java.util.Map;
 /**
  * Quản lý đổi đồng phục nhân viên - backend cho các trang Angular:
  * /uniform-change-list (menu /hrm/uniform/viewUniformChangeList) và /uniform-item-list (menu /hrm/uniform/viewUniformItemList).
- * Quy định: mỗi nhân viên chỉ được đổi đồng phục 6 tháng / 1 lần.
+ * Quy định: trong 6 tháng, mỗi nhân viên được đổi tối đa "Số lượng tối đa" của từng loại trong danh mục đồng phục.
  */
 @Controller
 @RequestMapping("/hrm/uniform")
@@ -114,7 +114,19 @@ public class HrUniformController {
         }
     }
 
-    /** Thông tin nhân viên + lần đổi gần nhất / ngày được đổi tiếp (dùng ở form thêm mới). */
+    /** Số lượng từng loại (itemNo -> số lượng) nhân viên đã đổi trong 6 tháng tính theo changeDate (DD/MM/YYYY). */
+    @GetMapping("/api/change/usage")
+    @ResponseBody
+    public ResponseEntity<?> getItemUsage(@RequestParam String personId, @RequestParam String changeDate,
+                                          @RequestParam(required = false) Long excludeChangeNo) {
+        try {
+            return ResponseEntity.ok(hrUniformService.getItemUsage(personId, changeDate, excludeChangeNo));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(Map.of("error", I18nUtil.getMessage("common.loadFail")));
+        }
+    }
+
+    /** Thông tin nhân viên + lần đổi gần nhất (dùng ở form thêm mới). */
     @GetMapping("/api/change/employee")
     @ResponseBody
     public ResponseEntity<?> getEmpInfo(@RequestParam String empId) {
@@ -185,6 +197,17 @@ public class HrUniformController {
         } catch (Exception e) {
             log.error("Lỗi khi xem trước file upload đổi đồng phục: {}", e.getMessage(), e);
             return ResponseEntity.internalServerError().body(Map.of("error", I18nUtil.getMessage("hrm.uniform.msg.readFileFail")));
+        }
+    }
+
+    /** Kiểm tra lại các dòng của 1 nhân viên sau khi tick / bỏ tick "Vẫn cho đổi" ở bảng xem trước (không lưu). */
+    @PostMapping("/api/change/import/validate")
+    @ResponseBody
+    public ResponseEntity<?> validateImport(@RequestBody List<HrUniformImportRowDto> rows) {
+        try {
+            return ResponseEntity.ok(hrUniformService.validateImport(rows));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(Map.of("error", I18nUtil.getMessage("common.loadFail")));
         }
     }
 

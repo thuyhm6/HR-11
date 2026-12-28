@@ -171,6 +171,21 @@
         SELECT ESS_APPLY_SEQ.NEXTVAL FROM DUAL
     </select>
 
+    <select id="lockApply" resultType="java.lang.String">
+        SELECT TO_CHAR(APPLY_NO) FROM ESS_LEAVE_APPLY_TB WHERE APPLY_NO = #{applyNo, jdbcType=VARCHAR} FOR UPDATE
+    </select>
+
+    <insert id="insertReplacementApply">
+        INSERT INTO ESS_LEAVE_APPLY_TB (
+            APPLY_NO, LEAVE_TYPE_NO, DETAIL_TYPE, BATCH_YN,
+            CREATE_DATE, CREATED_BY, CREATED_IP, CPNY_ID, APPLY_TIME, ACTIVITY, CONFIRM_FLAG, SEND_EMAIL_FLAG
+        )
+        SELECT #{applyNo, jdbcType=VARCHAR}, LEAVE_TYPE_NO, DETAIL_TYPE, BATCH_YN,
+               SYSDATE, #{adminID, jdbcType=VARCHAR}, #{adminIP, jdbcType=VARCHAR}, CPNY_ID, SYSDATE, 1, 0, 0
+          FROM ESS_LEAVE_APPLY_TB
+         WHERE APPLY_NO = #{oldApplyNo, jdbcType=VARCHAR}
+    </insert>
+
     <insert id="insertEmptyApply">
         INSERT INTO ESS_LEAVE_APPLY_TB (
             APPLY_NO,

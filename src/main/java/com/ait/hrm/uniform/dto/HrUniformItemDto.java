@@ -12,6 +12,8 @@ public class HrUniformItemDto {
     private String hasSize;
     /** Y/N - có cột Số lượng hay không (N => số lượng mặc định 1 khi có Size). */
     private String hasQuantity;
+    /** Số lượng tối đa 1 nhân viên được đổi trong 6 tháng. Null = không giới hạn. */
+    private Integer maxQuantity;
     private Integer orderNo;
     private String remark;
     private Integer activity;

@@ -18,16 +18,21 @@ import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { EmpWorkingTimefoListService } from './emp-working-timefo-list.service';
-import { AuthDeptNode, EmpWorkingTimefoDayDto, EmpWorkingTimefoDto } from './emp-working-timefo-list.model';
+import {
+  AuthDeptNode,
+  EmpWorkingTimefoDayDto,
+  EmpWorkingTimefoDto,
+  EmpWorkingTimefoSearchParams,
+} from './emp-working-timefo-list.model';
 import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
-import { empIdCell } from '../shared/excel-export.util';
+import { empIdCell, EXPORT_MAX_ROWS } from '../shared/excel-export.util';
 
 import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 const I18N_KEYS = [
   'common.search.empIdOrName', 'common.placeholder.enterEmpId', 'common.fromDate', 'common.toDate',
   'common.deptName', 'common.search', 'common.clearFilter', 'common.exportExcel', 'common.select',
   'common.stt', 'common.empId', 'common.empName', 'common.position', 'common.detail', 'common.close',
-  'common.loadFail', 'common.totalRows', 'common.noData', 'attSearch.workDate', 'attSearch.shiftType',
+  'common.loadFail', 'common.exportFail', 'common.totalRows', 'common.noData', 'attSearch.workDate', 'attSearch.shiftType',
   'mep.msg.loadDeptFailed',
   'ewtl.minDays', 'ewtl.hint', 'ewtl.col.dayCount', 'ewtl.col.detailDayCount', 'ewtl.col.inTime',
   'ewtl.col.outTime', 'ewtl.col.swipeCount', 'ewtl.col.hasDetail', 'ewtl.detail.title', 'ewtl.msg.selectDate',
@@ -71,6 +76,7 @@ export class EmpWorkingTimefoListComponent implements OnInit {
 
   readonly rows = signal<EmpWorkingTimefoDto[]>([]);
   readonly loading = signal(false);
+  readonly exporting = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly recordsTotal = signal(0);
   readonly deptNodes = signal<NzTreeNodeOptions[]>([]);
@@ -89,6 +95,9 @@ export class EmpWorkingTimefoListComponent implements OnInit {
 
   pageIndex = 1;
   pageSize = 25;
+
+  /** Điều kiện của lần tải dữ liệu gần nhất - xuất Excel dùng lại để khớp với dữ liệu đang hiển thị. */
+  private lastQuery: EmpWorkingTimefoSearchParams | null = null;
 
   private deptChildrenMap = new Map<string, string[]>();
 
@@ -150,17 +159,19 @@ export class EmpWorkingTimefoListComponent implements OnInit {
   private loadPage(): void {
     this.loading.set(true);
     this.errorMessage.set(null);
+    const query: EmpWorkingTimefoSearchParams = {
+      keyword: this.keyword.trim(),
+      deptNos: this.expandDeptSelection(this.deptNos).join(','),
+      fromDate: this.formatYmd(this.fromDate),
+      toDate: this.formatYmd(this.toDate),
+      minDays: this.appliedMinDays(),
+      draw: this.pageIndex,
+      start: (this.pageIndex - 1) * this.pageSize,
+      length: this.pageSize,
+    };
+    this.lastQuery = query;
     this.api
-      .getPageList({
-        keyword: this.keyword.trim(),
-        deptNos: this.expandDeptSelection(this.deptNos).join(','),
-        fromDate: this.formatYmd(this.fromDate),
-        toDate: this.formatYmd(this.toDate),
-        minDays: this.appliedMinDays(),
-        draw: this.pageIndex,
-        start: (this.pageIndex - 1) * this.pageSize,
-        length: this.pageSize,
-      })
+      .getPageList(query)
       .subscribe({
         next: (res) => {
           if (res.error) {
@@ -205,9 +216,28 @@ export class EmpWorkingTimefoListComponent implements OnInit {
     this.detailVisible.set(false);
   }
 
-  // ==================== Xuất Excel (client-side, trang dữ liệu đang tải) ====================
+  // ==================== Xuất Excel (client-side, toàn bộ dữ liệu của tất cả các trang) ====================
 
   exportExcel(): void {
+    if (!this.lastQuery || this.exporting()) return;
+    this.exporting.set(true);
+    this.api.getPageList({ ...this.lastQuery, start: 0, length: EXPORT_MAX_ROWS }).subscribe({
+      next: (res) => {
+        this.exporting.set(false);
+        if (res.error) {
+          this.message.error(res.error);
+          return;
+        }
+        this.writeExcel(res.data ?? []);
+      },
+      error: () => {
+        this.exporting.set(false);
+        this.message.error(this.i18n.t('common.exportFail', 'Xuất Excel thất bại!'));
+      },
+    });
+  }
+
+  private writeExcel(rows: EmpWorkingTimefoDto[]): void {
     const t = (key: string, fallback: string) => this.i18n.t(key, fallback);
     const headers = [
       t('common.stt', 'STT'), t('common.empId', 'Mã nhân viên'), t('common.empName', 'Họ tên'),
@@ -215,9 +245,8 @@ export class EmpWorkingTimefoListComponent implements OnInit {
       t('common.toDate', 'Đến ngày'), t('ewtl.col.dayCount', 'Số ngày OUT liên tiếp'),
       t('ewtl.col.detailDayCount', 'Số ngày có chấm công'),
     ];
-    const offset = (this.pageIndex - 1) * this.pageSize;
-    const dataRows = this.rows().map((r, i) => [
-      offset + i + 1, empIdCell(r.empId), r.localName, r.deptName, r.postGradeName,
+    const dataRows = rows.map((r, i) => [
+      i + 1, empIdCell(r.empId), r.localName, r.deptName, r.postGradeName,
       r.streakFrom, r.streakTo, r.dayCount, r.detailDayCount,
     ]);
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);

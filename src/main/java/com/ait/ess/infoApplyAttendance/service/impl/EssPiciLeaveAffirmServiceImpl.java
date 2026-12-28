@@ -4,6 +4,7 @@ import com.ait.cleverse.service.CleverseApprovalService;
 import com.ait.ar.attendanceMintenance.mapper.EssLeaveApplyMapper;
 import com.ait.ar.attendanceMintenance.service.EssLeaveApplyService;
 import com.ait.ess.empinfo.dto.EssPersonalInfoDto;
+import com.ait.ess.empinfo.mapper.EssFileMapper;
 import com.ait.ess.empinfo.mapper.EssPersonalInfoMapper;
 import com.ait.ess.infoApplyAttendance.dto.EssPiciLeaveAffirmDto;
 import com.ait.ess.infoApplyAttendance.mapper.EssPiciLeaveAffirmMapper;
@@ -22,6 +23,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Port từ Hanwha_HTSV: ApplyAttendanceCtroller.viewApplyAttenanceBatchInfoList / saveAttendanceApplyInfoForBatch /
@@ -35,6 +37,10 @@ public class EssPiciLeaveAffirmServiceImpl implements EssPiciLeaveAffirmService 
     private static final Logger log = LoggerFactory.getLogger(EssPiciLeaveAffirmServiceImpl.class);
     private static final String LEAVE_TYPE_NO = "21";
     private static final String AFFIRM_SENT = "14014306";
+    /** Từ chối / đã hủy - không sửa được (giống checkbox bị khóa trên màn hình). */
+    private static final Set<String> LOCKED_FLAGS = Set.of("14014309", "14014310");
+    /** ESS_FILE.APPLY_TYPE của file đính kèm đơn nghỉ phép. */
+    private static final String FILE_APPLY_TYPE = "LEAVE_APPLY";
 
     @Autowired
     private EssPiciLeaveAffirmMapper mapper;
@@ -54,6 +60,9 @@ public class EssPiciLeaveAffirmServiceImpl implements EssPiciLeaveAffirmService 
 
     @Autowired
     private EssPersonalInfoMapper essPersonalInfoMapper;
+
+    @Autowired
+    private EssFileMapper essFileMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -139,8 +148,18 @@ public class EssPiciLeaveAffirmServiceImpl implements EssPiciLeaveAffirmService 
             throw new IllegalArgumentException(I18nUtil.getMessage("ar.alert.message.viewardetail.choosetoadd"));
         }
         try {
+            // Tạo toàn bộ đơn mới trước, hủy đơn cũ sau cùng: PKG_AFFIRM_EMAIL.PR_DELETE_LEAVE_CONFIRM có COMMIT bên trong
+            // (AR_DETAIL_CHANGESHIFT_PROC) nên mọi kiểm tra phải xong trước khi gọi, lỗi giữa chừng mới rollback được hết
+            List<String> replacedApplyNos = new ArrayList<>();
             for (EssPiciLeaveAffirmDto row : rows) {
-                saveOne(row, adminPersonId, hrMode);
+                String replacedApplyNo = saveOne(row, adminPersonId, hrMode);
+                if (replacedApplyNo != null) {
+                    replacedApplyNos.add(replacedApplyNo);
+                }
+            }
+            for (String replacedApplyNo : replacedApplyNos) {
+                mapper.insertArShiftChange(replacedApplyNo);
+                leaveService.cancelLeaveApplyByApplyNo(replacedApplyNo);
             }
         } catch (IllegalArgumentException e) {
             log.warn("saveBatch piciLeave validation: {}", e.getMessage());
@@ -152,7 +171,8 @@ public class EssPiciLeaveAffirmServiceImpl implements EssPiciLeaveAffirmService 
     }
 
     /** 1 dòng - đúng thứ tự xử lý InfoApplyLeaveDaoImpl.saveAttendanceApplyInfoForBatch bản gốc. */
-    private void saveOne(EssPiciLeaveAffirmDto row, String adminPersonId, boolean hrMode) {
+    // Trang quản lý: đơn đã gửi (kể cả đã duyệt) -> hủy đơn cũ + tạo đơn mới; trả về APPLY_NO đơn cũ cần hủy (null = không có)
+    private String saveOne(EssPiciLeaveAffirmDto row, String adminPersonId, boolean hrMode) {
         String applyNo = safe(row.getApplyNo());
         String personId = safe(row.getPersonId());
         if (applyNo.isEmpty()) {
@@ -177,11 +197,16 @@ public class EssPiciLeaveAffirmServiceImpl implements EssPiciLeaveAffirmService 
         row.setToTime(defaultString(row.getToTime(), "00:00"));
 
         // Xóa kết quả xác nhận/duyệt cũ của đơn
-        leaveMapper.deleteArApplyResult(applyNo);
-        Map<String, Object> deleteParams = new HashMap<>();
-        deleteParams.put("applyNo", applyNo);
-        deleteParams.put("message", "");
-        leaveMapper.callDeleteLeaveConfirm(deleteParams);
+        EssPiciLeaveAffirmDto oldApply = null;
+        if (hrMode) {
+            leaveMapper.deleteArApplyResult(applyNo);
+            Map<String, Object> deleteParams = new HashMap<>();
+            deleteParams.put("applyNo", applyNo);
+            deleteParams.put("message", "");
+            leaveMapper.callDeleteLeaveConfirm(deleteParams);
+        } else {
+            oldApply = prepareReplace(applyNo, personId, localName);
+        }
 
         List<SyAffirmEmailDto> affirmors = findAffirmors(personId, row.getLeaveTypeCode(), row.getApplyLength());
         if (affirmors.isEmpty()) {
@@ -196,7 +221,14 @@ public class EssPiciLeaveAffirmServiceImpl implements EssPiciLeaveAffirmService 
         }
 
         // Hủy văn bản cũ trên Cleverse sau commit (port collectCancelMisDocId bản gốc), đơn được gửi lại với MISDOCID mới
-        cleverseApprovalService.cancelSentApprovalsAfterCommit(Collections.singletonList(applyNo), false);
+        // (sửa đơn ở trang quản lý: văn bản cũ được hủy khi hủy đơn cũ ở cuối saveBatch)
+        if (oldApply == null) {
+            cleverseApprovalService.cancelSentApprovalsAfterCommit(Collections.singletonList(applyNo), false);
+        } else {
+            applyNo = String.valueOf(mapper.getNextApplySeq());
+            mapper.insertReplacementApply(applyNo, oldApply.getApplyNo());
+            row.setApplyNo(applyNo);
+        }
         row.setMisDocId(mapper.selectNextMisDocId());
         mapper.updateLeaveApply(row);
 
@@ -225,6 +257,48 @@ public class EssPiciLeaveAffirmServiceImpl implements EssPiciLeaveAffirmService 
             fillAffirmCommon(affirmor, applyNo, row.getLeaveTypeCode(), lastName, applyPersonInfo);
             affirmEmailMapper.insert(affirmor);
         }
+
+        if (oldApply == null) {
+            return null;
+        }
+        // Ngày mới cũng không được nằm trong kỳ đã khóa công
+        if (isLocked(applyNo)) {
+            throw new IllegalArgumentException(localName + ": " + I18nUtil.getMessage("ess.applyEdit.locked"));
+        }
+        essFileMapper.relinkFiles(FILE_APPLY_TYPE, oldApply.getApplyNo(), applyNo);
+        log.info("saveBatch piciLeave: thay đơn cũ {} bằng đơn mới {}", oldApply.getApplyNo(), applyNo);
+        return oldApply.getApplyNo();
+    }
+
+    /**
+     * Chuẩn bị sửa 1 đơn ở trang quản lý: khóa dòng, kiểm tra trạng thái / khóa công theo dữ liệu trong DB rồi đánh dấu
+     * hủy (chưa commit) để kiểm tra trùng giờ, lũy kế của đơn mới không tính đơn cũ.
+     *
+     * @return đơn cũ, hoặc null nếu là dòng mới chưa gửi (lưu trực tiếp trên dòng đó)
+     */
+    private EssPiciLeaveAffirmDto prepareReplace(String applyNo, String personId, String localName) {
+        EssPiciLeaveAffirmDto oldApply = mapper.lockApply(applyNo) == null ? null : mapper.selectByApplyNo(applyNo);
+        if (oldApply != null && isBlank(oldApply.getAffirmFlag())) {
+            return null;
+        }
+        if (oldApply == null || LOCKED_FLAGS.contains(oldApply.getAffirmFlag())
+                || !personId.equals(safe(oldApply.getPersonId()))) {
+            throw new IllegalArgumentException(localName + ": " + I18nUtil.getMessage("ess.piciBatch.notEditable"));
+        }
+        int flag = mapper.checkLeaveClash(oldApply);
+        if (flag == -1 || flag == -2 || isLocked(applyNo)) {
+            throw new IllegalArgumentException(localName + ": " + I18nUtil.getMessage("ess.applyEdit.locked"));
+        }
+        Map<String, Object> cancelParams = new HashMap<>();
+        cancelParams.put("applyNo", applyNo);
+        leaveMapper.updateCancelLeaveApply(cancelParams);
+        return oldApply;
+    }
+
+    /** Đơn nằm trong ngày đã khóa công (cùng điều kiện với chức năng sửa đơn cá nhân). */
+    private boolean isLocked(String applyNo) {
+        List<String> applyNos = Collections.singletonList(applyNo);
+        return leaveMapper.countLockedByArDetailHtsv(applyNos) > 0 || leaveMapper.countLockedByArDeptManage(applyNos) > 0;
     }
 
     private void fillAffirmCommon(SyAffirmEmailDto dto, String applyNo, String leaveTypeCode, String lastName, String applyPersonInfo) {

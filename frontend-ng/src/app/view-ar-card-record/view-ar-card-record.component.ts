@@ -23,15 +23,16 @@ import { ViewArCardRecordService } from './view-ar-card-record.service';
 import {
   ArCardRecordDto,
   ArCardRecordForm,
+  ArCardRecordSearchParams,
   AuthDeptNode,
   EmployeeOption,
-  ImportDeviceResult,
   INSERT_BY_PENDING,
+  ImportDeviceResult,
   ShiftOption,
 } from './view-ar-card-record.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
-import { empIdCell } from '../shared/excel-export.util';
+import { empIdCell, EXPORT_MAX_ROWS } from '../shared/excel-export.util';
 
 import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới đã có sẵn trong message.properties (namespace "acr" dùng riêng cho trang này,
@@ -42,7 +43,7 @@ const I18N_KEYS = [
   'common.deptName', 'attSearch.shiftType', 'attSearch.all', 'common.search', 'common.clearFilter',
   'common.exportExcel', 'common.downloadTemplate', 'common.importExcel', 'common.select',
   'common.stt', 'common.empId', 'common.empName', 'common.position', 'common.action',
-  'common.close', 'common.cancel', 'common.save', 'common.loadFail', 'common.totalRows',
+  'common.close', 'common.cancel', 'common.save', 'common.loadFail', 'common.exportFail', 'common.totalRows',
   'attSearch.workDate', 'empSearch.placeholder.empId',
   'acr.col.swipeTime', 'acr.col.doorType', 'acr.col.dataSource', 'acr.col.employee', 'acr.col.remark',
   'acr.modal.addTitle', 'acr.modal.editTitle', 'acr.btn.addRecord', 'acr.btn.deleteSelected',
@@ -68,8 +69,8 @@ const EMPTY_FORM: ArCardRecordForm = {
  * Quản lý lịch sử ra vào (quẹt thẻ). Gọi lại nguyên các API JSON đã có sẵn ở ArAttendanceSearchController
  * (xem ViewArCardRecordService) - không đổi backend. Kiến trúc bám theo CoordApplyAttendanceInfoComponent
  * (nz-table phân trang server-side qua nzFrontPagination=false + DataTablesResponse<T>, nz-tree-select +
- * expandDeptSelection cho bộ lọc phòng ban, exportExcel client-side chỉ trên trang dữ liệu đang tải -
- * đúng hành vi DataTables Buttons gốc không cấu hình exportOptions.modifier.page='all'), widget tìm nhân
+ * expandDeptSelection cho bộ lọc phòng ban, exportExcel client-side,
+ * gọi lại API để lấy toàn bộ dữ liệu của tất cả các trang), widget tìm nhân
  * viên trong modal Thêm/Sửa dùng nz-autocomplete (giống ApplyAttendanceBatchInfoComponent) thay cho
  * EmployeeSearchModal.js, Import Excel dùng input file ẩn + upload trực tiếp (giống
  * ApplyAttendanceBatchInfoComponent.onImportFileSelected) thay cho modal ExcelImport.js riêng.
@@ -108,6 +109,7 @@ export class ViewArCardRecordComponent implements OnInit {
 
   readonly rows = signal<ArCardRecordDto[]>([]);
   readonly loading = signal(false);
+  readonly exporting = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly recordsTotal = signal(0);
   readonly deptTreeErrorMessage = signal<string | null>(null);
@@ -142,6 +144,9 @@ export class ViewArCardRecordComponent implements OnInit {
   /** id -> danh sách id con trực tiếp - dùng để mở rộng lựa chọn cây phòng ban khi tra cứu (xem search()). */
   private deptChildrenMap = new Map<string, string[]>();
   private empSearchTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Điều kiện của lần tải dữ liệu gần nhất - xuất Excel dùng lại để khớp với dữ liệu đang hiển thị. */
+  private lastQuery: ArCardRecordSearchParams | null = null;
 
   constructor(
     private readonly api: ViewArCardRecordService,
@@ -193,17 +198,19 @@ export class ViewArCardRecordComponent implements OnInit {
   private loadPage(): void {
     this.loading.set(true);
     this.errorMessage.set(null);
+    const query: ArCardRecordSearchParams = {
+      keyword: this.keyword.trim(),
+      deptNos: this.expandDeptSelection(this.deptNos).join(','),
+      fromDate: this.formatYmd(this.fromDate),
+      toDate: this.formatYmd(this.toDate),
+      shiftNo: this.shiftNo ?? '',
+      draw: this.pageIndex,
+      start: (this.pageIndex - 1) * this.pageSize,
+      length: this.pageSize,
+    };
+    this.lastQuery = query;
     this.api
-      .getPageList({
-        keyword: this.keyword.trim(),
-        deptNos: this.expandDeptSelection(this.deptNos).join(','),
-        fromDate: this.formatYmd(this.fromDate),
-        toDate: this.formatYmd(this.toDate),
-        shiftNo: this.shiftNo ?? '',
-        draw: this.pageIndex,
-        start: (this.pageIndex - 1) * this.pageSize,
-        length: this.pageSize,
-      })
+      .getPageList(query)
       .subscribe({
         next: (res) => {
           if (res.error) {
@@ -277,9 +284,28 @@ export class ViewArCardRecordComponent implements OnInit {
     this.selectedRecordNos.set(next);
   }
 
-  // ==================== Xuất excel (client-side, đúng trang dữ liệu đang tải - xem docblock class) ====================
+  // ==================== Xuất excel (client-side, toàn bộ dữ liệu của tất cả các trang) ====================
 
   exportExcel(): void {
+    if (!this.lastQuery || this.exporting()) return;
+    this.exporting.set(true);
+    this.api.getPageList({ ...this.lastQuery, start: 0, length: EXPORT_MAX_ROWS }).subscribe({
+      next: (res) => {
+        this.exporting.set(false);
+        if (res.error) {
+          this.message.error(res.error);
+          return;
+        }
+        this.writeExcel(res.data ?? []);
+      },
+      error: () => {
+        this.exporting.set(false);
+        this.message.error(this.i18n.t('common.exportFail', 'Xuất Excel thất bại!'));
+      },
+    });
+  }
+
+  private writeExcel(rows: ArCardRecordDto[]): void {
     const t = (key: string, fallback: string) => this.i18n.t(key, fallback);
     const headers = [
       t('common.stt', 'STT'), t('common.empId', 'Mã nhân viên'), t('common.empName', 'Họ tên'),
@@ -287,7 +313,7 @@ export class ViewArCardRecordComponent implements OnInit {
       t('attSearch.workDate', 'Ngày công'), t('acr.col.swipeTime', 'Thời gian quẹt thẻ'),
       t('acr.col.doorType', 'Loại'), t('acr.col.dataSource', 'Nguồn dữ liệu'),
     ];
-    const dataRows = this.rows().map((r, i) => [
+    const dataRows = rows.map((r, i) => [
       i + 1, empIdCell(r.empId), r.localName, r.deptName, r.postGradeName, r.shiftName,
       r.arDateStr, r.swipeTime, r.doorType, this.dataSourceLabel(r),
     ]);

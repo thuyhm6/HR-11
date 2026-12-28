@@ -23,7 +23,7 @@ const I18N_KEYS = [
   'common.confirmDelete', 'common.yes', 'common.no', 'common.stt', 'common.name', 'common.remark', 'common.order',
   'common.status', 'common.action', 'common.active', 'common.inactive', 'common.loadFail', 'common.saveSuccess',
   'common.saveFail', 'common.deleteSuccess', 'common.deleteFail',
-  'hrm.uniform.size', 'hrm.uniform.quantity', 'hrm.uniform.item.hint', 'hrm.uniform.item.addTitle',
+  'hrm.uniform.size', 'hrm.uniform.quantity', 'hrm.uniform.maxQuantity', 'hrm.uniform.maxQuantityHint', 'hrm.uniform.item.hint', 'hrm.uniform.item.addTitle',
   'hrm.uniform.item.editTitle', 'hrm.uniform.item.columns', 'hrm.uniform.msg.itemNameRequired',
   'hrm.uniform.msg.itemNeedColumn',
 ];
@@ -154,6 +154,8 @@ export class UniformItemListComponent implements OnInit {
   }
 
   private emptyItem(): UniformItem {
-    return { itemNo: null, itemName: '', hasSize: 'Y', hasQuantity: 'Y', orderNo: 0, remark: null, activity: 1 };
+    return {
+      itemNo: null, itemName: '', hasSize: 'Y', hasQuantity: 'Y', maxQuantity: null, orderNo: 0, remark: null, activity: 1,
+    };
   }
 }

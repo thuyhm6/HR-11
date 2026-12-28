@@ -71,4 +71,11 @@ public interface CleverseApprovalService {
      * @param misDocId MISDOCID lưu trong VHR, hoặc MISDOCID trên Cleverse (có tiền tố cleverse.approval.mis-doc-id-prefix)
      */
     CleverseSyncTraceResultDto traceSynchronizationByMisDocId(String misDocId);
+
+    /**
+     * Duyệt hộ trên VHR tất cả các cấp (AFFIRM_TYPE = 1, AFFIRM_FLAG = 0) còn lại của đơn theo MISDOCID - xử lý trường
+     * hợp kết quả duyệt trên Cleverse không đồng bộ về được. Chỉ xử lý trên VHR (không gọi Cleverse), không ghi ý kiến
+     * duyệt, người thực hiện lưu ở UPDATED_BY. Ghi nhật ký từng bước như {@link #traceSynchronizationByMisDocId}.
+     */
+    CleverseSyncTraceResultDto forceApproveRemainingByMisDocId(String misDocId);
 }

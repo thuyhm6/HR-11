@@ -2,6 +2,12 @@
  * Tiện ích dùng chung khi xuất Excel (SheetJS) phía client.
  */
 
+/**
+ * Số dòng tối đa khi xuất Excel ở trang phân trang server-side: gọi lại API danh sách với start=0, length=EXPORT_MAX_ROWS
+ * để lấy dữ liệu của mọi trang (giới hạn 1 sheet .xlsx là 1.048.576 dòng).
+ */
+export const EXPORT_MAX_ROWS = 1_000_000;
+
 /** Tên field chứa mã nhân viên trong các cấu hình cột động (`{ field: 'empId', ... }`). */
 const EMP_ID_FIELDS = new Set(['empId', 'empid', 'EMPID', 'EMP_ID', 'stuEmpId', 'teaEmpId']);
 

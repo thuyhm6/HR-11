@@ -25,8 +25,8 @@ public class HrUniformChangeDto {
     private String changeMonth;
     private String reason;
     private String remark;
-    /** Ngày sớm nhất được đổi lần tiếp theo = ngày đổi + 6 tháng (DD/MM/YYYY). */
-    private String nextEligibleDate;
+    /** Y = người quản lý vẫn cho đổi dù vượt Số lượng tối đa trong 6 tháng. */
+    private String forceAllow;
     private List<HrUniformChangeDetailDto> details = new ArrayList<>();
     /** Tổng số lượng đồng phục đã đổi trong từng tháng của 6 tháng trước tháng tra cứu (key YYYY-MM). */
     private Map<String, Integer> prevMonthQty = new HashMap<>();

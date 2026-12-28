@@ -32,6 +32,14 @@ const I18N_KEYS = [
   'shell.tab.closeRight',
   'topbar.changePassword',
   'topbar.hrmAccessDenied',
+  // Text màn hình khóa - tải sẵn từ đầu vì lúc khóa session có thể đã hết hạn (mất ngôn ngữ đã chọn)
+  'topbar.lockScreen.subtitle',
+  'topbar.lockScreen.autoLockMessage',
+  'topbar.lockScreen.passwordPlaceholder',
+  'topbar.lockScreen.unlockBtn',
+  'topbar.lockScreen.wrongPassword',
+  'topbar.lockScreen.verifyError',
+  'topbar.logout',
 ];
 
 /**
@@ -134,6 +142,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
     '/hrm/approve/viewEssApplyInfo': '/hrm-approve-apply-info',
     '/ess/infoApply/viewPiciOtAffirmLBatchList': '/pici-ot-affirm-batch',
     '/ar/attendanceMintenance/viewArOvertimeManagent_fast': '/ot-apply-fast',
+    '/ar/attendanceMintenance/viewImportOtTempList': '/import-ot-temp-list',
+    '/ar/attendanceMintenance/viewImportAttendanceTempList': '/import-leave-temp-list',
     '/ess/infoApplyAttendance/viewApplyAttenanceBatchInfoList': '/pici-leave-affirm-batch',
     '/ar/attendanceMintenance/viewApplyAttenanceManagentInfoList_new': '/leave-apply-manage',
     '/ess/infoApplyAttendance/viewAttendanceExForBatchInfoList': '/attendance-ex-batch-info',

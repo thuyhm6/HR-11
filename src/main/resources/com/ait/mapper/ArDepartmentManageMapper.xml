@@ -126,4 +126,77 @@
           AND LOCK_DATE = #{lockDate}
     </update>
 
+    <!-- Mở/đóng xin phép theo khoảng ngày: cờ null = giữ nguyên giá trị hiện có -->
+    <update id="mergeDeptManageRange" parameterType="map">
+        MERGE INTO AR_DEPARTMENT_MANAGE m
+        USING (
+            SELECT d.CPNY_ID, d.DEPTNO, days.LOCK_DATE
+            FROM HR_DEPARTMENT d
+            CROSS JOIN (
+                SELECT TO_CHAR(TO_DATE(#{startDate, jdbcType=VARCHAR}, 'YYYY-MM-DD') + LEVEL - 1, 'YYYY-MM-DD') AS LOCK_DATE
+                FROM DUAL
+                CONNECT BY LEVEL &lt;= TO_DATE(#{endDate, jdbcType=VARCHAR}, 'YYYY-MM-DD')
+                                    - TO_DATE(#{startDate, jdbcType=VARCHAR}, 'YYYY-MM-DD') + 1
+            ) days
+            WHERE d.ACTIVITY = 1
+              AND d.CPNY_ID = #{cpnyId, jdbcType=VARCHAR}
+              AND d.DEPTNO IN
+              <foreach collection="deptNos" item="deptId" open="(" separator="," close=")">
+                  #{deptId, jdbcType=VARCHAR}
+              </foreach>
+        ) s
+        ON (m.CPNY_ID = s.CPNY_ID AND m.DEPT_NO = s.DEPTNO AND m.LOCK_DATE = s.LOCK_DATE)
+        WHEN MATCHED THEN UPDATE SET
+            m.LOCK_ATTEN_FLAG = NVL(#{lockAttenFlag, jdbcType=VARCHAR}, m.LOCK_ATTEN_FLAG),
+            m.LOCK_ATTEN_NIGHT_FLAG = NVL(#{lockAttenNightFlag, jdbcType=VARCHAR}, m.LOCK_ATTEN_NIGHT_FLAG),
+            m.LOCK_OT_FLAG = NVL(#{lockOtFlag, jdbcType=VARCHAR}, m.LOCK_OT_FLAG),
+            m.LOCK_OT_NIGHT_FLAG = NVL(#{lockOtNightFlag, jdbcType=VARCHAR}, m.LOCK_OT_NIGHT_FLAG),
+            m.LOCK_ATTEN_EX_FLAG = NVL(#{lockAttenExFlag, jdbcType=VARCHAR}, m.LOCK_ATTEN_EX_FLAG),
+            m.LOCK_ATTEN_EX_NIGHT_FLAG = NVL(#{lockAttenExNightFlag, jdbcType=VARCHAR}, m.LOCK_ATTEN_EX_NIGHT_FLAG),
+            m.LOCK_ATTEN_ANNUAL_FLAG = NVL(#{lockAttenAnnualFlag, jdbcType=VARCHAR}, m.LOCK_ATTEN_ANNUAL_FLAG),
+            m.LOCK_ATTEN_ANNUAL_NIGHT_FLAG = NVL(#{lockAttenAnnualNightFlag, jdbcType=VARCHAR}, m.LOCK_ATTEN_ANNUAL_NIGHT_FLAG),
+            m.UPDATE_DATE = SYSDATE,
+            m.UPDATED_BY = #{adminID, jdbcType=VARCHAR},
+            m.UPDATED_IP = #{adminIP, jdbcType=VARCHAR}
+        WHEN NOT MATCHED THEN INSERT (
+            MANAGE_NO,
+            CPNY_ID,
+            DEPT_NO,
+            LOCK_DATE,
+            LOCK_ATTEN_FLAG,
+            LOCK_ATTEN_NIGHT_FLAG,
+            LOCK_OT_FLAG,
+            LOCK_OT_NIGHT_FLAG,
+            LOCK_ATTEN_EX_FLAG,
+            LOCK_ATTEN_EX_NIGHT_FLAG,
+            LOCK_ATTEN_ANNUAL_FLAG,
+            LOCK_ATTEN_ANNUAL_NIGHT_FLAG,
+            CREATE_DATE,
+            CREATED_BY,
+            CREATED_IP,
+            ACTIVITY,
+            ORDERNO,
+            AFFIRM_FLAG
+        ) VALUES (
+            AR_DEPARTMENT_MANAGE_SEQ.NEXTVAL,
+            s.CPNY_ID,
+            s.DEPTNO,
+            s.LOCK_DATE,
+            NVL(#{lockAttenFlag, jdbcType=VARCHAR}, '0'),
+            NVL(#{lockAttenNightFlag, jdbcType=VARCHAR}, '0'),
+            NVL(#{lockOtFlag, jdbcType=VARCHAR}, '0'),
+            NVL(#{lockOtNightFlag, jdbcType=VARCHAR}, '0'),
+            NVL(#{lockAttenExFlag, jdbcType=VARCHAR}, '0'),
+            NVL(#{lockAttenExNightFlag, jdbcType=VARCHAR}, '0'),
+            NVL(#{lockAttenAnnualFlag, jdbcType=VARCHAR}, '0'),
+            NVL(#{lockAttenAnnualNightFlag, jdbcType=VARCHAR}, '0'),
+            SYSDATE,
+            #{adminID, jdbcType=VARCHAR},
+            #{adminIP, jdbcType=VARCHAR},
+            1,
+            0,
+            '0'
+        )
+    </update>
+
 </mapper>

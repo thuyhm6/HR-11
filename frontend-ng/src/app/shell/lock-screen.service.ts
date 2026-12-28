@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -7,6 +7,8 @@ const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 const ACTIVITY_EVENTS = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart', 'wheel'] as const;
 /** Lưu trạng thái khóa vào sessionStorage để F5 không "quên khóa" - reload lại vẫn phải nhập mật khẩu. */
 const STORAGE_KEY = 'hr.lockScreen.state';
+
+export type UnlockResult = 'success' | 'wrongPassword' | 'sessionExpired' | 'error';
 
 interface PersistedState {
   locked: boolean;
@@ -80,7 +82,12 @@ export class LockScreenService {
     this.persistState(true, auto);
   }
 
-  async unlock(password: string): Promise<{ success: boolean; message?: string }> {
+  /**
+   * Xác thực mật khẩu với session hiện tại. Phân biệt rõ "sai mật khẩu" với "session hết hạn": khi
+   * session đã hết hạn, backend redirect về /login nên request nhận HTML (status 200, parse JSON lỗi)
+   * - KHÔNG được coi là sai mật khẩu.
+   */
+  async unlock(password: string): Promise<UnlockResult> {
     const body = new URLSearchParams();
     body.set('oldPassword', password);
     try {
@@ -90,15 +97,21 @@ export class LockScreenService {
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         })
       );
-      if (res.success) {
-        this.locked.set(false);
-        this.persistState(false, false);
-        this.resetIdleTimer();
-      }
-      return res;
-    } catch {
-      return { success: false, message: 'Có lỗi xảy ra, vui lòng thử lại' };
+      if (!res?.success) return 'wrongPassword';
+      this.release();
+      return 'success';
+    } catch (err) {
+      const status = err instanceof HttpErrorResponse ? err.status : 0;
+      // 200: nhận HTML trang login do bị redirect; 400/401: API báo không còn user trong session.
+      return status === 200 || status === 400 || status === 401 ? 'sessionExpired' : 'error';
     }
+  }
+
+  /** Bỏ khóa màn hình và đếm lại thời gian không thao tác - gọi sau khi mật khẩu đã được xác thực. */
+  release(): void {
+    this.locked.set(false);
+    this.persistState(false, false);
+    this.resetIdleTimer();
   }
 
   private resetIdleTimer(): void {

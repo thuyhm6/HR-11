@@ -11,6 +11,7 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzTagModule } from 'ng-zorro-antd/tag';
+import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
@@ -38,10 +39,11 @@ const I18N_KEYS = [
   'common.deleteFail', 'common.totalRows', 'common.noData', 'common.pleaseEnter', 'common.name',
   'hrm.uniform.month', 'hrm.uniform.hint', 'hrm.uniform.prevMonths', 'hrm.uniform.history.title',
   'hrm.uniform.history.empty', 'hrm.uniform.history.total', 'hrm.uniform.gender', 'hrm.uniform.hireDate',
-  'hrm.uniform.changeDate', 'hrm.uniform.nextEligibleDate', 'hrm.uniform.size', 'hrm.uniform.quantity',
+  'hrm.uniform.changeDate', 'hrm.uniform.size', 'hrm.uniform.quantity', 'hrm.uniform.maxQuantity',
+  'hrm.uniform.forceAllow', 'hrm.uniform.forceAllowHint',
   'hrm.uniform.keywordPlaceholder', 'hrm.uniform.form.addTitle', 'hrm.uniform.form.editTitle',
   'hrm.uniform.form.items', 'hrm.uniform.form.lastChange', 'hrm.uniform.form.neverChanged',
-  'hrm.uniform.form.notEligible', 'hrm.uniform.form.check', 'hrm.uniform.msg.empIdRequired',
+  'hrm.uniform.form.usedQuantity', 'hrm.uniform.form.overMaxQuantity', 'hrm.uniform.form.check', 'hrm.uniform.msg.empIdRequired',
   'hrm.uniform.msg.changeDateRequired', 'hrm.uniform.msg.noItem',
   'hrm.uniform.import.title', 'hrm.uniform.import.row', 'hrm.uniform.import.items', 'hrm.uniform.import.ok',
   'hrm.uniform.import.summary', 'hrm.uniform.import.saveValid', 'hrm.uniform.import.saved',
@@ -49,7 +51,7 @@ const I18N_KEYS = [
   'hrm.uniform.templateFileName',
 ];
 
-/** Phải khớp HrUniformServiceImpl.CHANGE_INTERVAL_MONTHS (mỗi nhân viên chỉ được đổi 6 tháng / 1 lần). */
+/** Phải khớp HrUniformServiceImpl.CHANGE_INTERVAL_MONTHS (Số lượng tối đa tính trong 6 tháng). */
 const CHANGE_INTERVAL_MONTHS = 6;
 /** Giới hạn số dòng khi xuất Excel toàn bộ khoảng tra cứu. */
 const EXPORT_MAX_ROWS = 10000;
@@ -101,6 +103,7 @@ interface FormDetail {
     NzModalModule,
     NzAlertModule,
     NzTagModule,
+    NzCheckboxModule,
     NzPopconfirmModule,
     TranslatePipe,
   ],
@@ -135,7 +138,7 @@ export class UniformChangeListComponent implements OnInit {
   /** 6 tháng trước tháng tra cứu - cố định theo lần tra cứu gần nhất để header khớp dữ liệu. */
   readonly prevMonths = signal<PrevMonth[]>([]);
   readonly tableScrollX = computed(
-    () => `${1250 + this.displayItems().length * 150 + (this.prevMonths().length + 1) * 85}px`,
+    () => `${1240 + this.displayItems().length * 150 + (this.prevMonths().length + 1) * 85}px`,
   );
 
   // Popup chi tiết 1 tháng trước đó
@@ -155,17 +158,24 @@ export class UniformChangeListComponent implements OnInit {
   readonly formSaving = signal(false);
   readonly formEmp = signal<UniformEmpInfo | null>(null);
   readonly formEmpLoading = signal(false);
+  /** Số lượng từng loại nhân viên đã đổi trong 6 tháng tính theo ngày đổi (itemNo -> số lượng), null = chưa tra. */
+  readonly formUsage = signal<Record<number, number> | null>(null);
+  /** Bỏ qua kết quả của request cũ khi đổi nhân viên / ngày đổi liên tục. */
+  private usageRequestId = 0;
   formChangeNo: number | null = null;
   formEmpId = '';
   formDate: Date | null = null;
   formReason = '';
   formRemark = '';
   formDetails: Record<number, FormDetail> = {};
+  /** Bản ghi đang sửa đã được "Vẫn cho đổi" lúc upload -> không chặn theo Số lượng tối đa. */
+  formForceAllow = false;
 
   // Upload
   readonly importVisible = signal(false);
   readonly importLoading = signal(false);
   readonly importSaving = signal(false);
+  readonly importChecking = signal(false);
   readonly importResult = signal<UniformImportResult | null>(null);
   readonly importFileName = signal('');
 
@@ -311,17 +321,20 @@ export class UniformChangeListComponent implements OnInit {
 
   openAdd(): void {
     this.formChangeNo = null;
+    this.formForceAllow = false;
     this.formEmpId = '';
     this.formEmp.set(null);
     this.formDate = new Date();
     this.formReason = '';
     this.formRemark = '';
     this.formDetails = this.emptyFormDetails();
+    this.loadUsage();
     this.formVisible.set(true);
   }
 
   openEdit(row: UniformChange): void {
     this.formChangeNo = row.changeNo;
+    this.formForceAllow = row.forceAllow === 'Y';
     this.formEmpId = row.empId;
     this.formEmp.set(null);
     this.formDate = this.parseDmy(row.changeDate);
@@ -331,6 +344,7 @@ export class UniformChangeListComponent implements OnInit {
     row.details.forEach((d) => {
       this.formDetails[d.itemNo] = { size: d.itemSize ?? '', quantity: d.quantity };
     });
+    this.loadUsage();
     this.formVisible.set(true);
     this.lookupEmp();
   }
@@ -358,6 +372,7 @@ export class UniformChangeListComponent implements OnInit {
     const empId = this.formEmpId.trim();
     if (!empId) {
       this.formEmp.set(null);
+      this.loadUsage();
       return;
     }
     this.formEmpLoading.set(true);
@@ -370,6 +385,7 @@ export class UniformChangeListComponent implements OnInit {
         } else {
           this.formEmp.set(emp);
         }
+        this.loadUsage();
       },
       error: () => {
         this.formEmpLoading.set(false);
@@ -378,12 +394,39 @@ export class UniformChangeListComponent implements OnInit {
     });
   }
 
-  /** Cảnh báo sớm ở form thêm mới khi ngày đổi < ngày được đổi tiếp (backend vẫn kiểm tra chính thức). */
-  formNotEligible(): boolean {
+  /** Tra số lượng đã đổi trong 6 tháng theo nhân viên + ngày đổi đang nhập (không tính bản ghi đang sửa). */
+  loadUsage(): void {
+    const requestId = ++this.usageRequestId;
+    this.formUsage.set(null);
     const emp = this.formEmp();
-    if (this.formChangeNo != null || !emp?.nextEligibleDate || !this.formDate) return false;
-    const next = this.parseDmy(emp.nextEligibleDate);
-    return !!next && this.startOfDay(this.formDate) < next;
+    if (!emp || !this.formDate) return;
+    this.api.getItemUsage(emp.personId, formatDate(this.formDate, 'dd/MM/yyyy', 'vi'), this.formChangeNo).subscribe({
+      next: (usage) => {
+        if (requestId === this.usageRequestId) this.formUsage.set(usage ?? {});
+      },
+      error: () => {
+        if (requestId === this.usageRequestId) this.message.error(this.i18n.t('common.loadFail', 'Tải dữ liệu thất bại!'));
+      },
+    });
+  }
+
+  /** Số lượng nhập + đã đổi trong 6 tháng > Số lượng tối đa (chỉ nhập Size thì tính là 1, giống backend). */
+  isOverLimit(item: UniformItem): boolean {
+    const usage = this.formUsage();
+    if (!usage || item.itemNo == null || item.maxQuantity == null) return false;
+    const d = this.formDetails[item.itemNo];
+    const qty = d?.quantity ?? (d?.size?.trim() ? 1 : 0);
+    return qty > 0 && (usage[item.itemNo] ?? 0) + qty > item.maxQuantity;
+  }
+
+  /** Cảnh báo sớm trên form khi vượt Số lượng tối đa (backend vẫn kiểm tra chính thức khi lưu). */
+  formOverLimitMessage(): string | null {
+    if (this.formForceAllow) return null;
+    const names = this.formItems().filter((i) => this.isOverLimit(i)).map((i) => i.itemName);
+    if (names.length === 0) return null;
+    return this.i18n
+      .t('hrm.uniform.form.overMaxQuantity', 'Vượt quá số lượng tối đa được đổi trong 6 tháng, không thể lưu: {0}')
+      .replace('{0}', names.join(', '));
   }
 
   saveForm(): void {
@@ -462,13 +505,47 @@ export class UniformChangeListComponent implements OnInit {
     });
   }
 
+  /** Dòng được lưu: không có lỗi dữ liệu và không vượt Số lượng tối đa (hoặc được "Vẫn cho đổi"). */
+  isValidRow(r: UniformImportRow): boolean {
+    return !r.errors?.length && (!r.limitErrors?.length || r.forceAllow === 'Y');
+  }
+
+  /**
+   * Tick / bỏ tick "Vẫn cho đổi": dòng được phép sẽ cộng vào hạn mức nên phải kiểm tra lại mọi dòng cùng nhân viên.
+   */
+  toggleForceAllow(row: UniformImportRow, checked: boolean): void {
+    const result = this.importResult();
+    if (!result) return;
+    const previous = row.forceAllow;
+    row.forceAllow = checked ? 'Y' : 'N';
+    const sameEmp = result.rows.filter((r) => r.empId === row.empId);
+    this.importChecking.set(true);
+    this.api.validateImport(sameEmp).subscribe({
+      next: (res) => {
+        this.importChecking.set(false);
+        // Giữ nguyên object dòng để không mất ghi chú đang gõ
+        sameEmp.forEach((r, i) => {
+          r.errors = res.rows[i].errors;
+          r.limitErrors = res.rows[i].limitErrors;
+        });
+        const validCount = result.rows.filter((r) => this.isValidRow(r)).length;
+        this.importResult.set({ ...result, validCount, errorCount: result.rows.length - validCount });
+      },
+      error: (err) => {
+        this.importChecking.set(false);
+        row.forceAllow = previous;
+        this.message.error(err?.error?.error || this.i18n.t('common.loadFail', 'Tải dữ liệu thất bại!'));
+      },
+    });
+  }
+
   closeImport(): void {
     this.importVisible.set(false);
   }
 
   saveImport(): void {
     const result = this.importResult();
-    const validRows = (result?.rows ?? []).filter((r) => !r.errors?.length);
+    const validRows = (result?.rows ?? []).filter((r) => this.isValidRow(r));
     if (validRows.length === 0) {
       this.message.warning(this.i18n.t('hrm.uniform.msg.noValidRow', 'Không có dòng hợp lệ để lưu'));
       return;
@@ -575,7 +652,7 @@ export class UniformChangeListComponent implements OnInit {
       if (item.hasSize === 'Y') cells.push(d?.itemSize ?? '');
       if (item.hasQuantity === 'Y') cells.push(d?.quantity ?? '');
     });
-    cells.push(r?.remark ?? '');
+    cells.push(r?.forceAllow === 'Y' ? 'Y' : '', r?.remark ?? '');
     return cells;
   }
 
@@ -597,6 +674,10 @@ export class UniformChangeListComponent implements OnInit {
       });
       if (subCols.length > 1) merges.push({ s: { r: 0, c: start }, e: { r: 0, c: start + subCols.length - 1 } });
     });
+    const forceCol = header1.length;
+    header1.push(t('hrm.uniform.forceAllow', 'Vẫn cho đổi'));
+    header2.push('');
+    merges.push({ s: { r: 0, c: forceCol }, e: { r: 1, c: forceCol } });
     const remarkCol = header1.length;
     header1.push(t('common.remark', 'Ghi chú'));
     header2.push('');
@@ -604,7 +685,12 @@ export class UniformChangeListComponent implements OnInit {
 
     const worksheet = XLSX.utils.aoa_to_sheet([header1, header2, ...dataRows]);
     worksheet['!merges'] = merges;
-    worksheet['!cols'] = header1.map((_, c) => ({ wch: c < fixed.length || c === remarkCol ? 16 : 10 }));
+    // Chú thích cách nhập trên ô tiêu đề "Vẫn cho đổi"
+    XLSX.utils.cell_add_comment(
+      worksheet[XLSX.utils.encode_cell({ r: 0, c: forceCol })],
+      t('hrm.uniform.forceAllowHint', 'Nhập Y để vẫn cho đổi dù nhân viên vượt số lượng tối đa trong 6 tháng. Không thì để trống.'),
+    );
+    worksheet['!cols'] = header1.map((_, c) => ({ wch: c < fixed.length || c >= forceCol ? 16 : 10 }));
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, t('hrm.uniform.sheetName', 'DoiDongPhuc').substring(0, 31));
     XLSX.writeFile(workbook, fileName);
@@ -616,9 +702,5 @@ export class UniformChangeListComponent implements OnInit {
     if (!text) return null;
     const [d, m, y] = text.split('/').map(Number);
     return d && m && y ? new Date(y, m - 1, d) : null;
-  }
-
-  private startOfDay(d: Date): Date {
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
   }
 }

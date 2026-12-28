@@ -125,12 +125,12 @@
                 class="poab-table">
         <thead>
           <tr>
-            <th rowspan="2" class="text-center">NO</th>
-            <th rowspan="2" class="text-center">
+            <th rowspan="2" class="text-center" nzLeft>NO</th>
+            <th rowspan="2" class="text-center" nzLeft>
               <label nz-checkbox [ngModel]="allSelected" [nzIndeterminate]="someSelected" (ngModelChange)="toggleSelectAll($event)"></label>
             </th>
-            <th rowspan="2" class="poab-edit-col">{{ 'ess.infoApply.EMPID' | translate:'Mã nhân viên' }}</th>
-            <th rowspan="2">{{ L.name[0] | translate:L.name[1] }}</th>
+            <th rowspan="2" class="poab-edit-col" nzLeft>{{ 'ess.infoApply.EMPID' | translate:'Mã nhân viên' }}</th>
+            <th rowspan="2" nzLeft>{{ L.name[0] | translate:L.name[1] }}</th>
             <th rowspan="2">{{ 'ess.infoApply.DEPT' | translate:'Phòng ban' }}</th>
             <th rowspan="2">{{ 'hr.viewPersonalInfo.title.banzu' | translate:'Ca' }}</th>
             <th rowspan="2" class="poab-edit-col">{{ 'ess.infoApply.title.overtimeTime' | translate:'Ngày tăng ca' }}</th>
@@ -175,13 +175,13 @@
         </thead>
         <tbody>
           <tr *ngFor="let row of poabTable.data; let i = index; trackBy: trackByRow" [class.poab-row-selected]="row.selected">
-            <td class="text-center">{{ (poabTable.nzPageIndex - 1) * poabTable.nzPageSize + i + 1 }}</td>
-            <td class="text-center">
+            <td class="text-center" nzLeft>{{ (poabTable.nzPageIndex - 1) * poabTable.nzPageSize + i + 1 }}</td>
+            <td class="text-center" nzLeft>
               <label nz-checkbox [(ngModel)]="row.selected" [nzDisabled]="isCancelled(row)"></label>
             </td>
 
             <!-- Mã NV: dòng tạo trống -> nhập mã/tên rồi Enter để mở popup tìm nhân viên, dòng đã có NV -> chỉ hiển thị -->
-            <td>
+            <td nzLeft>
               <ng-container *ngIf="row.empEditable; else poabEmpText">
                 <div class="poab-emp-input">
                   <input nz-input nzSize="small" [ngModel]="row.empKeyword" (ngModelChange)="onEmpKeywordChange(row, $event)"
@@ -194,7 +194,7 @@
               </ng-container>
               <ng-template #poabEmpText>{{ row.empId }}</ng-template>
             </td>
-            <td>
+            <td nzLeft>
               <a *ngIf="row.canViewDetail; else poabNameText" href="javascript:void(0)" (click)="openDetail(row)">{{ row.localName }}</a>
               <ng-template #poabNameText>{{ row.localName }}</ng-template>
             </td>

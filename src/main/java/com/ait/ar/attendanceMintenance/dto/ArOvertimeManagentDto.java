@@ -55,5 +55,9 @@ public class ArOvertimeManagentDto extends EmployeeNameDto {
     private String outdoorTime;
     private String otTotalMonth;
     private String otTotalYear;
+    /** Khóa tăng ca 40h/tháng của nhân viên (1: khóa, khác 1: không giới hạn) - HR_EMPLOYEE.OT_LIMIT */
+    private String otLimit;
+    /** Khóa tăng ca 300h/năm của nhân viên (1: khóa, khác 1: không giới hạn) - HR_EMPLOYEE.OT_LIMIT_100 */
+    private String otLimit100;
     private List<String> applyNos;
 }

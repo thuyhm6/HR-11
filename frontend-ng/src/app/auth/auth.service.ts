@@ -23,21 +23,18 @@ export class AuthService {
   readonly isAuthenticated = signal(false);
   readonly currentUser = signal<CurrentUser | null>(null);
 
-  private csrfToken: string | null = null;
-
   constructor(private readonly http: HttpClient) {}
 
-  private async ensureCsrfToken(): Promise<string> {
-    if (this.csrfToken) return this.csrfToken;
+  /** Luôn lấy token mới, không cache: token gắn với session nên session hết hạn là token cũ vô hiệu (403). */
+  private async fetchCsrfToken(): Promise<string> {
     const res = await firstValueFrom(
       this.http.get<{ csrfToken: string }>(CSRF_TOKEN_URL, { withCredentials: true })
     );
-    this.csrfToken = res.csrfToken;
-    return this.csrfToken;
+    return res.csrfToken;
   }
 
   async login(req: LoginRequest): Promise<LoginResponse> {
-    const csrfToken = await this.ensureCsrfToken();
+    const csrfToken = await this.fetchCsrfToken();
     const res = await firstValueFrom(
       this.http.post<LoginResponse>(LOGIN_URL, req, {
         withCredentials: true,
@@ -116,7 +113,6 @@ export class AuthService {
   logout(): void {
     this.isAuthenticated.set(false);
     this.currentUser.set(null);
-    this.csrfToken = null;
     clearLockScreenState();
     window.location.href = '/logout';
   }

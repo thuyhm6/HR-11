@@ -40,7 +40,7 @@
             <button nz-button type="button" (click)="clearSearch()">
               <i class="bx bx-x"></i> {{ 'common.clearFilter' | translate:'Xóa lọc' }}
             </button>
-            <button nz-button type="button" (click)="exportExcel()" [disabled]="rows().length === 0">
+            <button nz-button type="button" [nzLoading]="exporting()" (click)="exportExcel()" [disabled]="rows().length === 0">
               <i class="bx bx-export"></i> {{ 'common.exportExcel' | translate:'Xuất Excel' }}
             </button>
           </div>

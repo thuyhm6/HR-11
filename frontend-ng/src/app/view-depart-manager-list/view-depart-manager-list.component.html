@@ -2,7 +2,7 @@
   <div class="row align-items-end g-2 mb-2">
     <div class="col-md-2">
       <label class="form-label">{{ 'deptManage.field.date' | translate:'Ngày:' }}</label>
-      <nz-date-picker class="w-100" [(ngModel)]="lockDate" nzFormat="dd/MM/yyyy"></nz-date-picker>
+      <nz-date-picker class="w-100" [(ngModel)]="lockDate" (ngModelChange)="onLockDateChange($event)" nzFormat="dd/MM/yyyy"></nz-date-picker>
     </div>
     <div class="col-md-4">
       <label class="form-label">{{ 'deptManage.field.dept' | translate:'Phòng ban:' }}</label>
@@ -36,10 +36,20 @@
         </div>
       </div>
       <div class="col-md-4 text-end">
-        <button nz-button nzType="default" nzSize="small" class="me-1" type="button" (click)="applyMassToggle(false)">
+        <div class="d-flex justify-content-end gap-2 mb-2 text-start">
+          <div>
+            <label class="form-label mb-1" for="vdm-range-start">{{ 'common.startDate' | translate:'Ngày bắt đầu' }}</label>
+            <nz-date-picker class="w-100" nzId="vdm-range-start" nzSize="small" [(ngModel)]="rangeStart" nzFormat="dd/MM/yyyy"></nz-date-picker>
+          </div>
+          <div>
+            <label class="form-label mb-1" for="vdm-range-end">{{ 'common.endDate' | translate:'Ngày kết thúc' }}</label>
+            <nz-date-picker class="w-100" nzId="vdm-range-end" nzSize="small" [(ngModel)]="rangeEnd" nzFormat="dd/MM/yyyy"></nz-date-picker>
+          </div>
+        </div>
+        <button nz-button nzType="default" nzSize="small" class="me-1" type="button" [disabled]="saving()" (click)="applyMassToggle(false)">
           <i class="bx bx-lock-open"></i> {{ 'deptManage.btn.openRequest' | translate:'Mở xin phép' }}
         </button>
-        <button nz-button nzType="default" nzSize="small" nzDanger type="button" (click)="applyMassToggle(true)">
+        <button nz-button nzType="default" nzSize="small" nzDanger type="button" [disabled]="saving()" (click)="applyMassToggle(true)">
           <i class="bx bx-lock"></i> {{ 'deptManage.btn.closeRequest' | translate:'Đóng xin phép' }}
         </button>
       </div>
@@ -49,7 +59,7 @@
 
 <nz-card>
   <nz-table #dmTable [nzData]="visibleRows()" [nzLoading]="loading()" [nzShowPagination]="false"
-            [nzScroll]="{ y: 'calc(100vh - 380px)' }" nzSize="small" class="vdm-table">
+            [nzScroll]="{ y: 'calc(100vh - 420px)' }" nzSize="small" class="vdm-table">
     <thead>
       <tr>
         <th rowspan="2" class="text-start" nzWidth="25%">{{ 'common.deptName' | translate:'Phòng ban' }}</th>

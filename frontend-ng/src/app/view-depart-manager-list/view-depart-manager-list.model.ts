@@ -66,6 +66,14 @@ export interface ArDepartmentManageSaveItem {
   lockAttenExNightFlag: string;
 }
 
+/** Payload POST .../api/departmentManage/saveRange - chỉ gửi các cờ được tích chọn, cờ không gửi được
+ *  backend giữ nguyên giá trị hiện có của từng ngày. */
+export interface ArDepartmentManageRangeRequest extends Partial<Record<LockColumnKey, string>> {
+  startDate: string;
+  endDate: string;
+  deptNos: string[];
+}
+
 export interface ArDepartmentManageActionResponse {
   success: boolean;
   message?: string;

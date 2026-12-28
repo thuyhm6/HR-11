@@ -5,6 +5,7 @@ import com.ait.hrm.uniform.dto.HrUniformChangeDto;
 import com.ait.hrm.uniform.dto.HrUniformChangeSearchDto;
 import com.ait.hrm.uniform.dto.HrUniformEmpInfoDto;
 import com.ait.hrm.uniform.dto.HrUniformItemDto;
+import com.ait.hrm.uniform.dto.HrUniformItemQtyDto;
 import com.ait.hrm.uniform.dto.HrUniformMonthQtyDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -44,20 +45,18 @@ public interface HrUniformMapper {
 
     /** Các lần đổi của 1 nhân viên trong tháng month (YYYY-MM). */
     List<HrUniformChangeDto> selectPersonMonthChanges(@Param("personId") String personId,
-                                                      @Param("month") String month,
-                                                      @Param("intervalMonths") int intervalMonths);
+                                                      @Param("month") String month);
 
-    HrUniformEmpInfoDto selectEmpInfo(@Param("empId") String empId,
-                                      @Param("intervalMonths") int intervalMonths);
+    HrUniformEmpInfoDto selectEmpInfo(@Param("empId") String empId);
 
     /**
-     * Ngày đổi (DD/MM/YYYY) gần nhất của nhân viên nằm trong khoảng ±intervalMonths so với changeDate
-     * (vi phạm quy tắc 6 tháng/1 lần). Null nếu không vi phạm.
+     * Số lượng từng loại đồng phục nhân viên đã đổi từ ngày fromDate đến hết ngày toDate (DD/MM/YYYY),
+     * không tính lần đổi excludeChangeNo (đang sửa).
      */
-    String selectConflictChangeDate(@Param("personId") String personId,
-                                    @Param("changeDate") String changeDate,
-                                    @Param("intervalMonths") int intervalMonths,
-                                    @Param("excludeChangeNo") Long excludeChangeNo);
+    List<HrUniformItemQtyDto> selectPersonItemQty(@Param("personId") String personId,
+                                                  @Param("fromDate") String fromDate,
+                                                  @Param("toDate") String toDate,
+                                                  @Param("excludeChangeNo") Long excludeChangeNo);
 
     Long selectNextChangeNo();
 
@@ -65,7 +64,11 @@ public interface HrUniformMapper {
                      @Param("personId") String personId,
                      @Param("changeDate") String changeDate,
                      @Param("reason") String reason,
-                     @Param("remark") String remark);
+                     @Param("remark") String remark,
+                     @Param("forceAllow") String forceAllow);
+
+    /** Cờ "Vẫn cho đổi" (Y/N) đã lưu của 1 lần đổi. */
+    String selectForceAllow(@Param("changeNo") Long changeNo);
 
     int updateChange(@Param("changeNo") Long changeNo,
                      @Param("changeDate") String changeDate,

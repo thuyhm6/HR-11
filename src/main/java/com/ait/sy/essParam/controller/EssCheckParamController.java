@@ -46,4 +46,25 @@ public class EssCheckParamController {
                     .body(Map.of("error", "Lỗi hệ thống khi đồng bộ MISDOCID " + misDocId + ": " + e.getMessage()));
         }
     }
+
+    /**
+     * Body: {"misDocId": "..."} - duyệt trên VHR tất cả các cấp còn chờ của đơn (khi kết quả trên Cleverse không đồng bộ
+     * về được), không gọi Cleverse; trả về nhật ký từng bước.
+     */
+    @PostMapping("/forceApprove")
+    @ResponseBody
+    public ResponseEntity<?> forceApprove(@RequestBody Map<String, String> body) {
+        String misDocId = body == null ? null : body.get("misDocId");
+        if (misDocId == null || misDocId.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Vui lòng nhập MISDOCID."));
+        }
+        try {
+            CleverseSyncTraceResultDto result = cleverseApprovalService.forceApproveRemainingByMisDocId(misDocId.trim());
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            log.error("[EssCheckParam] forceApprove error, misDocId={}: {}", misDocId, e.getMessage(), e);
+            return ResponseEntity.internalServerError()
+                    .body(Map.of("error", "Lỗi hệ thống khi duyệt các cấp còn lại, MISDOCID " + misDocId + ": " + e.getMessage()));
+        }
+    }
 }

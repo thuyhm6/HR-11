@@ -5,12 +5,16 @@
         <div class="col-md-6">
           <label class="form-label" for="vecplMisDocId">{{ 'sys.essCheckParam.label.misDocId' | translate:'MISDOCID' }}</label>
           <input nz-input id="vecplMisDocId" name="vecplMisDocId" class="vecpl-mono" [(ngModel)]="misDocId"
-                 autocomplete="off" [disabled]="syncing()"
+                 autocomplete="off" [disabled]="busy()"
                  [placeholder]="'sys.essCheckParam.placeholder.misDocId' | translate:'Nhập MISDOCID (có hoặc không có tiền tố VISION_VHR_001_)'">
         </div>
         <div class="col-md-6 d-flex align-items-end gap-2 flex-wrap">
-          <button nz-button nzType="primary" type="submit" [nzLoading]="syncing()">
+          <button nz-button nzType="primary" type="submit" [nzLoading]="syncing()" [disabled]="approving()">
             <i class="bx bx-sync"></i> {{ 'sys.essCheckParam.btn.sync' | translate:'Đồng bộ' }}
+          </button>
+          <button nz-button nzType="primary" nzDanger type="button" [nzLoading]="approving()" [disabled]="syncing()"
+                  (click)="confirmForceApprove()">
+            <i class="bx bx-check-double"></i> {{ 'sys.essCheckParam.btn.forceApprove' | translate:'Duyệt các cấp còn lại' }}
           </button>
           <button nz-button type="button" [disabled]="!result()" (click)="copyLog()">
             <i class="bx bx-copy"></i> {{ 'sys.essCheckParam.btn.copy' | translate:'Sao chép nhật ký' }}

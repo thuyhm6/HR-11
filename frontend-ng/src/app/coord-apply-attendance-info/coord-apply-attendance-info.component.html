@@ -48,7 +48,7 @@
           <button nz-button nzType="primary" type="submit">
             <i class="bx bx-search"></i> {{ 'ex.btn.search' | translate:'Tra cứu' }}
           </button>
-          <button nz-button nzType="default" type="button" (click)="exportExcel()">
+          <button nz-button nzType="default" type="button" [nzLoading]="exporting()" (click)="exportExcel()" [disabled]="rows().length === 0">
             <i class="bx bx-export"></i> {{ 'ex.btn.export' | translate:'Xuất Excel' }}
           </button>
         </div>

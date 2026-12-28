@@ -9,7 +9,13 @@
   position: relative;
 }
 
-.plab-table th.nz-resizable-resizing {
+/* Giữ tay kéo (z-index: 9) nằm trong ô tiêu đề của nó, không nổi lên trên các cột khóa trái khi cuộn ngang */
+.plab-table th.nz-resizable:not(.ant-table-cell-fix-left) {
+  z-index: 0;
+}
+
+.plab-table th.nz-resizable.nz-resizable-resizing {
+  z-index: 3;
   user-select: none;
 }
 

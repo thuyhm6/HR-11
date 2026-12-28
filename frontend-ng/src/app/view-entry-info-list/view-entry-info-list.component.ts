@@ -10,14 +10,15 @@ import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzTreeSelectModule } from 'ng-zorro-antd/tree-select';
 import { NzTreeNodeOptions } from 'ng-zorro-antd/tree';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import * as XLSX from 'xlsx';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { ViewEntryInfoListService } from './view-entry-info-list.service';
-import { AuthDeptNode, EssEntryInfoListDto, ShiftOption } from './view-entry-info-list.model';
+import { AuthDeptNode, EntryInfoListSearchParams, EssEntryInfoListDto, ShiftOption } from './view-entry-info-list.model';
 import { PAGE_SIZE_OPTIONS } from '../shared/table.constants';
 import { EmpKeywordInputComponent } from '../shared/emp-keyword-input/emp-keyword-input.component';
-import { empIdCell } from '../shared/excel-export.util';
+import { empIdCell, EXPORT_MAX_ROWS } from '../shared/excel-export.util';
 
 import { TableQuickFilterDirective } from '../shared/table-quick-filter/table-quick-filter.directive';
 /** Toàn bộ key bên dưới đã có sẵn trong message.properties (namespace "acrd" dùng riêng cho trang
@@ -30,7 +31,7 @@ const I18N_KEYS = [
   'common.stt', 'common.empId', 'common.empName', 'acrd.col.team', 'common.position',
   'attSearch.workDate', 'acrd.col.inDay', 'acrd.col.inTime', 'acrd.col.outDay', 'acrd.col.outTime',
   'acr.col.remark', 'acrd.col.shiftName', 'acrd.col.changeShiftPerson', 'acrd.col.eatTime',
-  'common.loadFail', 'common.noData', 'common.totalRows', 'mep.msg.loadDeptFailed',
+  'common.loadFail', 'common.exportFail', 'common.noData', 'common.totalRows', 'mep.msg.loadDeptFailed',
 ];
 
 /** Mã trạng thái thiếu thẻ (MISSING_CARD) - đúng giá trị hardcode ở select bản gốc (1=thiếu, 2=đủ). */
@@ -44,8 +45,8 @@ const MISSING_CARD_OPTIONS: { value: string; labelKey: string; fallback: string 
  * liệu quẹt thẻ theo ca làm (chỉ đọc). Gọi lại nguyên API JSON đã có sẵn ở EssViewDeptController (xem
  * ViewEntryInfoListService) - không đổi backend. Kiến trúc bám theo CoordApplyAttendanceInfoComponent
  * (nz-table phân trang server-side qua nzFrontPagination=false + DataTablesResponse<T>, nz-tree-select +
- * expandDeptSelection cho bộ lọc phòng ban, exportExcel client-side chỉ trên trang dữ liệu đang tải -
- * đúng hành vi DataTables Buttons gốc không cấu hình exportOptions.modifier.page='all'). Bỏ nút kính lúp
+ * expandDeptSelection cho bộ lọc phòng ban). exportExcel client-side, gọi lại API để lấy toàn bộ dữ liệu
+ * của tất cả các trang (khác bản gốc chỉ xuất trang đang tải). Bỏ nút kính lúp
  * mở EmployeeSearchModal.js cạnh ô từ khóa (bản gốc) vì ô từ khóa đã gõ-tìm trực tiếp được, giống mọi
  * trang tra cứu khác đã migrate (dept-ot-apply-info, coord-apply-attendance-info) không có nút này.
  */
@@ -74,6 +75,7 @@ export class ViewEntryInfoListComponent implements OnInit {
 
   readonly rows = signal<EssEntryInfoListDto[]>([]);
   readonly loading = signal(false);
+  readonly exporting = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly recordsTotal = signal(0);
   readonly deptTreeErrorMessage = signal<string | null>(null);
@@ -91,12 +93,16 @@ export class ViewEntryInfoListComponent implements OnInit {
   pageIndex = 1;
   pageSize = 50;
 
+  /** Điều kiện của lần tải dữ liệu gần nhất - xuất Excel dùng lại để khớp với dữ liệu đang hiển thị. */
+  private lastQuery: EntryInfoListSearchParams | null = null;
+
   /** id -> danh sách id con trực tiếp - dùng để mở rộng lựa chọn cây phòng ban khi tra cứu (xem search()). */
   private deptChildrenMap = new Map<string, string[]>();
 
   constructor(
     private readonly api: ViewEntryInfoListService,
     private readonly i18n: I18nService,
+    private readonly message: NzMessageService,
   ) {}
 
   ngOnInit(): void {
@@ -140,18 +146,20 @@ export class ViewEntryInfoListComponent implements OnInit {
   private loadPage(): void {
     this.loading.set(true);
     this.errorMessage.set(null);
+    const query: EntryInfoListSearchParams = {
+      keyword: this.keyword.trim(),
+      deptNos: this.expandDeptSelection(this.deptNos).join(','),
+      fromDate: this.formatYmd(this.fromDate),
+      toDate: this.formatYmd(this.toDate),
+      shiftNoFilter: this.shiftNoFilter ?? '',
+      missingCard: this.missingCard ?? '',
+      draw: this.pageIndex,
+      start: (this.pageIndex - 1) * this.pageSize,
+      length: this.pageSize,
+    };
+    this.lastQuery = query;
     this.api
-      .getPageList({
-        keyword: this.keyword.trim(),
-        deptNos: this.expandDeptSelection(this.deptNos).join(','),
-        fromDate: this.formatYmd(this.fromDate),
-        toDate: this.formatYmd(this.toDate),
-        shiftNoFilter: this.shiftNoFilter ?? '',
-        missingCard: this.missingCard ?? '',
-        draw: this.pageIndex,
-        start: (this.pageIndex - 1) * this.pageSize,
-        length: this.pageSize,
-      })
+      .getPageList(query)
       .subscribe({
         next: (res) => {
           if (res.error) {
@@ -178,9 +186,28 @@ export class ViewEntryInfoListComponent implements OnInit {
     return row.shiftTime ? `${name} (${row.shiftTime})` : name;
   }
 
-  // ==================== Xuất excel (client-side, đúng trang dữ liệu đang tải - xem docblock class) ====================
+  // ==================== Xuất excel (client-side, toàn bộ dữ liệu của tất cả các trang) ====================
 
   exportExcel(): void {
+    if (!this.lastQuery || this.exporting()) return;
+    this.exporting.set(true);
+    this.api.getPageList({ ...this.lastQuery, start: 0, length: EXPORT_MAX_ROWS }).subscribe({
+      next: (res) => {
+        this.exporting.set(false);
+        if (res.error) {
+          this.message.error(res.error);
+          return;
+        }
+        this.writeExcel(res.data ?? []);
+      },
+      error: () => {
+        this.exporting.set(false);
+        this.message.error(this.i18n.t('common.exportFail', 'Xuất Excel thất bại!'));
+      },
+    });
+  }
+
+  private writeExcel(rows: EssEntryInfoListDto[]): void {
     const t = (key: string, fallback: string) => this.i18n.t(key, fallback);
     const headers = [
       t('common.stt', 'STT'), t('common.empId', 'Mã nhân viên'), t('common.empName', 'Họ tên'),
@@ -190,7 +217,7 @@ export class ViewEntryInfoListComponent implements OnInit {
       t('acrd.col.shiftName', 'Ca làm'), t('acrd.col.changeShiftPerson', 'Người thay đổi Ca làm'),
       t('acrd.col.eatTime', 'Eat time'),
     ];
-    const dataRows = this.rows().map((r, i) => [
+    const dataRows = rows.map((r, i) => [
       i + 1, empIdCell(r.empId), r.localName, r.deptTeam, r.deptName, r.postGradeNoName,
       r.arDateStr, r.inDay, r.inTime, r.outDay, r.outTime, r.leaveContent,
       this.shiftLabel(r), r.changeShiftPerson, r.eatTimes,
